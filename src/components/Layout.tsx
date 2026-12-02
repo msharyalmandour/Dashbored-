@@ -7,7 +7,8 @@ import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { AlertTriangle, CreditCard } from "lucide-react";
 import GiftMotion from "./GiftMotion";
 import Sidebar from "./Sidebar";
-import Header from "./Header";
+import { doorFor } from "../lib/doorFor";
+import TopNav from "./TopNav";
 import SectionTabs from "./SectionTabs";
 import LuxSectionScene, { LuxSideScene, sectionOf, useHasScene } from "./LuxSectionScene";
 import "../styles/lux-global.css";
@@ -47,39 +48,6 @@ import { supabase } from "../lib/supabaseClient";
 
 const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
 
-const titles: Record<string, string> = {
-  "/": tr("نظرة عامة"),
-  "/proposal": tr("المقترح البحثي"),
-  "/literature-review": tr("مراجعة الأدبيات"),
-  "/methodology": tr("المنهجية"),
-  "/ethical-approval": tr("الموافقة الأخلاقية"),
-  "/research-search": tr("البحث عن دراسات"),
-  "/stats": tr("استوديو الإحصاء"),
-  "/feedback": tr("ملاحظات المشرف"),
-  "/study-kit": tr("الاستبيانات والموافقات"),
-  "/tools-library": tr("مكتبة أدوات القياس"),
-  "/planner": tr("مخطط الموعد"),
-  "/viva": tr("تدريب المناقشة"),
-  "/glossary": tr("قاموس المصطلحات"),
-  "/meeting-minutes": tr("الاجتماعات والمشرف/ة"),
-  "/meeting-minutes/new": tr("محضر جديد"),
-  "/proposal/export": tr("تصدير المقترح"),
-  "/tasks": tr("مهامي"),
-  "/evidence": tr("مكتبة الأدلة"),
-  "/team": tr("الفريق"),
-  "/timeline": tr("الجدول الزمني"),
-  "/fieldwork": tr("الميدان"),
-  "/collect": tr("أجمع وأحلّل"),
-  "/files": tr("الملفات"),
-  "/calendar": tr("التقويم"),
-  "/story": tr("قصة بحثك"),
-  "/guide": tr("دليل الطالب"),
-  "/learn": tr("تعلّموا Wesync"),
-  "/drop": tr("ارموا أي شي"),
-  "/pricing": tr("الاشتراك"),
-  "/admin/subscriptions": tr("إدارة الاشتراكات"),
-};
-
 /** الصفحات اللي لبست ترويسة التصميم الموحّد (PageHeader) — العنوان فيها يظهر بالصفحة نفسها */
 const pageHeaderRoutes = new Set([
   "/tasks",
@@ -96,7 +64,6 @@ const pageHeaderRoutes = new Set([
 ]);
 
 /** صفحات عنوانها داخل الصفحة نفسها — الشريط العلوي ما يكرره (بدون تفعيل ستايل الترويسة الموحّدة) */
-const titleInPageRoutes = new Set(["/", "/learn", "/drop", "/research-search", "/evidence", "/literature-review", "/meeting-minutes", "/meeting-minutes/new"]);
 
 export default function Layout() {
   const hasScene = useHasScene();
@@ -106,6 +73,11 @@ export default function Layout() {
   useSectionMotion(motionRoot, location.pathname);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  // هوية لون الباب: تُكتب على <html> فيقرأها الـCSS ويلوّن الصفحة كلها.
+  useEffect(() => {
+    document.documentElement.dataset.sec = doorFor(location.pathname);
+  }, [location.pathname]);
   // الكمبيوتر: القائمة تنسحب وتختفي والداش ياخذ الشاشة كاملة
   const [sideHidden, setSideHidden] = useSideHidden();
   // «قلّل الحركة» و«وضع الورقة»: الجهاز فورًا، وبعدها الحساب يغلب لو المستخدم اختار من جهاز ثاني
@@ -147,7 +119,6 @@ export default function Layout() {
   }
 
   // FixList 12: الشعار بالقائمة بس — الصفحات بدون عنوان ما تكرر «Wesync» بالشريط العلوي
-  const title = titles[location.pathname] ?? "";
   const showReadOnlyBanner = mode === "supabase" && !canWrite;
   const showTrialBanner =
     mode === "supabase" && canWrite && team?.isOnTrial && subscriptionState === "expiring-soon";
@@ -180,13 +151,7 @@ export default function Layout() {
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
         <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
-        <Header
-          title={title}
-          onMenuClick={() => setMobileNavOpen(true)}
-          hideTitleOnDesktop={pageHeaderRoutes.has(location.pathname)}
-          hideTitle={titleInPageRoutes.has(location.pathname)}
-          homeMode={location.pathname === "/"}
-        />
+        <TopNav onMenuClick={() => setMobileNavOpen(true)} />
         <main className="flex-1 px-4 py-6 pb-32 sm:px-8 md:px-6 md:pb-6">
           <div className="space-y-6">
             {showTrialBanner && (

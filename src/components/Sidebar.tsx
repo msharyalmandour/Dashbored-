@@ -142,8 +142,8 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={onClose} />}
-      <aside className={clsx("lx-side print:hidden", open ? "translate-x-0" : "translate-x-full ltr:-translate-x-full md:translate-x-0 md:ltr:translate-x-0")}>
+      {open && <div className="fixed inset-0 z-30 bg-black/50" onClick={onClose} />}
+      <aside className={clsx("lx-side print:hidden", open ? "translate-x-0" : "translate-x-full ltr:-translate-x-full")}>
         <div className="flex items-center gap-2.5 px-3 pb-[18px] pt-1.5">
           <WLogo size={30} />
           <b className="text-[21px] font-extrabold text-ws-text" dir="ltr">

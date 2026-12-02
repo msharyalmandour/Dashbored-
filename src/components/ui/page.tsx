@@ -14,23 +14,32 @@ export function PageHeader({
   title,
   subtitle,
   action,
+  kpi,
 }: {
   kicker?: string;
   title: string;
   subtitle?: ReactNode;
   action?: ReactNode;
+  kpi?: { value: string; label: string };
 }) {
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="pf-head">
+      <div className="flex flex-wrap items-end justify-between gap-5">
         <div className="min-w-0">
-          {kicker && <p className="text-sm font-semibold text-amber-accent-400/80">{kicker}</p>}
-          <h1 className="font-display text-3xl font-bold leading-tight text-brand-950 sm:text-4xl">{title}</h1>
-          {subtitle && <p className="mt-1 max-w-[60ch] text-brand-950/55">{subtitle}</p>}
+          {kicker && <p className="pf-head__kick">{kicker}</p>}
+          <h1 className="pf-head__title font-display">{title}</h1>
+          {subtitle && <p className="pf-head__sub">{subtitle}</p>}
         </div>
-        {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
+        <div className="flex flex-wrap items-center gap-3">
+          {kpi && (
+            <div className="rounded-2xl border border-white/15 bg-white/[0.07] px-6 py-4 text-center">
+              <b className="block text-3xl font-extrabold leading-none tracking-tight text-white">{kpi.value}</b>
+              <span className="mt-2 block text-[11px] font-bold uppercase tracking-[0.14em] text-white/55">{kpi.label}</span>
+            </div>
+          )}
+          {action}
+        </div>
       </div>
-      <div aria-hidden className="gold-groove mt-5" />
     </div>
   );
 }

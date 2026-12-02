@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import clsx from "clsx";
-import { Check } from "lucide-react";
-import { useLocation } from "react-router-dom";
-import { headerCoverFor } from "../../lib/pageCovers";
+import { Check, type LucideIcon } from "lucide-react";
 import RingProgress from "./RingProgress";
 
 /* لغة التصميم الموحّدة للصفحات الداخلية (كلها ما عدا الرئيسية):
@@ -39,38 +37,65 @@ export function PageCover({
   );
 }
 
-/** رأس الصفحة: غلاف بصورة (إن وُجد) أو سطر صغير + عنوان كبير + زر بالطرف الثاني */
+/** رأس الصفحة بهوية ويسينك ٢٠٢٦:
+    مع رقم رئيسي (kpi) ← كرت مزدوج: نصف ملوّن بلون الباب + نصف داكن للنص.
+    بدونه ← رأس تحريري عارٍ بخط كبير. لا يغيّر أي بيانات، شكل فقط. */
 export function PageHeader({
   kicker,
   title,
   subtitle,
   action,
-  cover,
+  kpi,
+  icon,
 }: {
   kicker?: string;
   title: string;
   subtitle?: ReactNode;
   action?: ReactNode;
   cover?: string;
+  kpi?: { value: string; label: string };
+  icon?: LucideIcon;
 }) {
-  const { pathname } = useLocation();
-  const img = cover ?? headerCoverFor(pathname);
-  if (img) {
-    return <PageCover img={img} kicker={kicker} title={title} subtitle={subtitle} action={action} />;
+  const Icon = icon;
+  if (kpi || Icon) {
+    return (
+      <section className="ws-duo">
+        <div className="ws-duo__half">
+          {kpi ? (
+            <>
+              <span className="ws-duo__n">{kpi.value}</span>
+              <span className="ws-duo__cap">{kpi.label}</span>
+            </>
+          ) : (
+            Icon && <Icon size={74} strokeWidth={1.1} aria-hidden />
+          )}
+        </div>
+        <div className="ws-duo__txt">
+          {kicker && <p className="ws-duo__kick">{kicker}</p>}
+          <h1 className="ws-duo__title font-display">{title}</h1>
+          {subtitle && <p className="ws-duo__sub">{subtitle}</p>}
+          {action && <div className="ws-duo__act">{action}</div>}
+        </div>
+      </section>
+    );
   }
   return (
-    <div>
+    <div className="ws-head">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          {kicker && <p className="text-[9.5px] font-medium uppercase tracking-[0.15em] text-brand-950/55">{kicker}</p>}
-          <h1 className="font-display mt-2 text-3xl font-light leading-[1.15] tracking-[-0.025em] text-brand-950 sm:text-4xl">{title}</h1>
-          {subtitle && <p className="mt-2 max-w-[60ch] text-sm leading-[1.8] text-brand-950/55">{subtitle}</p>}
+          {kicker && <p className="ws-head__kick">{kicker}</p>}
+          <h1 className="ws-head__title font-display">{title}</h1>
+          {subtitle && <p className="ws-head__sub">{subtitle}</p>}
         </div>
         {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
       </div>
-      <div aria-hidden className="gold-groove mt-5" />
     </div>
   );
+}
+
+/** شريط قسم: خلفية ممتدة من حافة الشاشة لحافتها، والكروت داخله بلا حدود. */
+export function Zone({ children, plain }: { children: ReactNode; plain?: boolean }) {
+  return <section className={plain ? "py-8" : "ws-zone"}>{children}</section>;
 }
 
 /** الزر الرئيسي المتدرّج (برتقالي → كهرماني) */

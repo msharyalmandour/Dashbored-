@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { AlertTriangle, CreditCard } from "lucide-react";
 import GiftMotion from "./GiftMotion";
@@ -15,8 +15,15 @@ import { ResearchAgentProvider } from "../context/ResearchAgentContext";
 import TourGuide from "./TourGuide";
 import BottomNav from "./BottomNav";
 import Skeleton from "./ui/Skeleton";
-import { PageCover } from "./ui/page";
+import { PageHeader } from "./ui/page";
 import { coverFor, headerCoverFor } from "../lib/pageCovers";
+import { doorFor } from "../lib/doorFor";
+import { LayoutDashboard, Search, NotebookPen, ClipboardList, Users, CalendarClock, BookOpenText, ShieldCheck } from "lucide-react";
+
+const DOOR_ICON = {
+  home: LayoutDashboard, search: Search, write: NotebookPen, collect: ClipboardList,
+  team: Users, sup: CalendarClock, more: BookOpenText, auth: ShieldCheck,
+} as const;
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { daysUntil } from "../lib/date";
@@ -76,6 +83,11 @@ export default function Layout() {
   const location = useLocation();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  // هوية لون الباب: تُكتب على <html> فيقرأها الـCSS ويلوّن الصفحة كلها.
+  useEffect(() => {
+    document.documentElement.dataset.sec = doorFor(location.pathname);
+  }, [location.pathname]);
 
   if (loading) {
     return (
@@ -220,11 +232,11 @@ export default function Layout() {
               <SectionTabs />
               {layoutCover && (
                 <div className="mb-7">
-                  <PageCover
-                    img={layoutCover.img}
+                  <PageHeader
                     kicker={layoutCover.kicker}
                     title={layoutCover.title}
                     subtitle={layoutCover.sub}
+                    icon={DOOR_ICON[doorFor(location.pathname)]}
                   />
                 </div>
               )}

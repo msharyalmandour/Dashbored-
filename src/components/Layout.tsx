@@ -15,6 +15,8 @@ import { ResearchAgentProvider } from "../context/ResearchAgentContext";
 import TourGuide from "./TourGuide";
 import BottomNav from "./BottomNav";
 import Skeleton from "./ui/Skeleton";
+import { PageCover } from "./ui/page";
+import { coverFor, headerCoverFor } from "../lib/pageCovers";
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { daysUntil } from "../lib/date";
@@ -35,6 +37,9 @@ const titles: Record<string, string> = {
   "/glossary": "قاموس المصطلحات",
   "/meeting-minutes": "الاجتماعات والمشرف/ة",
   "/proposal/export": "تصدير المقترح",
+  "/write": "مساحة الكتابة",
+  "/meeting-room": "غرفة الاجتماعات",
+  "/chat": "دردشة الفريق",
   "/tasks": "مهامي",
   "/evidence": "مكتبة الأدلة",
   "/team": "الفريق",
@@ -50,6 +55,9 @@ const titles: Record<string, string> = {
 
 /** الصفحات اللي لبست ترويسة التصميم الموحّد (PageHeader) — العنوان فيها يظهر بالصفحة نفسها */
 const pageHeaderRoutes = new Set([
+  "/write",
+  "/meeting-room",
+  "/chat",
   "/tasks",
   "/team",
   "/timeline",
@@ -105,6 +113,12 @@ export default function Layout() {
   }
 
   const title = titles[location.pathname] ?? "Wesync";
+  /* غلاف الصفحة: الصفحات اللي ما عندها PageHeader خاص فيها تاخذ غلافها من هنا */
+  const layoutCover = pageHeaderRoutes.has(location.pathname)
+    ? undefined
+    : coverFor(location.pathname);
+  const hasAnyCover =
+    Boolean(layoutCover) || Boolean(headerCoverFor(location.pathname)) || pageHeaderRoutes.has(location.pathname);
   const showReadOnlyBanner = mode === "supabase" && !canWrite;
   const showTrialBanner =
     mode === "supabase" && canWrite && team?.isOnTrial && subscriptionState === "expiring-soon";
@@ -132,7 +146,7 @@ export default function Layout() {
         <Header
           title={title}
           onMenuClick={() => setMobileNavOpen(true)}
-          hideTitleOnDesktop={pageHeaderRoutes.has(location.pathname)}
+          hideTitleOnDesktop={hasAnyCover}
         />
         <main className="flex-1 px-4 py-6 pb-24 sm:px-8 md:pb-6">
           <div className="space-y-6">
@@ -204,6 +218,16 @@ export default function Layout() {
               className="animate-[page-in_0.35s_ease-out]"
             >
               <SectionTabs />
+              {layoutCover && (
+                <div className="mb-7">
+                  <PageCover
+                    img={layoutCover.img}
+                    kicker={layoutCover.kicker}
+                    title={layoutCover.title}
+                    subtitle={layoutCover.sub}
+                  />
+                </div>
+              )}
               <Outlet />
             </div>
           </div>

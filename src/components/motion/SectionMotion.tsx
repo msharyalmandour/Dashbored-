@@ -25,6 +25,10 @@ export function useSectionMotion(root: RefObject<HTMLElement | null>, key: strin
   useEffect(() => {
     const el = root.current;
     if (!el || reduced() || !("IntersectionObserver" in window)) return;
+    // نسمح بالإخفاء بس وإحنا شغّالين، ونشيله بعد ٥ ثواني مهما صار
+    const html = document.documentElement;
+    html.classList.add("mo-on");
+    const unhide = window.setTimeout(() => html.classList.remove("mo-on"), 5000);
     let order = 0;
     const io = new IntersectionObserver(
       (entries) => {
@@ -73,6 +77,8 @@ export function useSectionMotion(root: RefObject<HTMLElement | null>, key: strin
       if (c.getBoundingClientRect().top < window.innerHeight) c.classList.add("mo-go", "mo-safe");
     }), 6000);
     return () => {
+      html.classList.remove("mo-on");
+      window.clearTimeout(unhide);
       io.disconnect();
       mo.disconnect();
       clearTimeout(stop);

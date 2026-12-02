@@ -50,6 +50,7 @@ export const journeySections: NavSection[] = [
     icon: BookOpenText,
     stages: ["proposal", "research-gap", "research-questions", "methodology"],
     pages: [
+      { to: "/write", label: "مساحة الكتابة" },
       { to: "/proposal", label: "المقترح البحثي" },
       { to: "/methodology", label: "المنهجية" },
       { to: "/ethical-approval", label: "الموافقة الأخلاقية" },
@@ -78,6 +79,7 @@ export const workSections: NavSection[] = [
     pages: [
       { to: "/tasks", label: "مهامي" },
       { to: "/team", label: "الفريق" },
+      { to: "/chat", label: "الدردشة" },
       { to: "/timeline", label: "الجدول الزمني" },
     ],
   },
@@ -86,6 +88,7 @@ export const workSections: NavSection[] = [
     label: "المشرف/ة",
     icon: NotebookPen,
     pages: [
+      { to: "/meeting-room", label: "غرفة الاجتماعات" },
       { to: "/meeting-minutes", label: "الاجتماعات والقرارات" },
       { to: "/feedback", label: "ملاحظات المشرف/ة" },
     ],

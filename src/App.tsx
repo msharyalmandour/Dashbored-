@@ -40,6 +40,9 @@ import Survey from "./pages/Survey";
 import SurveyPublic from "./pages/SurveyPublic";
 import Surveys from "./pages/Surveys";
 import SurveyBuilder from "./pages/SurveyBuilder";
+import Write from "./pages/Write";
+import MeetingRoom from "./pages/MeetingRoom";
+import TeamChat from "./pages/TeamChat";
 
 export default function App() {
   const { currentUser, passwordRecovery } = useAuth();
@@ -85,6 +88,9 @@ export default function App() {
         <Route path="/planner" element={<Planner />} />
         <Route path="/viva" element={<Viva />} />
         <Route path="/glossary" element={<Glossary />} />
+        <Route path="/write" element={<Write />} />
+        <Route path="/meeting-room" element={<MeetingRoom />} />
+        <Route path="/chat" element={<TeamChat />} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/evidence" element={<EvidenceLibrary />} />
         <Route path="/team" element={<Team />} />

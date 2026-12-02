@@ -69,61 +69,72 @@
   --color-ink: #23260f;
 }
 
-/* أسود — الثيم الافتراضي. هوية WESYNC OBSIDIAN × EMBER: أسود دامس +
-   برتقالي متوهج (بدل الذهبي القديم) — نفس بنية المتغيرات بالضبط، بس
-   بلمسة الألوان الجديدة. كل مكوّن بالموقع (البطاقات، الأزرار، حلقة
-   التقدم...) يلبسها تلقائيًا لأنها كلها مبنية على نفس هذي المتغيرات. */
+/* ===================================================================
+   هوية Wesync 2026 — الثيم الافتراضي.
+   أسود دامس أساسًا، وتدرّج Wesync الأزرق هو مصدر كل لون، ولمسة
+   كريمية واحدة للأزرار الأساسية. نفس أسماء المتغيّرات بالضبط، فكل
+   مكوّن بالموقع يلبسها تلقائيًا بدون ما نلمس ولا ملف .tsx.
+   =================================================================== */
 :root[data-theme="black"] {
-  --ws-bg: #080808;
-  --ws-surface: #121212;
-  --ws-orange: #ff6a00;
-  --ws-ember: #ff8a24;
-  --ws-amber: #ffb547;
-  --ws-text: #f5f5f5;
-  --ws-muted: #929292;
+  /* تدرّج Wesync — سبع محطات */
+  --ws-s1: #0d131b;
+  --ws-s2: #060d16;
+  --ws-s3: #041232;
+  --ws-s4: #192e79;
+  --ws-s5: #3250a9;
+  --ws-s6: #3c62b4;
+  --ws-s7: #5488bf;
 
-  --color-brand-50: #170d06;
-  --color-brand-100: #21130a;
-  --color-brand-200: #391e0d;
-  --color-brand-300: #6b3414;
-  --color-brand-400: var(--ws-orange);
-  --color-brand-500: var(--ws-orange);
-  --color-brand-600: var(--ws-ember);
-  --color-brand-700: var(--ws-amber);
-  --color-brand-800: #ffd9a8;
-  --color-brand-900: #fff1de;
+  --ws-bg: #000000;
+  --ws-surface: #0b0b0d;
+  --ws-accent: #9db4ff;
+  --ws-cream: #efede6;
+  --ws-text: #ffffff;
+  --ws-muted: #949cb0;
+
+  --color-brand-50: #070a12;
+  --color-brand-100: #0b1020;
+  --color-brand-200: #131f3f;
+  --color-brand-300: #24407f;
+  --color-brand-400: var(--ws-s5);
+  --color-brand-500: var(--ws-s5);
+  --color-brand-600: var(--ws-s6);
+  --color-brand-700: var(--ws-s7);
+  --color-brand-800: var(--ws-accent);
+  --color-brand-900: #d7e0ff;
   --color-brand-950: var(--ws-text);
 
-  --color-sky-accent-50: #101822;
-  --color-sky-accent-100: #182233;
-  --color-sky-accent-200: #24344c;
-  --color-sky-accent-300: #3c5a86;
-  --color-sky-accent-400: #60a5fa;
-  --color-sky-accent-500: #3b82f6;
-  --color-sky-accent-600: #93c5fd;
+  --color-sky-accent-50: #080d18;
+  --color-sky-accent-100: #0d1528;
+  --color-sky-accent-200: #16233f;
+  --color-sky-accent-300: #2c4476;
+  --color-sky-accent-400: var(--ws-accent);
+  --color-sky-accent-500: var(--ws-s7);
+  --color-sky-accent-600: #c3d2ff;
 
-  --color-amber-accent-50: #1f1207;
-  --color-amber-accent-100: #2e1a0a;
-  --color-amber-accent-200: #47270f;
-  --color-amber-accent-300: #8a4d13;
-  --color-amber-accent-400: var(--ws-amber);
-  --color-amber-accent-500: var(--ws-ember);
-  --color-amber-accent-600: var(--ws-amber);
-  --color-amber-accent-700: #ffd9a8;
+  /* العائلة الكهرمانية صارت كريمية — لمسة Open الوحيدة الفاتحة */
+  --color-amber-accent-50: #141413;
+  --color-amber-accent-100: #1d1d1b;
+  --color-amber-accent-200: #2e2e2a;
+  --color-amber-accent-300: #6d6c64;
+  --color-amber-accent-400: var(--ws-cream);
+  --color-amber-accent-500: #ddd9cc;
+  --color-amber-accent-600: var(--ws-cream);
+  --color-amber-accent-700: #f7f5ef;
 
-  --color-violet-50: #17131f;
-  --color-violet-100: #221c30;
-  --color-rose-50: #200f12;
-  --color-rose-100: #331419;
-  --color-rose-500: #f87171;
-  --color-rose-600: #fca5a5;
+  --color-violet-50: #0e1020;
+  --color-violet-100: #161a30;
+  --color-rose-50: #1a0f12;
+  --color-rose-100: #2a1419;
+  --color-rose-500: #e0564e;
+  --color-rose-600: #f08b85;
 
   --color-surface: var(--ws-bg);
   --color-surface-muted: var(--ws-surface);
-  --color-paper: #0f0f0f;
+  --color-paper: #09090a;
   --color-ink: var(--ws-text);
-  --color-overlay-soft: rgba(255, 138, 36, 0.1);
-  --color-track: rgba(245, 245, 245, 0.12);
+  --color-overlay-soft: rgba(157, 180, 255, 0.1);
+  --color-track: rgba(255, 255, 255, 0.12);
 }
 
 /* أخضر غامق */
@@ -727,4 +738,284 @@ button:not(:disabled):active {
 .gold-groove-soft {
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 181, 71, 0.38) 20%, rgba(255, 181, 71, 0.38) 80%, transparent);
+}
+
+/* ===================================================================
+   لغة Wesync 2026 البصرية — طبقة فوق الثيم الأسود فقط.
+   مكتوبة خارج أي @layer عن قصد، مثل باقي الملف، عشان تغلب utilities
+   تيلويند. ما فيها ولا تعديل على أي ملف .tsx — كل الصفحات والبيانات
+   والمسارات كما هي.
+   =================================================================== */
+
+/* ١ — الخلفية: تدرّج Wesync يزحف ببطء على أسود، وطبقة سوداء تبقيه أساسًا */
+:root[data-theme="black"] body::before{
+  content:"";
+  position:fixed; inset:-90px; z-index:0; pointer-events:none;
+  filter:blur(55px); opacity:.62;
+  background:linear-gradient(90deg,
+    var(--ws-s1) 0%, var(--ws-s2) 14%, var(--ws-s3) 28%,
+    var(--ws-s4) 43%, var(--ws-s5) 57%, var(--ws-s6) 71%, var(--ws-s7) 100%);
+  background-size:230% 100%;
+  animation:ws-crawl 52s linear infinite alternate;
+}
+:root[data-theme="black"] body::after{
+  content:"";
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(135% 100% at 50% 0%,
+    rgba(0,0,0,.18), rgba(0,0,0,.58) 52%, rgba(0,0,0,.84) 100%);
+}
+@keyframes ws-crawl{from{background-position:0% 50%}to{background-position:100% 50%}}
+
+/* ٢ — الحقول: خط تحتها بدل المربّع، على طريقة Open */
+:root[data-theme="black"] input.border-brand-100,
+:root[data-theme="black"] select.border-brand-100,
+:root[data-theme="black"] textarea.border-brand-100{
+  background-color:transparent;
+  border:0;
+  border-bottom:1px solid rgba(255,255,255,.22);
+  border-radius:0;
+  padding-inline:0;
+  transition:border-color .3s cubic-bezier(.2,.8,.3,1);
+}
+:root[data-theme="black"] input.border-brand-100:focus,
+:root[data-theme="black"] select.border-brand-100:focus,
+:root[data-theme="black"] textarea.border-brand-100:focus{
+  border-bottom-color:#fff;
+  box-shadow:none;
+  outline:none;
+}
+
+/* ٣ — الأزرار الأساسية: كبسولة كريمية بنص داكن */
+:root[data-theme="black"] button.bg-brand-500,
+:root[data-theme="black"] a.bg-brand-500{
+  background:var(--ws-cream) !important;
+  color:#111 !important;
+  border-radius:100px;
+  box-shadow:none;
+  transition:opacity .25s cubic-bezier(.2,.8,.3,1), transform .25s cubic-bezier(.2,.8,.3,1);
+}
+:root[data-theme="black"] button.bg-brand-500:hover,
+:root[data-theme="black"] a.bg-brand-500:hover{
+  opacity:.88; transform:translateY(-1px);
+}
+
+/* ٤ — البطاقات: حد بسماكة شعرة وظل أعمق، بدل الزجاج الكهرماني */
+:root[data-theme="black"] .glass-panel{
+  border-color:rgba(255,255,255,.11) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255,255,255,.07),
+    0 26px 60px -34px rgba(0,0,0,.95);
+}
+:root[data-theme="black"] .card-interactive:hover{
+  border-color:rgba(157,180,255,.3) !important;
+}
+
+/* ٥ — الحواف الذهبية صارت زرقاء باهتة */
+:root[data-theme="black"] .gold-groove,
+:root[data-theme="black"] .gold-groove-soft{
+  background:linear-gradient(90deg, transparent,
+    rgba(157,180,255,.34) 20%, rgba(157,180,255,.34) 80%, transparent) !important;
+}
+
+/* ٦ — المحتوى فوق الخلفية المتحركة */
+:root[data-theme="black"] #root{position:relative; z-index:1}
+
+/* ٧ — احترام تقليل الحركة */
+@media (prefers-reduced-motion: reduce){
+  :root[data-theme="black"] body::before{animation:none}
+}
+
+/* ٨ — تحويل الكهرماني الخام (amber-200..500) اللي مكتوب يدويًا في ١٧٠
+   موضعًا داخل الصفحات. تيلويند v4 يقرأ هذي من متغيّرات، فإعادة تعريفها
+   هنا تغيّرها كلها دفعة وحدة بدون ما نفتح ولا ملف .tsx. */
+:root[data-theme="black"]{
+  --color-amber-200: #c3d2ff;
+  --color-amber-300: var(--ws-accent);
+  --color-amber-400: var(--ws-cream);
+  --color-amber-500: #d7e0ff;
+  --color-orange-400: var(--ws-s7);
+  --color-orange-500: var(--ws-s6);
+  --color-yellow-300: var(--ws-accent);
+  --color-yellow-400: var(--ws-cream);
+}
+
+/* ===================================================================
+   ٩ — الهيكل: نخلّي قشرة التطبيق شفافة عشان التدرّج المتحرّك اللي على
+   body::before يبين خلف كل صفحة، مو بس أعلى الشاشة.
+   =================================================================== */
+:root[data-theme="black"] body{background:var(--ws-bg)}
+:root[data-theme="black"] .bg-surface{background:transparent !important}
+:root[data-theme="black"] main{background:transparent}
+
+/* ١٠ — إطفاء فقاعات الضوء القديمة: الإضاءة الوحيدة الآن هي التدرّج
+   المتحرّك. الفقاعات كانت كهرمانية/سماوية وتتعارض مع الأسود الفخم. */
+:root[data-theme="black"] .pointer-events-none.rounded-full.blur-3xl{
+  opacity:.1;
+  filter:blur(90px);
+}
+
+/* ١١ — شريط الغلاف أعلى كل صفحة: صورة أولد موني + حجاب أسود +
+   كيكر مايكرو + عنوان بخط فاتح. هذي اللي تعطي الموقع طابع الصور. */
+.ws-cover{
+  position:relative;
+  overflow:hidden;
+  border-radius:20px;
+  min-height:230px;
+  display:flex;
+  align-items:flex-end;
+  padding:28px;
+  isolation:isolate;
+}
+.ws-cover__img{
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover;
+  z-index:-2;
+  filter:saturate(.72) contrast(1.06);
+  transform:scale(1.04);
+  animation:ws-cover-drift 26s ease-in-out infinite alternate;
+}
+@keyframes ws-cover-drift{
+  from{transform:scale(1.04) translate3d(0,0,0)}
+  to{transform:scale(1.11) translate3d(-1.5%,-1%,0)}
+}
+.ws-cover::after{
+  content:"";
+  position:absolute; inset:0; z-index:-1;
+  background:
+    linear-gradient(to top, rgba(0,0,0,.93) 4%, rgba(0,0,0,.55) 46%, rgba(0,0,0,.2) 100%),
+    linear-gradient(100deg, rgba(4,18,50,.5), rgba(25,46,121,.22) 55%, transparent);
+}
+.ws-cover__micro{
+  font-size:9.5px; font-weight:500;
+  letter-spacing:.15em; text-transform:uppercase;
+  color:rgba(255,255,255,.62);
+}
+.ws-cover__title{
+  margin-top:10px;
+  font-size:clamp(28px, 4.4vw, 44px);
+  font-weight:300;
+  line-height:1.12;
+  letter-spacing:-.025em;
+  color:#fff;
+}
+.ws-cover__sub{
+  margin-top:9px;
+  max-width:58ch;
+  font-size:14px;
+  line-height:1.8;
+  color:rgba(255,255,255,.58);
+}
+@media (max-width:640px){
+  .ws-cover{min-height:168px; padding:20px; border-radius:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  .ws-cover__img{animation:none}
+}
+
+/* ١٢ — الجدول البسيط: صفوف بخط شعرة، بدون خلفيات مربّعة */
+.ws-tbl{width:100%; border-collapse:collapse; font-size:14px}
+.ws-tbl thead th{
+  padding:0 0 12px;
+  text-align:start;
+  font-size:9.5px; font-weight:500;
+  letter-spacing:.15em; text-transform:uppercase;
+  color:rgba(255,255,255,.45);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  white-space:nowrap;
+}
+:root:not([data-theme="black"]) .ws-tbl thead th{
+  color:rgba(0,0,0,.45); border-bottom-color:rgba(0,0,0,.12);
+}
+.ws-tbl tbody td{
+  padding:15px 0;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  color:rgba(255,255,255,.78);
+  vertical-align:middle;
+}
+:root:not([data-theme="black"]) .ws-tbl tbody td{
+  border-bottom-color:rgba(0,0,0,.07); color:rgba(0,0,0,.78);
+}
+.ws-tbl tbody tr:last-child td{border-bottom:0}
+.ws-tbl tbody tr{transition:opacity .2s}
+.ws-tbl tbody tr:hover td{color:var(--color-brand-950)}
+.ws-tbl td:first-child{font-weight:500; color:var(--color-brand-950)}
+.ws-tbl td,.ws-tbl th{padding-inline-end:18px}
+.ws-tbl td:last-child,.ws-tbl th:last-child{padding-inline-end:0}
+
+/* ١٣ — صف الأرقام: رقم كبير بخط فاتح فوق كيكر مايكرو */
+.ws-stat__n{
+  font-size:clamp(26px,3.4vw,38px);
+  font-weight:300; line-height:1;
+  letter-spacing:-.03em;
+  color:var(--color-brand-950);
+}
+.ws-micro{
+  font-size:9.5px; font-weight:500;
+  letter-spacing:.15em; text-transform:uppercase;
+  color:color-mix(in srgb, var(--color-brand-950) 52%, transparent);
+}
+
+/* ١٤ — المقطع الكريمي: كتلة فاتحة وحيدة تكسر الأسود */
+.ws-cream{
+  border-radius:20px;
+  background:var(--ws-cream, #efede6);
+  color:#111;
+  padding:32px;
+}
+.ws-cream h2,.ws-cream h3,.ws-cream p,.ws-cream span{color:#111 !important}
+.ws-cream .ws-micro{color:rgba(0,0,0,.5)}
+
+/* ١٥ — ترقيق الخطوط العريضة داخل الصفحات: التصميم الجديد خط فاتح
+   للعناوين الكبيرة، مو عريض. ما نلمس الأزرار ولا الشارات. */
+:root[data-theme="black"] h1.font-display,
+:root[data-theme="black"] h2.font-display,
+:root[data-theme="black"] h1{
+  font-weight:300 !important;
+  letter-spacing:-.025em;
+}
+
+/* ١٦ — الأزرار المتدرّجة القديمة (برتقالي/سماوي/أزرق) تصير كبسولة
+   كريمية وحدة. في التصميم الجديد فيه لون زر أساسي واحد فقط. */
+:root[data-theme="black"] button[class*="bg-gradient-to-"],
+:root[data-theme="black"] a[class*="bg-gradient-to-"]{
+  background-image:none !important;
+  background-color:var(--ws-cream) !important;
+  color:#111 !important;
+  border-radius:100px !important;
+  box-shadow:none !important;
+}
+:root[data-theme="black"] button[class*="bg-gradient-to-"] *,
+:root[data-theme="black"] a[class*="bg-gradient-to-"] *{
+  color:#111 !important;
+}
+:root[data-theme="black"] button[class*="bg-gradient-to-"]:hover,
+:root[data-theme="black"] a[class*="bg-gradient-to-"]:hover{
+  opacity:.88;
+}
+/* استثناء: العناصر اللي التدرّج فيها زينة مو زر (أشرطة تقدّم، حلقات) */
+:root[data-theme="black"] .ws-keep-gradient,
+:root[data-theme="black"] [role="progressbar"][class*="bg-gradient-to-"]{
+  background-image:revert !important;
+  background-color:revert !important;
+  border-radius:revert !important;
+}
+
+/* ١٧ — إطفاء الظلال الملوّنة: الظل الوحيد المسموح أسود عميق */
+:root[data-theme="black"] [class*="shadow-brand-"],
+:root[data-theme="black"] [class*="shadow-amber-"],
+:root[data-theme="black"] [class*="shadow-sky-"]{
+  box-shadow:none !important;
+}
+
+/* ١٨ — عناوين البطاقات: وزن متوسط بدل العريض، ومسافة حروف أضيق */
+:root[data-theme="black"] h2.font-display,
+:root[data-theme="black"] h3.font-display{
+  font-weight:300;
+  letter-spacing:-.02em;
+}
+
+/* ١٩ — شارات وحبوب الحالة: حدّ رفيع بدل التعبئة الصلبة */
+:root[data-theme="black"] .glass-panel{
+  background-color:color-mix(in srgb, var(--color-paper) 72%, transparent) !important;
 }

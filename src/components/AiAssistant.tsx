@@ -193,10 +193,10 @@ export default function AiAssistant() {
           عشان يبان بنفس الهوية "Obsidian × Ember" بأي صفحة يظهر فيها */}
       <button
         onClick={() => setOpen(true)}
-        className={`fixed bottom-20 start-4 z-40 flex h-14 w-14 md:bottom-6 md:start-6 items-center justify-center rounded-full bg-[#0c0c0c] text-[#ff8a24] ring-1 ring-white/10 transition-transform animate-[orb-pulse_3.2s_ease-in-out_infinite] hover:scale-105 motion-reduce:animate-none print:hidden ${open ? "hidden" : ""}`}
+        className={`fixed bottom-20 start-4 z-40 flex h-14 w-14 md:bottom-6 md:start-6 items-center justify-center rounded-full bg-[#0c0c0c] text-[#3c62b4] ring-1 ring-white/10 transition-transform animate-[orb-pulse_3.2s_ease-in-out_infinite] hover:scale-105 motion-reduce:animate-none print:hidden ${open ? "hidden" : ""}`}
         title="الوكيل والكوتش"
       >
-        <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-[#ff6a00]/25 via-transparent to-transparent" />
+        <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-[#3250a9]/25 via-transparent to-transparent" />
         <Bot size={24} className="relative" />
       </button>
 

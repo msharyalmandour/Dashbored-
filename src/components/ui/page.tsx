@@ -57,37 +57,24 @@ export function PageHeader({
   icon?: LucideIcon;
 }) {
   const Icon = icon;
-  if (kpi || Icon) {
-    return (
-      <section className="ws-duo">
-        <div className="ws-duo__half">
-          {kpi ? (
-            <>
-              <span className="ws-duo__n">{kpi.value}</span>
-              <span className="ws-duo__cap">{kpi.label}</span>
-            </>
-          ) : (
-            Icon && <Icon size={74} strokeWidth={1.1} aria-hidden />
-          )}
-        </div>
-        <div className="ws-duo__txt">
-          {kicker && <p className="ws-duo__kick">{kicker}</p>}
-          <h1 className="ws-duo__title font-display">{title}</h1>
-          {subtitle && <p className="ws-duo__sub">{subtitle}</p>}
-          {action && <div className="ws-duo__act">{action}</div>}
-        </div>
-      </section>
-    );
-  }
   return (
-    <div className="ws-head">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="pf-head">
+      <div className="flex flex-wrap items-end justify-between gap-5">
         <div className="min-w-0">
-          {kicker && <p className="ws-head__kick">{kicker}</p>}
-          <h1 className="ws-head__title font-display">{title}</h1>
-          {subtitle && <p className="ws-head__sub">{subtitle}</p>}
+          {kicker && <p className="pf-head__kick">{kicker}</p>}
+          <h1 className="pf-head__title font-display">{title}</h1>
+          {subtitle && <p className="pf-head__sub">{subtitle}</p>}
         </div>
-        {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
+        <div className="flex flex-wrap items-center gap-3">
+          {kpi && (
+            <div className="rounded-2xl border border-white/15 bg-white/[0.07] px-6 py-4 text-center">
+              <b className="block text-3xl font-extrabold leading-none tracking-tight text-white">{kpi.value}</b>
+              <span className="mt-2 block text-[11px] font-bold uppercase tracking-[0.14em] text-white/55">{kpi.label}</span>
+            </div>
+          )}
+          {Icon && !kpi && <Icon size={44} strokeWidth={1.2} aria-hidden className="text-white/35" />}
+          {action}
+        </div>
       </div>
     </div>
   );

@@ -23,21 +23,29 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
   const active = doorFor(pathname);
 
   return (
-    <header className="sticky top-0 z-20 px-4 py-4 backdrop-blur-xl print:hidden sm:px-8">
+    <header className="ws-topnav sticky top-0 z-20 px-4 py-4 backdrop-blur-xl print:hidden sm:px-8">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/90 text-[17px] font-black text-[#15100c]">و</span>
           <b className="text-[22px] font-black tracking-[0.3px] text-white">Wesync</b>
         </Link>
 
-        <nav aria-label="أقسام ويسينك" className="order-3 flex w-full flex-wrap gap-1 md:order-none md:w-auto">
+        <nav
+          aria-label="أقسام ويسينك"
+          className="ws-doors order-3 -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 md:order-none md:mx-0 md:w-auto md:overflow-visible md:px-0"
+        >
           {DOORS.map((d) => (
             <Link
               key={d.to}
               to={d.to}
               aria-current={active === d.door ? "page" : undefined}
+              ref={
+                active === d.door
+                  ? (el) => el?.scrollIntoView({ block: "nearest", inline: "center" })
+                  : undefined
+              }
               className={clsx(
-                "rounded-full px-4 py-2 text-[15px] font-bold transition-colors",
+                "shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-bold transition-colors",
                 active === d.door
                   ? "bg-white/15 text-white"
                   : "text-white/60 hover:bg-white/[0.07] hover:text-white",

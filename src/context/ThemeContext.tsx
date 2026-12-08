@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { tr } from "../lib/i18n";
 
 export type ThemeId = "white" | "dark-green" | "black" | "navy";
 
@@ -8,11 +9,10 @@ export interface ThemeOption {
   swatch: string;
 }
 
+/** هوية ثابتة: بدون أخضر ولا أزرق (قرار المالك) — اللي كان مختار أخضر/كحلي يرجع للأسود العنبري */
 export const themes: ThemeOption[] = [
-  { id: "white", label: "الأساسي", swatch: "#c93f64" },
-  { id: "dark-green", label: "أخضر غامق", swatch: "#0e3a2a" },
-  { id: "black", label: "ويسينك ٢٠٢٦", swatch: "#3250a9" },
-  { id: "navy", label: "كحلي", swatch: "#0e2340" },
+  { id: "white", label: tr("الأساسي"), swatch: "#c93f64" },
+  { id: "black", label: tr("أسود عنبري"), swatch: "#3E73C4" },
 ];
 
 interface ThemeContextValue {

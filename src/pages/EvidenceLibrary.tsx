@@ -1,28 +1,33 @@
-import { useMemo, useState } from "react";
-import { BookMarked, Check, Copy, ExternalLink, LayoutGrid, Plus, Quote, Table2, Trash2, X } from "lucide-react";
-import PaperQA from "../components/research/PaperQA";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BookMarked, Check, Copy, ExternalLink, LayoutGrid, Quote, Search, Table2, Trash2, Wand2 } from "lucide-react";
+import Dialog from "../components/ui/Dialog";
+import { useLocation } from "react-router-dom";
+import { openAgent } from "../lib/agentBus";
+import ReferencesToolsCard from "../components/research/ReferencesToolsCard";
+import { PageDropOverlay, StudyDropCard, usePageDrop, useStudyQueue } from "../components/research/StudyDrop";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { hasAiAccess } from "../lib/plans";
 import clsx from "clsx";
-import Card from "../components/ui/Card";
-import Avatar from "../components/ui/Avatar";
-import PeakBar from "../components/ui/PeakBar";
+import { ResearchHeader, glassCard, gradientPill, pillField, themeLabelAr } from "../components/ui/researchUi";
+import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import { useAuth } from "../context/AuthContext";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
-import { useTeamRoster } from "../hooks/useTeamRoster";
 import type { EvidencePaper, EvidenceSection, LiteratureTheme } from "../data/types";
-import { g, isFemaleUser } from "../lib/gender";
 import { buildReferenceList, toCitation, type CitationStyle } from "../lib/citation";
+import { LITERATURE_COLUMNS, authorCell, buildLiteratureTableDoc, literatureTsv } from "../lib/literatureTable";
+import { downloadWordDoc } from "../lib/wordExport";
+import { tr } from "../lib/i18n";
 
-const sectionFilters: { id: "all" | EvidenceSection; label: string }[] = [
-  { id: "all", label: "الكل" },
-  { id: "background", label: "خلفية البحث" },
-  { id: "literature-review", label: "مراجعة الأدبيات" },
-  { id: "gap", label: "الفجوة" },
-  { id: "methodology", label: "المنهجية" },
-  { id: "other", label: "أخرى" },
+const sectionFilters: { id: "all" | EvidenceSection; label: string; short?: string }[] = [
+  { id: "all", label: tr("الكل") },
+  { id: "background", label: tr("خلفية البحث"), short: tr("الخلفية") },
+  { id: "literature-review", label: tr("مراجعة الأدبيات"), short: tr("الأدبيات") },
+  { id: "gap", label: tr("الفجوة") },
+  { id: "methodology", label: tr("المنهجية") },
+  { id: "other", label: tr("أخرى") },
 ];
 
 const themeOptions: LiteratureTheme[] = [
@@ -39,27 +44,47 @@ const emptyForm = {
   year: new Date().getFullYear(),
   theme: themeOptions[0],
   studyDesign: "",
+  country: "",
+  aim: "",
+  sample: "",
+  dataCollection: "",
   keyFinding: "",
   relevance: "",
   section: "other" as EvidenceSection,
+  link: undefined as string | undefined,
 };
 
 export default function EvidenceLibrary() {
   const { currentUser, isLeader, team, mode } = useAuth();
-  const isFemale = isFemaleUser(currentUser);
   const { project } = useResearchProject();
   const canAsk = mode === "supabase" && hasAiAccess(team);
   const [view, setView] = useState<"cards" | "table">("cards");
   const [copiedTable, setCopiedTable] = useState(false);
   const { papers, addPaper, updateReviewStatus, deletePaper } = useEvidencePapers();
-  const { roster } = useTeamRoster();
   const [filter, setFilter] = useState<"all" | EvidenceSection>("all");
   const [citationStyle, setCitationStyle] = useState<CitationStyle>("apa");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedList, setCopiedList] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [q, setQ] = useState("");
   const [form, setForm] = useState(emptyForm);
-  const memberById = (id: string) => roster.find((m) => m.id === id);
+  // ويسي لاحظ رابط دراسة انلصق بخانة ثانية وأرسله هنا (state.link): نفتح النموذج والرابط جاهز
+  const evidenceLocation = useLocation();
+  useEffect(() => {
+    const link = (evidenceLocation.state as { link?: string } | null)?.link;
+    if (!link) return;
+    setShowForm(true);
+    setForm((f) => ({ ...f, link }));
+  }, [evidenceLocation.state]);
+  // «ارموا الدراسة»: ويسي يقراها وتنضاف للمكتبة والجدول بكل خاناتها
+  const pickRef = useRef<(() => void) | null>(null);
+  const dropOn = canAsk && !!currentUser;
+  const drops = useStudyQueue({ add: addPaper, remove: deletePaper, existingTitles: papers.map((p) => p.title), addedById: currentUser?.id ?? "" });
+  const { addFiles } = drops;
+  const onPageFiles = useCallback((f: FileList) => addFiles(f), [addFiles]);
+  const dragging = usePageDrop(onPageFiles, dropOn);
 
   const copyCitation = async (paper: EvidencePaper) => {
     try {
@@ -81,15 +106,10 @@ export default function EvidenceLibrary() {
     }
   };
 
-  /** جدول مقارنة الدراسات كنص مفصول بـ Tab — يلصق مباشرة بـ Word أو Excel */
+  /** جدول الدراسات (أعمدة نموذج الدكتورة) كنص مفصول بـ Tab — يلصق مباشرة بـ Word أو Excel */
   const copyComparisonTable = async (list: EvidencePaper[]) => {
-    const clean = (s: string) => s.replace(/[\t\r\n]+/g, " ").trim();
-    const rows = [
-      ["الدراسة", "المؤلفون", "السنة", "التصميم والعينة", "أهم النتائج", "الصلة ببحثنا"],
-      ...list.map((p) => [p.title, p.authors, String(p.year), p.studyDesign, p.keyFinding, p.relevance]),
-    ];
     try {
-      await navigator.clipboard.writeText(rows.map((r) => r.map(clean).join("\t")).join("\n"));
+      await navigator.clipboard.writeText(literatureTsv(list));
       setCopiedTable(true);
       setTimeout(() => setCopiedTable(false), 1800);
     } catch {
@@ -97,7 +117,16 @@ export default function EvidenceLibrary() {
     }
   };
 
-  const reviewedCount = papers.filter((p) => p.reviewStatus === "reviewed").length;
+  const [exportingTable, setExportingTable] = useState(false);
+  const exportTableWord = async (list: EvidencePaper[]) => {
+    setExportingTable(true);
+    try {
+      downloadWordDoc(await buildLiteratureTableDoc(list, project?.title ?? ""), `${tr("جدول الدراسات")}.docx`);
+    } finally {
+      setExportingTable(false);
+    }
+  };
+
 
   const filtered = useMemo(
     () =>
@@ -114,84 +143,160 @@ export default function EvidenceLibrary() {
     setShowForm(false);
   };
 
+  const countFor = (id: "all" | EvidenceSection) => (id === "all" ? papers.length : papers.filter((p) => p.section === id).length);
+  const fieldBox = `${pillField} !rounded-2xl`;
+  const toolBtn =
+    "flex items-center gap-1.5 rounded-full border border-white/10 px-3.5 py-1.5 text-xs font-semibold text-ws-muted transition hover:border-ws-accent2/50 hover:text-ws-text";
+  const segBtn = (on: boolean) =>
+    clsx(
+      "flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+      on ? "bg-ws-accent/20 text-ws-accent3" : "text-ws-muted hover:text-ws-text",
+    );
+
+  const inTable = (p: EvidencePaper) => !!(p.aim?.trim() && p.keyFinding?.trim());
+  const tableCount = papers.filter(inTable).length;
+  const shown = filtered.filter((p) => !q.trim() || `${p.title} ${p.authors} ${p.country ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const segs = sectionFilters.filter((f) => f.id === "all" || f.id !== "other" || countFor("other") > 0);
+
   return (
-    <div className="space-y-5">
-      {papers.length > 0 && (
-        <Card tone="paper" className="card-terra flex items-center gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-brand-950/50">
-              <span>تقدم المراجعة</span>
-              <span className="font-display text-sm font-extrabold text-brand-600">
-                {reviewedCount} من {papers.length} دراسة
-              </span>
-            </div>
-            <PeakBar value={(reviewedCount / papers.length) * 100} />
-          </div>
-        </Card>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {sectionFilters.map((f) => (
-            <button
-              key={f.id}
-              onClick={() => setFilter(f.id)}
-              className={clsx(
-                "rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
-                filter === f.id
-                  ? "bg-brand-500 text-white"
-                  : "bg-paper text-brand-950/60 hover:bg-surface-muted",
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={() => setShowForm((v) => !v)}
-          className="flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-600"
-        >
-          {showForm ? <X size={16} /> : <Plus size={16} />}
-          {showForm ? "إلغاء" : g(isFemale, "أضيفي دراسة جديدة", "أضف دراسة جديدة")}
-        </button>
+    <div className="space-y-6">
+      <div className="rv">
+        <p className="rv-k">{tr("مراجعكم")}</p>
+        <h1>{tr("نراجع بحثنا")}</h1>
+        <p className="rv-sub">{papers.length ? tr("{0} مرجع · {1} مراجَعة", papers.length, papers.filter((x) => x.reviewStatus === "reviewed").length) : tr("أضيفوا أول مرجع")}</p>
       </div>
 
+      {papers.length > 0 && (
+        <div className="rd-list rv-refs">
+          {shown.map((paper) => (
+            <button key={paper.id} type="button" className={paper.id === openId ? "on" : ""} onClick={() => setOpenId(paper.id)}>
+              <b>{paper.title}</b>
+              <span>{[paper.authors, paper.year].filter(Boolean).join(" · ")}{paper.reviewStatus === "reviewed" ? ` · ${tr("مراجَعة")}` : ""}</span>
+            </button>
+          ))}
+          <button type="button" onClick={() => setShowForm(true)}>
+            <b>{tr("أضيفوا مرجعًا")}</b>
+          </button>
+        </div>
+      )}
+
+      {(() => {
+        const paper = papers.find((p) => p.id === openId);
+        if (!paper) return null;
+        const bits = [
+          [tr("الهدف"), paper.aim],
+          [tr("العينة"), paper.sample],
+          [tr("جمع البيانات"), paper.dataCollection],
+          [tr("أهم النتائج"), paper.keyFinding],
+          [tr("الصلة ببحثكم"), paper.relevance],
+        ];
+        return (
+          <article className="rd-read">
+            <p className="rd-k">{[paper.authors, paper.year, paper.country, paper.studyDesign].filter(Boolean).join(" · ")}</p>
+            <h3>{paper.title}</h3>
+            {bits.map(([k, v]) => (
+              <section key={k}>
+                <p>{k}</p>
+                <div>{v || "—"}</div>
+              </section>
+            ))}
+            <div className="rd-acts">
+              {paper.link && (
+                <a href={paper.link} target="_blank" rel="noreferrer">
+                  <ExternalLink size={14} /> {tr("الأصل")}
+                </a>
+              )}
+              <button type="button" onClick={() => updateReviewStatus(paper.id, paper.reviewStatus === "reviewed" ? "collected" : "reviewed")}>
+                {paper.reviewStatus === "reviewed" ? tr("راجعتها") : tr("علّموها مراجَعة")}
+              </button>
+              <button type="button" className="ghost" onClick={() => setOpenId(null)}>{tr("إغلاق")}</button>
+            </div>
+          </article>
+        );
+      })()}
+
+      {dropOn ? (
+        <>
+          <PageDropOverlay show={dragging} />
+          <StudyDropCard items={drops.items} onFiles={addFiles} onUndo={drops.undo} onDismiss={drops.dismiss} onImport={() => setImportOpen(true)} pickRef={pickRef} hero={papers.length === 0} />
+        </>
+      ) : (
+        <div className="sd-card flex flex-wrap items-center justify-between gap-3">
+          <p className="m-0 text-base font-bold text-ws-text">{tr("ارموا الدراسة هنا")}</p>
+          <button type="button" className="sdz-glass" onClick={() => setImportOpen(true)}>
+            {tr("استيراد Zotero")}
+          </button>
+        </div>
+      )}
+
+      {importOpen && (
+        <Dialog open onClose={() => setImportOpen(false)} title={tr("استيراد Zotero")}>
+          {currentUser && <ReferencesToolsCard papers={papers} addPaper={addPaper as never} />}
+          <button type="button" className="sdz-glass mt-3" onClick={() => (setImportOpen(false), setShowForm(true))}>
+            {tr("أو اكتبوها يدوي")}
+          </button>
+        </Dialog>
+      )}
+
+      {papers.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="lb-seg" role="tablist" aria-label={tr("المحاور")}>
+            {segs.map((f) => (
+              <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} className={clsx("lb-seg-btn", filter === f.id && "on")} onClick={() => setFilter(f.id)}>
+                {f.short ?? f.label}
+                <span className="lb-seg-n">{countFor(f.id)}</span>
+              </button>
+            ))}
+          </div>
+          <label className="lb-search">
+            <Search size={16} aria-hidden />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("ابحثوا…")} aria-label={tr("ابحثوا بالمكتبة")} />
+          </label>
+        </div>
+      )}
+
       {showForm && (
-        <Card tone="sky">
+        <div className={clsx(glassCard, "p-5")}>
+          {form.link && (
+            <p className="mb-3 truncate text-sm font-semibold text-ws-muted" dir="ltr">
+              🔗 {form.link}
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              placeholder="عنوان الدراسة"
-              className="col-span-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+              placeholder={tr("عنوان الدراسة")}
+              className={clsx(pillField, "col-span-full")}
             />
             <input
               value={form.authors}
               onChange={(e) => setForm((f) => ({ ...f, authors: e.target.value }))}
-              placeholder="المؤلفون"
-              className="rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+              placeholder={tr("المؤلفون")}
+              className={pillField}
             />
             <input
               type="number"
               value={form.year}
               onChange={(e) => setForm((f) => ({ ...f, year: Number(e.target.value) }))}
-              placeholder="سنة النشر"
-              className="rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+              placeholder={tr("سنة النشر")}
+              className={pillField}
             />
             <select
               value={form.theme}
               onChange={(e) => setForm((f) => ({ ...f, theme: e.target.value as LiteratureTheme }))}
-              className="rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+              className={pillField}
             >
               {themeOptions.map((t) => (
                 <option key={t} value={t}>
-                  {t}
+                  {themeLabelAr[t]}
                 </option>
               ))}
             </select>
             <select
               value={form.section}
               onChange={(e) => setForm((f) => ({ ...f, section: e.target.value as EvidenceSection }))}
-              className="rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+              className={pillField}
             >
               {sectionFilters
                 .filter((s) => s.id !== "all")
@@ -204,101 +309,102 @@ export default function EvidenceLibrary() {
             <input
               value={form.studyDesign}
               onChange={(e) => setForm((f) => ({ ...f, studyDesign: e.target.value }))}
-              placeholder="تصميم الدراسة"
-              className="rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+              placeholder={tr("تصميم الدراسة (Methodology)")}
+              className={clsx(pillField, "col-span-full")}
+            />
+            <input
+              value={form.country}
+              onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
+              placeholder={tr("الدولة (Country)")}
+              className={pillField}
+            />
+            <input
+              value={form.sample}
+              onChange={(e) => setForm((f) => ({ ...f, sample: e.target.value }))}
+              placeholder={tr("العينة (Sample)")}
+              className={pillField}
+            />
+            <textarea
+              value={form.aim}
+              onChange={(e) => setForm((f) => ({ ...f, aim: e.target.value }))}
+              placeholder={tr("هدف الدراسة (Aim)")}
+              rows={2}
+              className={clsx(fieldBox, "col-span-full")}
+            />
+            <textarea
+              value={form.dataCollection}
+              onChange={(e) => setForm((f) => ({ ...f, dataCollection: e.target.value }))}
+              placeholder={tr("جمع البيانات (Data collection)")}
+              rows={2}
+              className={clsx(fieldBox, "col-span-full")}
             />
             <textarea
               value={form.keyFinding}
               onChange={(e) => setForm((f) => ({ ...f, keyFinding: e.target.value }))}
-              placeholder="أهم النتائج"
+              placeholder={tr("أهم النتائج")}
               rows={2}
-              className="col-span-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+              className={clsx(fieldBox, "col-span-full")}
             />
             <textarea
               value={form.relevance}
               onChange={(e) => setForm((f) => ({ ...f, relevance: e.target.value }))}
-              placeholder="الصلة بالبحث"
+              placeholder={tr("الصلة بالبحث")}
               rows={2}
-              className="col-span-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+              className={clsx(fieldBox, "col-span-full")}
             />
           </div>
-          <button
-            onClick={submitPaper}
-            disabled={!form.title.trim()}
-            className="mt-3 rounded-xl bg-sky-accent-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-sky-accent-600 disabled:opacity-50"
-          >
-            حفظ الدراسة
-          </button>
-        </Card>
+          <button onClick={submitPaper} disabled={!form.title.trim()} className={clsx(gradientPill, "mt-4")}>{tr("حفظ الدراسة")}</button>
+        </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3">
-        <div className="flex items-center gap-2 text-sm">
-          <span className="font-semibold text-brand-950/60">أسلوب الاقتباس:</span>
-          <div className="flex overflow-hidden rounded-lg border border-brand-100">
+      {papers.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-1 rounded-full border border-white/10 p-1">
             {(["apa", "vancouver"] as CitationStyle[]).map((s) => (
-              <button
-                key={s}
-                onClick={() => setCitationStyle(s)}
-                className={clsx(
-                  "px-3 py-1.5 text-xs font-bold transition-colors",
-                  citationStyle === s
-                    ? "bg-brand-500 text-white"
-                    : "bg-paper text-brand-950/55 hover:bg-surface-muted",
-                )}
-              >
+              <button key={s} onClick={() => setCitationStyle(s)} className={segBtn(citationStyle === s)}>
                 {s === "apa" ? "APA" : "Vancouver"}
               </button>
             ))}
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex overflow-hidden rounded-lg border border-brand-100">
+          <div className="inline-flex items-center gap-1 rounded-full border border-white/10 p-1">
             {(
               [
-                ["cards", "بطاقات", LayoutGrid],
-                ["table", "جدول مقارنة", Table2],
+                ["cards", tr("بطاقات"), LayoutGrid],
+                ["table", tr("جدول مقارنة"), Table2],
               ] as const
             ).map(([id, label, Icon]) => (
-              <button
-                key={id}
-                onClick={() => setView(id)}
-                className={clsx(
-                  "flex items-center gap-1 px-3 py-1.5 text-xs font-bold transition-colors",
-                  view === id ? "bg-brand-500 text-white" : "bg-paper text-brand-950/55 hover:bg-surface-muted",
-                )}
-              >
+              <button key={id} onClick={() => setView(id)} className={segBtn(view === id)}>
                 <Icon size={12} />
                 {label}
               </button>
             ))}
           </div>
           {view === "table" && (
-            <button
-              onClick={() => copyComparisonTable(filtered)}
-              className="flex items-center gap-1.5 rounded-lg border border-brand-100 px-3 py-1.5 text-xs font-bold text-brand-700 hover:bg-paper"
-            >
+            <button onClick={() => copyComparisonTable(filtered)} className={toolBtn}>
               {copiedTable ? <Check size={13} /> : <Copy size={13} />}
-              {copiedTable ? "تم نسخ الجدول" : "نسخ الجدول (Word / Excel)"}
+              {copiedTable ? tr("تم نسخ الجدول") : tr("نسخ الجدول (Word / Excel)")}
             </button>
           )}
-          <button
-            onClick={() => copyReferenceList(filtered)}
-            className="flex items-center gap-1.5 rounded-lg border border-brand-100 px-3 py-1.5 text-xs font-bold text-brand-700 hover:bg-paper"
-          >
+          {view === "table" && (
+            <button onClick={() => exportTableWord(filtered)} disabled={exportingTable} className={toolBtn}>
+              <BookMarked size={13} />
+              {tr("تصدير جدول الدراسات (Word)")}
+            </button>
+          )}
+          <button onClick={() => copyReferenceList(filtered)} className={toolBtn}>
             {copiedList ? <Check size={13} /> : <Copy size={13} />}
-            {copiedList ? "تم نسخ القائمة" : "نسخ كل المراجع"}
+            {copiedList ? tr("تم نسخ القائمة") : tr("نسخ كل المراجع")}
           </button>
         </div>
-      </div>
+      )}
 
       {view === "table" && filtered.length > 0 && (
-        <Card className="overflow-x-auto p-0">
-          <table className="w-full min-w-[720px] border-collapse text-start text-xs">
+        <div className={clsx(glassCard, "overflow-x-auto p-0")}>
+          <table className="w-full min-w-[1100px] border-collapse text-start text-xs">
             <thead>
-              <tr className="bg-surface-muted text-brand-950/55">
-                {["الدراسة", "التصميم والعينة", "أهم النتائج", "الصلة ببحثنا"].map((h) => (
-                  <th key={h} className="px-3 py-2.5 text-start font-extrabold">
+              <tr className="text-ws-muted">
+                {LITERATURE_COLUMNS.map((h) => (
+                  <th key={h} className="px-3 py-3 text-start font-bold" dir="ltr">
                     {h}
                   </th>
                 ))}
@@ -306,138 +412,71 @@ export default function EvidenceLibrary() {
             </thead>
             <tbody>
               {filtered.map((paper) => (
-                <tr key={paper.id} className="border-t border-brand-100/60 align-top">
-                  <td className="w-[28%] px-3 py-2.5">
-                    <p className="font-bold leading-snug text-brand-950">{paper.title}</p>
-                    <p className="mt-0.5 text-[11px] text-brand-950/45">
-                      {paper.authors} · {paper.year}
-                    </p>
+                <tr key={paper.id} className="border-t border-white/10 align-top">
+                  <td className="w-[11%] px-3 py-3 font-bold leading-snug" dir="auto" title={paper.title}>
+                    {authorCell(paper.authors, paper.year)}
                   </td>
-                  <td className="w-[16%] px-3 py-2.5 text-brand-950/70">{paper.studyDesign || "—"}</td>
-                  <td className="w-[28%] px-3 py-2.5 text-brand-950/70">{paper.keyFinding || "—"}</td>
-                  <td className="px-3 py-2.5 text-brand-950/70">{paper.relevance || "—"}</td>
+                  <td className="w-[7%] px-3 py-3 text-ws-muted" dir="auto">{paper.country || "—"}</td>
+                  <td className="w-[17%] px-3 py-3 text-ws-muted" dir="auto">{paper.aim || "—"}</td>
+                  <td className="w-[12%] px-3 py-3 text-ws-muted" dir="auto">{paper.studyDesign || "—"}</td>
+                  <td className="w-[16%] px-3 py-3 text-ws-muted" dir="auto">{paper.sample || "—"}</td>
+                  <td className="w-[16%] px-3 py-3 text-ws-muted" dir="auto">{paper.dataCollection || "—"}</td>
+                  <td className="px-3 py-3 text-ws-muted" dir="auto">{paper.keyFinding || "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </Card>
+        </div>
       )}
 
-      <div className={view === "cards" || filtered.length === 0 ? "grid grid-cols-1 gap-4 md:grid-cols-2" : "hidden"}>
-        {filtered.map((paper, i) => {
-          const addedBy = memberById(paper.addedById);
+      <div className={view === "cards" && papers.length > 0 ? "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" : "hidden"}>
+        {shown.map((paper) => {
+          const reviewed = paper.reviewStatus === "reviewed";
+          const ok = inTable(paper);
+          const meta = [paper.country, paper.sample, paper.studyDesign].map((x) => (x ?? "").trim()).filter(Boolean).join(" · ");
+          const menu = [
+            { label: copiedId === paper.id ? tr("تم النسخ") : tr("نسخ الاقتباس"), icon: Quote, onClick: () => copyCitation(paper) },
+            { label: reviewed ? tr("رجّعوها غير مراجَعة") : tr("علّموها مراجَعة"), icon: Check, onClick: () => updateReviewStatus(paper.id, reviewed ? "collected" : "reviewed") },
+            ...(canAsk ? [{ label: tr("اسألوا ويسي عنها"), icon: Wand2, onClick: () => openAgent(tr("عن الدراسة «{0}»: ", paper.title)) }] : []),
+            ...(paper.link ? [{ label: tr("افتحوا الأصل"), icon: ExternalLink, onClick: () => window.open(paper.link, "_blank", "noopener") }] : []),
+            ...(isLeader || paper.addedById === currentUser?.id
+              ? [{ label: tr("حذف الدراسة"), confirmLabel: tr("تأكيد الحذف؟"), icon: Trash2, tone: "danger" as const, onClick: () => deletePaper(paper.id) }]
+              : []),
+          ];
           return (
-            <Card
-              key={paper.id}
-              tone="paper"
-              interactive
-              className="card-terra flex gap-3"
-              style={{ animationDelay: `${(i % 6) * 1.2}s` }}
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                <BookMarked size={18} />
+            <article key={paper.id} className="lb-card">
+              <div className="flex items-center gap-2">
+                <span className="lb-axis">{(() => { const f = sectionFilters.find((x) => x.id === paper.section); return f?.short ?? f?.label ?? themeLabelAr[paper.theme] ?? tr("أخرى"); })()}</span>
+                <span className="flex-1" />
+                <span className="text-sm font-bold text-ws-muted" dir="ltr">
+                  {paper.year}
+                </span>
+                <ThreeDotsMenu items={menu} />
               </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-start justify-between gap-2">
-                  {paper.link ? (
-                    <a
-                      href={paper.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-start gap-1.5 font-semibold leading-snug text-brand-950 hover:text-brand-600"
-                    >
-                      {paper.title}
-                      <ExternalLink size={12} className="mt-1 shrink-0 text-brand-950/35" />
-                    </a>
-                  ) : (
-                    <p className="font-semibold leading-snug text-brand-950">{paper.title}</p>
-                  )}
-                  {(isLeader || paper.addedById === currentUser?.id) && (
-                    <ThreeDotsMenu
-                      items={[
-                        {
-                          label: "حذف الدراسة",
-                          confirmLabel: "تأكيد الحذف؟",
-                          icon: Trash2,
-                          tone: "danger",
-                          onClick: () => deletePaper(paper.id),
-                        },
-                      ]}
-                    />
-                  )}
-                </div>
-                <p className="mt-1 text-sm text-brand-950/50">
-                  {paper.authors} · {paper.year} · {paper.studyDesign}
+              <h3 className="lb-title" dir="ltr">
+                {paper.title}
+              </h3>
+              {meta && (
+                <p className="lb-meta" dir="auto">
+                  {meta}
                 </p>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-sky-accent-50 px-2 py-0.5 text-[11px] font-bold text-sky-accent-600">
-                    {paper.theme}
+              )}
+              <div className="mt-auto pt-3">
+                {ok ? (
+                  <span className="lb-ok">
+                    <Check size={14} strokeWidth={3} aria-hidden />
+                    {tr("بالجدول")}
                   </span>
-                  <button
-                    onClick={() =>
-                      updateReviewStatus(paper.id, paper.reviewStatus === "reviewed" ? "collected" : "reviewed")
-                    }
-                    className={clsx(
-                      "rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors",
-                      paper.reviewStatus === "reviewed"
-                        ? "bg-brand-50 text-brand-600 hover:bg-brand-100"
-                        : "bg-amber-accent-50 text-amber-accent-600 hover:bg-amber-accent-100",
-                    )}
-                  >
-                    {paper.reviewStatus === "reviewed" ? "تمت مراجعتها" : "تم جمعها"}
-                  </button>
-                </div>
-                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <div className="rounded-xl bg-surface-muted p-2.5">
-                    <p className="text-[11px] font-bold text-brand-950/45">أهم النتائج</p>
-                    <p className="mt-0.5 text-xs text-brand-950/70">{paper.keyFinding || "—"}</p>
-                  </div>
-                  <div className="rounded-xl bg-surface-muted p-2.5">
-                    <p className="text-[11px] font-bold text-brand-950/45">الصلة بالبحث</p>
-                    <p className="mt-0.5 text-xs text-brand-950/70">{paper.relevance || "—"}</p>
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 text-xs text-brand-950/40">
-                    {addedBy && (
-                      <>
-                        <Avatar initials={addedBy.initials} color={addedBy.color} size="sm" />
-                        أضافها {addedBy.name.split(" ")[0]}
-                      </>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => copyCitation(paper)}
-                    className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-600 hover:bg-surface-muted"
-                  >
-                    {copiedId === paper.id ? <Check size={13} /> : <Quote size={13} />}
-                    {copiedId === paper.id ? "تم النسخ" : "نسخ الاقتباس"}
-                  </button>
-                </div>
-                {canAsk && (
-                  <PaperQA
-                    title={paper.title}
-                    keyFinding={paper.keyFinding}
-                    relevance={paper.relevance}
-                    projectTitle={project?.title}
-                    allowPdf
-                  />
+                ) : (
+                  <span className="lb-miss">{tr("ناقص ملخّص")}</span>
                 )}
               </div>
-            </Card>
+            </article>
           );
         })}
-        {filtered.length === 0 && (
-          <div className="col-span-full">
-            <EmptyState
-              icon={BookMarked}
-              title={filter === "all" ? "المكتبة لسا فاضية" : "لا توجد دراسات بهذا القسم"}
-              desc={
-                filter === "all"
-                  ? "أول دراسة تضيفينها هنا تبدأ مكتبة أدلة بحثكم — أضيفي أول دراسة."
-                  : "جربي فلتر ثاني، أو أضيفي دراسة جديدة تحت هذا القسم."
-              }
-            />
+        {shown.length === 0 && (
+          <div className={clsx(glassCard, "col-span-full p-2")}>
+            <EmptyState icon={BookMarked} title={q.trim() ? tr("ما لقينا شي بهالبحث") : tr("لا توجد دراسات بهذا القسم")} desc={tr("جرّبوا فلتر ثاني.")} />
           </div>
         )}
       </div>

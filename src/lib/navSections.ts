@@ -4,8 +4,8 @@ import {
   ClipboardList,
   LayoutDashboard,
   NotebookPen,
-  Search,
   Users,
+  MessagesSquare,
   CalendarClock,
   GraduationCap,
   FileDown,
@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { StageKey } from "../data/types";
+import { tr } from "./i18n";
 
 export interface NavPage {
   to: string;
@@ -31,95 +32,113 @@ export interface NavSection {
   stages?: StageKey[];
 }
 
-/** القائمة الرئيسية: ٧ أبواب بدل ٢٥ صفحة. كل المسارات القديمة تبقى شغالة (روابط، بحث سريع، إشعارات). */
+/** القائمة الرئيسية: 7 أبواب بدل 25 صفحة. كل المسارات القديمة تبقى شغالة (روابط، بحث سريع، إشعارات). */
 export const journeySections: NavSection[] = [
   {
     id: "search",
-    label: "أبحث",
-    icon: Search,
-    stages: ["topic", "literature-review"],
+    label: tr("ويسي"),
+    icon: MessagesSquare,
+    stages: ["topic"],
+    pages: [{ to: "/research-search", label: tr("محادثة") }],
+  },
+  {
+    id: "library",
+    label: tr("المكتبة"),
+    icon: BookA,
+    stages: ["literature-review"],
     pages: [
-      { to: "/research-search", label: "وكيل البحث" },
-      { to: "/evidence", label: "مكتبة الأدلة" },
-      { to: "/literature-review", label: "مراجعة الأدبيات" },
+      { to: "/evidence", label: tr("مكتبة الأدلة") },
+      { to: "/literature-review", label: tr("مراجعة الأدبيات") },
     ],
   },
   {
     id: "write",
-    label: "أكتب",
+    label: tr("أكتب"),
     icon: BookOpenText,
     stages: ["proposal", "research-gap", "research-questions", "methodology"],
     pages: [
-      { to: "/write", label: "مساحة الكتابة" },
-      { to: "/proposal", label: "المقترح البحثي" },
-      { to: "/methodology", label: "المنهجية" },
-      { to: "/ethical-approval", label: "الموافقة الأخلاقية" },
+      { to: "/proposal", label: tr("المقترح البحثي") },
+      { to: "/methodology", label: tr("المنهجية") },
+      { to: "/ethical-approval", label: tr("الموافقة الأخلاقية") },
     ],
   },
   {
     id: "collect",
-    label: "أجمع وأحلل",
+    label: tr("أجمع وأحلل"),
     icon: ClipboardList,
     stages: ["data-collection", "analysis"],
     pages: [
-      { to: "/study-kit", label: "الاستبيانات والموافقات" },
-      { to: "/surveys", label: "منشئ الاستبيان" },
-      { to: "/tools-library", label: "أدوات القياس" },
-      { to: "/fieldwork", label: "الميدان" },
-      { to: "/stats", label: "الإحصاء" },
+      { to: "/collect", label: tr("المحطات") },
+      { to: "/study-kit", label: tr("الاستبيانات والموافقات") },
+      { to: "/surveys", label: tr("منشئ الاستبيان") },
+      { to: "/stats", label: tr("الإحصاء") },
     ],
   },
 ];
 
 export const workSections: NavSection[] = [
   {
+    id: "chat",
+    label: tr("المحادثة"),
+    icon: MessagesSquare,
+    pages: [{ to: "/chat", label: tr("محادثة الفريق") }],
+  },
+  {
     id: "team",
-    label: "الفريق",
+    label: tr("الفريق"),
     icon: Users,
     pages: [
-      { to: "/tasks", label: "مهامي" },
-      { to: "/team", label: "الفريق" },
-      { to: "/chat", label: "الدردشة" },
-      { to: "/timeline", label: "الجدول الزمني" },
+      { to: "/tasks", label: tr("مهامي") },
+      { to: "/team", label: tr("الفريق") },
     ],
   },
   {
     id: "supervisor",
-    label: "المشرف/ة",
+    label: tr("المشرف/ة"),
     icon: NotebookPen,
     pages: [
-      { to: "/meeting-room", label: "غرفة الاجتماعات" },
-      { to: "/meeting-minutes", label: "الاجتماعات والقرارات" },
-      { to: "/feedback", label: "ملاحظات المشرف/ة" },
+      { to: "/meeting-minutes", label: tr("الاجتماعات والقرارات") },
+      { to: "/meet", label: tr("اجتماع فيديو") },
+      { to: "/feedback", label: tr("ملاحظات المشرف/ة") },
     ],
   },
   {
     id: "calendar",
-    label: "التقويم والملفات",
+    label: tr("التقويم والملفات"),
     icon: CalendarDays,
     pages: [
-      { to: "/calendar", label: "التقويم" },
-      { to: "/files", label: "الملفات" },
+      { to: "/calendar", label: tr("التقويم") },
+      { to: "/files", label: tr("الملفات") },
+      { to: "/drive", label: tr("الدرايف") },
     ],
   },
 ];
 
-export const homeSection = { to: "/", label: "الرئيسية", icon: LayoutDashboard };
+export const homeSection = { to: "/", label: tr("الرئيسية"), icon: LayoutDashboard };
 
 /** الصفحات اللي نادرًا تنفتح — مطوية تحت «المزيد» */
-export const morePages: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: "/planner", label: "مخطط الموعد", icon: CalendarClock },
-  { to: "/viva", label: "تدريب المناقشة", icon: GraduationCap },
-  { to: "/proposal/export", label: "تصدير المقترح", icon: FileDown },
-  { to: "/glossary", label: "قاموس المصطلحات", icon: BookA },
-  { to: "/story", label: "قصة بحثك", icon: Flag },
-  { to: "/pricing", label: "الباقات والاشتراك", icon: CreditCard },
+export const morePages: { to: string; label: string; icon: LucideIcon; /** مخفي من القائمة الجانبية؛ الرابط يبقى شغال من السياق */ hideInNav?: boolean }[] = [
+  { hideInNav: true, to: "/planner", label: tr("مخطط الموعد"), icon: CalendarClock },
+  { to: "/viva", label: tr("تدريب المناقشة"), icon: GraduationCap },
+  { hideInNav: true, to: "/proposal/export", label: tr("تصدير المقترح"), icon: FileDown },
+  { hideInNav: true, to: "/glossary", label: tr("قاموس المصطلحات"), icon: BookA },
+  { hideInNav: true, to: "/story", label: tr("قصة بحثك"), icon: Flag },
+  { to: "/pricing", label: tr("الاشتراك"), icon: CreditCard },
 ];
 
 export const allSections = [...journeySections, ...workSections];
 
+/** الرابط ممكن يحمل ?tab=… (تبويب داخل نفس الصفحة) — المقارنة بالمسار تتجاهله */
 export function isPathIn(pathname: string, to: string): boolean {
-  return to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`);
+  const path = to.split("?")[0];
+  return path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
+}
+
+/** هل هذا التبويب هو الحالي؟ لو الرابط يحمل ?tab=… لازم يطابقه، وإلا يطابق المسار فقط */
+export function isTabActive(pathname: string, search: string, to: string): boolean {
+  const [, qs] = to.split("?");
+  if (!isPathIn(pathname, to)) return false;
+  return qs ? new URLSearchParams(search).get(qs.split("=")[0]) === qs.split("=")[1] : true;
 }
 
 export function sectionForPath(pathname: string): NavSection | undefined {

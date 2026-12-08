@@ -2718,3 +2718,183 @@ $$;
 grant execute on function public.supervisor_set_availability(uuid, jsonb, int, boolean, int, text) to anon, authenticated;
 
 alter publication supabase_realtime add table public.minutes_approvals, public.minutes_actions, public.decision_requests, public.meeting_bookings;
+
+-- ============================================================
+-- (تقارير وتذكيرات) تاريخ إنجاز المهام، إيقاف التذكيرات، وسجل الإرسال
+--    + تطبيق جدول task_comments فعليًا (كان معرّف فوق وما انطبّق بالإنتاج)
+-- ============================================================
+alter table public.tasks add column if not exists completed_at timestamptz;
+
+-- يتعبّى لما المهمة تصير «منجزة» وينمسح لو رجعت — للتقرير الأسبوعي وقياس المساهمة
+create or replace function public.set_task_completed_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.status = 'done' and (tg_op = 'INSERT' or old.status is distinct from 'done') then
+    new.completed_at := now();
+  elsif new.status <> 'done' then
+    new.completed_at := null;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists set_task_completed_at on public.tasks;
+create trigger set_task_completed_at
+  before insert or update of status on public.tasks
+  for each row execute procedure public.set_task_completed_at();
+
+-- العضو يقدر يوقف إيميلات التذكير (سياسة «تحديث ملفي» الموجودة تغطيها)
+alter table public.profiles add column if not exists email_reminders boolean not null default true;
+
+-- سجل الإيميلات المرسلة — يمنع التكرار. يكتب فيه team-digest بمفتاح الخدمة فقط (بدون سياسات = مقفول على الكل)
+create table if not exists public.reminder_log (
+  id bigint generated always as identity primary key,
+  kind text not null,
+  ref_id uuid not null,
+  recipient text not null,
+  created_at timestamptz not null default now(),
+  unique (kind, ref_id, recipient)
+);
+alter table public.reminder_log enable row level security;
+
+create table if not exists public.task_comments (
+  id uuid primary key default gen_random_uuid(),
+  task_id uuid not null references public.tasks (id) on delete cascade,
+  team_id uuid references public.teams (id) on delete cascade,
+  author_id uuid not null references public.profiles (id),
+  body text not null,
+  created_at timestamptz not null default now()
+);
+
+-- تعبّي team_id تلقائيًا من فريق المهمة نفسها، حتى لو الواجهة ما أرسلتها
+create or replace function public.set_task_comment_team_id()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  if new.team_id is null then
+    select team_id into new.team_id from public.tasks where id = new.task_id;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists set_task_comment_team_id on public.task_comments;
+create trigger set_task_comment_team_id
+  before insert on public.task_comments
+  for each row execute procedure public.set_task_comment_team_id();
+
+alter table public.task_comments enable row level security;
+
+-- القراءة مسموحة لأي عضو بالفريق
+drop policy if exists "task comments are viewable by the team" on public.task_comments;
+create policy "task comments are viewable by the team"
+  on public.task_comments for select
+  to authenticated
+  using (team_id = public.my_team_id());
+
+-- إضافة تعليق: أي عضو بالفريق، طالما اشتراك الفريق فعّال وينسبه لنفسه فقط
+drop policy if exists "team members can add task comments" on public.task_comments;
+create policy "team members can add task comments"
+  on public.task_comments for insert
+  to authenticated
+  with check (
+    auth.uid() = author_id
+    and public.team_can_write(public.my_team_id())
+    and exists (select 1 from public.tasks where id = task_id and team_id = public.my_team_id())
+  );
+
+drop policy if exists "authors can delete their task comments" on public.task_comments;
+create policy "authors can delete their task comments"
+  on public.task_comments for delete
+  to authenticated
+  using (auth.uid() = author_id);
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'task_comments'
+  ) then
+    alter publication supabase_realtime add table public.task_comments;
+  end if;
+end $$;
+
+-- ذاكرة المشروع: قرارات الفريق وحقائقه الثابتة اللي يتذكرها الوكيل
+create table if not exists public.project_memory (
+  id uuid primary key default gen_random_uuid(),
+  research_project_id uuid not null references public.research_projects (id) on delete cascade,
+  note text not null check (char_length(note) between 1 and 400),
+  created_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists project_memory_project_idx on public.project_memory (research_project_id, created_at);
+alter table public.project_memory enable row level security;
+
+drop policy if exists "memory viewable by the team" on public.project_memory;
+create policy "memory viewable by the team" on public.project_memory for select to authenticated
+  using (research_project_id = public.my_research_project_id());
+drop policy if exists "team can add memory" on public.project_memory;
+create policy "team can add memory" on public.project_memory for insert to authenticated
+  with check (research_project_id = public.my_research_project_id() and public.team_can_write(public.my_team_id()) and created_by = auth.uid());
+drop policy if exists "team can delete memory" on public.project_memory;
+create policy "team can delete memory" on public.project_memory for delete to authenticated
+  using (research_project_id = public.my_research_project_id() and public.team_can_write(public.my_team_id()));
+
+create table if not exists public.push_config (
+  id int primary key check (id = 1),
+  public_key text not null,
+  private_key text not null
+);
+alter table public.push_config enable row level security;
+
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.profiles (id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_profile_idx on public.push_subscriptions (profile_id);
+alter table public.push_subscriptions enable row level security;
+
+drop policy if exists "own push subscriptions select" on public.push_subscriptions;
+create policy "own push subscriptions select" on public.push_subscriptions for select to authenticated using (profile_id = auth.uid());
+drop policy if exists "own push subscriptions insert" on public.push_subscriptions;
+create policy "own push subscriptions insert" on public.push_subscriptions for insert to authenticated with check (profile_id = auth.uid());
+drop policy if exists "own push subscriptions delete" on public.push_subscriptions;
+create policy "own push subscriptions delete" on public.push_subscriptions for delete to authenticated using (profile_id = auth.uid());
+
+
+-- أعمدة جدول الدراسات (حسب نموذج الدكتورة): الدولة، الهدف، العينة، جمع البيانات
+alter table public.evidence_papers add column if not exists country text not null default '';
+alter table public.evidence_papers add column if not exists aim text not null default '';
+alter table public.evidence_papers add column if not exists sample text not null default '';
+alter table public.evidence_papers add column if not exists data_collection text not null default '';
+
+-- سجل البحث بالقواعد (قوقل سكولار وPubMed…): وش بحثوا وكم طلع وكم اختاروا — يعرفه الوكيل ويفيد توثيق المنهجية (PRISMA)
+create table if not exists public.literature_search_log (
+  id uuid primary key default gen_random_uuid(),
+  research_project_id uuid not null references public.research_projects (id) on delete cascade,
+  database text not null check (char_length(database) between 1 and 40),
+  query_text text not null check (char_length(query_text) between 1 and 1000),
+  results_count int check (results_count is null or results_count >= 0),
+  selected_count int check (selected_count is null or selected_count >= 0),
+  created_by uuid references public.profiles (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists literature_search_log_project_idx on public.literature_search_log (research_project_id, created_at desc);
+alter table public.literature_search_log enable row level security;
+drop policy if exists "search log viewable by the team" on public.literature_search_log;
+create policy "search log viewable by the team" on public.literature_search_log for select to authenticated
+  using (research_project_id = public.my_research_project_id());
+drop policy if exists "team can add search log" on public.literature_search_log;
+create policy "team can add search log" on public.literature_search_log for insert to authenticated
+  with check (research_project_id = public.my_research_project_id() and public.team_can_write(public.my_team_id()) and created_by = auth.uid());
+drop policy if exists "team can delete search log" on public.literature_search_log;
+create policy "team can delete search log" on public.literature_search_log for delete to authenticated
+  using (research_project_id = public.my_research_project_id() and public.team_can_write(public.my_team_id()));

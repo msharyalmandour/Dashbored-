@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import clsx from "clsx";
 import { arabicMonths, arabicWeekdaysShort, toISODate } from "../lib/date";
 import type { CalendarEvent } from "../data/types";
+import { tr } from "../lib/i18n";
 
 const eventDot: Record<CalendarEvent["type"], string> = {
   meeting: "bg-sky-accent-500",
@@ -71,13 +72,15 @@ export default function MiniCalendar({
         <div className="flex gap-1">
           <button
             onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
-            className="rounded-lg p-1 text-brand-950/40 hover:bg-surface-muted hover:text-brand-700"
+            aria-label={tr("الشهر السابق")}
+            className="rounded-xl p-2 text-brand-950/40 hover:bg-surface-muted hover:text-brand-700"
           >
             <ChevronRight size={16} />
           </button>
           <button
             onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
-            className="rounded-lg p-1 text-brand-950/40 hover:bg-surface-muted hover:text-brand-700"
+            aria-label={tr("الشهر التالي")}
+            className="rounded-xl p-2 text-brand-950/40 hover:bg-surface-muted hover:text-brand-700"
           >
             <ChevronLeft size={16} />
           </button>
@@ -86,7 +89,7 @@ export default function MiniCalendar({
 
       <div className="grid grid-cols-7 gap-y-1 text-center">
         {arabicWeekdaysShort.map((day) => (
-          <div key={day} className="pb-1 text-[11px] font-semibold text-brand-950/35">
+          <div key={day} className="pb-1 text-xs font-semibold text-brand-950/35">
             {day}
           </div>
         ))}

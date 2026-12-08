@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { CreditCard } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { useTeamRoster } from "../hooks/useTeamRoster";
 import { g, isFemaleUser } from "../lib/gender";
 import { MOYASAR_PUBLISHABLE_KEY } from "../lib/moyasar";
+import { tr } from "../lib/i18n";
 
 const SCRIPT_SRC = "https://cdn.moyasar.com/mpf/1.15.0/moyasar.js";
 const STYLE_HREF = "https://cdn.moyasar.com/mpf/1.15.0/moyasar.css";
@@ -19,6 +19,7 @@ declare global {
         publishable_api_key: string;
         callback_url: string;
         methods: string[];
+        apple_pay?: { country: string; label: string; validate_merchant_url: string };
         metadata?: Record<string, string>;
       }) => void;
     };
@@ -51,68 +52,68 @@ function loadMoyasarAssets(): Promise<void> {
   });
 }
 
-/** نموذج دفع فوري بالبطاقة عبر Moyasar — بديل أسرع لرفع إثبات تحويل STC Pay
-    اليدوي. الاشتراك يتفعّل تلقائيًا خلال ثوانٍ بعد نجاح الدفع (عبر webhook)،
-    بدون انتظار مراجعة يدوية.
-
-    mode="share": الدافع يدفع حصته هو بس (أي عضو يقدر يسويها).
-    mode="full": الدافع يدفع فاتورة الفريق كاملة دفعة وحدة (متاحة لقائد
-    الفريق فقط من الواجهة اللي تستدعيها). الـ webhook يمدد الاشتراك بالتناسب
-    مع المبلغ الفعلي — فمو شرط اختيار "كامل" عشان الفريق يستفيد، كل دفعة
-    تراكمية بحد ذاتها. profile_id بالـ metadata يربط الدفعة بصاحبها عشان
-    قائمة "مين دفع حصته" بصفحة الأسعار. */
-export default function MoyasarPayment({ mode }: { mode: "share" | "full" }) {
+/** نموذج دفع فوري (بطاقة/مدى، Apple Pay، STC Pay) عبر Moyasar. المبلغ والوصف والـ metadata يحسبها
+    CheckoutModal (المدة، عن مين، صندوق المنح، خصم الاستمرار) — والسيرفر (moyasar-webhook) يتحقق من كل شي
+    ويحسب الأيام بنفسه، فالواجهة ما تقدر تعطي أحد أيام أكثر من اللي دفعها.
+    profile_id = الدافع دايمًا · for_profile_id = اللي انْدفع عنه (لو «عن صاحبي»). */
+export default function MoyasarPayment({
+  amount,
+  description,
+  label,
+  metadata,
+}: {
+  amount: number;
+  description: string;
+  label: string;
+  metadata: Record<string, string>;
+}) {
   const { team, currentUser } = useAuth();
-  const { roster } = useTeamRoster();
   const formRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const memberCount = roster.length || 1;
-  const pricePerPerson = team?.monthlyPrice ?? 40;
-  const amountRiyals = mode === "full" ? pricePerPerson * memberCount : pricePerPerson;
   const isFemale = isFemaleUser(currentUser);
+  const metaKey = JSON.stringify(metadata);
 
   useEffect(() => {
     if (!team) return;
     loadMoyasarAssets()
       .then(() => setReady(true))
-      .catch(() => setError("تعذّر تحميل نموذج الدفع — تأكدي من اتصال الإنترنت وحاولي مرة ثانية"));
-  }, [team]);
+      .catch(() => setError(g(isFemale, tr("تعذّر تحميل نموذج الدفع — تأكدي من اتصال الإنترنت وحاولي مرة ثانية"), tr("تعذّر تحميل نموذج الدفع — تأكد من اتصال الإنترنت وحاول مرة ثانية"))));
+  }, [team, isFemale]);
 
   useEffect(() => {
-    if (!ready || !team || !currentUser || !window.Moyasar) return;
+    if (!ready || !team || !currentUser || !window.Moyasar || amount <= 0) return;
     window.Moyasar.init({
       element: ".mysr-form",
-      amount: Math.round(amountRiyals * 100),
+      amount: Math.round(amount * 100),
       currency: "SAR",
-      description:
-        mode === "full"
-          ? `اشتراك فريق ${team.name} — الفاتورة كاملة`
-          : `حصة ${currentUser.name} — فريق ${team.name}`,
+      description,
       publishable_api_key: MOYASAR_PUBLISHABLE_KEY,
       callback_url: window.location.href,
-      methods: ["creditcard"],
-      metadata: { team_id: team.id, profile_id: currentUser.id },
+      // Apple Pay يحتاج توثيق الدومين بلوحة Moyasar، وSTC Pay يحتاج تفعيله من حسابهم — لو مو مفعّلين ما يطلعون
+      methods: ["creditcard", "applepay", "stcpay"],
+      apple_pay: {
+        country: "SA",
+        label: "Wesync",
+        validate_merchant_url: "https://api.moyasar.com/v1/applepay/initiate",
+      },
+      metadata: { team_id: team.id, profile_id: currentUser.id, ...JSON.parse(metaKey) },
     });
-  }, [ready, team, currentUser, amountRiyals, mode]);
+  }, [ready, team, currentUser, amount, description, metaKey]);
 
   if (!team || !currentUser) return null;
 
   return (
-    <div key={mode} className="mt-3 rounded-2xl border border-amber-accent-200 bg-paper p-4">
+    <div className="rounded-2xl border border-amber-accent-200 bg-paper p-4">
       <div className="mb-3 flex items-center gap-2">
         <CreditCard size={16} className="text-amber-accent-600" />
-        <p className="text-sm font-bold text-brand-950">
-          {mode === "full"
-            ? `ادفعوا الآن بالبطاقة — تفعيل فوري (${amountRiyals} ريال / شهر لـ ${memberCount} ${memberCount === 1 ? "عضو" : "أعضاء"})`
-            : `${g(isFemale, "ادفعي", "ادفع")} حصتك بالبطاقة — تفعيل فوري (${amountRiyals} ريال)`}
-        </p>
+        <p className="text-sm font-bold text-brand-950">{label}</p>
       </div>
       {error ? (
         <p className="text-xs font-semibold text-rose-600">{error}</p>
       ) : (
-        <div ref={formRef} className="mysr-form" />
+        // key: نموذج جديد كل ما تغيّر المبلغ أو الخيارات (Moyasar ما يتحدّث بمكانه)
+        <div key={`${amount}-${metaKey}`} ref={formRef} className="mysr-form" />
       )}
     </div>
   );

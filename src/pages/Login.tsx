@@ -1,55 +1,39 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Navigate, useLocation, useSearchParams } from "react-router-dom";
-import { ArrowRight, BookMarked, Gift, GraduationCap, ListChecks, Wand2, TrendingUp, Users } from "lucide-react";
-import HeroVideo from "../components/HeroVideo";
-import GiftMotion from "../components/GiftMotion";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { Gift, Users } from "lucide-react";
+import WLogo from "../components/brand/WLogo";
 import { useAuth } from "../context/AuthContext";
 import { demoCredentials, teamMembers } from "../data/mockData";
-import { AI_PRICE, BASIC_PRICE, FOUNDER_AI_PRICE } from "../lib/plans";
-import InstallAppButton from "../components/InstallAppButton";
-import CinematicOverlay from "../components/CinematicOverlay";
 import Logo from "../components/Logo";
-
-/** ثلاث وعود رئيسية بواجهة الدخول — كلها ميزات موجودة فعلًا بالتطبيق */
-const pitch = [
-  { icon: ListChecks, title: "من الفوضى لخطة", desc: "مهام موزّعة وتنبيه قبل ما تتأخرون، ومخطط يرجّعكم أسبوع بأسبوع من يوم التسليم." },
-  { icon: GraduationCap, title: "مشرفتكم بالصورة", desc: "رابط لها بدون حساب تشوف فيه تقدمكم وتراسلكم، وملاحظاتها تتحوّل لمهام تخلّصونها." },
-  { icon: Wand2, title: "كوتش يعرف بحثكم", desc: "يشوف مهامكم ومراحلكم وينصحكم بالأولويات، ويدرّبكم على أسئلة المناقشة من مقترحكم." },
-];
-
-/** أبرز مزايا Wesync — تظهر لأي فريق جديد وقت التسجيل عشان يعرفون وش
-    ينتظرهم قبل ما يكملون */
-const signupFeatures = [
-  { icon: TrendingUp, label: "تتبعوا تقدم بحثكم بمكان واحد" },
-  { icon: Users, label: "نسّقوا مع فريقكم بسهولة" },
-  { icon: BookMarked, label: "قوالب وأدلة بحثية جاهزة" },
-  { icon: GraduationCap, label: "رابط قراءة لمشرفكم بدون دخول" },
-];
+import LangToggle from "../components/ui/LangToggle";
+import { tr } from "../lib/i18n";
+import { clearSignupRef, parseRef, storedSignupRef } from "../lib/signupSource";
+import "../styles/bright.css";
 
 /** اقتراحات جاهزة بخانة "الجامعة" وقت التسجيل — الحقل نص حر أصلًا
     (datalist)، فأي جامعة مو بالقائمة تُكتب يدويًا بدون أي قيد */
 const saudiUniversities = [
-  "جامعة الملك سعود",
-  "جامعة الملك عبدالعزيز",
-  "جامعة الملك فيصل",
-  "جامعة الملك خالد",
-  "جامعة الأميرة نورة بنت عبدالرحمن",
-  "جامعة أم القرى",
-  "جامعة طيبة",
-  "جامعة القصيم",
-  "جامعة الجوف",
-  "جامعة تبوك",
-  "جامعة نجران",
-  "جامعة الباحة",
-  "جامعة حائل",
-  "جامعة جازان",
-  "جامعة الحدود الشمالية",
-  "جامعة شقراء",
-  "جامعة الإمام عبدالرحمن بن فيصل",
-  "جامعة الطائف",
-  "الجامعة السعودية الإلكترونية",
-  "جامعة الأمير سطام بن عبدالعزيز",
-  "جامعة الإمام محمد بن سعود الإسلامية",
+  tr("جامعة الملك سعود"),
+  tr("جامعة الملك عبدالعزيز"),
+  tr("جامعة الملك فيصل"),
+  tr("جامعة الملك خالد"),
+  tr("جامعة الأميرة نورة بنت عبدالرحمن"),
+  tr("جامعة أم القرى"),
+  tr("جامعة طيبة"),
+  tr("جامعة القصيم"),
+  tr("جامعة الجوف"),
+  tr("جامعة تبوك"),
+  tr("جامعة نجران"),
+  tr("جامعة الباحة"),
+  tr("جامعة حائل"),
+  tr("جامعة جازان"),
+  tr("جامعة الحدود الشمالية"),
+  tr("جامعة شقراء"),
+  tr("جامعة الإمام عبدالرحمن بن فيصل"),
+  tr("جامعة الطائف"),
+  tr("الجامعة السعودية الإلكترونية"),
+  tr("جامعة الأمير سطام بن عبدالعزيز"),
+  tr("جامعة الإمام محمد بن سعود الإسلامية"),
 ];
 
 /** لحظة انتقال سينمائية عند نجاح الدخول: تلاشي لطبقة داكنة + تكبير خفيف
@@ -64,26 +48,37 @@ function SuccessTransition() {
   );
 }
 
-/** بقعة ضوء تتبع المؤشر على البطاقات */
-function spot(e: React.MouseEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-}
-
 export default function Login() {
   const { currentUser, mode, loginAsMock, signInWithPassword, signUpWithPassword, resetPassword } =
     useAuth();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const inviteTeamId = searchParams.get("team");
-  const referralCode = searchParams.get("ref");
+  // رابط دعوة على مهمة محددة (?task=) — نحفظها، وبعد الدخول يوصل عليها مباشرة (PendingTaskRedirect)
+  const inviteTaskId = searchParams.get("task");
+  useEffect(() => {
+    if (!inviteTaskId) return;
+    try {
+      localStorage.setItem("wesync.pendingTask", inviteTaskId);
+    } catch {
+      /* تخزين غير متاح */
+    }
+  }, [inviteTaskId]);
+  // ?ref= بالرابط أو المحفوظ من أول فتح للموقع (رابط المشرفة يوصل للرئيسية قبل الـ #)
+  const refRaw = searchParams.get("ref") ?? storedSignupRef();
+  const { code: referralCode, source: signupSource } = parseRef(refRaw);
 
   // نلتقط هل المستخدمة كانت مسجلة دخولها أصلًا وقت أول تحميل للصفحة (زي
   // استرجاع جلسة محفوظة) — عشان ما نشغّل حركة الاحتفال إلا لما تسجّل دخول
   // فعلي بهذي الزيارة، مو كل مرة يفتح فيها كومبوننت اللوقن
   const wasLoggedInOnMount = useRef(!!currentUser);
   const [celebrating, setCelebrating] = useState(false);
+  // أمان: بعد ثانيتين ونص نوقف حركة الظهور، عشان النموذج يبان حتى لو المتصفح ما شغّل الحركة
+  const [blDone, setBlDone] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setBlDone(true), 2500);
+    return () => clearTimeout(t);
+  }, []);
   const [readyToNavigate, setReadyToNavigate] = useState(false);
 
   useLayoutEffect(() => {
@@ -98,8 +93,7 @@ export default function Login() {
     return () => clearTimeout(t);
   }, [celebrating]);
 
-  const [showForm, setShowForm] = useState(!!inviteTeamId || !!referralCode);
-  const [isSignUp, setIsSignUp] = useState(!!inviteTeamId || !!referralCode);
+  const [isSignUp, setIsSignUp] = useState(!!inviteTeamId || !!referralCode || !!signupSource || searchParams.has("signup"));
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -108,7 +102,6 @@ export default function Login() {
   const [university, setUniversity] = useState("");
   const [showManualTeamCode, setShowManualTeamCode] = useState(false);
   const [manualTeamCode, setManualTeamCode] = useState("");
-  const [showStory, setShowStory] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
@@ -122,11 +115,13 @@ export default function Login() {
   const [showDemoCreds, setShowDemoCreds] = useState(false);
 
   if (currentUser && wasLoggedInOnMount.current) {
-    const from = (location.state as { from?: Location })?.from?.pathname ?? "/";
+    const f = (location.state as { from?: Location })?.from;
+    const from = f ? `${f.pathname}${f.search ?? ""}` : "/";
     return <Navigate to={from} replace />;
   }
   if (readyToNavigate) {
-    const from = (location.state as { from?: Location })?.from?.pathname ?? "/";
+    const f = (location.state as { from?: Location })?.from;
+    const from = f ? `${f.pathname}${f.search ?? ""}` : "/";
     return <Navigate to={from} replace />;
   }
   if (celebrating) {
@@ -143,7 +138,7 @@ export default function Login() {
     // وضاع جزء الرابط) — العضو يقدر يلصق رمز الفريق يدويًا بدلًا منه
     const trimmedManualCode = manualTeamCode.trim();
     if (isSignUp && !inviteTeamId && trimmedManualCode && !UUID_RE.test(trimmedManualCode)) {
-      setError("رمز الفريق غير صحيح — تأكدي إنك نسختيه كامل من صفحة الفريق.");
+      setError(tr("رمز الفريق غير صحيح — تأكدي إنك نسختيه كامل من صفحة الفريق."));
       return;
     }
     const effectiveTeamId = inviteTeamId ?? (trimmedManualCode || undefined);
@@ -156,15 +151,17 @@ export default function Login() {
           name,
           gender,
           effectiveTeamId,
-          referralCode ?? undefined,
+          referralCode,
           effectiveTeamId ? undefined : university || undefined,
+          signupSource,
         )
       : await signInWithPassword(email, password);
 
     setSubmitting(false);
     if (result.error) setError(result.error);
     else if (isSignUp) {
-      setError("تم إنشاء الحساب! تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل دخولك.");
+      clearSignupRef();
+      setError(tr("تم إنشاء الحساب! تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل دخولك."));
     }
   };
 
@@ -185,7 +182,7 @@ export default function Login() {
       (c) => c.universityId === universityId.trim() && c.password === mockPassword,
     );
     if (!match) {
-      setMockError("الرقم الجامعي أو كلمة المرور غير صحيحة — جرّب البيانات التجريبية تحت.");
+      setMockError(tr("الرقم الجامعي أو كلمة المرور غير صحيحة — جرّب البيانات التجريبية تحت."));
       return;
     }
     loginAsMock(match.memberId);
@@ -204,221 +201,95 @@ export default function Login() {
   const clearValidity = (e: React.ChangeEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity("");
 
   const inputClass =
-    "w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] outline-none backdrop-blur-md transition-[border-color,box-shadow] placeholder:text-white/30 focus:border-amber-400/60 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1),0_0_0_4px_rgba(251,191,36,0.12),0_0_26px_-6px_rgba(251,191,36,0.5)]";
+    "w-full rounded-2xl border border-[#E2D9D0] bg-white px-[18px] py-3.5 text-base text-[#141414] outline-none transition-[border-color,box-shadow] placeholder:text-[#8F8378] focus:border-[#3E73C4] focus:shadow-[0_0_0_4px_rgba(255,106,0,0.14)]";
   const glowButtonClass =
-    "w-full rounded-full bg-gradient-to-b from-amber-300 to-amber-500 py-3 text-sm font-bold text-neutral-950 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.55),0_12px_30px_-10px_rgba(251,191,36,0.65)] transition-shadow hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.6),0_14px_36px_-8px_rgba(251,191,36,0.85)] disabled:opacity-60";
+    "w-full rounded-full bg-[#3E73C4] py-4 text-lg font-bold text-white shadow-[0_14px_30px_-10px_rgba(255,106,0,0.8)] hover:-translate-y-0.5 transition hover:brightness-110 disabled:opacity-60";
+  // في النسخة التجريبية (mock) ما فيه إنشاء حساب، فعنوان الإنشاء يطلع بس بالوضع الحقيقي
+  const signUpView = isSignUp && mode === "supabase";
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#050b12]">
-      <div className="absolute inset-0 bg-gradient-to-b from-[#08211d] via-[#061318] to-[#03060a]" />
-      <HeroVideo />
-      <div className="pointer-events-none absolute inset-0 bg-[#03060a]/35" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_640px_320px_at_center,rgba(3,6,10,0.72),transparent_75%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#03060a] via-transparent to-[#03060a]/50" />
-      {!showForm && <div className="pointer-events-none absolute inset-0 bg-[#03060a]/60 sm:hidden" />}
-      {!showForm && <CinematicOverlay />}
-
-      <div className="relative z-10 flex min-h-screen flex-col items-center px-4 py-8">
-        <header className="flex w-full max-w-6xl items-center justify-between">
-          <Logo size={34} />
-          <span className="hidden text-xs font-semibold tracking-[0.3em] text-white/25 sm:block">
-            Wesync
-          </span>
-        </header>
-
-        <main className="flex w-full flex-1 flex-col items-center justify-center py-10">
-          {!showForm ? (
-            <div className="w-full max-w-3xl animate-[hero-in_0.9s_ease-out] text-center [text-shadow:0_4px_28px_rgba(3,6,10,0.9)]">
-              <p className="cine-rise mb-4 text-xs font-semibold tracking-[0.2em] text-amber-200/80" style={{ animationDelay: "0.9s" }}>
-                لفرق بحث التخرج في التمريض
-              </p>
-              <h1 className="font-display text-4xl font-extrabold leading-[1.2] text-white sm:text-5xl md:text-6xl">
-                {[
-                  { w: "بحثكم" }, { w: "يخلص" }, { w: "بوقته", hl: true }, { br: true }, { w: "مو" }, { w: "بآخر" }, { w: "ليلة" },
-                ].map((t, i) =>
-                  "br" in t ? (
-                    <br key={i} className="hidden sm:block" />
-                  ) : (
-                    <span
-                      key={i}
-                      className={`cine-word ${t.hl ? "text-amber-300" : ""}`}
-                      style={{ animationDelay: `${1.0 + i * 0.16}s`, marginInlineEnd: "0.25em" }}
+    <div className={`bl${blDone ? " done" : ""}`}>
+      <div className="bl-auth">
+        <div className="form">
+          <div className="bl-strip" aria-hidden>
+            {(signUpView ? ["team", "pink", "mint"] : ["turq", "purple", "yellow"]).map((k) => (
+              <div key={k} className="bl-tile"><img src={`/lux/ph-${k}.webp`} alt="" /></div>
+            ))}
+          </div>
+          <main className="flex w-full flex-1 flex-col justify-center py-6">
+            <div className="bl-pop mx-auto w-full max-w-[480px] text-[#141414]">
+              <div className="mb-7 space-y-5">
+                <div className="flex items-center justify-between gap-3">
+                  <Link to="/" aria-label={tr("Wesync — الصفحة الرئيسية")} className="flex items-center gap-2.5 font-kufi text-xl font-extrabold">
+                    <WLogo size={32} />
+                    Wesync
+                  </Link>
+                  <div className="flex items-center gap-3">
+                  {mode === "supabase" && !isForgotPassword && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSignUp((v) => !v);
+                        setError(null);
+                      }}
+                      className="text-sm text-[#6b625c]"
                     >
-                      {t.w}
-                    </span>
-                  ),
-                )}
-              </h1>
-              <p className="cine-rise mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/65 sm:text-base" style={{ animationDelay: "2.1s" }}>
-                مكان واحد لفريقكم: مهام، مقترح، منهجية، إحصاء، وملاحظات المشرفة — ومعاهم كوتش ذكي يعرف وضع بحثكم بالضبط ويقول لكم وش تسوون الحين.
-              </p>
-
-              <div className="cine-rise mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: "2.4s" }}>
-                <button
-                  onClick={() => {
-                    setIsSignUp(true);
-                    setShowForm(true);
-                  }}
-                  className="cine-cta group relative rounded-full bg-gradient-to-b from-amber-300 to-amber-500 px-9 py-3.5 text-sm font-extrabold text-neutral-950 transition-transform hover:scale-[1.04]"
-                >
-                  ابدأوا مجانًا ٧ أيام
-                </button>
-                <button
-                  onClick={() => {
-                    setIsSignUp(false);
-                    setShowForm(true);
-                  }}
-                  className="rounded-full border border-white/25 px-8 py-3.5 text-sm font-bold text-white transition-colors hover:border-amber-300/70"
-                >
-                  عندي حساب
-                </button>
-              </div>
-              <p className="cine-rise mt-3 text-[11px] font-semibold text-white/45" style={{ animationDelay: "2.6s" }}>
-                كل المزايا مفتوحة بالتجربة (بما فيها الذكاء الاصطناعي) — بدون أي التزام
-              </p>
-
-              <div className="mt-10 grid grid-cols-1 gap-3 text-start sm:grid-cols-3">
-                {pitch.map((c, i) => (
-                  <div
-                    key={c.title}
-                    onMouseMove={spot}
-                    style={{ animationDelay: `${2.7 + i * 0.15}s` }}
-                    className="cine-rise cine-spot rounded-3xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md"
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300">
-                      <c.icon size={17} />
-                    </span>
-                    <p className="mt-3 text-sm font-extrabold text-white">{c.title}</p>
-                    <p className="mt-1 text-xs leading-relaxed text-white/55">{c.desc}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="cine-rise mt-4 grid grid-cols-1 gap-3 text-start sm:grid-cols-2" style={{ animationDelay: "3.2s" }}>
-                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-4">
-                  <p className="flex items-baseline justify-between text-white">
-                    <span className="text-sm font-extrabold">Basic</span>
-                    <span className="text-xs font-semibold text-white/55">
-                      <b className="font-display text-lg text-white">{BASIC_PRICE}</b> ريال / شهريًا لكل عضو
-                    </span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-white/55">كل أدوات إدارة البحث: مهام، مقترح، منهجية، إحصاء، مشرفة، وتقويم جوالكم.</p>
-                </div>
-                <div className="rounded-3xl border border-amber-400/40 bg-amber-400/[0.07] p-4 shadow-[0_0_50px_-25px_rgba(251,191,36,0.6)]">
-                  <p className="flex items-baseline justify-between text-white">
-                    <span className="flex items-center gap-1.5 text-sm font-extrabold text-amber-200">
-                      <Wand2 size={13} /> AI
-                    </span>
-                    <span className="text-xs font-semibold text-white/55">
-                      <b className="font-display text-lg text-white">{AI_PRICE}</b> ريال / شهريًا لكل عضو
-                    </span>
-                  </p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-white/60">
-                    كل Basic + كوتش يعرف بحثكم، وكيل يجيب دراسات حقيقية، تدريب مناقشة من مقترحكم، وتحسين الصياغة.
-                  </p>
-                  <p className="mt-1 text-[11px] font-bold text-amber-300">أول ١٥ فريق: {FOUNDER_AI_PRICE} ريال ثابتة</p>
-                </div>
-              </div>
-
-              <div className="cine-rise mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3" style={{ animationDelay: "3.4s" }}>
-                <InstallAppButton />
-                <button
-                  onClick={() => setShowStory((s) => !s)}
-                  className="text-xs font-semibold text-white/35 underline decoration-white/20 underline-offset-4 hover:text-amber-300"
-                >
-                  {showStory ? "إخفاء القصة" : "ليش سوّينا Wesync؟"}
-                </button>
-              </div>
-              {showStory && (
-                <div className="mx-auto mt-4 max-w-md animate-[panel-in_0.4s_ease-out] rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-start backdrop-blur-sm">
-                  <p className="text-sm leading-relaxed text-white/60">
-                    عشنا فوضى بحث التخرج زي أي طالبات تمريض — رسائل واتساب ضايعة،
-                    مستندات متكررة بين عضوات الفريق، ومواعيد تسليم تفوتنا بدون سبب
-                    وجيه. بنينا Wesync عشان يصير لفريقكم مكان واحد يجمع كل شي:
-                    خطوات بحثكم، أدلتكم، واجتماعاتكم — بدون فوضى، وبدون ما
-                    تحسّي إنك لحالك فيه.
-                  </p>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="w-full max-w-md animate-[panel-in_0.5s_ease-out] rounded-[2rem] border border-white/15 bg-white/[0.06] p-8 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_30px_80px_-30px_rgba(0,0,0,0.85),0_0_70px_-25px_rgba(255,138,36,0.45)] backdrop-blur-2xl backdrop-saturate-150">
-              <div className="mb-6 flex flex-col items-center text-center">
-                {!inviteTeamId && !referralCode && (
-                  <button
-                    onClick={() => setShowForm(false)}
-                    className="mb-4 flex items-center gap-1 self-start text-xs font-semibold text-white/40 hover:text-amber-300"
-                  >
-                    <ArrowRight size={14} />
-                    رجوع
-                  </button>
-                )}
-                <h2 className="font-display text-xl font-extrabold text-white">
-                  {isForgotPassword
-                    ? "استرجاع كلمة المرور"
-                    : isSignUp
-                      ? "إنشاء حساب"
-                      : "تسجيل الدخول"}
-                </h2>
-                {inviteTeamId && mode === "supabase" && (
-                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold text-amber-300">
-                    <Users size={13} />
-                    دعوة انضمام لفريق بحثي — أكملوا التسجيل بالأسفل
-                  </span>
-                )}
-                {!inviteTeamId && referralCode && mode === "supabase" && (
-                  <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-bold text-amber-300">
-                    <Gift size={13} />
-                    دعوة من فريق بحثي — أنشئوا حسابكم وابدأوا تجربة ٧ أيام مجانية 🎉
-                  </span>
-                )}
-              </div>
-
-              {mode === "supabase" && isSignUp && !isForgotPassword && (
-                <div className="mb-5 space-y-3">
-                  <div className="grid grid-cols-2 gap-2">
-                    {signupFeatures.map((f) => (
-                      <div
-                        key={f.label}
-                        className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-2"
-                      >
-                        <f.icon size={14} className="shrink-0 text-amber-300" />
-                        <span className="text-[11px] font-semibold text-white/70">{f.label}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex animate-[node-pulse_2.2s_ease-in-out_infinite] items-center justify-center gap-2 rounded-[1.75rem] border border-amber-400/25 bg-amber-400/10 px-4 py-2.5 text-center">
-                    <GiftMotion size={20} />
-                    <p className="text-xs font-bold text-amber-300">
-                      جربوا Wesync مجانًا ٧ أيام كاملة — بدون أي التزام، وبعدها اشتراك بسيط
-                      بالريال لكل عضو.
-                    </p>
+                      {isSignUp ? (
+                        <>{tr("عندك حساب؟ ")}<span className="text-[#E05A00]">{tr("ادخل")}</span>
+                        </>
+                      ) : (
+                        <>{tr("ما عندك حساب؟ ")}<span className="text-[#E05A00]">{tr("أنشئ واحد")}</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                    <LangToggle className="border-black/15 !bg-white !text-[#141414] hover:bg-black/5" />
                   </div>
                 </div>
-              )}
+                <div>
+                  <h1 className="text-[40px] font-black leading-[1.15] sm:text-[48px]">
+                    {isForgotPassword ? (
+                      tr("استرجاع كلمة المرور")
+                    ) : signUpView ? (
+                      <>{tr("ابدأوا بحثكم")}<br /><span className="bl-mark in" style={{ ["--m" as string]: "#FFC93C" }}>{tr("بالترتيب الصح.")}</span></>
+                    ) : (
+                      <>{tr("هلا")} <span className="bl-mark in" style={{ ["--m" as string]: "#5EE0C0" }}>{tr("من جديد")}</span></>
+                    )}
+                  </h1>
+                  {signUpView && !isForgotPassword && (
+                    <p className="mt-2 font-light text-[#6b625c]">{tr("14 يوم مجانًا كاملة، بدون بطاقة دفع.")}</p>
+                  )}
+                  {inviteTeamId && mode === "supabase" && (
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#E05A00]">
+                      <Users size={13} />{tr("دعوة انضمام لفريق بحثي — أكملوا التسجيل بالأسفل")}</span>
+                  )}
+                  {!inviteTeamId && referralCode && mode === "supabase" && (
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#E05A00]">
+                      <Gift size={13} />{tr("دعوة من فريق بحثي — أنشئوا حسابكم وابدأوا تجربة 14 يوم مجانية. لما تبدأون فعليًا تاخذون أسبوعين هدية أنتم وهم، ولما تشتركون شهر 🎉")}</span>
+                  )}
+                </div>
+              </div>
 
               {mode === "supabase" && isForgotPassword ? (
                 <>
                   {resetSent ? (
-                    <p className="rounded-xl bg-amber-400/10 px-3 py-3 text-center text-sm font-semibold text-amber-300">
-                      تم إرسال رابط إعادة تعيين كلمة المرور لبريدك — تحقق منه واضغط
-                      الرابط لتعيين كلمة مرور جديدة.
-                    </p>
+                    <p className="rounded-xl bg-[#3ED6A0]/15 px-3 py-3 text-center text-sm font-semibold text-[#E05A00]">{tr("تم إرسال رابط إعادة تعيين كلمة المرور لبريدك — تحقق منه واضغط الرابط لتعيين كلمة مرور جديدة.")}</p>
                   ) : (
                     <form onSubmit={handleResetSubmit} className="space-y-3">
                       <label className="block text-sm">
-                        <span className="mb-1 block font-semibold text-white/70">البريد الجامعي</span>
+                        <span className="mb-2 block font-semibold">{tr("البريد الجامعي")}</span>
                         <input
                           required
                           type="email"
+                          autoComplete="email"
                           value={resetEmail}
                           onChange={(e) => {
                             clearValidity(e);
                             setResetEmail(e.target.value);
                           }}
                           onInvalid={arabicInvalidHandler(
-                            "البريد الإلكتروني مطلوب",
-                            "صيغة البريد الإلكتروني غير صحيحة",
+                            tr("البريد الإلكتروني مطلوب"),
+                            tr("صيغة البريد الإلكتروني غير صحيحة"),
                           )}
                           className={inputClass}
                           placeholder="you@example.com"
@@ -427,13 +298,13 @@ export default function Login() {
                       </label>
 
                       {resetError && (
-                        <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-300">
+                        <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
                           {resetError}
                         </p>
                       )}
 
                       <button type="submit" disabled={resetSubmitting} className={glowButtonClass}>
-                        {resetSubmitting ? "..." : "إرسال رابط إعادة التعيين"}
+                        {resetSubmitting ? "..." : tr("إرسال رابط إعادة التعيين")}
                       </button>
                     </form>
                   )}
@@ -444,17 +315,15 @@ export default function Login() {
                       setResetSent(false);
                       setResetError(null);
                     }}
-                    className="mt-4 w-full text-center text-sm font-semibold text-amber-300 hover:underline"
-                  >
-                    الرجوع لتسجيل الدخول
-                  </button>
+                    className="mt-4 w-full text-center text-sm font-semibold text-[#E05A00] hover:underline"
+                  >{tr("الرجوع لتسجيل الدخول")}</button>
                 </>
               ) : mode === "supabase" ? (
                 <>
                   <form onSubmit={handleSubmit} className="space-y-3">
                     {isSignUp && (
                       <label className="block text-sm">
-                        <span className="mb-1 block font-semibold text-white/70">الاسم الكامل</span>
+                        <span className="mb-2 block font-semibold">{tr("الاسم الكامل")}</span>
                         <input
                           required
                           value={name}
@@ -462,54 +331,91 @@ export default function Login() {
                             clearValidity(e);
                             setName(e.target.value);
                           }}
-                          onInvalid={arabicInvalidHandler("الاسم الكامل مطلوب")}
+                          onInvalid={arabicInvalidHandler(tr("الاسم الكامل مطلوب"))}
                           className={inputClass}
-                          placeholder="مثال: سارة العتيبي"
+                          placeholder={tr("مثال: سارة العتيبي")}
                         />
                       </label>
                     )}
                     {isSignUp && (
                       <div className="text-sm">
-                        <span className="mb-1 block font-semibold text-white/70">
-                          عشان نخاطبك بالصيغة الصح بكل الموقع
-                        </span>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setGender("female")}
-                            className={`flex-1 rounded-full border px-3 py-2.5 text-sm font-semibold transition-colors ${
-                              gender === "female"
-                                ? "border-amber-400 bg-amber-400/10 text-amber-300"
-                                : "border-white/15 text-white/50 hover:bg-white/5"
-                            }`}
-                          >
-                            أنثى
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setGender("male")}
-                            className={`flex-1 rounded-full border px-3 py-2.5 text-sm font-semibold transition-colors ${
-                              gender === "male"
-                                ? "border-amber-400 bg-amber-400/10 text-amber-300"
-                                : "border-white/15 text-white/50 hover:bg-white/5"
-                            }`}
-                          >
-                            ذكر
-                          </button>
+                        <span className="mb-2 block font-semibold">{tr("نخاطبك بـ")}</span>
+                        <div className="flex rounded-full border border-[#E2D9D0] bg-white p-1">
+                          {(
+                            [
+                              ["female", tr("أنتِ")],
+                              ["male", tr("أنتَ")],
+                            ] as const
+                          ).map(([g, label]) => (
+                            <button
+                              key={g}
+                              type="button"
+                              onClick={() => setGender(g)}
+                              aria-pressed={gender === g}
+                              className={`flex-1 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors ${
+                                gender === g
+                                  ? "bg-[#141414] text-white"
+                                  : "text-[#6b625c] hover:text-[#141414]"
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
                         </div>
                       </div>
                     )}
+                    <label className="block text-sm">
+                      <span className="mb-2 block font-semibold">{tr("البريد الجامعي")}</span>
+                      <input
+                        required
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => {
+                          clearValidity(e);
+                          setEmail(e.target.value);
+                        }}
+                        onInvalid={arabicInvalidHandler(
+                          tr("البريد الإلكتروني مطلوب"),
+                          tr("صيغة البريد الإلكتروني غير صحيحة"),
+                        )}
+                        className={inputClass}
+                        placeholder="you@example.com"
+                        dir="ltr"
+                      />
+                    </label>
+                    <label className="block text-sm">
+                      <span className="mb-2 block font-semibold">{tr("كلمة المرور")}</span>
+                      <input
+                        required
+                        type="password"
+                        autoComplete={isSignUp ? "new-password" : "current-password"}
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => {
+                          clearValidity(e);
+                          setPassword(e.target.value);
+                        }}
+                        onInvalid={arabicInvalidHandler(
+                          tr("كلمة المرور مطلوبة"),
+                          tr("كلمة المرور لازم تكون 6 أحرف على الأقل"),
+                        )}
+                        className={inputClass}
+                        placeholder="••••••••"
+                        dir="ltr"
+                      />
+                    </label>
+
                     {isSignUp && !inviteTeamId && !manualTeamCode.trim() && (
                       <label className="block text-sm">
-                        <span className="mb-1 block font-semibold text-white/70">
-                          الجامعة <span className="font-normal text-white/40">(اختياري)</span>
+                        <span className="mb-2 block font-semibold">{tr("الجامعة ")}<span className="font-normal text-[#8F8378]">{tr("(اختياري)")}</span>
                         </span>
                         <input
                           list="university-options"
                           value={university}
                           onChange={(e) => setUniversity(e.target.value)}
                           className={inputClass}
-                          placeholder="مثال: جامعة الملك سعود"
+                          placeholder={tr("مثال: جامعة الملك سعود")}
                         />
                         <datalist id="university-options">
                           {saudiUniversities.map((u) => (
@@ -518,76 +424,35 @@ export default function Login() {
                         </datalist>
                       </label>
                     )}
-                    {isSignUp && !inviteTeamId && !showManualTeamCode && (
-                      <button
-                        type="button"
-                        onClick={() => setShowManualTeamCode(true)}
-                        className="block text-xs font-semibold text-white/40 hover:text-amber-300 hover:underline"
-                      >
-                        عندك رمز دعوة فريق؟ اضغطي هنا
-                      </button>
-                    )}
                     {isSignUp && !inviteTeamId && showManualTeamCode && (
                       <label className="block text-sm">
-                        <span className="mb-1 block font-semibold text-white/70">رمز دعوة الفريق</span>
+                        <span className="mb-2 block font-semibold">{tr("رمز دعوة الفريق")}</span>
                         <input
                           value={manualTeamCode}
                           onChange={(e) => setManualTeamCode(e.target.value)}
                           className={inputClass}
-                          placeholder="الصقيه من صفحة الفريق عند قائدة فريقكم"
+                          placeholder={tr("الصقيه من صفحة الفريق عند قائدة فريقكم")}
                           dir="ltr"
                         />
                       </label>
                     )}
-                    <label className="block text-sm">
-                      <span className="mb-1 block font-semibold text-white/70">البريد الجامعي</span>
-                      <input
-                        required
-                        type="email"
-                        value={email}
-                        onChange={(e) => {
-                          clearValidity(e);
-                          setEmail(e.target.value);
-                        }}
-                        onInvalid={arabicInvalidHandler(
-                          "البريد الإلكتروني مطلوب",
-                          "صيغة البريد الإلكتروني غير صحيحة",
-                        )}
-                        className={inputClass}
-                        placeholder="you@example.com"
-                        dir="ltr"
-                      />
-                    </label>
-                    <label className="block text-sm">
-                      <span className="mb-1 block font-semibold text-white/70">كلمة المرور</span>
-                      <input
-                        required
-                        type="password"
-                        minLength={6}
-                        value={password}
-                        onChange={(e) => {
-                          clearValidity(e);
-                          setPassword(e.target.value);
-                        }}
-                        onInvalid={arabicInvalidHandler(
-                          "كلمة المرور مطلوبة",
-                          "كلمة المرور لازم تكون ٦ أحرف على الأقل",
-                        )}
-                        className={inputClass}
-                        placeholder="••••••••"
-                        dir="ltr"
-                      />
-                    </label>
-
                     {error && (
-                      <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-300">
+                      <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
                         {error}
                       </p>
                     )}
 
                     <button type="submit" disabled={submitting} className={glowButtonClass}>
-                      {submitting ? "..." : isSignUp ? "إنشاء حساب" : "تسجيل الدخول"}
+                      {submitting ? "..." : isSignUp ? tr("أنشئ حسابي") : tr("تسجيل الدخول")}
                     </button>
+                    {isSignUp && !inviteTeamId && !showManualTeamCode && (
+                      <button
+                        type="button"
+                        onClick={() => setShowManualTeamCode(true)}
+                        className="block w-full text-center text-sm text-[#6b625c]"
+                      >{tr("عندك رمز دعوة من فريقك؟ ")}<span className="text-[#E05A00]">{tr("ادخله هنا")}</span>
+                      </button>
+                    )}
                   </form>
 
                   {!isSignUp && (
@@ -596,27 +461,16 @@ export default function Login() {
                         setIsForgotPassword(true);
                         setError(null);
                       }}
-                      className="mt-3 w-full text-center text-xs font-semibold text-white/40 hover:text-amber-300 hover:underline"
-                    >
-                      نسيت كلمة المرور؟
-                    </button>
+                      className="mt-3 w-full text-center text-xs font-semibold text-[#8a8079] hover:text-[#E05A00] hover:underline"
+                    >{tr("نسيت كلمة المرور؟")}</button>
                   )}
 
-                  <button
-                    onClick={() => {
-                      setIsSignUp((s) => !s);
-                      setError(null);
-                    }}
-                    className="mt-4 w-full text-center text-sm font-semibold text-amber-300 hover:underline"
-                  >
-                    {isSignUp ? "عندك حساب؟ سجّل دخولك" : "ما عندك حساب؟ أنشئ واحد"}
-                  </button>
                 </>
               ) : (
                 <>
                   <form onSubmit={handleMockSubmit} className="space-y-3">
                     <label className="block text-sm">
-                      <span className="mb-1 block font-semibold text-white/70">الرقم الجامعي</span>
+                      <span className="mb-2 block font-semibold">{tr("الرقم الجامعي")}</span>
                       <input
                         required
                         inputMode="numeric"
@@ -628,7 +482,7 @@ export default function Login() {
                       />
                     </label>
                     <label className="block text-sm">
-                      <span className="mb-1 block font-semibold text-white/70">كلمة المرور</span>
+                      <span className="mb-2 block font-semibold">{tr("كلمة المرور")}</span>
                       <input
                         required
                         type="password"
@@ -641,25 +495,23 @@ export default function Login() {
                     </label>
 
                     {mockError && (
-                      <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-300">
+                      <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
                         {mockError}
                       </p>
                     )}
 
-                    <button type="submit" className={glowButtonClass}>
-                      تسجيل الدخول
-                    </button>
+                    <button type="submit" className={glowButtonClass}>{tr("تسجيل الدخول")}</button>
                   </form>
 
                   <button
                     onClick={() => setShowDemoCreds((s) => !s)}
-                    className="mt-4 w-full text-center text-sm font-semibold text-amber-300 hover:underline"
+                    className="mt-4 w-full text-center text-sm font-semibold text-[#E05A00] hover:underline"
                   >
-                    {showDemoCreds ? "إخفاء بيانات الدخول التجريبية" : "عرض بيانات الدخول التجريبية"}
+                    {showDemoCreds ? tr("إخفاء بيانات الدخول التجريبية") : tr("عرض بيانات الدخول التجريبية")}
                   </button>
 
                   {showDemoCreds && (
-                    <div className="mt-3 space-y-1.5 rounded-xl bg-white/5 p-3">
+                    <div className="mt-3 space-y-1.5 rounded-xl bg-white p-3">
                       {demoCredentials.map((c) => {
                         const member = teamMembers.find((m) => m.id === c.memberId)!;
                         return (
@@ -671,15 +523,15 @@ export default function Login() {
                               setMockPassword(c.password);
                               setMockError(null);
                             }}
-                            className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-xs hover:bg-white/10"
+                            className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-xs hover:bg-black/5"
                           >
-                            <span className="font-semibold text-white/70">
+                            <span className="font-semibold text-[#3a3330]">
                               {member.name}
                               {member.role === "leader" && (
-                                <span className="ms-1 text-amber-400">(قائدة الفريق)</span>
+                                <span className="ms-1 text-[#E05A00]">{tr("(قائدة الفريق)")}</span>
                               )}
                             </span>
-                            <span className="font-mono text-white/40" dir="ltr">
+                            <span className="font-mono text-[#8a8079]" dir="ltr">
                               {c.universityId} / {c.password}
                             </span>
                           </button>
@@ -688,20 +540,37 @@ export default function Login() {
                     </div>
                   )}
 
-                  <p className="mt-6 text-center text-xs text-white/35">
-                    هذا تسجيل دخول تجريبي بمحاكاة بوابة الطالب — لتفعيل تسجيل دخول
-                    حقيقي بالبريد الجامعي وكلمة المرور، أضف مفاتيح Supabase في
-                    متغيرات البيئة (راجع ملف .env.example).
-                  </p>
+                  <p className="mt-6 text-center text-xs text-[#8a8079]">{tr("هذا تسجيل دخول تجريبي بمحاكاة بوابة الطالب — لتفعيل تسجيل دخول حقيقي بالبريد الجامعي وكلمة المرور، أضف مفاتيح Supabase في متغيرات البيئة (راجع ملف .env.example).")}</p>
                 </>
               )}
             </div>
-          )}
-        </main>
+          </main>
+          <footer className="pb-1 text-center text-xs tracking-wide text-[#8a8079]">{tr("منصة إدارة أبحاث التمريض")}</footer>
+        </div>
 
-        <footer className="pb-1 text-center text-[11px] tracking-wide text-white/30">
-          منصة إدارة أبحاث التمريض
-        </footer>
+        {/* الجنب: صور حقيقية ملوّنة — كولاج للتسجيل، وصورة + ويسي للدخول */}
+        <aside className="side" aria-hidden>
+          {signUpView ? (
+            <div className="bl-mosaic">
+              {[["purple", "#7B61FF", tr("اكتبوا")], ["team", "#3E73C4", tr("الفريق")], ["mint", "#3ED6A0", tr("راجعوا")], ["poster", "#7B61FF", tr("قدّموا")], ["yellow", "#FFC93C", tr("حلّلوا")]].map(([k, c, t], i) => (
+                <div key={k} className="bl-tile bl-pop" style={{ background: c, animationDelay: `${0.1 + i * 0.12}s` }}>
+                  <img src={`/lux/ph-${k}.webp`} alt="" style={{ objectPosition: "center 30%" }} />
+                  <span className="bl-tag">{t}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bl-tile bl-pop" style={{ height: "100%", borderRadius: 36, background: "#5EE0C0" }}>
+              <img src="/lux/ph-turq.webp" alt="" style={{ objectPosition: "center 40%" }} />
+              <div className="bl-fl" style={{ position: "absolute", top: 44, insetInlineStart: 36, zIndex: 2 }}>
+                <div className="bl-card bl-bub" style={{ width: 330 }}>
+                  <img src="/lux/wesy-face.webp" alt="" />
+                  <div><b>{tr("ويسي")}</b><p>{tr("هلا من جديد. فريقكم ينتظركم، نكمّل من وين وقفتوا؟")}</p></div>
+                </div>
+              </div>
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   );

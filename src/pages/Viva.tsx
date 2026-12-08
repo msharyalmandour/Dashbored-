@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { Check, Copy, GraduationCap, Lightbulb, Loader2, Presentation, Wand2 } from "lucide-react";
+import { WSpin } from "../components/brand/WLogo";
+import { Check, Copy, GraduationCap, Lightbulb, Presentation, Wand2 } from "lucide-react";
 import Card from "../components/ui/Card";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import AiLockedCard from "../components/AiLockedCard";
 import { useAuth } from "../context/AuthContext";
 import { callStudy } from "../hooks/useStudyTools";
 import { hasAiAccess } from "../lib/plans";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
+import { tr, trx } from "../lib/i18n";
 
 interface VivaQuestion {
   category: string;
@@ -51,7 +55,7 @@ export default function Viva() {
     const r = await callStudy<VivaResult>({ action: "viva" });
     setBusy(false);
     if (r.message || !r.data?.questions) {
-      setMessage(r.message ?? "تعذّر التوليد — حاولوا مرة ثانية.");
+      setMessage(r.message ?? tr("تعذّر التوليد — حاولوا مرة ثانية."));
       return;
     }
     const next = { questions: r.data.questions, slides: r.data.slides ?? [] };
@@ -72,32 +76,27 @@ export default function Viva() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-extrabold text-brand-950">تدريب المناقشة</h1>
-        <p className="mt-1 text-sm leading-relaxed text-brand-950/55">
-          الذكاء يقرأ مقترحكم الفعلي ويسألكم مثل اللجنة تمامًا: أسئلة متوقعة من محتواكم أنتم (وأسئلة على النقاط الضعيفة أو الناقصة)، مع تلميح لاتجاه
-          الجواب — بدون ما يكتب الجواب عنكم. وفيه مخطط شرائح لعرضكم.
-        </p>
+        <h1 className="text-xl font-extrabold text-brand-950">{tr("تدريب المناقشة")}</h1>
+        <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("الذكاء يقرأ مقترحكم الفعلي ويسألكم مثل اللجنة تمامًا: أسئلة متوقعة من محتواكم أنتم (وأسئلة على النقاط الضعيفة أو الناقصة)، مع تلميح لاتجاه الجواب — بدون ما يكتب الجواب عنكم. وفيه مخطط شرائح لعرضكم.")}</p>
       </div>
 
-      {!hasAiAccess(team) && isSupabaseConfigured && <AiLockedCard feature="تدريب المناقشة" />}
+      {!hasAiAccess(team) && isSupabaseConfigured && <AiLockedCard feature={tr("تدريب المناقشة")} />}
       {!isSupabaseConfigured && (
         <Card>
-          <p className="text-sm text-brand-950/60">هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).</p>
+          <p className="text-sm text-brand-950/60">{tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).")}</p>
         </Card>
       )}
 
       {aiOk && (
         <Card tone="cream" className="space-y-3">
-          <p className="text-sm text-brand-950/70">
-            الأفضل تكتبون مقترحكم ومنهجيتكم أولًا (كل ما كانوا أوضح كانت الأسئلة أدق). المتاح ٨ جلسات بالشهر لكل فريق.
-          </p>
+          <p className="text-sm text-brand-950/70">{tr("الأفضل تكتبون مقترحكم ومنهجيتكم أولًا (كل ما كانوا أوضح كانت الأسئلة أدق). المتاح 3 جلسات بالشهر لكل فريق.")}</p>
           <button
             onClick={generate}
             disabled={busy}
             className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50"
           >
-            {busy ? <Loader2 size={16} className="animate-spin" /> : <Wand2 size={16} />}
-            {busy ? "اللجنة تقرأ مقترحكم... (حوالي ٣٠ ثانية)" : result ? "جلسة جديدة" : "ابدأوا التدريب"}
+            {busy ? <WSpin size={16} /> : <Wand2 size={16} />}
+            {busy ? tr("اللجنة تقرأ مقترحكم... (حوالي 30 ثانية)") : result ? tr("جلسة جديدة") : tr("ابدأوا التدريب")}
           </button>
           {message && <p className="rounded-xl bg-amber-accent-50 px-3 py-2 text-sm font-medium text-amber-accent-700">{message}</p>}
         </Card>
@@ -109,9 +108,31 @@ export default function Viva() {
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-brand-100">
               <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${(readyCount / result.questions.length) * 100}%` }} />
             </div>
-            <span className="text-xs font-extrabold text-brand-950/60">
-              جاهزين لـ {readyCount} / {result.questions.length}
-            </span>
+            <span className="text-xs font-extrabold text-brand-950/60">{trx("جاهزين لـ {0} / {1}", readyCount, result.questions.length)}</span>
+          </div>
+
+          <div className="mb-5">
+            <PhotoGrid cols={4}>
+              {result.questions.slice(0, 4).map((q, i) => (
+                <PhotoCard
+                  key={`ph-${i}`}
+                  photo={photoFor("more", i)}
+                  pill={`${i + 1}`}
+                  tag={ready[i] ? tr("جاهز") : tr("لسه")}
+                  tagState={ready[i] ? "go" : "wait"}
+                  title={q.question}
+                  meta={q.category || tr("سؤال متوقّع")}
+                />
+              ))}
+            </PhotoGrid>
+            <GlassStats
+              items={[
+                { label: tr("الأسئلة"), value: result.questions.length, note: tr("متوقّعة من نصّكم") },
+                { label: tr("جاهزة"), value: readyCount, note: tr("جهّزتوا جوابها") },
+                { label: tr("باقية"), value: result.questions.length - readyCount, note: tr("تحتاج تحضير") },
+                { label: tr("الشرائح"), value: result.slides.length, note: tr("في المخطط") },
+              ]}
+            />
           </div>
 
           <div className="space-y-3">
@@ -120,17 +141,17 @@ export default function Viva() {
                 <div className="flex items-start gap-3">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-extrabold text-white">{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    {q.category && <p className="text-[11px] font-bold text-brand-600">{q.category}</p>}
+                    {q.category && <p className="text-xs font-bold text-brand-600">{q.category}</p>}
                     <p className="text-sm font-extrabold leading-relaxed text-brand-950">{q.question}</p>
-                    {q.why && <p className="mt-1 text-xs text-brand-950/45">اللجنة تختبر: {q.why}</p>}
+                    {q.why && <p className="mt-1 text-xs text-brand-950/45">{trx("اللجنة تختبر: {0}", q.why)}</p>}
                   </div>
                 </div>
                 <textarea
                   value={answers[i] ?? ""}
                   onChange={(e) => setAnswers((p) => ({ ...p, [i]: e.target.value }))}
                   rows={3}
-                  placeholder="اكتبوا جوابكم هنا (يبقى عندكم فقط، ما ينحفظ)..."
-                  className="w-full rounded-lg border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+                  placeholder={tr("اكتبوا جوابكم هنا (يبقى عندكم فقط، ما ينحفظ)...")}
+                  className="w-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -138,7 +159,7 @@ export default function Viva() {
                     className="flex items-center gap-1.5 rounded-xl border border-brand-200 bg-paper px-3 py-1.5 text-xs font-bold text-brand-950/70 hover:bg-surface-muted"
                   >
                     <Lightbulb size={13} />
-                    {showHint[i] ? "أخفوا التلميح" : "تلميح"}
+                    {showHint[i] ? tr("أخفوا التلميح") : tr("تلميح")}
                   </button>
                   <button
                     onClick={() => setReady((p) => ({ ...p, [i]: !p[i] }))}
@@ -147,7 +168,7 @@ export default function Viva() {
                     }`}
                   >
                     <Check size={13} />
-                    {ready[i] ? "جاهزين" : "علّموها جاهزة"}
+                    {ready[i] ? tr("جاهزين") : tr("علّموها جاهزة")}
                   </button>
                 </div>
                 {showHint[i] && q.hint && <p className="rounded-xl bg-brand-500/10 px-3 py-2 text-xs leading-relaxed text-brand-950/75">{q.hint}</p>}
@@ -159,9 +180,7 @@ export default function Viva() {
             <Card className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 text-base font-bold text-brand-950">
-                  <Presentation size={18} className="text-brand-500" />
-                  مخطط شرائح العرض
-                </h3>
+                  <Presentation size={18} className="text-brand-500" />{tr("مخطط شرائح العرض")}</h3>
                 <button
                   onClick={async () => {
                     try {
@@ -172,10 +191,10 @@ export default function Viva() {
                       // نسخ يدوي
                     }
                   }}
-                  className="flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:underline"
+                  className="flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline"
                 >
                   {copied ? <Check size={12} /> : <Copy size={12} />}
-                  {copied ? "تم النسخ" : "نسخ المخطط"}
+                  {copied ? tr("تم النسخ") : tr("نسخ المخطط")}
                 </button>
               </div>
               <ol className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
@@ -197,10 +216,8 @@ export default function Viva() {
               </ol>
             </Card>
           )}
-          <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-brand-950/40">
-            <GraduationCap size={13} />
-            الأسئلة اقتراحات مبنية على مقترحكم، مو أسئلة لجنتكم الفعلية — اسألوا المشرفة عن توقعاتها.
-          </p>
+          <p className="flex items-center justify-center gap-1.5 text-center text-xs text-brand-950/40">
+            <GraduationCap size={13} />{tr("الأسئلة اقتراحات مبنية على مقترحكم، مو أسئلة لجنتكم الفعلية — اسألوا المشرفة عن توقعاتها.")}</p>
         </>
       )}
     </div>

@@ -6,18 +6,19 @@ import ThreeDotsMenu from "./ui/ThreeDotsMenu";
 import { Inbox, Trash2 } from "lucide-react";
 import type { Task, TaskStatus, TeamMember } from "../data/types";
 import { formatDateShort } from "../lib/date";
+import { tr } from "../lib/i18n";
 
 const columns: { id: TaskStatus; label: string; tone: string }[] = [
-  { id: "todo", label: "لم يبدأ", tone: "text-sky-accent-600 bg-sky-accent-50" },
-  { id: "in-progress", label: "قيد التنفيذ", tone: "text-amber-accent-600 bg-amber-accent-50" },
-  { id: "overdue", label: "متأخرة", tone: "text-rose-600 bg-rose-50" },
-  { id: "done", label: "مكتملة", tone: "text-brand-600 bg-brand-50" },
+  { id: "todo", label: tr("ما بدأ"), tone: "todo" },
+  { id: "in-progress", label: tr("نشتغل عليه"), tone: "doing" },
+  { id: "overdue", label: tr("متأخرة"), tone: "late" },
+  { id: "done", label: tr("خلصت"), tone: "done" },
 ];
 
 const priorityStyle: Record<Task["priority"], string> = {
-  low: "text-brand-950/40 bg-surface-muted",
-  medium: "text-amber-accent-600 bg-amber-accent-50",
-  high: "text-rose-600 bg-rose-50",
+  low: "todo",
+  medium: "doing",
+  high: "late",
 };
 
 export default function TasksKanban({
@@ -48,7 +49,7 @@ export default function TasksKanban({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
       {columns.map((col) => {
         const colTasks = tasks.filter((t) => t.status === col.id);
         return (
@@ -64,13 +65,13 @@ export default function TasksKanban({
             className={clsx(
               "flex min-h-[160px] flex-col gap-2 rounded-3xl border border-dashed p-3 transition-colors",
               dragOverCol === col.id
-                ? "border-brand-400 bg-brand-50/50"
-                : "border-brand-100/60 bg-surface-muted/40",
+                ? "border-[rgba(255,180,68,.6)] bg-white/[0.07]"
+                : "border-white/10 bg-white/[0.04]",
             )}
           >
             <div className="flex items-center justify-between px-1">
-              <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${col.tone}`}>{col.label}</span>
-              <span className="text-xs font-semibold text-brand-950/35">{colTasks.length}</span>
+              <span className={`v3-st ${col.tone}`}>{col.label}</span>
+              <span className="text-xs font-semibold text-[var(--ws-c-muted)]">{colTasks.length}</span>
             </div>
 
             {colTasks.map((task) => {
@@ -85,18 +86,18 @@ export default function TasksKanban({
                     e.dataTransfer.setData("text/plain", task.id);
                   }}
                   className={clsx(
-                    "space-y-2 rounded-3xl border border-brand-100/60 bg-paper p-3 shadow-sm shadow-brand-950/5",
+                    "space-y-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3",
                     draggable ? "cursor-grab active:cursor-grabbing" : "opacity-80",
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-semibold text-brand-950">{task.title}</p>
+                    <p className="text-sm font-bold text-[var(--ws-c-text)]" dir="auto">{task.title}</p>
                     {isLeader && onDelete && (
                       <ThreeDotsMenu
                         items={[
                           {
-                            label: "حذف المهمة",
-                            confirmLabel: "تأكيد الحذف؟",
+                            label: tr("حذف المهمة"),
+                            confirmLabel: tr("تأكيد الحذف؟"),
                             icon: Trash2,
                             tone: "danger",
                             onClick: () => onDelete(task.id),
@@ -106,11 +107,11 @@ export default function TasksKanban({
                     )}
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${priorityStyle[task.priority]}`}>
-                      {task.priority === "low" ? "منخفضة" : task.priority === "medium" ? "متوسطة" : "عالية"}
+                    <span className={`v3-st text-xs ${priorityStyle[task.priority]}`}>
+                      {task.priority === "low" ? tr("منخفضة") : task.priority === "medium" ? tr("متوسطة") : tr("عالية")}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] text-brand-950/45">{formatDateShort(task.dueDate)}</span>
+                      <span className="text-xs text-[var(--ws-c-muted)]">{formatDateShort(task.dueDate)}</span>
                       <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
                     </div>
                   </div>
@@ -120,7 +121,7 @@ export default function TasksKanban({
 
             {colTasks.length === 0 && (
               <div className="py-4">
-                <EmptyState icon={Inbox} title="فاضية" />
+                <EmptyState icon={Inbox} title={tr("فاضية")} />
               </div>
             )}
           </div>

@@ -2,10 +2,12 @@
 //
 // النشر: supabase functions deploy research-agent
 // المتغيرات: ANTHROPIC_API_KEY (نفس مفتاح ai-assist)، واختياري SCHOLARLY_CONTACT
-// (إيميل تواصل يُرسل لـ PubMed وOpenAlex كآداب استخدام — بدونه يشتغل عادي).
+// (إيميل تواصل يُرسل لـ PubMed وOpenAlex وCrossref كآداب استخدام — بدونه يشتغل عادي)،
+// واختياري SEMANTIC_SCHOLAR_API_KEY (مفتاح مجاني من semanticscholar.org — بدونه المصدر ما يشتغل)،
+// واختياري SERPAPI_KEY (اشتراك SerpApi مدفوع) — يشغّل Google Scholar داخل البحث، وبدونه ينتخطى.
 //
 // الإجراءات:
-//   search    بحث بعنوان البحث في PubMed + OpenAlex، وClaude يرتّب ويلخّص بالعربي
+//   search    بحث بعنوان البحث في PubMed + OpenAlex + Crossref (وGoogle Scholar/Semantic Scholar لو فيه مفتاح)، وClaude يرتّب ويلخّص بالعربي
 //   tools     أدوات قياس معتمدة (استبيانات) لمتغير معيّن مع ثباتها ولغاتها
 //   strategy  استراتيجية بحث PRISMA: كلمات مفتاحية وجمل بحث ومعايير قبول
 //   ask       سؤال عن دراسة (من ملخصها أو من PDF ترفعه الطالبة)
@@ -18,10 +20,14 @@ import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   clip,
+  enrichFromCrossref,
   extractJson,
   mergeCandidates,
+  searchCrossref,
+  searchGoogleScholar,
   searchOpenAlex,
   searchPubmed,
+  searchSemanticScholar,
   type Candidate,
 } from "./scholarly.ts";
 
@@ -34,18 +40,20 @@ const supabaseAdmin = createClient(
 const HAIKU = "claude-haiku-4-5";
 const SONNET = "claude-sonnet-5";
 const CONTACT = Deno.env.get("SCHOLARLY_CONTACT") || undefined;
+const S2_KEY = Deno.env.get("SEMANTIC_SCHOLAR_API_KEY") || "";
+const SERPAPI_KEY = Deno.env.get("SERPAPI_KEY") || "";
 
 // حدود شهرية لكل فريق — تحكّم بالتكلفة. البحث يُحسب من جدول عمليات البحث
 // نفسه (مثل النسخة القديمة)، والباقي من agent_runs
-const MONTHLY_LIMITS: Record<string, number> = { search: 10, tools: 10, strategy: 10, ask: 40 };
+const MONTHLY_LIMITS: Record<string, number> = { search: 2, tools: 1, strategy: 1, ask: 10 };
 const LIMIT_MESSAGES: Record<string, string> = {
-  search: "وصلتوا للحد الشهري لعمليات البحث (١٠ عمليات) — يتجدد أول الشهر الجاي. تقدرون ترجعون لعمليات البحث السابقة بالأسفل.",
-  tools: "وصلتوا للحد الشهري لبحث أدوات القياس (١٠ عمليات) — يتجدد أول الشهر الجاي.",
-  strategy: "وصلتوا للحد الشهري لبناء استراتيجية البحث (١٠ عمليات) — يتجدد أول الشهر الجاي.",
-  ask: "وصلتوا للحد الشهري لأسئلة الدراسات (٤٠ سؤال) — يتجدد أول الشهر الجاي.",
+  search: "وصلتوا للحد الشهري لعمليات البحث (عمليتين) — يتجدد أول الشهر الجاي. تقدرون ترجعون لعمليات البحث السابقة بالأسفل.",
+  tools: "وصلتوا للحد الشهري لبحث أدوات القياس (عملية وحدة) — يتجدد أول الشهر الجاي.",
+  strategy: "وصلتوا للحد الشهري لبناء استراتيجية البحث (عملية وحدة) — يتجدد أول الشهر الجاي.",
+  ask: "وصلتوا للحد الشهري لأسئلة الدراسات (١٠ أسئلة) — يتجدد أول الشهر الجاي.",
 };
 const AI_PLAN_REQUIRED_MESSAGE =
-  "وكيل البحث العلمي متاح بباقة AI (٥٩ ريال شهريًا لكل عضو). تقدر قائدة الفريق تنتقل لها من صفحة «الباقات والاشتراك».";
+  "وكيل البحث العلمي داخل اشتراك Wesync الشامل — أول دفعة من صفحة «الاشتراك» تفتحه لفريقكم كامل (السعر للطالب، والفريق أوفر من الطالب لحاله).";
 const MAX_PDF_BASE64 = 7_000_000; // ≈ 5 ميجا PDF
 
 const corsHeaders = {
@@ -63,6 +71,12 @@ function json(body: unknown, status = 200): Response {
 const httpGet = (url: string) =>
   fetch(url, {
     headers: { "User-Agent": "Wesync/1.0 (research assistant for nursing students)", Accept: "application/json, text/xml, */*" },
+    signal: AbortSignal.timeout(15000),
+  });
+
+const httpGetWith = (url: string, headers: Record<string, string>) =>
+  fetch(url, {
+    headers: { "User-Agent": "Wesync/1.0 (research assistant for nursing students)", Accept: "application/json", ...headers },
     signal: AbortSignal.timeout(15000),
   });
 
@@ -121,11 +135,21 @@ async function buildQueries(topic: string, mode: "papers" | "tools"): Promise<{ 
   return { pubmed: [clip(topic, 300)], openalex: clip(topic, 200) };
 }
 
-async function gatherCandidates(topic: string, mode: "papers" | "tools", limit: number): Promise<Candidate[]> {
+async function gatherCandidates(topic: string, mode: "papers" | "tools", limit: number, onQuery?: (keywords: string) => void): Promise<Candidate[]> {
   const q = await buildQueries(topic, mode);
+  onQuery?.(q.openalex);
   const jobs: Promise<Candidate[]>[] = [];
   if (q.pubmed[0]) jobs.push(searchPubmed(q.pubmed[0], 10, httpGet, CONTACT));
   if (q.openalex) jobs.push(searchOpenAlex(q.openalex, 12, httpGet, CONTACT));
+  // Crossref: أوسع تغطية للمجلات (مثل Google Scholar) — يطلّع دراسات ما توصلها PubMed/OpenAlex
+  if (q.openalex) jobs.push(searchCrossref(q.openalex, 10, httpGet, CONTACT));
+  if (q.openalex && S2_KEY) jobs.push(searchSemanticScholar(q.openalex, 10, httpGetWith, S2_KEY));
+  // Google Scholar أول بالترتيب عشان نتائجه تاخذ مكانها بالدمج، ونكمّل ملخصاتها من Crossref
+  if (q.openalex && SERPAPI_KEY) {
+    jobs.unshift(
+      searchGoogleScholar(q.openalex, 10, httpGet, SERPAPI_KEY).then((list) => enrichFromCrossref(list, httpGet, CONTACT)),
+    );
+  }
   if (q.pubmed[1]) jobs.push(searchPubmed(q.pubmed[1], 8, httpGet, CONTACT));
   const settled = await Promise.allSettled(jobs);
   const lists = settled.filter((s): s is PromiseFulfilledResult<Candidate[]> => s.status === "fulfilled").map((s) => s.value);
@@ -146,7 +170,7 @@ function candidateBlock(list: Candidate[], abstractChars: number): string {
 
 // ───────────────────────── search ─────────────────────────
 
-const RANK_SYSTEM = `You are a nursing-research librarian helping Saudi nursing students. You receive a graduation-research topic and numbered candidate papers (title, year, journal, abstract) retrieved from PubMed and OpenAlex.
+const RANK_SYSTEM = `You are a nursing-research librarian helping Saudi nursing students. You receive a graduation-research topic and numbered candidate papers (title, year, journal, abstract) retrieved from PubMed, OpenAlex, Crossref and Google Scholar. Some Google Scholar candidates only have a short snippet instead of a full abstract: summarize those cautiously and only from what the snippet says.
 Pick up to 8 candidates that are genuinely closest to the topic (topic closeness first, not recency). Skip irrelevant ones.
 Output ONLY JSON:
 {"picks":[{"i":0,"summaryAr":"...","relevanceReason":"...","studyDesign":"...","sampleSize":"...","keyFinding":"..."}],"noveltyNote":"..."}
@@ -163,12 +187,14 @@ Rules:
 // deno-lint-ignore no-explicit-any
 async function handleSearch(topic: string): Promise<any> {
   let candidates: Candidate[];
+  // كلمات البحث بالإنجليزي — نرجّعها عشان زر Google Scholar يبحث فيها بدل العنوان العربي
+  let scholarQuery = "";
   try {
-    candidates = await gatherCandidates(topic, "papers", 14);
+    candidates = await gatherCandidates(topic, "papers", 16, (k) => (scholarQuery = k));
   } catch {
-    return { results: [], noveltyNote: "", sourcesFailed: true };
+    return { results: [], noveltyNote: "", sourcesFailed: true, scholarQuery };
   }
-  if (candidates.length === 0) return { results: [], noveltyNote: "" };
+  if (candidates.length === 0) return { results: [], noveltyNote: "", scholarQuery };
 
   const raw = await askModel({
     model: SONNET,
@@ -203,16 +229,17 @@ async function handleSearch(topic: string): Promise<any> {
       keyFinding: str(p.keyFinding, 400),
       abstract: clip(c.abstract, 1800),
       pubTypes: c.pubTypes.slice(0, 4),
+      citedBy: c.citedBy,
     });
     if (results.length >= 8) break;
   }
-  return { results, noveltyNote: typeof parsed?.noveltyNote === "string" ? clip(parsed.noveltyNote, 800) : "" };
+  return { results, noveltyNote: typeof parsed?.noveltyNote === "string" ? clip(parsed.noveltyNote, 800) : "", scholarQuery, scholarInside: !!SERPAPI_KEY };
 }
 
 // ───────────────────────── tools ─────────────────────────
 
 const TOOLS_SYSTEM = `You help Saudi nursing students find validated measurement instruments (questionnaires/scales) for their graduation research.
-You receive the construct to measure, the target population, and numbered candidate papers (title, year, journal, abstract) from PubMed/OpenAlex.
+You receive the construct to measure, the target population, and numbered candidate papers (title, year, journal, abstract) from PubMed/OpenAlex/Crossref.
 Identify candidates whose abstract describes DEVELOPING or VALIDATING (or translating/adapting) a measurement instrument relevant to the construct.
 Output ONLY JSON:
 {"tools":[{"i":0,"toolName":"...","measures":"...","items":"...","reliability":"...","languages":"...","population":"...","notes":"..."}],"caveat":"..."}

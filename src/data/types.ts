@@ -13,6 +13,8 @@ export interface TeamMember {
   /** لا تُستخدم إلا في وضع Supabase الحقيقي */
   teamId?: string | null;
   isSuperAdmin?: boolean;
+  /** شخصية الأفاتار "piece:bg:skin" (profiles.avatar) — الفاضي يتوزع حسب الاسم */
+  avatar?: string | null;
   progress: number;
   tasksDone: number;
   tasksTotal: number;
@@ -27,8 +29,10 @@ export interface Team {
   monthlyPrice: number;
   /** الباقة: basic (بدون ميزات الذكاء الاصطناعي) أو ai — الفرق الجديدة تبدأ بتجربة كاملة المزايا */
   plan: "basic" | "ai";
-  /** من أول 15 فريق اشتركوا — سعرهم ثابت مدى الاشتراك */
+  /** من أول 50 فريق (الفرق المؤسِّسة) — سعرهم ثابت مدى الاشتراك */
   isFounder: boolean;
+  /** "legacy" = دفعوا قبل تسعيرة 2026-11-27 وسعرهم القديم ثابت لهم */
+  priceTier?: string | null;
   /** true لين أول تفعيل اشتراك حقيقي — يميّز الأيام الثلاثة المجانية عن التجديد */
   isOnTrial: boolean;
   /** رمز رابط المشرف الأكاديمي (وضع Supabase الحقيقي فقط) */
@@ -40,12 +44,18 @@ export interface Team {
   referralCode?: string;
   /** جامعة الفريق — اختياري، تُدخل وقت التسجيل أو تُعدَّل لاحقًا من القائد */
   university?: string | null;
+  /** وقت إنشاء الفريق — لتذكير «مرّ يومين وما انضم أحد» */
+  createdAt?: string;
+  /** لو الفريق أخفى كرت «أول أسبوع» */
+  firstWeekDismissedAt?: string | null;
 }
 
 /** إحصائيات إحالة فريق المستخدم الحالي — من دالة get_my_referral_stats */
 export interface ReferralStats {
   referralCode: string;
   referredCount: number;
+  /** فرق بدأت فعليًا (عضوين + أول قسم أو 3 دراسات) — أسبوعين هدية لكل فريق */
+  activatedCount: number;
   rewardedCount: number;
   bonusDaysEarned: number;
 }
@@ -143,7 +153,18 @@ export interface Task {
   dueDate: string;
   status: TaskStatus;
   priority: TaskPriority;
-  sectionKey?: ProposalSectionKey;
+  /** وين الشغل: قسم من المقترح أو مكان بالموقع (PlaceKey بـ lib/taskLinks) */
+  sectionKey?: string;
+  /** وقت الإكمال (من القاعدة) — لقياس المساهمة والتقرير الأسبوعي */
+  completedAt?: string | null;
+  /** العدد المطلوب للإثبات (مثل 5 دراسات) — من القاعدة، وإلا يُستنتج من العنوان */
+  targetCount?: number | null;
+  /** «من رمية»: الرمية اللي طلعت منها المهمة */
+  dropId?: string | null;
+  /** مصدرها: supervisor = «من الدكتورة» */
+  source?: "supervisor" | "drop" | "meeting" | null;
+  /** طلب الدكتورة اللي طلعت منه (للإيصال) */
+  commitmentId?: string | null;
 }
 
 export interface TaskComment {
@@ -206,6 +227,11 @@ export interface EvidencePaper {
   studyDesign: string;
   keyFinding: string;
   relevance: string;
+  /** أعمدة جدول الدراسات (نموذج الدكتورة) — اختيارية للدراسات القديمة */
+  country?: string;
+  aim?: string;
+  sample?: string;
+  dataCollection?: string;
   section: EvidenceSection;
   reviewStatus: "collected" | "reviewed";
   link?: string;
@@ -248,7 +274,7 @@ export interface ResearchProject {
   targetSubmissionDate: string | null;
   createdAt: string;
   updatedAt: string;
-  /** ملخص المقترح (١٥٠-٢٥٠ كلمة تغطي الخلفية والهدف والمنهج والخلاصة) — Abstract */
+  /** ملخص المقترح (150-250 كلمة تغطي الخلفية والهدف والمنهج والخلاصة) — Abstract */
   abstract: string;
   /** اسم المشرف الأكاديمي — يظهر بصفحة عنوان المقترح المُصدَّرة */
   supervisorName: string;
@@ -297,6 +323,8 @@ export interface DriveFile {
   category: "general" | "meeting-minutes" | "ethical-approval";
   driveFileId: string;
   driveViewLink: string;
+  /** ملف جاي من «ارموا أي شي» بحاوية drops (مو بدرايف) */
+  storagePath?: string | null;
   uploadedById: string;
   createdAt: string;
 }
@@ -311,10 +339,12 @@ export interface ResearchSearchResult {
   summaryAr: string;
   relevanceReason: string;
   sourceType: "peer-reviewed" | "general" | "other";
-  /** الحقول التالية تجي من وكيل المصادر الحقيقية (PubMed/OpenAlex) — اختيارية عشان نتائج بحث الويب القديمة تبقى تشتغل */
+  /** الحقول التالية تجي من وكيل المصادر الحقيقية (PubMed/OpenAlex/Crossref) — اختيارية عشان نتائج بحث الويب القديمة تبقى تشتغل */
   journal?: string;
   doi?: string | null;
-  source?: "pubmed" | "openalex" | "web";
+  source?: "pubmed" | "openalex" | "crossref" | "semanticscholar" | "googlescholar" | "web";
+  /** عدد مرات الاقتباس (من Google Scholar أو OpenAlex أو Crossref) */
+  citedBy?: number | null;
   studyDesign?: string;
   sampleSize?: string;
   keyFinding?: string;
@@ -322,7 +352,7 @@ export interface ResearchSearchResult {
   pubTypes?: string[];
 }
 
-/** أداة قياس معتمدة يقترحها وكيل البحث (من ملخصات دراسات حقيقية) */
+/** أداة قياس معتمدة يقترحها ويسي للبحث (من ملخصات دراسات حقيقية) */
 export interface ToolFinding {
   toolName: string;
   measures: string;
@@ -338,7 +368,7 @@ export interface ToolFinding {
   authors: string;
 }
 
-/** استراتيجية بحث بأسلوب PRISMA يبنيها الوكيل من عنوان البحث */
+/** استراتيجية بحث بأسلوب PRISMA يبنيها ويسي من عنوان البحث */
 export interface SearchStrategy {
   pico?: { population?: string; intervention?: string; comparison?: string; outcome?: string; note?: string };
   keywordsEn?: string[];
@@ -357,6 +387,10 @@ export interface ResearchSearchQuery {
   noveltyNote: string | null;
   createdById: string;
   createdAt: string;
+  /** كلمات البحث بالإنجليزي من آخر بحث (بالذاكرة بس، ما تنحفظ) — لزر Google Scholar */
+  scholarQuery?: string;
+  /** Google Scholar اشتغل داخل هالبحث (فيه مفتاح SerpApi) */
+  scholarInside?: boolean;
 }
 
 export interface MeetingMinutesRow {

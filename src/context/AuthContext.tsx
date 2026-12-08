@@ -11,6 +11,7 @@ import { teamMembers } from "../data/mockData";
 import type { Team, TeamMember } from "../data/types";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { canTeamWrite, getTeamSubscriptionState, type TeamSubscriptionState } from "../lib/subscription";
+import { tr } from "../lib/i18n";
 
 interface AuthResult {
   error?: string;
@@ -39,6 +40,8 @@ interface AuthContextValue {
     teamId?: string,
     referralCode?: string,
     university?: string,
+    /** من وين جا (supervisor = رابط المشرفة) — للقياس بس */
+    source?: string,
   ) => Promise<AuthResult>;
   resetPassword: (email: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
@@ -47,6 +50,10 @@ interface AuthContextValue {
   updateTeamUniversity: (university: string) => Promise<AuthResult>;
   /** قائد الفريق فقط — يختار باقة Basic أو AI (السيرفر يحسب السعر ويرفض التبديل بنص الشهر) */
   setTeamPlan: (plan: "basic" | "ai") => Promise<AuthResult>;
+  /** شخصية الأفاتار (profiles.avatar) — "piece:bg:skin" */
+  setMyAvatar: (avatar: string) => Promise<AuthResult>;
+  /** يخفي كرت «أول أسبوع» للفريق كله */
+  dismissFirstWeek: () => Promise<AuthResult>;
   logout: () => void;
 }
 
@@ -56,7 +63,7 @@ const STORAGE_KEY = "nursync.currentUserId";
 
 const mockTeam: Team = {
   id: "mock-team",
-  name: "فريق البحث التجريبي",
+  name: tr("فريق البحث التجريبي"),
   subscriptionEndDate: "2030-01-01",
   memberCount: teamMembers.length,
   monthlyPrice: 40,
@@ -102,13 +109,15 @@ function AuthProviderMock({ children }: { children: ReactNode }) {
     mode: "mock",
     passwordRecovery: false,
     loginAsMock,
-    signInWithPassword: async () => ({ error: "Supabase غير مفعّل" }),
-    signUpWithPassword: async () => ({ error: "Supabase غير مفعّل" }),
-    resetPassword: async () => ({ error: "Supabase غير مفعّل" }),
-    updatePassword: async () => ({ error: "Supabase غير مفعّل" }),
+    signInWithPassword: async () => ({ error: tr("Supabase غير مفعّل") }),
+    signUpWithPassword: async () => ({ error: tr("Supabase غير مفعّل") }),
+    resetPassword: async () => ({ error: tr("Supabase غير مفعّل") }),
+    updatePassword: async () => ({ error: tr("Supabase غير مفعّل") }),
     cancelPasswordRecovery: () => {},
-    updateTeamUniversity: async () => ({ error: "Supabase غير مفعّل" }),
-    setTeamPlan: async () => ({ error: "Supabase غير مفعّل" }),
+    updateTeamUniversity: async () => ({ error: tr("Supabase غير مفعّل") }),
+    setTeamPlan: async () => ({ error: tr("Supabase غير مفعّل") }),
+    setMyAvatar: async () => ({}),
+    dismissFirstWeek: async () => ({}),
     logout,
   };
 
@@ -121,11 +130,19 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
   const [team, setTeam] = useState<Team | null>(null);
   const [loading, setLoading] = useState(true);
   const [passwordRecovery, setPasswordRecovery] = useState(false);
+  // قبل ما نقرأ الجلسة المحفوظة ما نعتبر المستخدم «غير مسجّل»: وإلا كل تحميل جديد (مثل الرجعة من قوقل)
+  // يرميه لصفحة الدخول/الهبوط لحظة ويضيع ?drive=... من الرابط
+  const [sessionChecked, setSessionChecked] = useState(false);
 
   useEffect(() => {
-    supabase!.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-    });
+    supabase!.auth
+      .getSession()
+      .then(({ data }) => {
+        // بنفس الدفعة عشان تشتغل الحالة مرة وحدة (بدون جلب ملف المستخدم مرتين)
+        setSession(data.session);
+        setSessionChecked(true);
+      })
+      .catch(() => setSessionChecked(true));
 
     const { data: sub } = supabase!.auth.onAuthStateChange((event, s) => {
       // تجديد الرمز وإعادة الإرسال عند العودة للتبويب ما يغيّر المستخدم، فلا نحدّث الحالة (يوفّر إعادة رسم الموقع كله)
@@ -142,6 +159,7 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!userId) {
+      if (!sessionChecked) return;
       setCurrentUser(null);
       setTeam(null);
       setLoading(false);
@@ -149,11 +167,14 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
     }
 
     setLoading(true);
-    supabase!
-      .from("profiles")
-      .select("id, team_id, name, initials, title, role, color, email, gender, is_super_admin")
-      .eq("id", userId)
-      .single()
+    const base = "id, team_id, name, initials, title, role, color, email, gender, is_super_admin";
+    // avatar عمود جديد: لو ملف SQL ما انشغّل للحين نقرأ بدونه بدل ما يطيح الدخول
+    const loadProfile = async () => {
+      const first = await supabase!.from("profiles").select(`${base}, avatar`).eq("id", userId).single();
+      if (!first.error || !/avatar/.test(first.error.message)) return first;
+      return supabase!.from("profiles").select(base).eq("id", userId).single();
+    };
+    loadProfile()
       .then(async ({ data }) => {
         if (!data) {
           setLoading(false);
@@ -174,13 +195,13 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
         } as TeamMember);
 
         if (team_id) {
-          const { data: teamRow } = await supabase!
-            .from("teams")
-            .select(
-              "id, name, subscription_end_date, monthly_price, plan, is_founder, on_trial, share_token, supervisor_note, supervisor_note_at, referral_code, university",
-            )
-            .eq("id", team_id)
-            .single();
+          const cols = "id, name, subscription_end_date, monthly_price, plan, is_founder, on_trial, share_token, supervisor_note, supervisor_note_at, referral_code, university, created_at";
+          let teamRes = await supabase!.from("teams").select(`${cols}, first_week_dismissed_at, price_tier`).eq("id", team_id).single();
+          // أعمدة جديدة لسا ما انضافت بالقاعدة؟ نرجع للأعمدة الأساسية عشان الدخول ما يوقف
+          if (teamRes.error && /first_week_dismissed_at|price_tier/.test(teamRes.error.message)) {
+            teamRes = (await supabase!.from("teams").select(cols).eq("id", team_id).single()) as typeof teamRes;
+          }
+          const teamRow = teamRes.data as (typeof teamRes.data & { first_week_dismissed_at?: string | null; created_at?: string; price_tier?: string | null }) | null;
           if (teamRow) {
             setTeam({
               id: teamRow.id,
@@ -190,12 +211,15 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
               monthlyPrice: Number(teamRow.monthly_price),
               plan: teamRow.plan === "basic" ? "basic" : "ai",
               isFounder: teamRow.is_founder,
+              priceTier: teamRow.price_tier ?? null,
               isOnTrial: teamRow.on_trial,
               shareToken: teamRow.share_token,
               supervisorNote: teamRow.supervisor_note,
               supervisorNoteAt: teamRow.supervisor_note_at,
               referralCode: teamRow.referral_code,
               university: teamRow.university,
+              createdAt: teamRow.created_at,
+              firstWeekDismissedAt: teamRow.first_week_dismissed_at ?? null,
             });
           }
         } else {
@@ -204,7 +228,7 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
 
         setLoading(false);
       });
-  }, [userId]);
+  }, [userId, sessionChecked]);
 
   const signInWithPassword = async (email: string, password: string) => {
     const { error } = await supabase!.auth.signInWithPassword({ email, password });
@@ -219,6 +243,7 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
     teamId?: string,
     referralCode?: string,
     university?: string,
+    source?: string,
   ) => {
     const { error } = await supabase!.auth.signUp({
       email,
@@ -231,9 +256,14 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
           ...(teamId ? { team_id: teamId } : {}),
           ...(referralCode ? { referral_code: referralCode } : {}),
           ...(university?.trim() ? { university: university.trim() } : {}),
+          ...(source && !teamId ? { source } : {}),
         },
       },
     });
+    // handle_new_user يرفض الانضمام لفريق فيه 5 أعضاء (team_full)، وSupabase يرجّعها كـ "Database error saving new user"
+    if (error && teamId && /team_full|database error saving new user/i.test(error.message)) {
+      return { error: tr("تعذّر الانضمام للفريق — غالبًا الفريق مكتمل (5 أعضاء كحد أقصى) أو رابط الدعوة قديم. تواصلوا مع قائد الفريق.") };
+    }
     return error ? { error: error.message } : {};
   };
 
@@ -248,6 +278,21 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
     if (error) return { error: error.message };
     setTeam((prev) => (prev ? { ...prev, plan, monthlyPrice: Number(data) } : prev));
     return {};
+  };
+
+  const setMyAvatar = async (avatar: string) => {
+    if (!currentUser) return { error: "no user" };
+    const prev = currentUser.avatar;
+    setCurrentUser((u) => (u ? { ...u, avatar } : u));
+    const { error } = await supabase!.from("profiles").update({ avatar }).eq("id", currentUser.id);
+    if (error) setCurrentUser((u) => (u ? { ...u, avatar: prev } : u));
+    return error ? { error: error.message } : {};
+  };
+
+  const dismissFirstWeek = async () => {
+    const { error } = await supabase!.rpc("dismiss_first_week");
+    if (!error) setTeam((t) => (t ? { ...t, firstWeekDismissedAt: new Date().toISOString() } : t));
+    return error ? { error: error.message } : {};
   };
 
   const logout = () => {
@@ -292,6 +337,8 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
     cancelPasswordRecovery,
     updateTeamUniversity,
     setTeamPlan,
+    setMyAvatar,
+    dismissFirstWeek,
     logout,
   };
 

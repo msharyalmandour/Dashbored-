@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { refreshDoors } from "./useDoors";
 import { evidenceLibrary as mockPapers } from "../data/mockData";
 import type { EvidencePaper } from "../data/types";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
@@ -15,6 +16,10 @@ interface PaperRowDb {
   section: EvidencePaper["section"];
   review_status: EvidencePaper["reviewStatus"];
   link: string | null;
+  country?: string | null;
+  aim?: string | null;
+  sample?: string | null;
+  data_collection?: string | null;
   added_by: string | null;
 }
 
@@ -31,8 +36,54 @@ function mapRow(row: PaperRowDb): EvidencePaper {
     section: row.section,
     reviewStatus: row.review_status,
     link: row.link ?? undefined,
+    country: row.country ?? "",
+    aim: row.aim ?? "",
+    sample: row.sample ?? "",
+    dataCollection: row.data_collection ?? "",
     addedById: row.added_by ?? "",
   };
+}
+
+export interface NewEvidencePaper {
+  title: string;
+  authors: string;
+  year: number;
+  theme: EvidencePaper["theme"];
+  studyDesign: string;
+  keyFinding: string;
+  relevance: string;
+  section: EvidencePaper["section"];
+  addedById: string;
+  link?: string;
+  country?: string;
+  aim?: string;
+  sample?: string;
+  dataCollection?: string;
+}
+
+/** يحفظ دراسة بمكتبة الأدلة (وتطلع بجدول الأدبيات) — بدون ما يحمّل المكتبة كاملة، لويسي العائم */
+export async function insertEvidencePaper(input: NewEvidencePaper): Promise<{ error?: string; id?: string }> {
+  if (!isSupabaseConfigured) return { error: "demo" };
+  const { data: projectId } = await supabase!.rpc("my_research_project_id");
+  const { data, error } = await supabase!.from("evidence_papers").insert({
+    research_project_id: projectId,
+    title: input.title,
+    authors: input.authors,
+    year: input.year,
+    theme: input.theme,
+    study_design: input.studyDesign,
+    key_finding: input.keyFinding,
+    relevance: input.relevance,
+    section: input.section,
+    link: input.link ?? null,
+    added_by: input.addedById,
+    country: input.country ?? "",
+    aim: input.aim ?? "",
+    sample: input.sample ?? "",
+    data_collection: input.dataCollection ?? "",
+  }).select("id").single();
+  if (!error) refreshDoors(); // أول دراسة تفتح باب «أكتب»
+  return { error: error?.message, id: (data as { id: string } | null)?.id };
 }
 
 /** مكتبة الأدلة الحقيقية — دراسات مشتركة بكل الفريق، تُخزَّن بجدول
@@ -55,40 +106,15 @@ export function useEvidencePapers() {
     load();
   }, [load]);
 
-  const addPaper = async (input: {
-    title: string;
-    authors: string;
-    year: number;
-    theme: EvidencePaper["theme"];
-    studyDesign: string;
-    keyFinding: string;
-    relevance: string;
-    section: EvidencePaper["section"];
-    addedById: string;
-    link?: string;
-  }) => {
+  const addPaper = async (input: NewEvidencePaper) => {
     if (!isSupabaseConfigured) {
       const newPaper: EvidencePaper = { ...input, id: `local-${Date.now()}`, reviewStatus: "collected" };
       setPapers((prev) => [newPaper, ...prev]);
-      return { error: undefined as string | undefined };
+      return { error: undefined as string | undefined, id: newPaper.id };
     }
-
-    const { data: projectId } = await supabase!.rpc("my_research_project_id");
-    const { error } = await supabase!.from("evidence_papers").insert({
-      research_project_id: projectId,
-      title: input.title,
-      authors: input.authors,
-      year: input.year,
-      theme: input.theme,
-      study_design: input.studyDesign,
-      key_finding: input.keyFinding,
-      relevance: input.relevance,
-      section: input.section,
-      link: input.link ?? null,
-      added_by: input.addedById,
-    });
+    const { error, id } = await insertEvidencePaper(input);
     if (!error) load();
-    return { error: error?.message };
+    return { error, id };
   };
 
   const updateReviewStatus = async (paperId: string, reviewStatus: EvidencePaper["reviewStatus"]) => {

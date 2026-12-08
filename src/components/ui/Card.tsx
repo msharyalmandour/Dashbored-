@@ -1,18 +1,15 @@
 import type { CSSProperties, ReactNode } from "react";
 import clsx from "clsx";
 
-export type CardTone = "paper" | "cream" | "teal" | "sky" | "amber" | "violet" | "rose";
+export type CardTone = "paper" | "cream" | "teal" | "sky" | "amber" | "rose";
 
-/* نغمات البطاقات بعد إعادة التصميم: سطح أسود واحد وحدّ بسماكة شعرة،
-   والفرق بين النغمات صار في قوّة الحدّ فقط — لا تعبئات ملوّنة. */
 const toneClasses: Record<CardTone, string> = {
-  paper: "bg-paper/70 border-brand-950/10",
-  cream: "bg-paper/70 border-amber-accent-400/22",
-  teal: "bg-paper/70 border-brand-950/10",
-  sky: "bg-paper/70 border-brand-800/20",
-  amber: "bg-paper/70 border-amber-accent-400/18",
-  violet: "bg-paper/70 border-brand-950/10",
-  rose: "bg-paper/70 border-rose-500/20",
+  paper: "bg-paper/60 border-brand-100/50",
+  cream: "bg-amber-accent-50/55 border-amber-accent-100/60",
+  teal: "bg-brand-50/55 border-brand-100/60",
+  sky: "bg-sky-accent-50/55 border-sky-accent-100/60",
+  amber: "ws-tone-warn bg-amber-accent-100/50 border-amber-accent-200/60",
+  rose: "ws-tone-danger bg-rose-50/55 border-rose-100/60",
 };
 
 export default function Card({
@@ -35,7 +32,7 @@ export default function Card({
   return (
     <As
       className={clsx(
-        "glass-panel rounded-2xl border p-5 backdrop-blur-xl",
+        "glass-panel rounded-3xl border p-5 backdrop-blur-xl backdrop-saturate-150",
         toneClasses[tone],
         interactive && "card-interactive",
         className,

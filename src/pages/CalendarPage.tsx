@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { WSpin } from "../components/brand/WLogo";
 import clsx from "clsx";
-import { CalendarClock, Check, Loader2, MapPin, Users2, Flag, ClipboardCheck, Plus, Trash2, X } from "lucide-react";
+import { CalendarClock, Check, MapPin, Users2, Flag, ClipboardCheck, Plus, Trash2, X } from "lucide-react";
 import { HighlightCard, PageColumns, PageHeader, Panel, primaryBtn, rowSurface } from "../components/ui/page";
+import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import MiniCalendar from "../components/MiniCalendar";
@@ -12,6 +15,7 @@ import { useToast } from "../context/ToastContext";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import type { CalendarEventType } from "../data/types";
 import { formatDateLong, relativeDayLabel, toISODate } from "../lib/date";
+import { tr, trx } from "../lib/i18n";
 
 /** بالحساب الحقيقي «اليوم» هو اليوم فعلًا؛ التاريخ الثابت للعرض التجريبي فقط */
 const today = isSupabaseConfigured ? new Date() : new Date(2026, 7, 22);
@@ -25,16 +29,16 @@ const typeIcon: Record<CalendarEventType, typeof Users2> = {
 
 const typeColor: Record<CalendarEventType, string> = {
   meeting: "bg-brand-500/15 text-amber-accent-400",
-  review: "bg-[#7fd6a0]/15 text-[#7fd6a0]",
+  review: "bg-ws-accent3/15 text-ws-accent3",
   fieldwork: "bg-amber-accent-400/15 text-amber-accent-400",
-  deadline: "bg-[#ff7a6b]/15 text-[#ff7a6b]",
+  deadline: "bg-[#7AA8FF]/15 text-[#7AA8FF]",
 };
 
 const typeLabel: Record<CalendarEventType, string> = {
-  meeting: "اجتماع",
-  review: "مراجعة",
-  fieldwork: "ميداني",
-  deadline: "موعد نهائي",
+  meeting: tr("اجتماع"),
+  review: tr("مراجعة"),
+  fieldwork: tr("ميداني"),
+  deadline: tr("موعد نهائي"),
 };
 
 export default function CalendarPage() {
@@ -68,10 +72,10 @@ export default function CalendarPage() {
     });
     setSaving(false);
     if (r.error) {
-      showToast({ title: "ما انحفظ الموعد", desc: "حاولوا مرة ثانية.", icon: X, tone: "rose" });
+      showToast({ title: tr("ما انحفظ الموعد"), desc: tr("حاولوا مرة ثانية."), icon: X, tone: "rose" });
       return;
     }
-    showToast({ title: "انضاف الموعد", desc: "يظهر لكل الفريق وبالرئيسية.", icon: Check, tone: "brand" });
+    showToast({ title: tr("انضاف الموعد"), desc: tr("يظهر لكل الفريق وبالرئيسية."), icon: Check, tone: "brand" });
     setSelectedDate(form.date);
     setForm({ ...form, title: "", location: "" });
     setShowForm(false);
@@ -82,7 +86,7 @@ export default function CalendarPage() {
 
   const removeEvent = async (id: string) => {
     const r = await deleteEvent(id);
-    if (r.error) showToast({ title: "ما انحذف الموعد", icon: X, tone: "rose" });
+    if (r.error) showToast({ title: tr("ما انحذف الموعد"), icon: X, tone: "rose" });
   };
 
   const todayISO = toISODate(today);
@@ -93,20 +97,54 @@ export default function CalendarPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        kicker="الفريق"
-        title="التقويم"
-        subtitle="مواعيد الفريق ومواعيد التسليم بمكان واحد."
+        kicker={tr("الفريق")}
+        title={tr("التقويم")}
+        subtitle={tr("مواعيد الفريق ومواعيد التسليم بمكان واحد.")}
         action={
           <>
             {canWrite && (
               <button onClick={() => setShowForm((s) => !s)} className={primaryBtn}>
-                <Plus size={16} />
-                إضافة موعد
-              </button>
+                <Plus size={16} />{tr("إضافة موعد")}</button>
             )}
           </>
         }
       />
+
+      {events.length > 0 && (() => {
+        const today = new Date().toISOString().slice(0, 10);
+        const upcoming = [...events].filter((e) => e.date >= today).sort((x, y) => x.date.localeCompare(y.date));
+        const shown = (upcoming.length ? upcoming : [...events].sort((x, y) => y.date.localeCompare(x.date))).slice(0, 4);
+        const days = (d: string) => Math.round((new Date(`${d}T00:00`).getTime() - new Date(`${today}T00:00`).getTime()) / 86400000);
+        return (
+          <div>
+            <PhotoGrid>
+              {shown.map((ev, i) => {
+                const n = days(ev.date);
+                return (
+                  <PhotoCard
+                    key={ev.id}
+                    photo={photoFor("more", i)}
+                    pill={ev.time || ev.date.slice(5)}
+                    tag={n < 0 ? tr("فات") : n === 0 ? tr("اليوم") : `${tr("بعد")} ${n} ${tr("يوم")}`}
+                    tagState={n < 0 ? "late" : n === 0 ? "wait" : "plain"}
+                    title={ev.title}
+                    meta={ev.location || ev.date}
+                  />
+                );
+              })}
+              {canWrite && <PhotoAddCard label={tr("إضافة موعد")} onClick={() => setShowForm(true)} />}
+            </PhotoGrid>
+            <GlassStats
+              items={[
+                { label: tr("المواعيد"), value: events.length, note: tr("مسجّلة") },
+                { label: tr("قادمة"), value: upcoming.length, note: tr("ما زالت") },
+                { label: tr("اليوم"), value: events.filter((e) => e.date === today).length, note: tr("مواعيد") },
+                { label: tr("الأقرب"), value: upcoming[0] ? `${Math.max(0, days(upcoming[0].date))} ${tr("يوم")}` : "—", note: tr("على أقرب موعد") },
+              ]}
+            />
+          </div>
+        );
+      })()}
 
       {showForm && canWrite && (
         <Panel className="relative">
@@ -116,55 +154,55 @@ export default function CalendarPage() {
           >
             <X size={18} />
           </button>
-          <h3 className="mb-4 text-base font-bold text-brand-950">إضافة حدث جديد</h3>
+          <h3 className="mb-4 text-base font-bold text-brand-950">{tr("إضافة حدث جديد")}</h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block text-sm md:col-span-2">
-              <span className="mb-1 block font-semibold text-brand-950/70">العنوان</span>
+              <span className="mb-1 block font-semibold text-brand-950/70">{tr("العنوان")}</span>
               <input
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full rounded-lg border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
-                placeholder="مثال: الموعد النهائي لتسليم الفصل الرابع"
+                className="w-full rounded-xl border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
+                placeholder={tr("مثال: الموعد النهائي لتسليم الفصل الرابع")}
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-semibold text-brand-950/70">التاريخ</span>
+              <span className="mb-1 block font-semibold text-brand-950/70">{tr("التاريخ")}</span>
               <input
                 type="date"
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="w-full rounded-lg border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
+                className="w-full rounded-xl border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-semibold text-brand-950/70">الوقت</span>
+              <span className="mb-1 block font-semibold text-brand-950/70">{tr("الوقت")}</span>
               <input
                 type="time"
                 value={form.time}
                 onChange={(e) => setForm({ ...form, time: e.target.value })}
-                className="w-full rounded-lg border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
+                className="w-full rounded-xl border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-semibold text-brand-950/70">النوع</span>
+              <span className="mb-1 block font-semibold text-brand-950/70">{tr("النوع")}</span>
               <select
                 value={form.type}
                 onChange={(e) => setForm({ ...form, type: e.target.value as CalendarEventType })}
-                className="w-full rounded-lg border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
+                className="w-full rounded-xl border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
               >
-                <option value="deadline">موعد نهائي</option>
-                <option value="meeting">اجتماع</option>
-                <option value="review">مراجعة</option>
-                <option value="fieldwork">ميداني</option>
+                <option value="deadline">{tr("موعد نهائي")}</option>
+                <option value="meeting">{tr("اجتماع")}</option>
+                <option value="review">{tr("مراجعة")}</option>
+                <option value="fieldwork">{tr("ميداني")}</option>
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-semibold text-brand-950/70">الملاحظات / المكان</span>
+              <span className="mb-1 block font-semibold text-brand-950/70">{tr("الملاحظات / المكان")}</span>
               <input
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
-                className="w-full rounded-lg border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
-                placeholder="مثال: البوابة الإلكترونية"
+                className="w-full rounded-xl border border-brand-100 px-3 py-2 outline-none focus:border-brand-300"
+                placeholder={tr("مثال: البوابة الإلكترونية")}
               />
             </label>
           </div>
@@ -172,14 +210,11 @@ export default function CalendarPage() {
             onClick={handleAdd}
             disabled={saving || !form.title.trim()}
             className={clsx(primaryBtn, "mt-4")}
-          >
-            {saving && <Loader2 size={15} className="animate-spin" />}
-            إضافة
-          </button>
+          >{trx("{0}إضافة", saving && <WSpin size={15} />)}</button>
           <p className="mt-3 text-xs text-brand-950/40">
             {isSupabaseConfigured
-              ? "الموعد يظهر لكل أعضاء الفريق وبالرئيسية، ويتحدّث مباشرة."
-              : "وضع العرض التجريبي: الحدث يُحفظ بمتصفحك فقط."}
+              ? tr("الموعد يظهر لكل أعضاء الفريق وبالرئيسية، ويتحدّث مباشرة.")
+              : tr("وضع العرض التجريبي: الحدث يُحفظ بمتصفحك فقط.")}
           </p>
         </Panel>
       )}
@@ -200,20 +235,20 @@ export default function CalendarPage() {
           <>
             {nextEvent ? (
               <HighlightCard
-                kicker="القادم"
+                kicker={tr("القادم")}
                 title={nextEvent.title}
                 subtitle={`${relativeDayLabel(nextEvent.date)} · ${nextEvent.time}${nextEvent.location ? ` · ${nextEvent.location}` : ""}`}
               />
             ) : (
-              <HighlightCard kicker="القادم" title="ما فيه مواعيد جاية" subtitle="أضيفوا أول موعد لفريقكم." />
+              <HighlightCard kicker={tr("القادم")} title={tr("ما فيه مواعيد جاية")} subtitle={tr("أضيفوا أول موعد لفريقكم.")} />
             )}
-            <Panel title={formatDateLong(selectedDate)} hint={`${dayEvents.length} حدث`}>
+            <Panel title={formatDateLong(selectedDate)} hint={tr("{0} حدث", dayEvents.length)}>
               <ul className="space-y-2.5">
                 {dayEvents.map((event) => {
                   const Icon = typeIcon[event.type];
                   return (
                     <li key={event.id} className={clsx(rowSurface, "flex items-start gap-3")}>
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${typeColor[event.type]}`}>
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${typeColor[event.type]}`}>
                         <Icon size={16} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -228,8 +263,8 @@ export default function CalendarPage() {
                         <ThreeDotsMenu
                           items={[
                             {
-                              label: "حذف الحدث",
-                              confirmLabel: "تأكيد الحذف؟",
+                              label: tr("حذف الحدث"),
+                              confirmLabel: tr("تأكيد الحذف؟"),
                               icon: Trash2,
                               tone: "danger",
                               onClick: () => removeEvent(event.id),
@@ -240,12 +275,12 @@ export default function CalendarPage() {
                     </li>
                   );
                 })}
-                {loading && <li className="text-sm text-brand-950/45">جاري التحميل...</li>}
+                {loading && <li className="text-sm text-brand-950/45">{tr("جاري التحميل...")}</li>}
                 {!loading && dayEvents.length === 0 && (
                   <EmptyState
                     icon={CalendarClock}
-                    title="يوم فاضي من المواعيد"
-                    desc="ما فيه شي مسجّل بهذا اليوم — استغلّوه لخطوة بحثية إضافية، أو خذوا راحة."
+                    title={tr("يوم فاضي من المواعيد")}
+                    desc={tr("ما فيه شي مسجّل بهذا اليوم — استغلّوه لخطوة بحثية إضافية، أو خذوا راحة.")}
                   />
                 )}
               </ul>

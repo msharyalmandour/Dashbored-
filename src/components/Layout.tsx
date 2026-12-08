@@ -1,86 +1,76 @@
-import { useEffect, useState } from "react";
+import { applyReduceMotion, getReduceMotion, setReduceMotion } from "../lib/motionPref";
+import { storePaperMode } from "../lib/paperMode";
+import { loadProfilePrefs } from "../lib/profilePrefs";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { lazyPage } from "../lib/lazyPage";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { AlertTriangle, CreditCard } from "lucide-react";
 import GiftMotion from "./GiftMotion";
 import Sidebar from "./Sidebar";
-import Header from "./Header";
-import Landing from "../pages/Landing";
+import { doorFor } from "../lib/doorFor";
+import TopNav from "./TopNav";
 import SectionTabs from "./SectionTabs";
+import LuxSectionScene, { LuxSideScene, sectionOf, useHasScene } from "./LuxSectionScene";
+import "../styles/lux-global.css";
+import { PageHelpButton } from "./help/PageHelp";
 import PaymentProofUpload from "./PaymentProofUpload";
 import CheckoutModal from "./CheckoutModal";
 import { AlertCard } from "./ui/cards";
 import CommandPalette from "./CommandPalette";
-import AiAssistant from "./AiAssistant";
+import AgentPanel from "./agent/AgentPanel";
 import { ResearchAgentProvider } from "../context/ResearchAgentContext";
 import TourGuide from "./TourGuide";
+import WesyHint from "./WesyHint";
+import "../styles/wesy-guide.css";
+import AcademyCoach from "./AcademyCoach";
+import WesyNudges from "./onboarding/WesyNudges";
+import PendingTaskRedirect from "./onboarding/PendingTaskRedirect";
+import GlobalDrop from "./drop/GlobalDrop";
 import BottomNav from "./BottomNav";
-import Skeleton from "./ui/Skeleton";
-import { PageHeader } from "./ui/page";
-import { coverFor, headerCoverFor } from "../lib/pageCovers";
-import { doorFor } from "../lib/doorFor";
-import { LayoutDashboard, Search, NotebookPen, ClipboardList, Users, CalendarClock, BookOpenText, ShieldCheck } from "lucide-react";
-
-const DOOR_ICON = {
-  home: LayoutDashboard, search: Search, write: NotebookPen, collect: ClipboardList,
-  team: Users, sup: CalendarClock, more: BookOpenText, auth: ShieldCheck,
-} as const;
+import AppSplash from "./ui/AppSplash";
+import RouteFallback from "./ui/RouteFallback";
+import DriveNotice from "./ui/DriveNotice";
+import StageCelebration from "./ui/StageCelebration";
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { daysUntil } from "../lib/date";
+import { tr, trx } from "../lib/i18n";
+import StudToast from "./notify/StudToast";
+import Celebrate from "./motion/Celebrate";
+import { useSectionMotion } from "./motion/SectionMotion";
+import "../styles/motion.css";
+import InviteSeats from "./growth/InviteSeats";
+import GiftNotice from "./growth/GiftNotice";
+import WesyCall from "./meet/WesyCall";
+import SideHandle, { useSideHidden } from "./SideHandle";
+import { clearDocCode, clearSignupRef, parseRef, storedDocCode, storedSignupRef } from "../lib/signupSource";
+import { supabase } from "../lib/supabaseClient";
 
-const titles: Record<string, string> = {
-  "/": "نظرة عامة",
-  "/proposal": "المقترح البحثي",
-  "/literature-review": "مراجعة الأدبيات",
-  "/methodology": "المنهجية",
-  "/ethical-approval": "الموافقة الأخلاقية",
-  "/research-search": "وكيل البحث العلمي",
-  "/stats": "استوديو الإحصاء",
-  "/feedback": "ملاحظات المشرف",
-  "/study-kit": "الاستبيانات والموافقات",
-  "/tools-library": "مكتبة أدوات القياس",
-  "/planner": "مخطط الموعد",
-  "/viva": "تدريب المناقشة",
-  "/glossary": "قاموس المصطلحات",
-  "/meeting-minutes": "الاجتماعات والمشرف/ة",
-  "/proposal/export": "تصدير المقترح",
-  "/write": "مساحة الكتابة",
-  "/meeting-room": "غرفة الاجتماعات",
-  "/chat": "دردشة الفريق",
-  "/tasks": "مهامي",
-  "/evidence": "مكتبة الأدلة",
-  "/team": "الفريق",
-  "/timeline": "الجدول الزمني",
-  "/fieldwork": "الميدان",
-  "/files": "الملفات",
-  "/calendar": "التقويم",
-  "/story": "قصة بحثك",
-  "/guide": "دليل الطالب",
-  "/pricing": "الباقات والاشتراك",
-  "/admin/subscriptions": "إدارة الاشتراكات",
-};
+const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
 
 /** الصفحات اللي لبست ترويسة التصميم الموحّد (PageHeader) — العنوان فيها يظهر بالصفحة نفسها */
 const pageHeaderRoutes = new Set([
-  "/write",
-  "/meeting-room",
-  "/chat",
   "/tasks",
   "/team",
   "/timeline",
   "/calendar",
   "/files",
-  "/meeting-minutes",
   "/study-kit",
   "/surveys",
   "/tools-library",
   "/fieldwork",
+  "/collect",
   "/stats",
 ]);
 
+/** صفحات عنوانها داخل الصفحة نفسها — الشريط العلوي ما يكرره (بدون تفعيل ستايل الترويسة الموحّدة) */
+
 export default function Layout() {
+  const hasScene = useHasScene();
+  const motionRoot = useRef<HTMLDivElement>(null);
   const { currentUser, canWrite, loading, mode, subscriptionState, isLeader, team } = useAuth();
   const location = useLocation();
+  useSectionMotion(motionRoot, location.pathname);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
@@ -88,49 +78,47 @@ export default function Layout() {
   useEffect(() => {
     document.documentElement.dataset.sec = doorFor(location.pathname);
   }, [location.pathname]);
+  // الكمبيوتر: القائمة تنسحب وتختفي والداش ياخذ الشاشة كاملة
+  const [sideHidden, setSideHidden] = useSideHidden();
+  // «قلّل الحركة» و«وضع الورقة»: الجهاز فورًا، وبعدها الحساب يغلب لو المستخدم اختار من جهاز ثاني
+  const userId = currentUser?.id;
+  // بعد التسجيل: نربط الفريق بكود الدكتورة (/j/:code) أو كود السفير (?ref=MSHARY-KAU) — مرة وحدة
+  useEffect(() => {
+    if (mode !== "supabase" || !team?.id || !supabase) return;
+    const doc = storedDocCode();
+    if (doc) void supabase.rpc("join_doc_code", { p_code: doc }).then(() => clearDocCode(), () => undefined);
+    const ref = storedSignupRef();
+    const code = parseRef(ref).code;
+    if (code && code.includes("-")) void supabase.rpc("claim_referral", { p_code: code }).then(() => clearSignupRef(), () => undefined);
+  }, [mode, team?.id]);
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen bg-surface">
-        <div className="hidden w-64 shrink-0 border-l border-brand-100/60 p-4 md:block">
-          <Skeleton className="h-10 w-32" />
-          <div className="mt-8 space-y-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-9" />
-            ))}
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center justify-between border-b border-brand-100/60 px-8 py-5">
-            <Skeleton className="h-6 w-40" />
-            <Skeleton className="h-9 w-9 rounded-full" />
-          </div>
-          <main className="flex-1 space-y-4 px-8 py-6">
-            <Skeleton className="h-32" />
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-24" />
-              ))}
-            </div>
-            <Skeleton className="h-48" />
-          </main>
-        </div>
-      </div>
-    );
-  }
+  // صفحة جديدة تبدأ من فوق (قبل: تنفتح من نص الصفحة لو كنتوا نازلين بالصفحة اللي قبلها)
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!userId) return;
+    applyReduceMotion(getReduceMotion(userId));
+    let alive = true;
+    loadProfilePrefs(userId).then((prefs) => {
+      if (!alive || !prefs) return;
+      if (prefs.reduceMotion !== null && prefs.reduceMotion !== getReduceMotion(userId)) setReduceMotion(userId, prefs.reduceMotion, true);
+      if (prefs.paperMode !== null) storePaperMode(userId, prefs.paperMode);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
+
+  if (loading) return <AppSplash />;
 
   if (!currentUser) {
-    if (location.pathname === "/") return <Landing />;
+    if (location.pathname === "/") return <Suspense fallback={<AppSplash />}><BrightLanding /></Suspense>;
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  const title = titles[location.pathname] ?? "Wesync";
-  /* غلاف الصفحة: الصفحات اللي ما عندها PageHeader خاص فيها تاخذ غلافها من هنا */
-  const layoutCover = pageHeaderRoutes.has(location.pathname)
-    ? undefined
-    : coverFor(location.pathname);
-  const hasAnyCover =
-    Boolean(layoutCover) || Boolean(headerCoverFor(location.pathname)) || pageHeaderRoutes.has(location.pathname);
+  // FixList 12: الشعار بالقائمة بس — الصفحات بدون عنوان ما تكرر «Wesync» بالشريط العلوي
   const showReadOnlyBanner = mode === "supabase" && !canWrite;
   const showTrialBanner =
     mode === "supabase" && canWrite && team?.isOnTrial && subscriptionState === "expiring-soon";
@@ -138,29 +126,33 @@ export default function Layout() {
 
   return (
     <ResearchAgentProvider>
-    <div className="relative flex min-h-screen overflow-hidden bg-surface">
+    <div className="relative flex min-h-screen overflow-x-clip bg-surface">
       {/* فقاعات ضوء موزّعة على طول الصفحة كاملة (absolute على الحاوية
           الخارجية اللي طولها = طول المحتوى الفعلي، مو fixed على الشاشة
           فقط) — عشان تأثير الزجاج (backdrop-blur) بالبطاقات يبين بأي
           سكرول موضع، مو بس أعلى الصفحة. النسب المئوية تتكيف تلقائيًا
           مع طول أي صفحة كانت */}
-      <div className="pointer-events-none absolute -right-24 top-0 h-[30rem] w-[30rem] rounded-full bg-brand-500/30 blur-3xl" />
-      <div className="pointer-events-none absolute -left-20 top-[22%] h-96 w-96 rounded-full bg-amber-accent-400/28 blur-3xl" />
-      <div className="pointer-events-none absolute right-1/4 top-[45%] h-[26rem] w-[26rem] rounded-full bg-sky-accent-500/20 blur-3xl" />
-      <div className="pointer-events-none absolute -left-16 top-[65%] h-80 w-80 rounded-full bg-amber-accent-500/26 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 top-[85%] h-96 w-96 rounded-full bg-brand-500/24 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-0 h-[30rem] w-[30rem] rounded-full bg-[#D9380A] opacity-[.22] blur-3xl" />
+      <div className="pointer-events-none absolute -left-20 top-[40%] h-96 w-96 rounded-full bg-ws-accent2 opacity-[.1] blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 top-[80%] h-96 w-96 rounded-full bg-[#D9380A] opacity-[.12] blur-3xl" />
+      <DriveNotice />
+      <StageCelebration />
       <CommandPalette />
-      <AiAssistant />
+      <AgentPanel />
       <TourGuide />
-      <BottomNav onMenu={() => setMobileNavOpen(true)} />
+      <WesyHint />
+      <AcademyCoach />
+      <WesyNudges />
+      <PendingTaskRedirect />
+      <GlobalDrop />
+      <BottomNav />
       <Sidebar open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+      <SideHandle hidden={sideHidden} setHidden={setSideHidden} />
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <Header
-          title={title}
-          onMenuClick={() => setMobileNavOpen(true)}
-          hideTitleOnDesktop={hasAnyCover}
-        />
-        <main className="flex-1 px-4 py-6 pb-24 sm:px-8 md:pb-6">
+        {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
+        <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
+        <TopNav onMenuClick={() => setMobileNavOpen(true)} />
+        <main className="flex-1 px-4 py-6 pb-32 sm:px-8 md:px-6 md:pb-6">
           <div className="space-y-6">
             {showTrialBanner && (
               <AlertCard
@@ -172,16 +164,10 @@ export default function Layout() {
                     className="flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-sky-accent-500 to-sky-accent-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-sky-accent-500/30 hover:from-sky-accent-600 hover:to-sky-accent-700"
                   >
                     <CreditCard size={13} />
-                    {isLeader ? "فعّلوا الاشتراك الآن" : "ادفعوا حصتكم"}
+                    {isLeader ? tr("فعّلوا الاشتراك الآن") : tr("ادفعوا حصتكم")}
                   </button>
                 }
-              >
-                أنتم بفترة التجربة المجانية 🎉 — باقي{" "}
-                {trialDaysLeft <= 0 ? "أقل من يوم" : `${trialDaysLeft} ${trialDaysLeft === 1 ? "يوم" : "أيام"}`}
-                . أي عضو يقدر يدفع حصته وتزيد أيام الاشتراك مباشرة، أو{" "}
-                <Link to="/pricing" className="underline underline-offset-2">
-                  شوفوا الباقات
-                </Link>
+              >{trx("أنتم بفترة التجربة المجانية 🎉 — باقي {0}. أي عضو يقدر يدفع حصته وتزيد أيام الاشتراك مباشرة، أو ", trialDaysLeft <= 0 ? tr("أقل من يوم") : `${trialDaysLeft} ${trialDaysLeft === 1 ? tr("يوم") : tr("أيام")}`)}<Link to="/pricing" className="underline underline-offset-2">{tr("شوفوا الاشتراك")}</Link>
                 .
               </AlertCard>
             )}
@@ -189,18 +175,9 @@ export default function Layout() {
               <AlertCard tone="warning" icon={AlertTriangle}>
                 <div>
                   {subscriptionState === "none" ? (
-                    <>
-                      اشتراك فريقكم لسا ما تفعّل — تقدرون تشوفون كل بياناتكم
-                      المحفوظة، بس ما تقدرون تضيفون مهام جديدة أو تعدّلون عليها.{" "}
-                      ادفعوا الآن بالبطاقة لتفعيل فوري — أي عضو يقدر يدفع حصته بس، مو لازم قائد
-                      الفريق.
-                    </>
+                    <>{tr("اشتراك فريقكم لسا ما تفعّل — تقدرون تشوفون كل بياناتكم المحفوظة، بس ما تقدرون تضيفون مهام جديدة أو تعدّلون عليها. ادفعوا الآن بالبطاقة لتفعيل فوري — أي عضو يقدر يدفع حصته بس، مو لازم قائد الفريق.")}</>
                   ) : (
-                    <>
-                      اشتراك فريقكم انتهى — تقدرون تشوفون كل بياناتكم المحفوظة، بس
-                      ما تقدرون تضيفون مهام جديدة أو تعدّلون عليها. جدّدوا
-                      للاستمرار في استخدام كل المزايا.
-                    </>
+                    <>{tr("اشتراك فريقكم انتهى — تقدرون تشوفون كل بياناتكم المحفوظة، بس ما تقدرون تضيفون مهام جديدة أو تعدّلون عليها. جدّدوا للاستمرار في استخدام كل المزايا.")}</>
                   )}
                   <div className="mt-3 flex flex-wrap items-center gap-3">
                     <button
@@ -208,12 +185,10 @@ export default function Layout() {
                       className="flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-amber-accent-500 to-amber-accent-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-amber-accent-500/30 hover:from-amber-accent-600 hover:to-amber-accent-700"
                     >
                       <CreditCard size={13} />
-                      {isLeader ? "ادفعوا الآن بالبطاقة" : "ادفعوا حصتكم بالبطاقة"}
+                      {isLeader ? tr("ادفعوا الآن بالبطاقة") : tr("ادفعوا حصتكم بالبطاقة")}
                     </button>
                     {isLeader && (
-                      <span className="text-xs font-semibold text-brand-950/45">
-                        أو الطريقة اليدوية بالأسفل
-                      </span>
+                      <span className="text-xs font-semibold text-brand-950/45">{tr("أو الطريقة اليدوية بالأسفل")}</span>
                     )}
                   </div>
                   {isLeader && isSupabaseConfigured && (
@@ -226,25 +201,30 @@ export default function Layout() {
             )}
             <div
               key={location.pathname}
+              ref={motionRoot}
               data-redesign={pageHeaderRoutes.has(location.pathname) ? "" : undefined}
+              data-sec={sectionOf(location.pathname)}
               className="animate-[page-in_0.35s_ease-out]"
             >
-              <SectionTabs />
-              {layoutCover && (
-                <div className="mb-7">
-                  <PageHeader
-                    kicker={layoutCover.kicker}
-                    title={layoutCover.title}
-                    subtitle={layoutCover.sub}
-                    icon={DOOR_ICON[doorFor(location.pathname)]}
-                  />
+              <div className={hasScene ? "lxp" : undefined}>
+                <div className="min-w-0">
+                  <LuxSectionScene />
+                  <SectionTabs />
+                  <GiftNotice />
+                  <InviteSeats />
+                  <Suspense fallback={<RouteFallback />}>
+                    <Outlet />
+                  </Suspense>
                 </div>
-              )}
-              <Outlet />
+                {hasScene && <LuxSideScene />}
+              </div>
             </div>
           </div>
         </main>
       </div>
+      <StudToast />
+      <Celebrate />
+      <WesyCall />
       {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
     </div>
     </ResearchAgentProvider>

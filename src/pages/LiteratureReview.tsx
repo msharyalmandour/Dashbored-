@@ -1,9 +1,14 @@
-import { BookMarked, CheckCircle2, Circle, ExternalLink, FileStack, Library, TrendingUp } from "lucide-react";
-import Card, { CardHeader } from "../components/ui/Card";
-import PeakBar from "../components/ui/PeakBar";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import clsx from "clsx";
+import { BookMarked, ExternalLink } from "lucide-react";
 import EmptyState from "../components/ui/EmptyState";
+import { ResearchHeader, SourceTag, glassCard, gradientPill, sourceFromLink, themeLabelAr } from "../components/ui/researchUi";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import type { LiteratureTheme } from "../data/types";
+import { tr, tre, trxe } from "../lib/i18n";
 
 const themeOrder: LiteratureTheme[] = [
   "Delirium",
@@ -13,152 +18,98 @@ const themeOrder: LiteratureTheme[] = [
   "Patient Outcomes",
 ];
 
-const themeLabelAr: Record<LiteratureTheme, string> = {
-  Delirium: "الهذيان",
-  "Nursing Knowledge": "معرفة الممرضات",
-  "Detection Tools": "أدوات الكشف",
-  "Tool Utilization": "استخدام الأدوات",
-  "Patient Outcomes": "نتائج المرضى",
-};
+/** أرقام غربية 0–9 بكل مكان */
+const arDigit = (n: number) => String(n);
 
 export default function LiteratureReview() {
-  const { papers } = useEvidencePapers();
+  const { papers, updateReviewStatus } = useEvidencePapers();
   const reviewed = papers.filter((p) => p.reviewStatus === "reviewed").length;
   const collected = papers.length;
-  const remaining = collected - reviewed;
   const pct = collected > 0 ? Math.round((reviewed / collected) * 100) : 0;
+
+  // المحاور اللي فيها دراسات فقط، بنفس الترتيب القديم
+  const themes = themeOrder
+    .map((theme) => ({ theme, studies: papers.filter((p) => p.theme === theme) }))
+    .filter((t) => t.studies.length > 0);
+  const [picked, setPicked] = useState<LiteratureTheme | null>(null);
+  const [studyId, setStudyId] = useState<string | null>(null);
+  const current = themes.find((t) => t.theme === picked) ?? themes[0];
 
   if (collected === 0) {
     return (
-      <EmptyState
-        icon={BookMarked}
-        title="ما فيه دراسات لسا"
-        desc="أضيفوا أول دراسة من مكتبة الأدلة عشان تبدأ مراجعة الأدبيات تتجمّع هنا."
-      />
+      <div className="space-y-6">
+        <ResearchHeader title={tre("مراجعة الأدبيات")} subtitle={tre("المحاور وكل دراسة فيها، مجموعة من مكتبة أدلتكم.")} />
+        <div className={clsx(glassCard, "p-2")}>
+          <EmptyState
+            icon={BookMarked}
+            title={tre("ما فيه دراسات لسا")}
+            desc={tre("أضيفوا أول دراسة من مكتبة الأدلة عشان تبدأ مراجعة الأدبيات تتجمّع هنا.")}
+          />
+        </div>
+      </div>
     );
   }
 
+  if (!current) return null;
+
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Card tone="paper" interactive className="card-terra flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 text-white shadow-[0_0_12px_-2px_rgba(255,106,0,0.55)]">
-            <Library size={17} />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-brand-950/55">الدراسات التي تم جمعها</p>
-            <p className="font-display mt-0.5 text-2xl font-extrabold text-brand-950">{collected}</p>
-          </div>
-        </Card>
-        <Card
-          tone="paper"
-          interactive
-          className="card-terra flex items-center gap-3"
-          style={{ animationDelay: "1.4s" }}
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 text-white shadow-[0_0_12px_-2px_rgba(255,106,0,0.55)]">
-            <FileStack size={17} />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-brand-950/55">الدراسات التي تمت مراجعتها</p>
-            <p className="font-display mt-0.5 text-2xl font-extrabold text-brand-950">{reviewed}</p>
-          </div>
-        </Card>
-        <Card
-          tone="paper"
-          interactive
-          className="card-terra flex items-center gap-3"
-          style={{ animationDelay: "2.8s" }}
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 text-white shadow-[0_0_12px_-2px_rgba(255,106,0,0.55)]">
-            <TrendingUp size={17} />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-brand-950/55">الدراسات المتبقية</p>
-            <p className="font-display mt-0.5 text-2xl font-extrabold text-brand-950">{remaining}</p>
-          </div>
-        </Card>
+    <div className="rv" dir="rtl">
+      <p className="rv-k">{tre("مراجعة بحثكم")}</p>
+      <h1>{themeLabelAr[current.theme]}</h1>
+      <p className="rv-sub">{tre("{0} من {1} دراسة راجعتوها", reviewed, collected)}</p>
+      <i className="rv-line" style={{ width: `${pct}%` }} />
+      <div className="rv-themes">
+        {themes.map(({ theme, studies }) => (
+          <button key={theme} type="button" className={theme === current.theme ? "on" : ""} onClick={() => { setPicked(theme); setStudyId(null); }}>
+            {themeLabelAr[theme]}
+            <span>{studies.length}</span>
+          </button>
+        ))}
+        <Link to="/evidence">{tre("المراجع")}</Link>
       </div>
-
-      <Card tone="paper" className="card-terra">
-        <div className="flex items-center justify-between text-sm font-semibold text-brand-950/60">
-          <span>نسبة الإنجاز في مراجعة الأدبيات</span>
-          <span className="font-display text-base font-extrabold text-brand-600">{pct}%</span>
+      <div className="rd">
+        <div className="rd-list">
+          {current.studies.map((study) => (
+            <button key={study.id} type="button" className={study.id === (studyId ?? current.studies[0]?.id) ? "on" : ""} onClick={() => setStudyId(study.id)}>
+              <b>{study.title}</b>
+              <span>{study.year}{study.reviewStatus === "reviewed" ? ` · ${tre("مراجَعة")}` : ""}</span>
+            </button>
+          ))}
         </div>
-        <PeakBar value={pct} height="h-3" />
-      </Card>
-
-      {themeOrder.map((theme, i) => {
-        const studies = papers.filter((p) => p.theme === theme);
-        if (studies.length === 0) return null;
-
-        return (
-          <Card key={theme} tone="paper" className="card-terra" style={{ animationDelay: `${(i % 5) * 1.6}s` }}>
-            <CardHeader
-              title={`${themeLabelAr[theme]}`}
-              subtitle={`${theme} · ${studies.length} ${studies.length === 1 ? "دراسة" : "دراسات"}`}
-            />
-            <div className="space-y-3">
-              {studies.map((study) => (
-                <div
-                  key={study.id}
-                  className="rounded-2xl border border-brand-100/70 bg-surface-muted p-4"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-brand-950">{study.title}</p>
-                      <p className="mt-0.5 text-xs text-brand-950/50">
-                        {study.authors} · {study.year} · {study.studyDesign}
-                      </p>
-                    </div>
-                    <span
-                      className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${
-                        study.reviewStatus === "reviewed"
-                          ? "bg-brand-50 text-brand-600"
-                          : "bg-amber-accent-50 text-amber-accent-600"
-                      }`}
-                    >
-                      {study.reviewStatus === "reviewed" ? (
-                        <CheckCircle2 size={13} />
-                      ) : (
-                        <Circle size={13} />
-                      )}
-                      {study.reviewStatus === "reviewed" ? "تمت مراجعتها" : "تم جمعها"}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <div className="rounded-xl bg-paper p-3">
-                      <p className="text-[11px] font-bold text-brand-950/45">أهم النتائج</p>
-                      <p className="mt-1 text-sm text-brand-950/75">{study.keyFinding || "—"}</p>
-                    </div>
-                    <div className="rounded-xl bg-paper p-3">
-                      <p className="text-[11px] font-bold text-brand-950/45">الصلة بالبحث</p>
-                      <p className="mt-1 text-sm text-brand-950/75">{study.relevance || "—"}</p>
-                    </div>
-                  </div>
-
-                  <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                    <BookMarked size={13} />
-                    {study.link ? (
-                      <a
-                        href={study.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-1 hover:underline"
-                      >
-                        عرض المصدر <ExternalLink size={12} />
-                      </a>
-                    ) : (
-                      <span className="text-brand-950/35">لا يوجد رابط مرفق</span>
-                    )}
-                  </div>
-                </div>
+        {(() => {
+          const study = current.studies.find((s) => s.id === studyId) ?? current.studies[0];
+          if (!study) return null;
+          const bits = [
+            [tre("الهدف"), study.aim],
+            [tre("العينة"), study.sample],
+            [tre("جمع البيانات"), study.dataCollection],
+            [tre("أهم النتائج"), study.keyFinding],
+            [tre("الصلة ببحثكم"), study.relevance],
+          ];
+          return (
+            <article className="rd-read">
+              <p className="rd-k">{[study.authors, study.year, study.country, study.studyDesign].filter(Boolean).join(" · ")}</p>
+              <h3>{study.title}</h3>
+              {bits.map(([k, v]) => (
+                <section key={k}>
+                  <p>{k}</p>
+                  <div>{v || "—"}</div>
+                </section>
               ))}
-            </div>
-          </Card>
-        );
-      })}
+              <div className="rd-acts">
+                {study.link && (
+                  <a href={study.link} target="_blank" rel="noreferrer">
+                    <ExternalLink size={14} /> {tre("الأصل")}
+                  </a>
+                )}
+                <button type="button" onClick={() => updateReviewStatus(study.id, study.reviewStatus === "reviewed" ? "collected" : "reviewed")}>
+                  {study.reviewStatus === "reviewed" ? tre("راجعتها") : tre("علّموها مراجَعة")}
+                </button>
+              </div>
+            </article>
+          );
+        })()}
+      </div>
     </div>
   );
 }

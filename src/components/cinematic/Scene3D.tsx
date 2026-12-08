@@ -10,16 +10,16 @@ import { CatmullRomCurve3, TubeGeometry, Vector3, type Mesh } from "three";
 export function LocalEnvironment() {
   return (
     <Environment resolution={256} frames={1}>
-      <Lightformer intensity={5} color="#3250a9" position={[0, 3, -4]} scale={[9, 4, 1]} />
-      <Lightformer intensity={3} color="#9db4ff" position={[-5, 1, 3]} scale={[5, 5, 1]} rotation={[0, Math.PI / 2, 0]} />
+      <Lightformer intensity={5} color="#3E73C4" position={[0, 3, -4]} scale={[9, 4, 1]} />
+      <Lightformer intensity={3} color="#8FBAFF" position={[-5, 1, 3]} scale={[5, 5, 1]} rotation={[0, Math.PI / 2, 0]} />
       <Lightformer intensity={3} color="#ffffff" position={[5, -1, 3]} scale={[5, 5, 1]} rotation={[0, -Math.PI / 2, 0]} />
       <Lightformer intensity={2} color="#ffffff" position={[0, -5, 2]} scale={[6, 3, 1]} rotation={[Math.PI / 2, 0, 0]} />
     </Environment>
   );
 }
 
-export const GOLD = "#3250a9";
-export const GOLD_LIGHT = "#9db4ff";
+export const GOLD = "#3E73C4";
+export const GOLD_LIGHT = "#8FBAFF";
 
 /** منحنى رمز اللانهاية (∞) نفسه المستخدم بشعار Wesync — عشان أي مشهد
     ثلاثي الأبعاد بالتطبيق (تسجيل الدخول، الهيرو، شعار المرشد الصوتي)
@@ -42,7 +42,7 @@ function CenterpieceKnot({ scale = 1.7, y = 0 }: { scale?: number; y?: number })
     if (!ref.current) return;
     // منحنى مسطّح (z=0) — ندوّره بمحور Z (زي عقرب ساعة) عشان يفضل يواجه
     // الكاميرا دايمًا، ونميّله بزوايا صغيرة بس على X/Y (بدون ما يوصل حرف
-    // ٩٠ درجة) عشان يعطي عمق خفيف بدون ما يختفي الشكل من الجانب. نضيف
+    // 90 درجة) عشان يعطي عمق خفيف بدون ما يختفي الشكل من الجانب. نضيف
     // تأثير خفيف لمتابعة الماوس فوق الميلان الطبيعي عشان يحس المستخدم
     // إن الشكل "حي" ويتفاعل معه
     ref.current.rotation.z += delta * 0.15;

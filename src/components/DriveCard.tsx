@@ -1,16 +1,20 @@
-import { useState } from "react";
-import { Check, ExternalLink, FileText, FolderOpen, HardDrive, Link2, Loader2, Mail, ShieldCheck, Unplug, Users } from "lucide-react";
-import Card from "./ui/Card";
+import { useEffect, useRef, useState } from "react";
+import { WSpin } from "./brand/WLogo";
+import clsx from "clsx";
+import { Check, ExternalLink, RefreshCw, HardDrive, Mail, ShieldCheck, Unplug, Users } from "lucide-react";
+import { pillField } from "./ui/researchUi";
+import { GoogleDriveLogo, LogoTile } from "./ui/BrandLogos";
 import ThreeDotsMenu from "./ui/ThreeDotsMenu";
 import { useToast } from "../context/ToastContext";
 import { disconnectDrive, driveErrorMessage, shareDriveFolder, startDriveConnect, type DriveStatus } from "../lib/driveTeam";
+import { tr, trx } from "../lib/i18n";
 
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 
 const STEPS = [
-  { icon: Link2, title: "اربطوا مرة وحدة", desc: "قائد الفريق يسجّل بحساب Google حقه" },
-  { icon: FolderOpen, title: "مجلد مشترك", desc: "ينفتح باسم فريقكم ويتشارك مع الأعضاء" },
-  { icon: FileText, title: "محاضركم تنرفع", desc: "كل محضر Word ينحفظ فيه تلقائيًا" },
+  { title: tr("اربطوا مرة وحدة"), desc: tr("قائد الفريق يسجّل بحساب Google حقه") },
+  { title: tr("مجلد مشترك"), desc: tr("ينفتح باسم فريقكم ويتشارك مع الأعضاء") },
+  { title: tr("محاضركم تنرفع"), desc: tr("كل محضر Word ينحفظ فيه تلقائيًا") },
 ];
 
 interface DriveCardProps {
@@ -25,25 +29,84 @@ export default function DriveCard({ status, onChanged }: DriveCardProps) {
   const [busy, setBusy] = useState<"connect" | "share" | null>(null);
   const [doctorEmail, setDoctorEmail] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const popup = useRef<Window | null>(null);
+  const connectedRef = useRef(status.connected);
+  connectedRef.current = status.connected;
+
+  // بعد ما نفتح نافذة قوقل: نتابع الحالة كل 3 ثواني (لين 5 دقايق) ونكمل لحالنا لما يتم الربط
+  useEffect(() => {
+    if (!waiting) return;
+    if (status.connected) {
+      setWaiting(false);
+      setBusy(null);
+      return;
+    }
+    const started = Date.now();
+    const t = setInterval(() => {
+      const closed = !popup.current || popup.current.closed;
+      if (Date.now() - started > 5 * 60_000 || (closed && Date.now() - started > 6000)) {
+        // قفلوا نافذة قوقل (أو فشل الربط فيها) قبل ما يكتمل: لا نظل «ننتظر» بلا نهاية
+        setWaiting(false);
+        setBusy(null);
+        onChanged();
+        // النافذة تسكّر نفسها بعد نجاح الربط: نعطي الفحص فرصة يرجع «مربوط» قبل ما نقول إنه فشل
+        if (closed) {
+          setTimeout(() => {
+            if (!connectedRef.current) setMsg(tr("انقفلت نافذة قوقل قبل ما يكتمل الربط. اضغطوا الزر وجرّبوا مرة ثانية، وكمّلوا الموافقة لين تشوفون «انربط»."));
+          }, 4000);
+        }
+        return;
+      }
+      onChanged();
+    }, 3000);
+    return () => clearInterval(t);
+  }, [waiting, status.connected, onChanged]);
+
+  // تعذّر فحص الحالة — ما نخفي البطاقة بصمت
+  if (status.unreachable) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.04] p-4">
+        <p className="flex items-center gap-2 text-sm text-ws-text">
+          <HardDrive size={16} className="text-ws-accent3" />{trx("تعذّر فحص ربط الدرايف الحين{0}.", status.errorCode && status.errorCode !== "failed" ? ` (${status.errorCode})` : "")}</p>
+        <button onClick={onChanged} className="flex items-center gap-1.5 rounded-full border border-ws-accent2/50 px-4 py-2 text-sm font-bold text-ws-accent3 hover:bg-ws-accent/10">
+          <RefreshCw size={14} />{tr("أعيدوا المحاولة")}</button>
+      </div>
+    );
+  }
 
   if (!status.configured) return null;
 
   const connect = async () => {
     setBusy("connect");
     setMsg(null);
+    // نفتح النافذة فورًا (قبل أي انتظار) عشان المتصفح ما يحجبها؛ لو انحجبت نرجع للتحويل بنفس الصفحة
+    popup.current = window.open("", "_blank");
     const r = await startDriveConnect();
     if (r.data?.url) {
+      if (popup.current && !popup.current.closed) {
+        popup.current.location.href = r.data.url;
+        setWaiting(true);
+        return;
+      }
       window.location.href = r.data.url;
       return;
     }
+    popup.current?.close();
     setMsg(driveErrorMessage(r.error));
     setBusy(null);
+  };
+
+  const cancelWaiting = () => {
+    setWaiting(false);
+    setBusy(null);
+    popup.current?.close();
   };
 
   const share = async () => {
     const email = doctorEmail.trim();
     if (email && !EMAIL.test(email)) {
-      setMsg("إيميل الدكتورة غير صحيح.");
+      setMsg(tr("إيميل الدكتورة غير صحيح."));
       return;
     }
     setBusy("share");
@@ -52,8 +115,8 @@ export default function DriveCard({ status, onChanged }: DriveCardProps) {
     if (r.data) {
       const failed = r.data.failed.length;
       showToast({
-        title: "تمت مشاركة المجلد",
-        desc: failed ? `تعذّرت المشاركة مع ${failed}. تأكدوا من الإيميلات.` : `شاركنا المجلد مع ${r.data.shared} ${r.data.shared === 1 ? "شخص" : "أشخاص"}. توصلهم دعوة بالإيميل.`,
+        title: tr("تمت مشاركة المجلد"),
+        desc: failed ? tr("تعذّرت المشاركة مع: {0}. غالبًا الإيميل ما عليه حساب Google.", r.data.failed.join(tr("، "))) : tr("شاركنا المجلد مع {0} {1}. توصلهم دعوة بالإيميل.", r.data.shared, r.data.shared === 1 ? tr("شخص") : tr("أشخاص")),
         icon: Check,
         tone: "brand",
       });
@@ -71,128 +134,110 @@ export default function DriveCard({ status, onChanged }: DriveCardProps) {
   const connected = status.connected;
 
   return (
-    <Card tone="cream" className="relative overflow-hidden !p-0">
-      <div aria-hidden className="pointer-events-none absolute -top-16 -end-10 h-44 w-44 rounded-full bg-brand-500/20 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-20 -start-12 h-40 w-40 rounded-full bg-brand-300/10 blur-3xl" />
-
-      <div className="relative p-5 sm:p-6">
-        {/* الرأس */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3.5">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-lg shadow-brand-500/25 ring-1 ring-white/20">
-              <HardDrive size={22} />
-            </span>
-            <div>
-              <h3 className="font-display text-base font-extrabold text-brand-950">درايف الفريق</h3>
-              <p className="mt-0.5 text-xs text-brand-950/55">محاضر الاجتماعات مرتبة بمكان واحد يشوفه الكل</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-bold ${
-                connected ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-500" : "border-brand-100 bg-surface-muted text-brand-950/55"
-              }`}
-            >
-              <span className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400/80" : "bg-brand-950/30"}`} />
-              {connected ? "مربوط" : "غير مربوط"}
-            </span>
-            {connected && status.isLeader && (
-              <ThreeDotsMenu items={[{ label: "فك الربط", confirmLabel: "تأكيد فك الربط؟", icon: Unplug, tone: "danger", onClick: disconnect }]} />
-            )}
-          </div>
+    <div className="space-y-5 text-ws-text">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3.5">
+          <LogoTile active={waiting} className="h-12 w-12 rounded-2xl bg-white/[0.07] ring-1 ring-white/15">
+            <GoogleDriveLogo size={28} />
+          </LogoTile>
+          <p className="text-sm text-ws-muted">{tr("محاضر الاجتماعات مرتبة بمكان واحد يشوفه الكل")}</p>
         </div>
+        <div className="flex items-center gap-2">
+          <span
+            className={clsx(
+              "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold",
+              connected ? "border-ws-accent3/40 bg-ws-accent3/10 text-ws-accent3" : "border-white/20 bg-white/[0.04] text-ws-muted",
+            )}
+          >
+            <span className={clsx("h-1.5 w-1.5 rounded-full", connected ? "bg-ws-accent3 shadow-[0_0_8px] shadow-ws-accent3/80" : "bg-white/30")} />
+            {connected ? tr("مربوط") : tr("غير مربوط")}
+          </span>
+          {connected && status.isLeader && (
+            <ThreeDotsMenu items={[{ label: tr("فك الربط"), confirmLabel: tr("تأكيد فك الربط؟"), icon: Unplug, tone: "danger", onClick: disconnect }]} />
+          )}
+        </div>
+      </div>
 
-        {!connected ? (
-          <div className="mt-5 space-y-5">
-            {/* خطوات الرحلة */}
-            <ol className="grid gap-2.5 sm:grid-cols-3">
-              {STEPS.map((s, i) => (
-                <li key={s.title} className="relative rounded-2xl border border-brand-100/70 bg-paper/50 p-3.5">
-                  <span className="absolute end-3 top-3 font-display text-xs font-extrabold text-brand-950/25">{i + 1}</span>
-                  <s.icon size={18} className="text-brand-500" />
-                  <p className="mt-2 text-sm font-extrabold text-brand-950">{s.title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-brand-950/55">{s.desc}</p>
-                </li>
-              ))}
-            </ol>
+      {!connected ? (
+        <div className="space-y-5">
+          <ol className="space-y-0">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="relative flex gap-3.5 pb-4 last:pb-0">
+                {i < STEPS.length - 1 && <span aria-hidden className="absolute start-[17px] top-9 h-[calc(100%-2.25rem)] w-px bg-white/15" />}
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ws-accent2/60 text-sm font-bold text-ws-accent3">{i + 1}</span>
+                <span className="pt-0.5">
+                  <span className="block text-sm font-bold">{s.title}</span>
+                  <span className="block text-xs leading-relaxed text-ws-muted">{s.desc}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="flex items-start gap-2 text-xs leading-relaxed text-brand-950/55">
-                <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-500" />
-                صلاحية محدودة: Wesync يشوف بس الملفات اللي ينشئها، وما يقدر يفتح بقية درايفكم.
-              </p>
-              {status.isLeader ? (
-                <button
-                  onClick={connect}
-                  disabled={busy === "connect"}
-                  className="flex items-center gap-2 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 px-5 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-brand-500/25 transition-transform hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transition-none"
-                >
-                  {busy === "connect" ? <Loader2 size={16} className="animate-spin" /> : <HardDrive size={16} />}
-                  اربطوا درايف Google
-                </button>
-              ) : (
-                <p className="rounded-xl bg-surface-muted px-3.5 py-2 text-xs font-bold text-brand-950/60">قائد الفريق هو اللي يربط الدرايف، وتظهر لكم هنا بعدها.</p>
-              )}
+          <p className="flex items-start gap-2 rounded-2xl bg-white/[0.04] p-3.5 text-xs leading-relaxed text-ws-muted">
+            <ShieldCheck size={15} className="mt-0.5 shrink-0 text-ws-accent3" />{tr("صلاحية محدودة: Wesync يشوف بس الملفات اللي ينشئها، وما يقدر يفتح بقية درايفكم. ورمز الربط يتخزن مشفّر بالخادم، مو بمتصفحكم.")}</p>
+
+          {status.isLeader ? (
+            <button
+              onClick={connect}
+              disabled={busy === "connect"}
+              className="flex w-full items-center justify-center gap-2.5 rounded-full bg-ws-text px-6 py-3.5 text-sm font-bold text-[#1A0F00] shadow-[0_12px_32px_rgba(0,0,0,.35)] transition hover:brightness-95 disabled:opacity-60"
+            >
+              {busy === "connect" ? <WSpin size={16} /> : <GoogleDriveLogo size={20} />}
+              {waiting ? tr("ننتظر موافقتكم بقوقل…") : tr("اربطوا Google Drive")}
+            </button>
+          ) : (
+            <p className="rounded-2xl bg-white/[0.04] px-4 py-3 text-xs font-bold text-ws-muted">{tr("قائد الفريق هو اللي يربط الدرايف، وتظهر لكم هنا بعدها.")}</p>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/[0.04] p-4">
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-ws-muted">{tr("مربوط بحساب")}</p>
+              <p dir="ltr" className="truncate text-start text-sm font-bold">{status.googleEmail}</p>
+              {status.connectedByName && <p className="mt-0.5 text-xs text-ws-muted">{trx("ربطه {0}", status.connectedByName)}</p>}
             </div>
-          </div>
-        ) : (
-          <div className="mt-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-100/70 bg-paper/50 p-3.5">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-brand-950/45">مربوط بحساب</p>
-                <p dir="ltr" className="truncate text-start text-sm font-extrabold text-brand-950">{status.googleEmail}</p>
-                {status.connectedByName && <p className="mt-0.5 text-xs text-brand-950/50">ربطه {status.connectedByName}</p>}
-              </div>
-              {status.folderLink && (
-                <a
-                  href={status.folderLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg shadow-brand-500/25 transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
-                >
-                  <ExternalLink size={15} />
-                  افتحوا المجلد
-                </a>
-              )}
-            </div>
-
-            <p className="flex items-center gap-2 text-xs text-brand-950/55">
-              <Users size={14} className="text-brand-500" />
-              المحاضر تنرفع تلقائيًا لمجلد الفريق بصيغة Word، والمجلد مشترك مع الأعضاء.
-            </p>
-
-            {status.isLeader && (
-              <div className="rounded-2xl border border-brand-100/70 p-3.5">
-                <p className="mb-1 flex items-center gap-1.5 text-xs font-extrabold text-brand-950/70">
-                  <Mail size={13} className="text-brand-500" />
-                  مشاركة المجلد
-                </p>
-                <p className="mb-2.5 text-xs leading-relaxed text-brand-950/50">يشارك مع كل أعضاء الفريق (تعديل)، ولو كتبتم إيميل الدكتورة تشوف المجلد قراءة فقط. العضو الجديد اضغطوا له «شاركوا الآن».</p>
-                <div className="flex flex-wrap gap-2">
-                  <input
-                    type="email"
-                    dir="ltr"
-                    value={doctorEmail}
-                    onChange={(e) => setDoctorEmail(e.target.value)}
-                    placeholder="إيميل الدكتورة (اختياري)"
-                    className="min-w-0 basis-full rounded-xl border border-brand-100 bg-paper/60 sm:basis-0 sm:flex-1 px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-brand-300"
-                  />
-                  <button
-                    onClick={share}
-                    disabled={busy === "share"}
-                    className="flex items-center gap-1.5 rounded-xl border border-brand-100 px-4 py-2.5 text-sm font-extrabold text-brand-700 transition-colors hover:bg-surface-muted disabled:opacity-50"
-                  >
-                    {busy === "share" ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                    شاركوا الآن
-                  </button>
-                </div>
-              </div>
+            {status.folderLink && (
+              <a
+                href={status.folderLink}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-5 py-2.5 text-sm font-bold text-[#1A0F00] shadow-[0_8px_28px_-8px_#3E73C4] transition hover:brightness-110"
+              >
+                <ExternalLink size={15} />{tr("افتحوا المجلد")}</a>
             )}
           </div>
-        )}
 
-        {msg && <p role="alert" className="mt-4 rounded-xl bg-rose-50 px-3.5 py-2.5 text-sm font-medium text-rose-600">{msg}</p>}
-      </div>
-    </Card>
+          <p className="flex items-center gap-2 text-xs text-ws-muted">
+            <Users size={14} className="text-ws-accent3" />{tr("المحاضر تنرفع تلقائيًا لمجلد الفريق بصيغة Word، والمجلد مشترك مع الأعضاء.")}</p>
+          {!status.isLeader && (
+            <p className="text-xs leading-relaxed text-ws-muted/80">{tr("ما وصلك إيميل الدعوة؟ لازم إيميلك في Wesync يكون عليه حساب Google — ")}<a href="https://accounts.google.com/signup" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ws-text">{tr("سوّ حساب بنفس إيميلك")}</a>{tr(" وبلّغ القائد يضغط «شاركوا الآن». والمحاضر كلها موجودة هنا بعد وتنزل Word.")}</p>
+          )}
+
+          {status.isLeader && (
+            <div className="rounded-2xl border border-white/10 p-4">
+              <p className="mb-1 flex items-center gap-1.5 text-xs font-bold">
+                <Mail size={13} className="text-ws-accent3" />{tr("مشاركة المجلد")}</p>
+              <p className="mb-3 text-xs leading-relaxed text-ws-muted">{tr("يشارك مع كل أعضاء الفريق (تعديل)، ولو كتبتم إيميل الدكتورة تشوف المجلد قراءة فقط. العضو الجديد اضغطوا له «شاركوا الآن».")}</p>
+              <div className="flex flex-wrap gap-2">
+                <input type="email" dir="ltr" value={doctorEmail} onChange={(e) => setDoctorEmail(e.target.value)} placeholder={tr("إيميل الدكتورة (اختياري)")} className={clsx(pillField, "min-w-0 basis-full sm:flex-1 sm:basis-0")} />
+                <button
+                  onClick={share}
+                  disabled={busy === "share"}
+                  className="flex items-center gap-1.5 rounded-full border border-ws-accent2/50 px-5 py-2.5 text-sm font-bold text-ws-accent3 transition hover:bg-ws-accent/10 disabled:opacity-50"
+                >{trx("{0}شاركوا الآن", busy === "share" ? <WSpin size={14} /> : <Check size={14} />)}</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {waiting && (
+        <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-ws-accent/10 px-4 py-3 text-sm">
+          <WSpin size={14} />{tr("أكملوا الموافقة بنافذة قوقل، وهنا يتحدّث الربط لحاله. لو ما انفتحت نافذة، اسمحوا بالنوافذ المنبثقة وجرّبوا مرة ثانية.")}<button onClick={cancelWaiting} className="font-bold text-ws-accent3 underline underline-offset-2">{tr("إلغاء")}</button>
+        </p>
+      )}
+      {msg && <p role="alert" className="rounded-2xl bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-300">{msg}</p>}
+    </div>
   );
 }

@@ -26,10 +26,16 @@ export default function RevealRotate({
           observer.disconnect();
         }
       },
-      { threshold: 0.1 },
+      { threshold: 0, rootMargin: "0px 0px -5% 0px" },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    /* أمان: على الجوال يصير الكرت أطول من الشاشة، فعتبة ١٠٪ ما تتحقّق أبدًا
+       ويظل مخفي. لو ما انكشف خلال ثانية ونص نكشفه على طول. */
+    const safety = window.setTimeout(() => setVisible(true), 1500);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(safety);
+    };
   }, []);
 
   const hiddenRotateY = direction === "left" ? -38 : 38;

@@ -1,0 +1,755 @@
+/* الرئيسية الفخمة — التصميم الموحّد (مركز إعادة التصميم: «كل الأقسام»).
+   Obsidian × Ember: أسود #080808، برتقالي #3E73C4/#4C8DF6/#8FBAFF، Tajawal للنص، Amiri للعناوين والأرقام الكبيرة.
+   الحركة: القوس يعبّي ويتنفس، باب المشهد ينفتح، ويسي يتنفس. كلها تطفى مع prefers-reduced-motion. */
+
+.lh-home {
+  --lh-gold: #8FBAFF;
+  --lh-o: #3E73C4;
+  --lh-o2: #4C8DF6;
+  --lh-cream: #f4ece4;
+  --lh-mut: #a89a8c;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  position: relative;
+}
+@media (min-width: 1600px) {
+  .lh-home {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: stretch;
+  }
+}
+.lh-main {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.lh-home a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ── النصوص ── */
+.lh-eyebrow {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lh-gold);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lh-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lh-gold));
+}
+.lh-title,
+.lh-big,
+.lh-num,
+.lh-arc-n,
+.lh-quote {
+  font-family: "Amiri", serif;
+  font-weight: 700;
+}
+.lh-title {
+  margin: 4px 0 0;
+  font-size: clamp(38px, 5vw, 58px);
+  line-height: 1.1;
+  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lh-sub {
+  margin: 6px 0 0;
+  color: var(--lh-mut);
+  font-size: 16px;
+}
+.lh-gold {
+  margin: 0;
+  color: var(--lh-gold);
+  font-size: 14px;
+  font-weight: 700;
+}
+.lh-warn {
+  color: #ff8a5c;
+  font-size: 14px;
+  font-weight: 800;
+}
+.lh-mut {
+  margin: 0;
+  color: var(--lh-mut);
+}
+.lh-link {
+  font-size: 12px;
+  color: #8e8276;
+}
+.lh-link:hover {
+  color: var(--lh-gold);
+}
+
+/* ── العنوان + القوس ── */
+.lh-hero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.lh-arc {
+  position: relative;
+  width: 260px;
+  height: 140px;
+  flex: none;
+}
+.lh-arc svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: lh-breathe 4.5s ease-in-out infinite;
+}
+.lh-arc-v {
+  stroke-dashoffset: 100;
+  animation: lh-fill 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s forwards;
+}
+.lh-arc-n {
+  position: absolute;
+  inset: auto 0 0 0;
+  text-align: center;
+  font-size: 54px;
+  line-height: 1;
+  color: #edf4fe;
+}
+.lh-arc-n small {
+  font-size: 0.55em;
+  margin-inline-start: 2px;
+}
+@keyframes lh-fill {
+  to {
+    stroke-dashoffset: var(--to);
+  }
+}
+@keyframes lh-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(76,141,246,0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgba(95,154,248,0.8));
+  }
+}
+
+/* ── الأسطح ── */
+.lh-act,
+.lh-card {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 26px;
+}
+.lh-act {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  background:
+    linear-gradient(180deg, #160c07, #0d0705) padding-box,
+    linear-gradient(135deg, rgba(255, 200, 130, 0.6), rgba(76,141,246,0.12) 38%, rgba(76,141,246,0.05) 62%, rgba(143,186,255,0.4)) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 220, 0.07),
+    0 40px 90px -40px #000,
+    0 0 90px -40px rgba(76,141,246,0.65);
+}
+.lh-step {
+  margin: 4px 0 2px;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--lh-cream);
+  line-height: 1.35;
+}
+.lh-act .lh-mut {
+  font-size: 14px;
+}
+.lh-card {
+  display: block;
+  padding: 16px 18px;
+  min-width: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.012)) padding-box,
+    linear-gradient(160deg, rgba(196,218,251,0.22), rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.08)) border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition:
+    transform 0.25s ease-out,
+    box-shadow 0.25s ease-out;
+}
+a.lh-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 40px -24px rgba(76,141,246,0.6);
+}
+.lh-card.hot {
+  background:
+    linear-gradient(160deg, rgba(76,141,246,0.14), rgba(20, 11, 7, 0.92)) padding-box,
+    linear-gradient(140deg, rgba(255, 200, 130, 0.65), rgba(76,141,246,0.1) 50%, rgba(143,186,255,0.35)) border-box;
+}
+.lh-card.warn {
+  background:
+    linear-gradient(180deg, rgba(255, 90, 50, 0.06), rgba(255, 255, 255, 0.01)) padding-box,
+    linear-gradient(160deg, rgba(255, 120, 80, 0.45), rgba(255, 255, 255, 0.04) 50%, rgba(255, 120, 80, 0.2)) border-box;
+}
+.lh-slim {
+  padding: 14px 18px;
+}
+.lh-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lh-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.lh-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@container (min-width: 560px) {
+  .lh-grid-3,
+  .lh-grid-3b {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 860px) {
+  .lh-grid-3 {
+    grid-template-columns: 1.1fr 1fr 1fr;
+  }
+  .lh-grid-3b {
+    grid-template-columns: 1.3fr 1fr 1fr;
+  }
+}
+
+/* ── الأزرار ── */
+.lh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 16px;
+  color: #060B16 !important;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #5F9AF8, #3E73C4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(120, 30, 0, 0.25),
+    0 12px 30px -12px rgba(76,141,246,0.85);
+  transition: transform 0.2s ease-out;
+}
+.lh-btn:hover {
+  transform: translateY(-1px);
+}
+.lh-ghost {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lh-cream);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(196,218,251,0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.lh-ghost:hover {
+  border-color: rgba(143,186,255,0.5);
+}
+.lh-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px solid rgba(196,218,251,0.14);
+  color: #cdbfaf;
+  white-space: nowrap;
+}
+.lh-chip.hot {
+  border-color: rgba(76,141,246,0.5);
+  color: var(--lh-gold);
+  background: rgba(76,141,246,0.12);
+}
+.lh-chip.solid {
+  background: var(--lh-o);
+  border-color: var(--lh-o);
+  color: #060B16;
+  font-weight: 800;
+}
+.lh-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 60, 30, 0.14);
+  border: 1px solid rgba(255, 90, 50, 0.4);
+  white-space: nowrap;
+}
+.lh-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff4a2a;
+  animation: lh-pulse 1.2s ease-in-out infinite;
+}
+
+/* ── المواعيد ── */
+.lh-due {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.lh-due-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.lh-due li:last-child .lh-due-row {
+  border-bottom: 0;
+}
+.lh-days {
+  width: 46px;
+  flex: none;
+  text-align: center;
+  color: var(--lh-cream);
+}
+.lh-days b {
+  display: block;
+  font-family: "Amiri", serif;
+  font-size: 28px;
+  line-height: 1;
+}
+.lh-days small {
+  font-size: 11px;
+  color: var(--lh-mut);
+}
+.lh-days.hot b {
+  color: var(--lh-o2);
+}
+.lh-due-t {
+  display: block;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── الاجتماع ── */
+.lh-tl {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  align-items: stretch;
+}
+.lh-tl-t {
+  width: 48px;
+  font-size: 13px;
+  color: #8e8276;
+  padding-top: 8px;
+}
+.lh-tl-ev {
+  flex: 1;
+  min-width: 0;
+  border-radius: 14px;
+  background: rgba(76,141,246,0.16);
+  border-inline-start: 4px solid var(--lh-o);
+  padding: 10px 12px;
+}
+.lh-quote {
+  margin: 12px 0 0;
+  font-size: 19px;
+  line-height: 1.75;
+  color: var(--lh-cream);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── الدائرة + الأرقام ── */
+.lh-ring {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex: none;
+}
+.lh-ring svg {
+  width: 100%;
+  height: 100%;
+}
+.lh-ring b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Amiri", serif;
+  font-size: 24px;
+}
+.lh-num {
+  font-size: 40px;
+  line-height: 1;
+  color: #edf4fe;
+}
+.lh-vr {
+  width: 1px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.lh-block {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.lh-block li + li {
+  margin-top: 6px;
+}
+.lh-block a,
+.lh-block button {
+  color: var(--lh-cream);
+  text-align: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.lh-block a:hover,
+.lh-block button:hover {
+  color: var(--lh-gold);
+}
+.lh-dots {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.lh-dots span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1.5px dashed rgba(255, 255, 255, 0.15);
+}
+.lh-dots span.on {
+  background: var(--lh-o);
+  border: 0;
+}
+.lh-dots span.now {
+  border: 2px solid var(--lh-o2);
+}
+
+/* ── مشهد ويسي ── */
+.lh-scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  border: 1px solid transparent;
+  min-height: 300px;
+  background:
+    radial-gradient(120% 80% at 50% 78%, #2b1408 0%, #060B16 55%, #03070E 100%) padding-box,
+    linear-gradient(170deg, rgba(255, 200, 130, 0.45), rgba(76,141,246,0.06) 40%, rgba(143,186,255,0.25)) border-box;
+}
+@media (max-width: 1599px) {
+  .lh-scene {
+    order: -1;
+    min-height: 230px;
+  }
+}
+.lh-props {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lh-wesy {
+  position: absolute;
+  bottom: 70px;
+  inset-inline-start: 8%;
+  height: min(62%, 430px);
+  width: auto;
+  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55));
+  transform-origin: 50% 100%;
+  animation: lh-wesy 3.8s ease-in-out infinite;
+}
+@media (max-width: 1599px) {
+  .lh-wesy {
+    height: 190px;
+    bottom: 60px;
+  }
+}
+.lh-tag {
+  position: absolute;
+  top: 18px;
+  inset-inline-start: 18px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(244, 236, 228, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.lh-cap {
+  position: absolute;
+  top: 58px;
+  inset-inline: 22px;
+}
+@media (max-width: 1599px) {
+  .lh-cap {
+    inset-inline-start: auto;
+    max-width: 55%;
+  }
+}
+.lh-big {
+  margin: 4px 0 0;
+  font-size: 32px;
+  line-height: 1.25;
+  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lh-ask {
+  position: absolute;
+  bottom: 16px;
+  inset-inline: 16px;
+  height: 50px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px 6px;
+  background: rgba(244, 236, 228, 0.07);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(143,186,255,0.3);
+  color: #cdbfaf;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 2;
+}
+.lh-ask-t {
+  flex: 1;
+  text-align: start;
+}
+.lh-ask b {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--lh-cream);
+  color: #060B16;
+  display: flex;
+  align-items: center;
+}
+.lh-ask:hover {
+  border-color: rgba(143,186,255,0.6);
+}
+.lh-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(90deg, #03070E, #070C18);
+}
+.lh-door.r {
+  right: 0;
+  border-left: 1px solid rgba(143,186,255,0.4);
+  animation: lh-door-r 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.15s forwards;
+}
+.lh-door.l {
+  left: 0;
+  border-right: 1px solid rgba(143,186,255,0.4);
+  animation: lh-door-l 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.15s forwards;
+}
+@keyframes lh-door-r {
+  to {
+    transform: translateX(101%);
+  }
+}
+@keyframes lh-door-l {
+  to {
+    transform: translateX(-101%);
+  }
+}
+@keyframes lh-wesy {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.012);
+  }
+}
+.lh-float {
+  animation: lh-floaty 5s ease-in-out infinite;
+}
+@keyframes lh-floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.lh-glow {
+  animation: lh-pulse 3.5s ease-in-out infinite;
+}
+@keyframes lh-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-arc svg,
+  .lh-wesy,
+  .lh-float,
+  .lh-glow,
+  .lh-live i {
+    animation: none;
+  }
+  .lh-arc-v {
+    animation: none;
+    stroke-dashoffset: var(--to);
+  }
+  .lh-door {
+    display: none;
+  }
+}
+
+/* أقل من 1600: المشهد يصير شريط فخم فوق (ويسي على الطرف، والكلام وسؤال ويسي جنبه) */
+@media (max-width: 1599px) {
+  .lh-scene {
+    min-height: 168px;
+  }
+  .lh-props,
+  .lh-tag {
+    display: none;
+  }
+  .lh-wesy {
+    height: 250px;
+    bottom: -84px;
+    inset-inline-start: auto;
+    inset-inline-end: 28px;
+  }
+  .lh-cap {
+    top: 24px;
+    inset-inline-start: 26px;
+    inset-inline-end: auto;
+    max-width: calc(100% - 200px);
+  }
+  .lh-big {
+    font-size: 28px;
+  }
+  .lh-ask {
+    inset-inline-start: 26px;
+    inset-inline-end: auto;
+    width: min(520px, calc(100% - 200px));
+    bottom: 18px;
+  }
+}
+@media (max-width: 640px) {
+  .lh-scene {
+    min-height: 200px;
+  }
+  .lh-wesy {
+    height: 210px;
+    bottom: -60px;
+    inset-inline-end: 6px;
+  }
+  .lh-cap,
+  .lh-ask {
+    max-width: none;
+    width: auto;
+    inset-inline-end: 120px;
+  }
+  .lh-big {
+    font-size: 24px;
+  }
+}
+
+@container (max-width: 560px) {
+  .lh-hero > div:first-child {
+    flex-basis: 100%;
+  }
+  .lh-arc {
+    width: 210px;
+    height: 114px;
+    margin-inline: auto;
+  }
+  .lh-arc-n {
+    font-size: 44px;
+  }
+  .lh-act {
+    padding: 18px;
+  }
+  .lh-act .lh-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .lh-step {
+    font-size: 20px;
+  }
+}
+
+/* ══ كسر الألوان: كل بطاقة بلون موضوعها (--c)، والبرتقالي يظل للزر الأساسي ══ */
+.lh-card {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c, #8FBAFF) 7%, rgba(255, 255, 255, 0.03)), rgba(255, 255, 255, 0.012)) padding-box,
+    linear-gradient(160deg, color-mix(in srgb, var(--c, #ffdcb4) 55%, transparent), rgba(255, 255, 255, 0.04) 45%, color-mix(in srgb, var(--c, #ffffff) 20%, transparent)) border-box;
+}
+.lh-card.hot {
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--c, #3E73C4) 18%, transparent), rgba(20, 11, 7, 0.92)) padding-box,
+    linear-gradient(140deg, color-mix(in srgb, var(--c, #ffc882) 75%, transparent), rgba(255, 255, 255, 0.05) 50%, color-mix(in srgb, var(--c, #8FBAFF) 35%, transparent)) border-box;
+}
+.lh-card .lh-gold {
+  color: var(--c, var(--lh-gold));
+}
+.lh-card .lh-num {
+  color: color-mix(in srgb, var(--c, #edf4fe) 55%, #edf4fe);
+}
+.lh-card .lh-dots span.on {
+  background: var(--c, var(--lh-o));
+}
+.lh-card .lh-dots span.now {
+  border-color: var(--c, var(--lh-o2));
+}
+.lh-card .lh-tl-ev {
+  background: color-mix(in srgb, var(--c, #3E73C4) 16%, transparent);
+  border-inline-start-color: var(--c, var(--lh-o));
+}
+.lh-card .lh-days.hot b {
+  color: var(--c, var(--lh-o2));
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { WSpin } from "../components/brand/WLogo";
 import { Link } from "react-router-dom";
-import { FileDown, FileType2, Loader2, ArrowRight } from "lucide-react";
+import { FileDown, FileType2, ArrowRight } from "lucide-react";
 import Card, { CardHeader } from "../components/ui/Card";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useProposal } from "../hooks/useProposal";
@@ -8,8 +9,9 @@ import { useMethodology } from "../hooks/useMethodology";
 import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import { buildReferenceList } from "../lib/citation";
-import { formatDateLong } from "../lib/date";
+import { formatDateLongEn } from "../lib/date";
 import { buildProposalWordDoc, downloadWordDoc } from "../lib/wordExport";
+import { tre, trxe } from "../lib/i18n";
 
 function sectionContent(sections: { key: string; content: string }[], key: string): string {
   return sections.find((s) => s.key === key)?.content ?? "";
@@ -19,7 +21,7 @@ function Narrative({ text }: { text: string }) {
   return text.trim() ? (
     <p className="whitespace-pre-wrap text-sm leading-relaxed text-brand-950/80">{text}</p>
   ) : (
-    <p className="text-sm italic text-brand-950/35">لم يُكتب بعد.</p>
+    <p className="text-sm italic text-brand-950/35">{tre("لم يُكتب بعد.")}</p>
   );
 }
 
@@ -30,7 +32,7 @@ function Field({ label, value }: { label: string; value: string }) {
       {value ? (
         <p className="mt-1 text-sm font-semibold text-brand-950">{value}</p>
       ) : (
-        <p className="mt-1 text-sm italic text-brand-950/35">لم يُحدد بعد</p>
+        <p className="mt-1 text-sm italic text-brand-950/35">{tre("لم يُحدد بعد")}</p>
       )}
     </div>
   );
@@ -50,7 +52,7 @@ function ListField({ label, items }: { label: string; items: string[] }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-1 text-sm italic text-brand-950/35">لم تُحدد بعد</p>
+        <p className="mt-1 text-sm italic text-brand-950/35">{tre("لم تُحدد بعد")}</p>
       )}
     </div>
   );
@@ -84,7 +86,7 @@ export default function FullDocumentExport() {
         },
         style,
       );
-      const base = project?.title || "المقترح البحثي";
+      const base = project?.title || tre("المقترح البحثي");
       downloadWordDoc(blob, style === "dark" ? `${base} — Wesync.docx` : `${base}.docx`);
     } finally {
       setExportingWord(false);
@@ -92,97 +94,82 @@ export default function FullDocumentExport() {
   };
 
   return (
-    <div className="space-y-5">
+    <div dir="ltr" lang="en" className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           to="/proposal"
           className="flex items-center gap-1.5 text-sm font-semibold text-brand-950/50 hover:text-brand-700"
         >
-          <ArrowRight size={16} />
-          رجوع للمقترح
-        </Link>
+          <ArrowRight size={16} />{tre("رجوع للمقترح")}</Link>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => exportWord("dark")}
-            disabled={exportingWord}
-            title="تصميم Wesync الداكن — للقراءة على الشاشة وللعرض"
-            className="flex items-center gap-2 rounded-xl border border-brand-200 bg-paper px-4 py-2.5 text-sm font-bold text-brand-950 hover:bg-surface-muted disabled:opacity-60"
-          >
-            {exportingWord ? <Loader2 size={16} className="animate-spin" /> : <FileType2 size={16} />}
-            Word — تصميم Wesync
-          </button>
           <button
             onClick={() => exportWord("official")}
             disabled={exportingWord}
-            title="أبيض بنسق الروبريك الرسمي — للتسليم والطباعة"
+            title={tre("أبيض بنسق الروبريك الرسمي — للتسليم والطباعة ولرفعه على Google Drive")}
+            className="flex items-center gap-2 rounded-xl border border-brand-300 bg-paper px-4 py-2.5 text-sm font-bold text-brand-950 hover:bg-surface-muted disabled:opacity-60"
+          >{trxe("{0}Word رسمي (مناسب لدرايف والتسليم)", exportingWord ? <WSpin size={16} /> : <FileType2 size={16} />)}</button>
+          <button
+            onClick={() => exportWord("dark")}
+            disabled={exportingWord}
+            title={tre("تصميم Wesync الداكن يظهر صح بـ Microsoft Word فقط — Google Drive وGoogle Docs ما يعرضون خلفية الصفحة فيطلع النص باهت")}
             className="flex items-center gap-2 rounded-xl border border-brand-200 bg-paper px-4 py-2.5 text-sm font-bold text-brand-950/70 hover:bg-surface-muted disabled:opacity-60"
           >
-            <FileType2 size={16} />
-            Word رسمي للتسليم
-          </button>
+            <FileType2 size={16} />{tre("Word داكن (للعرض بوورد فقط)")}</button>
           <button
             onClick={() => window.print()}
             className="flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-600"
           >
-            <FileDown size={16} />
-            تصدير PDF
-          </button>
+            <FileDown size={16} />{tre("تصدير PDF")}</button>
         </div>
       </div>
 
       {/* غلاف الوثيقة */}
       <Card tone="cream" className="text-center">
-        <p className="text-xs font-bold uppercase tracking-widest text-brand-950/40">
-          Wesync — المقترح البحثي
-        </p>
+        <p className="text-xs font-bold uppercase tracking-widest text-brand-950/40">{tre("Wesync — المقترح البحثي")}</p>
         <h1 className="mt-3 font-display text-2xl font-extrabold text-brand-950">
-          {project?.title || "المقترح البحثي"}
+          {project?.title || tre("المقترح البحثي")}
         </h1>
-        <p className="mt-4 text-xs text-brand-950/45">
-          الفريق البحثي: {roster.map((m) => m.name).join("، ")}
-        </p>
-        <p className="mt-1 text-xs text-brand-950/45">المشرف الأكاديمي: {project?.supervisorName || "—"}</p>
-        <p className="mt-1 text-xs text-brand-950/45">
-          تم إنشاء هذه النسخة بتاريخ {formatDateLong(new Date().toISOString().slice(0, 10))}
-        </p>
+        <p className="mt-4 text-xs text-brand-950/45">{trxe("الفريق البحثي: {0}", roster.map((m) => m.name).join(tre("، ")))}</p>
+        <p className="mt-1 text-xs text-brand-950/45">{trxe("المشرف الأكاديمي: {0}", project?.supervisorName || "—")}</p>
+        <p className="mt-1 text-xs text-brand-950/45">{trxe("تم إنشاء هذه النسخة بتاريخ {0}", formatDateLongEn(new Date().toISOString().slice(0, 10)))}</p>
       </Card>
 
       {/* الملخص */}
       <Card className="print:break-inside-avoid">
-        <CardHeader title="الملخص" subtitle="Abstract" />
+        <CardHeader title={tre("الملخص")} />
         <Narrative text={project?.abstract ?? ""} />
       </Card>
 
-      {/* ١. الخلفية ومراجعة الأدبيات */}
+      {/* 1. الخلفية ومراجعة الأدبيات */}
       <Card className="print:break-inside-avoid">
-        <CardHeader title="١. الخلفية ومراجعة الأدبيات" subtitle="Background and Literature Review" />
+        <CardHeader title={tre("1. الخلفية ومراجعة الأدبيات")} />
         <div className="space-y-3">
           <Narrative text={sectionContent(sections, "background")} />
           <Narrative text={sectionContent(sections, "literature-review")} />
         </div>
       </Card>
 
-      {/* ٢. مشكلة البحث */}
+      {/* 2. مشكلة البحث */}
       <Card className="print:break-inside-avoid">
-        <CardHeader title="٢. مشكلة البحث" subtitle="Statement of Problem" />
+        <CardHeader title={tre("2. مشكلة البحث")} />
         <Narrative text={sectionContent(sections, "problem")} />
         {gap.gapStatement.trim() && (
           <div className="mt-3 rounded-2xl bg-amber-accent-50 p-4">
-            <p className="mb-1.5 text-sm font-bold text-amber-accent-700">الفجوة البحثية — Research Gap</p>
+            <p className="mb-1.5 text-sm font-bold text-amber-accent-700">{tre("الفجوة البحثية — Research Gap")}</p>
             <Narrative text={gap.gapStatement} />
           </div>
         )}
       </Card>
 
-      {/* ٣. هدف الدراسة */}
+      {/* 3. هدف الدراسة */}
       <Card className="print:break-inside-avoid">
-        <CardHeader title="٣. هدف الدراسة" subtitle="Purpose of the Study" />
+        <CardHeader title={tre("3. هدف الدراسة")} />
         <Narrative text={aim.statement} />
       </Card>
 
-      {/* ٤. سؤال البحث */}
+      {/* 4. سؤال البحث */}
       <Card className="print:break-inside-avoid">
-        <CardHeader title="٤. سؤال البحث" subtitle="Research Question" />
+        <CardHeader title={tre("4. سؤال البحث")} />
         {questions.length > 0 ? (
           <ol className="space-y-1.5">
             {questions.map((q) => (
@@ -193,43 +180,43 @@ export default function FullDocumentExport() {
             ))}
           </ol>
         ) : (
-          <p className="text-sm italic text-brand-950/40">لم تتم صياغتها بعد.</p>
+          <p className="text-sm italic text-brand-950/40">{tre("لم تتم صياغتها بعد.")}</p>
         )}
       </Card>
 
-      {/* ٥. المنهجية */}
+      {/* 5. المنهجية */}
       <div className="space-y-5 print:break-before-page">
         <Card className="print:break-inside-avoid">
-          <CardHeader title="٥. المنهجية" subtitle="Methods" />
+          <CardHeader title={tre("5. المنهجية")} />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="أ. تصميم الدراسة — Design" value={methodology.studyDesign} />
-            <Field label="ب. مكان الدراسة — Setting" value={methodology.studySetting} />
+            <Field label={tre("أ. تصميم الدراسة — Design")} value={methodology.studyDesign} />
+            <Field label={tre("ب. مكان الدراسة — Setting")} value={methodology.studySetting} />
           </div>
         </Card>
 
         <Card className="print:break-inside-avoid">
-          <CardHeader title="العينة" subtitle="Sample & Sample Size" />
+          <CardHeader title={tre("العينة")} subtitle="Sample & Sample Size" />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="مجتمع الدراسة" value={methodology.population} />
-            <Field label="حجم العينة" value={methodology.sampling.sampleSize} />
-            <ListField label="معايير الاشتمال" items={methodology.sampling.inclusionCriteria} />
-            <ListField label="معايير الاستبعاد" items={methodology.sampling.exclusionCriteria} />
-            <Field label="أسلوب اختيار العينة" value={methodology.sampling.samplingTechnique} />
+            <Field label={tre("مجتمع الدراسة")} value={methodology.population} />
+            <Field label={tre("حجم العينة")} value={methodology.sampling.sampleSize} />
+            <ListField label={tre("معايير الاشتمال")} items={methodology.sampling.inclusionCriteria} />
+            <ListField label={tre("معايير الاستبعاد")} items={methodology.sampling.exclusionCriteria} />
+            <Field label={tre("أسلوب اختيار العينة")} value={methodology.sampling.samplingTechnique} />
           </div>
         </Card>
 
         <Card className="print:break-inside-avoid">
-          <CardHeader title="ج/د. جمع البيانات" subtitle="Data Collection Method/Tool" />
+          <CardHeader title={tre("ج/د. جمع البيانات")} subtitle="Data Collection Method/Tool" />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <ListField label="طريقة الجمع" items={methodology.dataCollectionMethods} />
-            <Field label="إجراء جمع البيانات" value={methodology.dataCollectionProcedure} />
+            <ListField label={tre("طريقة الجمع")} items={methodology.dataCollectionMethods} />
+            <Field label={tre("إجراء جمع البيانات")} value={methodology.dataCollectionProcedure} />
           </div>
         </Card>
 
         <Card className="print:break-inside-avoid">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="و. تحليل البيانات — Data Analysis" value={methodology.dataAnalysis} />
-            <Field label="ز. الاعتبارات الأخلاقية — Ethical Considerations" value={methodology.ethicalConsiderations} />
+            <Field label={tre("و. تحليل البيانات — Data Analysis")} value={methodology.dataAnalysis} />
+            <Field label={tre("ز. الاعتبارات الأخلاقية — Ethical Considerations")} value={methodology.ethicalConsiderations} />
           </div>
         </Card>
       </div>
@@ -237,7 +224,7 @@ export default function FullDocumentExport() {
       {/* قائمة المراجع */}
       <div className="print:break-before-page">
         <Card className="print:break-inside-avoid">
-          <CardHeader title="قائمة المراجع" subtitle={`References — APA (${papers.length})`} />
+          <CardHeader title={tre("قائمة المراجع")} subtitle={`References — APA (${papers.length})`} />
           <div className="space-y-3">
             {references.length > 0 ? (
               references.map((ref, i) => (
@@ -246,7 +233,7 @@ export default function FullDocumentExport() {
                 </p>
               ))
             ) : (
-              <p className="text-sm italic text-brand-950/35">لم تُضَف مراجع بعد.</p>
+              <p className="text-sm italic text-brand-950/35">{tre("لم تُضَف مراجع بعد.")}</p>
             )}
           </div>
         </Card>

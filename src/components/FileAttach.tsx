@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import type { FileItem } from "../data/types";
 import { g, isFemaleUser } from "../lib/gender";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { tr } from "../lib/i18n";
 
 type Kind = FileItem["kind"];
 type AttachState = "idle" | "dragging" | "uploading" | "done" | "error";
@@ -42,10 +43,13 @@ export default function FileAttach({
   label,
   compact = false,
   category = "general",
+  buttonClassName,
 }: {
   onAttach: (meta: AttachedFileMeta) => void;
   label?: string;
   compact?: boolean;
+  /** يستبدل شكل زر الوضع المختصر (مثلًا زر زجاجي بصفحات v3) */
+  buttonClassName?: string;
   category?: "general" | "ethical-approval";
 }) {
   const { currentUser } = useAuth();
@@ -53,7 +57,7 @@ export default function FileAttach({
   const [state, setState] = useState<AttachState>("idle");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const defaultLabel = g(isFemale, "أرفقي ملف", "أرفق ملف");
+  const defaultLabel = g(isFemale, tr("أرفقي ملف"), tr("أرفق ملف"));
   const btnLabel = label ?? defaultLabel;
 
   const handleFile = async (file: File) => {
@@ -119,8 +123,8 @@ export default function FileAttach({
           type="button"
           onClick={() => state !== "uploading" && inputRef.current?.click()}
           disabled={state === "uploading"}
-          className={clsx(
-            "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all",
+          className={buttonClassName ?? clsx(
+            "flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-all",
             state === "done"
               ? "bg-brand-500 text-white"
               : state === "error"
@@ -138,11 +142,11 @@ export default function FileAttach({
             <Paperclip size={14} />
           )}
           {state === "uploading"
-            ? g(isFemale, "جاري الإرفاق...", "جاري الإرفاق...")
+            ? g(isFemale, tr("جاري الإرفاق..."), tr("جاري الإرفاق..."))
             : state === "done"
-              ? "تم الإرفاق"
+              ? tr("تم الإرفاق")
               : state === "error"
-                ? "فشل الرفع — حاول ثانية"
+                ? tr("فشل الرفع — حاول ثانية")
                 : btnLabel}
         </button>
         <input ref={inputRef} type="file" className="hidden" onChange={onInputChange} />
@@ -179,15 +183,15 @@ export default function FileAttach({
       )}
       <p className="text-sm font-semibold text-brand-950/70">
         {state === "uploading"
-          ? "جاري الإرفاق..."
+          ? tr("جاري الإرفاق...")
           : state === "done"
-            ? "تم الإرفاق بنجاح!"
+            ? tr("تم الإرفاق بنجاح!")
             : state === "error"
-              ? "فشل الرفع لدرايف — حاول مرة ثانية"
+              ? tr("فشل الرفع لدرايف — حاول مرة ثانية")
               : g(
                   isFemale,
-                  "اسحبي الملف هنا أو اضغطي للاختيار",
-                  "اسحب الملف هنا أو اضغط للاختيار",
+                  tr("اسحبي الملف هنا أو اضغطي للاختيار"),
+                  tr("اسحب الملف هنا أو اضغط للاختيار"),
                 )}
       </p>
       <input ref={inputRef} type="file" className="hidden" onChange={onInputChange} />

@@ -1,93 +1,116 @@
 import type { Team } from "../data/types";
+import { tr } from "./i18n";
 
+/** "basic" باقي بس للفرق القديمة — من 2026-11-19 كل اشتراك مدفوع = "ai" (الويبهوك يثبّته) */
 export type PlanId = "basic" | "ai";
 
-/** أسعار الباقات بالريال شهريًا لكل عضو — لازم تطابق public.plan_price() بقاعدة
-    البيانات (هي المصدر الفعلي للسعر المحسوب؛ هنا للعرض فقط) */
-export const BASIC_PRICE = 19;
-export const AI_PRICE = 59;
-/** سعر باقة AI للفرق المؤسسة (أول ١٥ فريق) — ثابت مدى اشتراكهم */
-export const FOUNDER_AI_PRICE = 40;
+/** السعر (قرار المالك 2026-11-27، المرة الثانية): لكل طالب، شامل كل شي (الوكيل داخل)، والدكتورة مجانًا.
+    ثلاث شرائح حسب الفريق، وثلاث مدد — «الفصل» موجود عشان يبيّن إن «السنة الدراسية» هي الأوفر.
+    - solo: لحالك · team: فريق من شخصين أو أكثر · founding: الفرق المؤسِّسة (أول FOUNDING_TEAMS فريق، is_founder)
+    - legacy: الفرق اللي دفعت قبل التغيير — وعد «سعرك ثابت لين تتخرجون» (teams.price_tier = 'legacy')
+    لازم يطابق moyasar-webhook و ai-assist/billing.ts و public.team_monthly_total(). */
+export type PriceTier = "solo" | "team" | "founding" | "legacy";
+export const TIER_PRICES: Record<PriceTier, Record<"month" | "semester" | "year", number>> = {
+  solo: { month: 37, semester: 129, year: 249 },
+  team: { month: 29, semester: 99, year: 199 },
+  founding: { month: 27, semester: 89, year: 179 },
+  legacy: { month: 15, semester: 49, year: 99 },
+};
+export const FOUNDING_TEAMS = 50;
+/** سعر الطالب الشهري للفريق العادي (للعرض العام) */
+export const PRICE_PER_PERSON = TIER_PRICES.team.month;
+/** خصم الاستمرار: فريق اشتغل كل أسبوع آخر ٤ أسابيع → الشهري ينقص 3 ريال (السيرفر يتحقق: team_streak_ok) */
+export const STREAK_DISCOUNT = 3;
+/** «مقعد لزميل محتاج»: إضافة اختيارية عند الدفع تروح لصندوق المنح */
+export const GRANT_DONATION = 5;
+export const MAX_TEAM_MEMBERS = 5;
+export const TRIAL_DAYS = 14;
 
-export function planPrice(plan: PlanId, isFounder: boolean): number {
-  if (plan === "basic") return BASIC_PRICE;
-  return isFounder ? FOUNDER_AI_PRICE : AI_PRICE;
+export type BillingPeriod = "month" | "semester" | "year";
+export interface PlanOption {
+  id: BillingPeriod;
+  days: number;
+  months: number;
+}
+export const PLAN_OPTIONS: PlanOption[] = [
+  { id: "month", days: 30, months: 1 },
+  { id: "semester", days: 120, months: 4 },
+  { id: "year", days: 270, months: 9 },
+];
+export const BEST_PLAN: BillingPeriod = "year";
+
+export const planOf = (id: BillingPeriod): PlanOption => PLAN_OPTIONS.find((p) => p.id === id) ?? PLAN_OPTIONS[0];
+
+/** شريحة الفريق: legacy تغلب، بعدها لحالك، بعدها المؤسسين */
+export function tierOf(members: number, isFounder = false, priceTier?: string | null): PriceTier {
+  if (priceTier === "legacy") return "legacy";
+  if (members <= 1) return "solo";
+  return isFounder ? "founding" : "team";
 }
 
-/** ميزات الذكاء الاصطناعي الحصرية لباقة AI — تُعرض بصفحة الباقات والصفحة الرئيسية */
+/** سعر الطالب لهالمدة (الشهري ينقص مع خصم الاستمرار) */
+export function personPrice(period: BillingPeriod, streak = false, tier: PriceTier = "team"): number {
+  const base = TIER_PRICES[tier][period];
+  return period === "month" && streak ? base - STREAK_DISCOUNT : base;
+}
+
+/** كم يوفّر الطالب بالمدة الطويلة مقارنة بالدفع الشهري لنفس الشهور */
+export function planSaving(period: BillingPeriod, tier: PriceTier = "team"): number {
+  return planOf(period).months * TIER_PRICES[tier].month - TIER_PRICES[tier][period];
+}
+
+/** سعر الشهر للمقارنة */
+export const perMonth = (period: BillingPeriod, tier: PriceTier = "team"): number =>
+  Math.round((TIER_PRICES[tier][period] / planOf(period).months) * 100) / 100;
+
+/** اشتراك الفريق بالشهر (للعرض ولوحة الأدمن) */
+export function teamMonthlyTotal(members: number, isFounder = false, priceTier?: string | null): number {
+  const m = Math.max(members, 1);
+  return TIER_PRICES[tierOf(m, isFounder, priceTier)].month * m;
+}
+
+/** كم يوم تمدد دفعة للفريق — نفس معادلة moyasar-webhook: المبلغ × أيام المدة ÷ (الأعضاء × سعر الطالب) */
+export function daysForPayment(amount: number, period: BillingPeriod, members: number, streak = false, tier: PriceTier = "team"): number {
+  const plan = planOf(period);
+  return Math.max(Math.round((amount * plan.days) / (Math.max(members, 1) * personPrice(period, streak, tier))), 1);
+}
+
+/** ميزات الوكيل — داخل الاشتراك */
 export const aiFeatures = [
   {
-    title: "كوتش الفريق (مساعد بحثي)",
-    desc: "يعرف وضع فريقكم الفعلي (مهامكم، مراحلكم، موعد التسليم) وينصحكم بالأولويات، ويجاوب أسئلتكم ويشرح المنهجية ويفهم الصور (زي تعليمات المشرفة)، مع سجل لمحادثاتكم. حتى ٢٠ رسالة يوميًا للفريق.",
+    title: tr("كوتش الفريق (مساعد بحثي)"),
+    desc: tr("يعرف وضع فريقكم الفعلي (مهامكم، مراحلكم، موعد التسليم) وينصحكم بالأولويات، ويجاوب أسئلتكم ويشرح المنهجية ويفهم الصور (زي تعليمات المشرفة)، مع سجل لمحادثاتكم. 7 رسائل يوميًا للفريق (حوالي 200 بالشهر)."),
   },
   {
-    title: "ملاحظات المشرفة وتدريب المناقشة",
-    desc: "يقسّم ملاحظات المشرفة لمهام واضحة ويكتب مسودة رسالة لها، ويسألكم أسئلة مناقشة متوقعة من مقترحكم الفعلي مع مخطط شرائح العرض.",
+    title: tr("ملاحظات المشرفة وتدريب المناقشة"),
+    desc: tr("يقسّم ملاحظات المشرفة لمهام واضحة ويكتب مسودة رسالة لها، ويسألكم أسئلة مناقشة متوقعة من مقترحكم الفعلي مع مخطط شرائح العرض."),
   },
   {
-    title: "وكيل البحث العلمي",
-    desc: "يبحث بالويب عن دراسات حقيقية قريبة من عنوان بحثكم، مع ملخص عربي وسبب الصلة وتصنيف المصدر، ويقول لكم وش الجديد بدراستكم. ١٠ عمليات شهريًا للفريق.",
+    title: tr("ويسي للبحث العلمي"),
+    desc: tr("يبحث بالويب عن دراسات حقيقية قريبة من عنوان بحثكم، مع ملخص عربي وسبب الصلة وتصنيف المصدر، ويقول لكم وش الجديد بدراستكم. عمليتين بحث شهريًا للفريق."),
   },
   {
-    title: "تحسين الصياغة الأكاديمية",
-    desc: "بضغطة زر يحوّل نصكم لصياغة أوضح وأدق بنفس لغته.",
+    title: tr("تحسين الصياغة الأكاديمية"),
+    desc: tr("بضغطة زر يحوّل نصكم لصياغة أوضح وأدق بنفس لغته."),
   },
   {
-    title: "صوت طبيعي",
-    desc: "قراءة صوتية بصوت مشاري الطبيعي بدل صوت المتصفح الآلي.",
+    title: tr("صوت طبيعي"),
+    desc: tr("قراءة صوتية بصوت مشاري الطبيعي بدل صوت المتصفح الآلي."),
   },
 ] as const;
 
-/** كل اللي بباقة Basic — مكتوبة كفوائد، تُعرض بصفحة الباقات والصفحة الرئيسية */
+/** أدوات إدارة البحث — مكتوبة كفوائد */
 export const basicHighlights = [
-  "لوحة فريقكم: مهام وتوزيع أعمال وتنبيه بالمتأخر — بدون قروب واتساب ضايع",
-  "المقترح والمنهجية ومراجعة الأدبيات مرتبة خطوة بخطوة، مع مكتبة أدلتكم",
-  "استوديو الإحصاء: اختاروا الاختبار الصح واحسبوه وفسّروه بالعربي",
-  "منشئ استبيان تعليمي: يعلّمكم صياغة الأسئلة ويجمع الردود ويحلّلها ويحسب الثبات",
-  "ملاحظات المشرفة: رابط محادثة لها بدون حساب، وتتحوّل لقائمة مهام تخلّصونها وحدة وحدة",
-  "حقيبة الاستبيان والموافقات: نماذج الإذن والموافقة وقوائم التحقق وخطوات الترجمة",
-  "مخطط الموعد: من يوم التسليم يوزّع لكم الأسابيع للخلف",
-  "تقويم جوالكم: مهامكم ومواعيدكم تنزل على تقويم آيفون/أندرويد وقوقل",
-  "تصدير Word ومحاضر الاجتماعات، ودعوة كل الفريق بدون حد",
+  tr("لوحة فريقكم: مهام وتوزيع أعمال وتنبيه بالمتأخر — بدون قروب واتساب ضايع"),
+  tr("المقترح والمنهجية ومراجعة الأدبيات مرتبة خطوة بخطوة، مع مكتبة أدلتكم"),
+  tr("استوديو الإحصاء: اختاروا الاختبار الصح واحسبوه وفسّروه بالعربي"),
+  tr("منشئ استبيان تعليمي: يعلّمكم صياغة الأسئلة ويجمع الردود ويحلّلها ويحسب الثبات"),
+  tr("ملاحظات المشرفة: رابط محادثة لها بدون حساب، وتتحوّل لقائمة مهام تخلّصونها وحدة وحدة"),
+  tr("حقيبة الاستبيان والموافقات: نماذج الإذن والموافقة وقوائم التحقق وخطوات الترجمة"),
+  tr("مخطط الموعد: من يوم التسليم يوزّع لكم الأسابيع للخلف"),
+  tr("تقويم جوالكم: مهامكم ومواعيدكم تنزل على تقويم آيفون/أندرويد وقوقل"),
+  tr("تصدير Word ومحاضر الاجتماعات، ودعوة كل الفريق بدون حد"),
 ] as const;
-
-export interface CompareRow {
-  label: string;
-  /** true = ✓ / false = ✗ / نص = وصف مختصر لمستوى الميزة بهالباقة */
-  basic: boolean | string;
-  ai: boolean | string;
-}
-
-export interface CompareGroup {
-  title: string;
-  rows: CompareRow[];
-}
-
-/** جدول "وش الفرق بين Basic وAI" — الأرقام لازم تطابق حدود السيرفر (ai-assist / research-agent / study-tools) */
-export const planComparison: CompareGroup[] = [
-  {
-    title: "إدارة البحث كاملة",
-    rows: [
-      { label: "مهام الفريق والتنبيهات والتقويم", basic: true, ai: true },
-      { label: "المقترح والمنهجية ومراجعة الأدبيات ومكتبة الأدلة", basic: true, ai: true },
-      { label: "استوديو الإحصاء ومخطط الموعد وحقيبة الموافقات", basic: true, ai: true },
-      { label: "رابط ومحادثة المشرفة + تقويم الجوال", basic: true, ai: true },
-      { label: "تصدير Word ومحاضر الاجتماعات", basic: true, ai: true },
-    ],
-  },
-  {
-    title: "الذكاء الاصطناعي",
-    rows: [
-      { label: "كوتش الفريق — يعرف مهامكم ومراحلكم وينصحكم بالأولويات", basic: false, ai: "٢٠ رسالة يوميًا" },
-      { label: "وكيل البحث العلمي — دراسات حقيقية قريبة من عنوانكم", basic: false, ai: "١٠ عمليات لكل أداة شهريًا" },
-      { label: "ملاحظات المشرفة", basic: "تقسيم بسيط (سطر = ملاحظة)", ai: "تقسيم ذكي بالأقسام + مسودة رسالة لها" },
-      { label: "تدريب المناقشة — أسئلة من مقترحكم الفعلي + شرائح", basic: false, ai: true },
-      { label: "تحسين الصياغة الأكاديمية بضغطة زر", basic: false, ai: true },
-      { label: "منشئ الاستبيان — مراجعة أسئلتكم بالذكاء مع اقتراح صياغة أوضح", basic: "مدقق تلقائي مجاني", ai: true },
-      { label: "القراءة الصوتية", basic: "صوت المتصفح الآلي", ai: "صوت مشاري الطبيعي" },
-    ],
-  },
-];
 
 /** هل فريق المستخدم يقدر يستخدم ميزات الـ AI؟ — أيام التجربة كاملة المزايا.
     (السيرفر هو اللي يفرض القفل فعليًا؛ هذي للواجهة فقط.) */

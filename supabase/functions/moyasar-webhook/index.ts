@@ -82,12 +82,72 @@ Deno.serve(async (req: Request) => {
 
   const amount = (amountHalalas ?? 0) / 100;
 
+  // ── السعر للطالب (2026-11-27، التسعيرة الثانية) — نفس src/lib/plans.ts (TIER_PRICES) ──
+  //   شرائح: لحالك 37/129/249 · فريق 29/99/199 · المؤسسين (أول 50 فريق) 27/89/179
+  //   legacy (دفعوا قبل التغيير، teams.price_tier) 15/49/99 — وعد «سعرك ثابت لين تتخرجون»
+  //   المدد: شهر 30 يوم · فصل 120 · السنة الدراسية 270 · خصم الاستمرار: الشهري ينقص 3
+  //   الأيام تنضاف للفريق كامل بالتناسب: المبلغ × أيام المدة ÷ (عدد الأعضاء × سعر الطالب)
+  const DAYS: Record<string, number> = { month: 30, semester: 120, year: 270 };
+  const TIERS: Record<string, Record<string, number>> = {
+    solo: { month: 37, semester: 129, year: 249 },
+    team: { month: 29, semester: 99, year: 199 },
+    founding: { month: 27, semester: 89, year: 179 },
+    legacy: { month: 15, semester: 49, year: 99 },
+  };
+  // الأعمدة الجديدة (price_tier) ممكن ما تكون انضافت لسا — نرجع للقديمة بدون ما يوقف الدفع
+  let tierRow = (await supabaseAdmin.from("teams").select("is_founder, price_tier").eq("id", teamId).maybeSingle()).data as
+    | { is_founder?: boolean; price_tier?: string | null }
+    | null;
+  if (!tierRow) {
+    tierRow = (await supabaseAdmin.from("teams").select("is_founder").eq("id", teamId).maybeSingle()).data as { is_founder?: boolean } | null;
+  }
+  const { count: memberCount } = await supabaseAdmin
+    .from("profiles")
+    .select("id", { count: "exact", head: true })
+    .eq("team_id", teamId);
+  const members = Math.max(memberCount ?? 1, 1);
+  const tierName =
+    tierRow?.price_tier === "legacy" ? "legacy" : members <= 1 ? "solo" : tierRow?.is_founder ? "founding" : "team";
+  const PRICES = TIERS[tierName];
+
+  // تبرع «مقعد لزميل محتاج» ينطرح قبل الحسبة (حده 50)
+  const donation = Math.min(Math.max(Number(metadata?.donation ?? 0) || 0, 0), 50, amount);
+  const net = amount - donation;
+  const forTeam = metadata?.mode === "full";
+  // قائمة صريحة (مو «in») عشان قيم زي "constructor" ما تمر
+  let period = ["month", "semester", "year"].includes(String(metadata?.period)) ? String(metadata?.period) : "month";
+  let unit = PRICES[period];
+  if (period === "month" && metadata?.streak === "1") {
+    const { data: streakOk } = await supabaseAdmin.rpc("team_streak_ok", { p_team: teamId });
+    if (streakOk === true) unit = PRICES.month - 3;
+  }
+  // المبلغ أقل من سعر شخص واحد لهالمدة (أو نقص عن الفريق كامل) → نحسبه شهري بالتناسب، ما نعطي سعر مدة ما انشرت
+  const seats = forTeam ? members : 1;
+  if (net < unit * seats - 0.5) {
+    period = "month";
+    unit = PRICES.month;
+  }
+  const daysToAdd = Math.max(Math.round((net * DAYS[period]) / (members * unit)), 1);
+
+  // «ادفع عن صاحبك»: المستفيد لازم يكون من نفس الفريق، وإلا الدفعة تنحسب لصاحبها
+  let beneficiary = profileId ?? null;
+  const forProfile = typeof metadata?.for_profile_id === "string" ? (metadata.for_profile_id as string) : null;
+  if (forProfile && forProfile !== profileId) {
+    const { data: same } = await supabaseAdmin.from("profiles").select("id").eq("id", forProfile).eq("team_id", teamId).maybeSingle();
+    if (same) beneficiary = forProfile;
+  }
+
   // idempotency — لو نفس الدفعة وصلت أكتر من مرة (إعادة محاولة من Moyasar)، ما نمدد الاشتراك مرتين
-  const { data: inserted, error: insertError } = await supabaseAdmin
+  const row = { team_id: teamId, moyasar_payment_id: moyasarPaymentId, amount, status, profile_id: beneficiary };
+  let { data: inserted, error: insertError } = await supabaseAdmin
     .from("payments")
-    .insert({ team_id: teamId, moyasar_payment_id: moyasarPaymentId, amount, status, profile_id: profileId ?? null })
+    .insert({ ...row, paid_by: profileId ?? null, period, donation, for_team: forTeam })
     .select("id")
     .maybeSingle();
+  // الأعمدة الجديدة لسا ما انضافت بالقاعدة (قبل تشغيل ملف SQL)؟ نحفظ بالأعمدة القديمة عشان الدفع ما يوقف
+  if (insertError && (insertError.code === "42703" || insertError.code === "PGRST204")) {
+    ({ data: inserted, error: insertError } = await supabaseAdmin.from("payments").insert(row).select("id").maybeSingle());
+  }
 
   if (insertError) {
     if (insertError.code === "23505") {
@@ -103,7 +163,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: team, error: teamError } = await supabaseAdmin
     .from("teams")
-    .select("subscription_end_date, monthly_price, referred_by_team_id, referral_reward_granted")
+    .select("subscription_end_date, referred_by_team_id, referral_reward_granted")
     .eq("id", teamId)
     .single();
 
@@ -111,19 +171,6 @@ Deno.serve(async (req: Request) => {
     console.error("team lookup failed", teamError);
     return new Response("error", { status: 500, headers: corsHeaders });
   }
-
-  // كل عضو يقدر يدفع حصته لحاله بدل ما شخص واحد يدفع الفاتورة كاملة — فبدل
-  // ما كل دفعة تمدد شهر كامل بشكل ثابت، نمدد بالتناسب: دفعة = حصة شخص واحد
-  // من أصل N أعضاء تمدد (١/N) من الشهر، ودفعة الفاتورة كاملة تمدد شهر كامل
-  // زي قبل. هذا يخلي الاشتراك تراكمي — كل عضو يدفع يزيد رصيد الأيام مباشرة،
-  // بدون ما ننتظر الكل يدفعون قبل لا يستفيد الفريق من أي شيء.
-  const { count: memberCount } = await supabaseAdmin
-    .from("profiles")
-    .select("id", { count: "exact", head: true })
-    .eq("team_id", teamId);
-  const totalMonthlyCost = (team.monthly_price as number) * Math.max(memberCount ?? 1, 1);
-  const daysToAdd =
-    totalMonthlyCost > 0 ? Math.max(Math.round((amount / totalMonthlyCost) * 30), 1) : 30;
 
   const currentEnd = team.subscription_end_date
     ? new Date(team.subscription_end_date as string)
@@ -136,10 +183,11 @@ Deno.serve(async (req: Request) => {
 
   await supabaseAdmin
     .from("teams")
-    .update({ subscription_end_date: newEndStr, on_trial: false })
+    // الاشتراك شامل: أي دفعة تفتح المساعد الذكي (plan='ai') حتى للفرق القديمة اللي كانت Basic
+    .update({ subscription_end_date: newEndStr, on_trial: false, plan: "ai" })
     .eq("id", teamId);
 
-  // أول تمديد حقيقي لفريق مُحال يعطي الفريق الداعي ١٥ يوم مجاني — مرة وحدة بس، نفس منطق admin_extend_subscription
+  // أول تمديد حقيقي لفريق مُحال: شهر مجاني للفريقين (الداعي والجديد) — مرة وحدة بس، نفس منطق admin_extend_subscription
   if (team.referred_by_team_id && !team.referral_reward_granted) {
     const { data: referrerTeam } = await supabaseAdmin
       .from("teams")
@@ -153,7 +201,7 @@ Deno.serve(async (req: Request) => {
         : new Date();
       const refBase = refCurrentEnd > today ? refCurrentEnd : today;
       const refNewEnd = new Date(refBase);
-      refNewEnd.setDate(refNewEnd.getDate() + 15);
+      refNewEnd.setDate(refNewEnd.getDate() + 30);
 
       await supabaseAdmin
         .from("teams")
@@ -161,7 +209,12 @@ Deno.serve(async (req: Request) => {
         .eq("id", team.referred_by_team_id as string);
     }
 
-    await supabaseAdmin.from("teams").update({ referral_reward_granted: true }).eq("id", teamId);
+    const bonusEnd = new Date(newEnd);
+    bonusEnd.setDate(bonusEnd.getDate() + 30);
+    await supabaseAdmin
+      .from("teams")
+      .update({ referral_reward_granted: true, subscription_end_date: bonusEnd.toISOString().slice(0, 10) })
+      .eq("id", teamId);
   }
 
   return new Response("ok", { status: 200, headers: corsHeaders });

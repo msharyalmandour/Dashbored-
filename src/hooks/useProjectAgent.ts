@@ -1,5 +1,7 @@
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { callStudy } from "./useStudyTools";
+import type { AskColumn, AskPlan } from "../lib/surveyAsk";
+import { isEn, lang, tr } from "../lib/i18n";
 
 /** نتيجة «وكيل المشروع»: كل شي مرتبط بدراسات حقيقية (sources = مواقع الدراسات بقائمة papers).
     كلها مقترحات — الواجهة تحفظها بعد موافقة الفريق. */
@@ -57,10 +59,10 @@ export async function runProjectAgent(
   topic: string,
   existing: string[],
 ): Promise<{ data?: AgentResult; message?: string }> {
-  if (!isSupabaseConfigured) return { message: "هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم)." };
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
   const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action, topic, existing } });
   const reply = (data ?? null) as Reply | null;
-  if (reply?.limitReached) return { message: reply.message ?? "وصلتوا للحد المتاح" };
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
   if (reply?.error) return { message: reply.error };
   if (reply && Array.isArray(reply.questions) && Array.isArray(reply.papers)) {
     return {
@@ -85,9 +87,9 @@ export async function runProjectAgent(
         },
       };
     }
-    return { message: old.message ?? "ما وصل الرد — تأكدوا من الاتصال وحاولوا مرة ثانية." };
+    return { message: old.message ?? tr("ما وصل الرد — تأكدوا من الاتصال وحاولوا مرة ثانية.") };
   }
-  return { message: "ما وصل الرد — تأكدوا من الاتصال وحاولوا مرة ثانية." };
+  return { message: tr("ما وصل الرد — تأكدوا من الاتصال وحاولوا مرة ثانية.") };
 }
 
 /** auto = المستخدم أمر صراحة («احفظ»، «وزّع المهام») — الواجهة تنفّذها مباشرة بصلاحياته، وإلا تطلع بطاقة موافقة */
@@ -104,6 +106,13 @@ export type AgentAction =
       assigneeName?: string;
       auto?: boolean;
     }
+  | { type: "set_questions"; texts: string[]; auto?: boolean }
+  | { type: "set_gap"; text: string; auto?: boolean }
+  | { type: "update_task"; taskId: string; title: string; status: "todo" | "in-progress" | "done"; auto?: boolean; allowed?: boolean }
+  | { type: "add_event"; title: string; date: string; time: string; eventType: "meeting" | "review" | "fieldwork" | "deadline"; location: string; auto?: boolean }
+  | { type: "remember"; note: string; auto?: boolean }
+  | { type: "forget"; memoryId: string; note: string; auto?: boolean }
+  | { type: "add_feedback_items"; items: { comment: string; sectionKey: string; assigneeId: string | null; assigneeName: string }[]; auto?: boolean }
   | { type: "open"; to: string; label: string };
 
 export interface AskTurn {
@@ -111,16 +120,113 @@ export interface AskTurn {
   text: string;
 }
 
-/** «اسألوا الوكيل عن مشروعكم»: جواب من لقطة المشروع الحقيقية + إجراءات مقترحة تنتظر موافقة الفريق */
+/** «اسألوا ويسي عن مشروعكم»: جواب من لقطة المشروع الحقيقية + إجراءات مقترحة تنتظر موافقة الفريق */
 export async function askProjectAgent(
   question: string,
   history: AskTurn[],
 ): Promise<{ data?: { answer: string; actions: AgentAction[] }; message?: string }> {
-  if (!isSupabaseConfigured) return { message: "هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم)." };
-  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "ask", question, history } });
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "ask", question: isEn ? `${question}\n\n(Reply in English.)` : question, history, lang } });
   const reply = data as { answer?: string; actions?: AgentAction[]; error?: string; limitReached?: boolean; message?: string } | null;
-  if (reply?.limitReached) return { message: reply.message ?? "وصلتوا للحد المتاح" };
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
   if (reply?.error) return { message: reply.error };
   if (reply?.answer) return { data: { answer: reply.answer, actions: reply.actions ?? [] } };
-  return { message: error ? "الوكيل غير متاح الحين — جرّبوا بعد شوي." : "ما وصل الرد — حاولوا مرة ثانية." };
+  return { message: error ? tr("ويسي غير متاح الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}
+
+export interface ReviewCheck {
+  area: string;
+  status: "ok" | "warn" | "fix";
+  finding: string;
+  fix: string;
+}
+
+export interface ProposalReview {
+  score: number;
+  verdict: "ready" | "almost" | "not_ready";
+  summary: string;
+  checks: ReviewCheck[];
+}
+
+/** «راجعوا مقترحنا قبل التسليم»: تقرير جاهزية من بيانات مقترحكم الحقيقية (يوجّه ولا يكتب بدالكم) */
+export async function reviewProposal(): Promise<{ data?: ProposalReview; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "review" } });
+  const reply = data as { review?: ProposalReview; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.review) return { data: reply.review };
+  return { message: error ? tr("المراجعة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}
+
+/** «اسألوا بياناتكم»: الذكاء يختار الاختبار بس، والأرقام تنحسب بالمتصفح من ردودكم */
+export async function planSurveyAnalysis(question: string, columns: AskColumn[]): Promise<{ plan?: AskPlan; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "analyze", question, columns } });
+  const reply = data as { plan?: AskPlan; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.plan) return { plan: reply.plan };
+  return { message: error ? tr("التحليل غير متاح الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}
+
+export interface PaperReading {
+  title: string;
+  authors: string;
+  year: number | null;
+  country: string;
+  aim: string;
+  dataCollection: string;
+  studyDesign: string;
+  sampleAndSetting: string;
+  keyFinding: string;
+  limitations: string;
+  relevance: string;
+  theme: string;
+  section: "background" | "literature-review" | "gap" | "methodology" | "other";
+  summaryAr: string;
+}
+
+const toBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+
+export const MAX_PAPER_BYTES = 4 * 1024 * 1024;
+
+/** يقبل PDF وحد، أو صور صفحات دراسة (تصوير/لقطات شاشة) تتجمّع بـ PDF واحد قبل القراءة */
+export async function readPaperFiles(files: File[]): Promise<{ data?: PaperReading; message?: string }> {
+  const list = files.filter(Boolean);
+  if (list.length === 0) return { message: tr("اختاروا ملف الدراسة.") };
+  const pdfs = list.filter((f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
+  const images = list.filter((f) => f.type.startsWith("image/"));
+  if (pdfs.length > 0) {
+    if (pdfs.length > 1 || images.length > 0) return { message: tr("ارفعوا دراسة وحدة كل مرة: ملف PDF واحد، أو صور صفحاتها.") };
+    return readPaperPdf(pdfs[0]);
+  }
+  if (images.length === 0) return { message: tr("الملف لازم يكون PDF أو صور (JPG أو PNG).") };
+  if (images.length > 10) return { message: tr("الحد 10 صور للدراسة الوحدة — اختاروا الصفحات المهمة (العنوان والملخص والمنهجية والنتائج).") };
+  try {
+    const { imagesToPdf } = await import("../lib/imagesToPdf");
+    return readPaperPdf(await imagesToPdf(images, MAX_PAPER_BYTES));
+  } catch {
+    return { message: tr("ما قدرنا نجهّز الصور — جرّبوا صور أوضح أو ارفعوا PDF.") };
+  }
+}
+
+/** «مساعد القراءة»: يرفع ورقة PDF ويرجّع ملخص منظّم (الاقتراح يتحفظ بمكتبة الأدلة بعد موافقتكم) */
+export async function readPaperPdf(file: File): Promise<{ data?: PaperReading; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return { message: tr("الملف لازم يكون PDF.") };
+  if (file.size > MAX_PAPER_BYTES) return { message: tr("الملف كبير (الحد 4 ميغا). جرّبوا ملف أصغر أو أضيفوا الدراسة يدويًا.") };
+  const pdfBase64 = await toBase64(file);
+  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "read", fileName: file.name, pdfBase64 } });
+  const reply = data as { paper?: PaperReading; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.paper) return { data: reply.paper };
+  return { message: error ? tr("قراءة الورقة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
 }

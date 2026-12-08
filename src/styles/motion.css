@@ -1,0 +1,42 @@
+/* حركة الأقسام (SectionMotion) + لحظات الاحتفال (Celebrate) */
+@keyframes mo-rise { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+/* الإخفاء مشروط بـ html.mo-on — تضيفه SectionMotion وتشيله بعد ٥ ثواني.
+   يعني: لو الجافاسكربت ما اشتغل، أو المراقب ما لقى الكرت (يصير على الجوال
+   لما الكرت أطول من الشاشة)، المحتوى ما يقدر يظل مخفي للأبد. */
+html.mo-on:not([data-reduce-motion="true"]) [data-mo]:not(.mo-go) { opacity: 0; }
+[data-mo].mo-go { animation: mo-rise .65s cubic-bezier(.2,.8,.2,1) var(--mo-d, 0ms) backwards; }
+[data-mo].mo-safe { animation: none; opacity: 1; }
+a[data-mo], button[data-mo] { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+a[data-mo]:hover, button[data-mo]:hover { transform: translateY(-3px); }
+
+/* خط بلون القسم ينرسم تحت عنوان القسم */
+@keyframes mo-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+[data-sec] main h1.lx-h1::after {
+  content: ""; display: block; width: 64px; height: 4px; border-radius: 4px; margin-top: 10px;
+  background: var(--sec, #3E73C4); transform-origin: right; animation: mo-line .9s cubic-bezier(.2,.8,.2,1) .25s backwards;
+}
+[dir="ltr"] [data-sec] main h1.lx-h1::after { transform-origin: left; }
+
+/* الاحتفال */
+.cel { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: grid; place-items: center; }
+.cel-burst { position: absolute; left: 50%; top: 55%; width: 0; height: 0; }
+.cel-burst i { position: absolute; width: 10px; height: 14px; left: -5px; top: -7px; opacity: 0;
+  animation: cel-fly 1.3s cubic-bezier(.15,.7,.3,1) forwards; }
+@keyframes cel-fly {
+  0% { opacity: 1; transform: translate(0,0) rotate(0) scale(.6); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 140px)) rotate(var(--r)) scale(1); }
+}
+.cel-card { position: absolute; bottom: 36px; left: 50%; translate: -50% 0; display: flex; gap: 12px; align-items: center;
+  max-width: min(92vw, 420px); padding: 12px 18px 12px 14px; border-radius: 20px; background: #fff; color: #141414;
+  box-shadow: 0 24px 50px -16px rgba(0,0,0,.55); font-size: 15px; line-height: 1.5; pointer-events: auto;
+  animation: cel-in .5s cubic-bezier(.2,1.4,.4,1) both, cel-out .4s ease 2.2s forwards; }
+.cel-card img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #3E73C4; flex: none; object-fit: cover; }
+.cel-card b { display: block; font-size: 12px; color: #3E73C4; }
+@keyframes cel-in { from { opacity: 0; transform: translateY(30px) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes cel-out { to { opacity: 0; transform: translateY(16px); } }
+
+/* توهّج رأس الصفحات (V3Glow) — كان تعريفه ضايع فيطلع مستطيل */
+@keyframes v3-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-60px, 40px) scale(1.12); } }
+.v3-blob { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(150px); animation: v3-drift 18s ease-in-out infinite alternate; will-change: transform; }
+.v3-blob.alt { animation-duration: 13s; animation-direction: alternate-reverse; }

@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { WSpin } from "../components/brand/WLogo";
 import { Link, useLocation } from "react-router-dom";
-import { Check, Loader2, Search } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { useAuth } from "./AuthContext";
 import { useToast } from "./ToastContext";
 import { useResearchSearch } from "../hooks/useResearchSearch";
 import { useResearchAgent } from "../hooks/useResearchAgent";
 import type { ResearchSearchQuery, ResearchSearchResult, SearchStrategy, ToolFinding } from "../data/types";
+import { tr } from "../lib/i18n";
 
 export type ResearchTab = "papers" | "tools" | "strategy";
 
@@ -13,6 +15,9 @@ interface ActiveResult {
   results: ResearchSearchResult[];
   noveltyNote: string | null;
   queryText: string;
+  /** كلمات البحث الإنجليزية (من بحث هالجلسة بس) — لزر Google Scholar */
+  scholarQuery?: string;
+  scholarInside?: boolean;
 }
 
 interface ResearchAgentValue {
@@ -51,7 +56,7 @@ interface ResearchAgentValue {
 
 const Ctx = createContext<ResearchAgentValue | undefined>(undefined);
 
-/** حالة وكيل البحث تعيش هنا (فوق الصفحات) — عشان التحميل والنتائج ما تختفي
+/** حالة ويسي للبحث تعيش هنا (فوق الصفحات) — عشان التحميل والنتائج ما تختفي
     لما الطالبة تتنقل لقسم ثاني وترجع. الطلب نفسه يكمل بالخلفية، ومؤشر عائم
     يقول "جاري البحث" وبعدها "النتائج جاهزة" بأي صفحة. */
 export function ResearchAgentProvider({ children }: { children: ReactNode }) {
@@ -111,11 +116,11 @@ export function ResearchAgentProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (error || !row) {
-      setSearchError("تعذّر إتمام البحث — حاولوا مرة ثانية.");
+      setSearchError(tr("تعذّر إتمام البحث — حاولوا مرة ثانية."));
       return;
     }
-    setActiveResult({ results: row.results, noveltyNote: row.noveltyNote, queryText: row.queryText });
-    finished("papers", "نتائج البحث جاهزة ✅", `${row.results.length} دراسة قريبة من بحثكم — افتحوا وكيل البحث`);
+    setActiveResult({ results: row.results, noveltyNote: row.noveltyNote, queryText: row.queryText, scholarQuery: row.scholarQuery, scholarInside: row.scholarInside });
+    finished("papers", tr("نتائج البحث جاهزة ✅"), tr("{0} دراسة قريبة من بحثكم — افتحوا ويسي للبحث", row.results.length));
   }, [topic, currentUser, searching, runSearch, finished]);
 
   const showSearch = useCallback((s: ResearchSearchQuery) => {
@@ -137,7 +142,7 @@ export function ResearchAgentProvider({ children }: { children: ReactNode }) {
       return;
     }
     setToolsResult({ tools: r.tools, caveat: r.caveat });
-    finished("tools", "أدوات القياس جاهزة ✅", `${r.tools.length} أداة مقترحة`);
+    finished("tools", tr("أدوات القياس جاهزة ✅"), tr("{0} أداة مقترحة", r.tools.length));
   }, [toolsForm, toolsBusy, agent, finished]);
 
   const startStrategy = useCallback(async () => {
@@ -149,11 +154,11 @@ export function ResearchAgentProvider({ children }: { children: ReactNode }) {
     const r = await agent.buildStrategy(t);
     setStrategyBusy(false);
     if (r.message || !r.strategy) {
-      setStrategyMessage(r.message ?? "تعذّر بناء الاستراتيجية — حاولوا مرة ثانية.");
+      setStrategyMessage(r.message ?? tr("تعذّر بناء الاستراتيجية — حاولوا مرة ثانية."));
       return;
     }
     setStrategy(r.strategy);
-    finished("strategy", "خطة البحث جاهزة ✅", "كلمات مفتاحية وجمل بحث جاهزة للنسخ");
+    finished("strategy", tr("خطة البحث جاهزة ✅"), tr("كلمات مفتاحية وجمل بحث جاهزة للنسخ"));
   }, [strategyTopic, strategyBusy, agent, finished]);
 
   const running: ResearchTab | null = searching ? "papers" : toolsBusy ? "tools" : strategyBusy ? "strategy" : null;
@@ -176,33 +181,33 @@ export function ResearchAgentProvider({ children }: { children: ReactNode }) {
   );
 
   const pillLabel: Record<ResearchTab, string> = {
-    papers: "دراسات قريبة",
-    tools: "أدوات القياس",
-    strategy: "خطة البحث",
+    papers: tr("دراسات قريبة"),
+    tools: tr("أدوات القياس"),
+    strategy: tr("خطة البحث"),
   };
 
   return (
     <Ctx.Provider value={value}>
       {children}
-      {/* مؤشر عائم: يبان بأي صفحة غير صفحة الوكيل طول ما فيه بحث شغّال أو نتيجة ما انشافت */}
+      {/* مؤشر عائم: يبان بأي صفحة غير صفحة ويسي طول ما فيه بحث شغّال أو نتيجة ما انشافت */}
       {!onResearchPage && pillTarget && (
         <Link
-          to="/research-search"
+          to="/research-search?tab=studies"
           onClick={() => setTab(pillTarget)}
           className="fixed bottom-20 end-4 z-40 flex max-w-[calc(100vw-7rem)] items-center gap-2.5 rounded-full border border-brand-200/60 bg-paper/85 py-2.5 pe-5 ps-3 text-sm font-bold text-brand-950 shadow-xl backdrop-blur-xl transition-transform hover:scale-[1.02] print:hidden md:bottom-6 md:end-6"
         >
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white ${
-              running ? "bg-brand-500" : "bg-emerald-500"
+              running ? "bg-brand-500" : "bg-ws-accent3"
             }`}
           >
-            {running ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+            {running ? <WSpin size={16} /> : <Check size={16} />}
           </span>
           <span className="min-w-0">
             <span className="block truncate">
-              {running ? `جاري البحث: ${pillLabel[pillTarget]}` : `جاهزة: ${pillLabel[pillTarget]} — اضغطوا للعرض`}
+              {running ? tr("جاري البحث: {0}", pillLabel[pillTarget]) : tr("جاهزة: {0} — اضغطوا للعرض", pillLabel[pillTarget])}
             </span>
-            {running && <span className="block truncate text-[11px] font-medium text-brand-950/50">تقدرون تكملون شغلكم، نخبركم لما نخلّص</span>}
+            {running && <span className="block truncate text-xs font-medium text-brand-950/50">{tr("تقدرون تكملون شغلكم، نخبركم لما نخلّص")}</span>}
           </span>
           {!running && <Search size={14} className="shrink-0 text-brand-950/40" />}
         </Link>

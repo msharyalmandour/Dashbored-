@@ -1,0 +1,150 @@
+/* ───────────── Wesync — tokens الراحة البصرية (مصدر واحد للألوان والخط والحركة) ─────────────
+   مبنية على دراسات الراحة البصرية للشاشات الداكنة:
+   - نص أساسي مو أبيض صافي، ونص ثانوي ما ينزل تحت #ABA095 (تباين مريح بدون وهج).
+   - البرتقالي لثلاث أشياء بس: الزر الأساسي، والعنصر الحالي، والموعد. الأحمر الهادي للمتأخر بس، والأخضر للخلصان.
+   - توهّج الخلفية خفيف (≤ .22).
+   - الحركة عند الدخول (مرة وحدة) وعند التفاعل بس — ولا حركة تشتغل للأبد.
+   الهوية ثابتة: Obsidian × Ember + Tajawal. */
+
+:root {
+  /* الألوان */
+  --ws-c-bg: #06090F;
+  --ws-c-surface: rgba(255, 255, 255, 0.06);
+  --ws-c-surface-2: rgba(255, 255, 255, 0.025);
+  --ws-c-border: rgba(255, 255, 255, 0.09);
+  --ws-c-border-hover: rgba(255, 255, 255, 0.16);
+  --ws-c-text: #F2EBE3;
+  --ws-c-text-accent: #E9D3B8;
+  --ws-c-muted: #ABA095;
+  --ws-c-en: #9C9187;
+  --ws-c-accent: #3E73C4;
+  --ws-c-accent-2: #4C8DF6;
+  --ws-c-accent-3: #8FBAFF;
+  --ws-c-on-accent: #060B16;
+  --ws-c-late: #7AA8FF;
+  --ws-c-danger: #7AA8FF;
+  --ws-c-ok: #7FD6A0;
+  --ws-c-done: #8FBAFF;
+  --ws-c-warn: #8FBAFF;
+  --ws-glow-opacity: 0.22;
+
+  /* الحواف: ثلاث قيم بس */
+  --ws-r-s: 12px;
+  --ws-r-m: 20px;
+  --ws-r-l: 28px;
+
+  /* الحدود: اثنتين بس (عادي وبارز) + حدّ الكرت البرتقالي */
+  --ws-line: rgba(255, 255, 255, 0.10);
+  --ws-line-strong: rgba(255, 255, 255, 0.20);
+  --ws-card-line: rgba(76,141,246,0.3);
+  --ws-card-bg: rgba(8,14,28,0.72);
+
+  /* الزر الأساسي: تدرّج واحد */
+  --ws-grad-primary: linear-gradient(to left, #8FBAFF, #3E73C4);
+
+  /* الخط */
+  --ws-font: "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  --ws-fs-body: 16px;
+  --ws-lh-body: 1.7;
+  --ws-fs-label: 14px;
+  --ws-fs-min: 12px;
+  /* أحجام النص: أربعة مستويات بس — 12 (تسمية) 14 (ثانوي) 16 (أساسي) 18 (عنوان صغير)، وما فوقها عناوين */
+
+  /* الحركة */
+  --ws-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ws-rise-y: 12px;
+  --ws-rise-dur: 0.6s;
+  --ws-stagger: 70ms;
+  --ws-hover-dur: 0.25s;
+  --ws-hover-lift: -2px;
+
+  /* وضع الورقة (أكتب) */
+  --ws-paper-bg: radial-gradient(120% 90% at 50% 40%, #F1E6CF 0, #EADBBE 70%, #DCC7A2 100%);
+  --ws-paper-ink: #3B2A1E;
+  --ws-paper-head: #2C1E14;
+  --ws-paper-caret: #B04A1E;
+  --ws-paper-en: #8A6E50;
+  --ws-paper-margin: rgba(170, 70, 50, 0.28);
+}
+
+/* نفس القيم كـ Tailwind theme: bg-ws-bg، text-ws-muted، border-ws-line … */
+@theme {
+  --color-ws-bg: #06090F;
+  --color-ws-glass: rgba(255, 255, 255, 0.06);
+  --color-ws-line: rgba(255, 255, 255, 0.09);
+  --color-ws-text: #F2EBE3;
+  --color-ws-text-accent: #E9D3B8;
+  --color-ws-muted: #ABA095;
+  --color-ws-en: #9C9187;
+  --color-ws-accent: #3E73C4;
+  --color-ws-accent2: #4C8DF6;
+  --color-ws-accent3: #8FBAFF;
+  --color-ws-late: #7AA8FF;
+  --color-ws-danger: #7AA8FF;
+  --color-ws-ok: #7FD6A0;
+  --color-ws-done: #8FBAFF;
+  --color-ws-warn: #8FBAFF;
+  --ease-ws: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* الحواف: rounded-xl صغير، rounded-2xl وسط، rounded-3xl كبير */
+  --radius-xl: 12px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+
+  /* أحمر وأصفر تحذيري: درجتين بس لكل واحد (فاتح للنص، غامق للخلفية الصلبة) — دلالة مو هوية */
+  --color-rose-50: #3A1714;
+  --color-rose-100: #4A1C18;
+  --color-rose-200: #7AA8FF;
+  --color-rose-300: #7AA8FF;
+  --color-rose-400: #7AA8FF;
+  --color-rose-500: #E5534B;
+  --color-rose-600: #E5534B;
+  --color-rose-700: #E5534B;
+  --color-rose-800: #E5534B;
+  --color-amber-50: #33240F;
+  --color-amber-100: #3D2B12;
+  --color-amber-200: #8FBAFF;
+  --color-amber-300: #8FBAFF;
+  --color-amber-400: #8FBAFF;
+  --color-amber-500: #4C8DF6;
+  --color-amber-600: #4C8DF6;
+  --color-amber-700: #4C8DF6;
+  --color-amber-800: #4C8DF6;
+  --color-emerald-300: #7FD6A0;
+  --color-emerald-400: #7FD6A0;
+  --color-emerald-500: #7FD6A0;
+}
+
+/* «قلّل الحركة»: مفتاح بالإعدادات (data-reduce-motion على <html>) أو إعداد الجهاز — يوقف كل حركة وانتقال بالموقع */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* هدوء: الحركات اللي كانت تشتغل للأبد وهي ساكنة (تنفّس، نبض، لمعة، خلفية تتحرك) صارت ثابتة.
+   مؤشرات «يشتغل» (دوّارة التحميل، نقاط الوكيل وهو يفكّر، هيكل التحميل) باقية لأنها توقف أول ما يخلص الشغل. */
+.card-terra,
+.cine-cta,
+.logo-tile,
+.agent-orb[data-state="idle"] .agent-orb__body,
+.hu-ping,
+.hu-breathe,
+.hu-sweep,
+.wsa-orb,
+[class*="card-float"],
+[class*="orb-pulse"],
+[class*="ping_2.6s"],
+[class*="ember-drift"] {
+  animation: none !important;
+}
+.logo-ring, .hu-ping { display: none !important; }

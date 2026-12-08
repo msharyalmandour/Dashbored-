@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { tasks as mockTasks } from "../data/mockData";
 import type { Task } from "../data/types";
+import { inferPlace } from "../lib/taskLinks";
+import { celebrate } from "../lib/celebrate";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
 let channelIdCounter = 0;
@@ -14,6 +16,11 @@ interface TaskRow {
   status: Task["status"];
   priority: Task["priority"];
   section_key: string | null;
+  completed_at?: string | null;
+  target_count?: number | null;
+  drop_id?: string | null;
+  source?: Task["source"];
+  commitment_id?: string | null;
 }
 
 function mapRow(row: TaskRow): Task {
@@ -26,6 +33,11 @@ function mapRow(row: TaskRow): Task {
     status: row.status,
     priority: row.priority,
     sectionKey: (row.section_key as Task["sectionKey"]) ?? undefined,
+    completedAt: row.completed_at ?? null,
+    targetCount: row.target_count ?? null,
+    dropId: row.drop_id ?? null,
+    source: row.source ?? null,
+    commitmentId: row.commitment_id ?? null,
   };
 }
 
@@ -70,7 +82,11 @@ export function useTasksData() {
     assigneeId: string;
     dueDate: string;
     priority: Task["priority"];
+    /** وين الشغل: قسم من المقترح أو مكان بالموقع (lib/taskLinks) */
+    sectionKey?: string | null;
   }) => {
+    // كل مهمة تنربط بمكان شغلها: اللي اختاره المستخدم، وإلا نستنتجه من العنوان (من المحادثة وويسي والرئيسية كمان)
+    const sectionKey = input.sectionKey ?? inferPlace(input.title, input.description) ?? null;
     if (!isSupabaseConfigured) {
       const newTask: Task = {
         id: `t${mockIdCounter++}`,
@@ -80,25 +96,29 @@ export function useTasksData() {
         dueDate: input.dueDate,
         priority: input.priority,
         status: "todo",
+        sectionKey: (sectionKey ?? undefined) as Task["sectionKey"],
       };
       setTasks((prev) => [newTask, ...prev]);
-      return { error: undefined as string | undefined };
+      return { error: undefined as string | undefined, id: newTask.id as string | undefined };
     }
 
-    const { error } = await supabase!.from("tasks").insert({
+    const { data, error } = await supabase!.from("tasks").insert({
       title: input.title,
       description: input.description,
       assignee_id: input.assigneeId,
       due_date: input.dueDate,
       priority: input.priority,
       status: "todo",
-    });
-    return { error: error?.message };
+      section_key: sectionKey,
+    }).select("id").single();
+    // المعرّف يرجع عشان المحادثة تحط كرت المهمة الجديدة
+    return { error: error?.message, id: (data as { id: string } | null)?.id };
   };
 
   const updateStatus = async (taskId: string, status: Task["status"]) => {
     if (!isSupabaseConfigured) {
       setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status } : t)));
+      if (status === "done") celebrate("task");
       return { error: undefined as string | undefined };
     }
 
@@ -110,6 +130,7 @@ export function useTasksData() {
     });
     const { error } = await supabase!.from("tasks").update({ status }).eq("id", taskId);
     if (error) setTasks(previous);
+    else if (status === "done") celebrate("task");
     return { error: error?.message };
   };
 
@@ -130,5 +151,18 @@ export function useTasksData() {
     return { error: error?.message };
   };
 
-  return { tasks, loading, addTask, updateStatus, deleteTask };
+  /** نقل مهمة لعضو ثاني (القائد بس — حسب صلاحيات القاعدة). تفاؤلي ويرجع لو فشل */
+  const reassignTask = async (taskId: string, assigneeId: string) => {
+    let previous: Task[] = [];
+    setTasks((prev) => {
+      previous = prev;
+      return prev.map((t) => (t.id === taskId ? { ...t, assigneeId } : t));
+    });
+    if (!isSupabaseConfigured) return { error: undefined as string | undefined };
+    const { error } = await supabase!.from("tasks").update({ assignee_id: assigneeId }).eq("id", taskId);
+    if (error) setTasks(previous);
+    return { error: error?.message };
+  };
+
+  return { tasks, loading, addTask, updateStatus, deleteTask, reassignTask };
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ResearchSearchQuery, ResearchSearchResult } from "../data/types";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { tr } from "../lib/i18n";
 
 interface SearchRowDb {
   id: string;
@@ -22,8 +23,8 @@ function mapRow(row: SearchRowDb): ResearchSearchQuery {
   };
 }
 
-/** وكيل البحث العلمي الحقيقي — يبحث بقواعد PubMed وOpenAlex عبر دالة
-    research-agent، وإذا رجّعت أقل من ٣ نتائج يكمّل ببحث الويب (ai-assist).
+/** ويسي للبحث العلمي الحقيقي — يبحث بقواعد PubMed وOpenAlex وCrossref عبر دالة
+    research-agent، وإذا رجّعت أقل من 3 نتائج يكمّل ببحث الويب (ai-assist).
     ما فيه بديل تجريبي: بحث حي ما له معنى بوضع العرض التجريبي. النتائج
     تُخزَّن بجدول research_search_queries عشان الفريق يرجع لها بدون إعادة
     البحث (وإعادة استهلاك رصيد الـ API). */
@@ -48,21 +49,24 @@ export function useResearchSearch() {
 
   const runSearch = async (topic: string, createdById: string) => {
     if (!isSupabaseConfigured) {
-      return { row: null as ResearchSearchQuery | null, error: "البحث متاح فقط بالوضع الحقيقي" };
+      return { row: null as ResearchSearchQuery | null, error: tr("البحث متاح فقط بالوضع الحقيقي") };
     }
     setSearching(true);
 
-    // المصدر الأول: قواعد أبحاث حقيقية (PubMed + OpenAlex) عبر research-agent
+    // المصدر الأول: قواعد أبحاث حقيقية (PubMed + OpenAlex + Crossref) عبر research-agent
     const primary = await supabase!.functions.invoke("research-agent", {
       body: { action: "search", topic },
     });
     const p = primary.data as {
       results?: ResearchSearchResult[];
       noveltyNote?: string;
+      scholarQuery?: string;
+      scholarInside?: boolean;
       limitReached?: boolean;
       message?: string;
       error?: string;
     } | null;
+    const scholarQuery = typeof p?.scholarQuery === "string" ? p.scholarQuery : undefined;
     if (p?.limitReached) {
       setSearching(false);
       return { row: null as ResearchSearchQuery | null, error: undefined as string | undefined, limitMessage: p.message as string };
@@ -71,7 +75,7 @@ export function useResearchSearch() {
     let results: ResearchSearchResult[] = !primary.error && !p?.error ? (p?.results ?? []) : [];
     let noveltyNote = results.length > 0 ? (p?.noveltyNote ?? "") : "";
 
-    // احتياطي: لو المصادر الأكاديمية رجّعت أقل من ٣ (مثلًا موضوع سعودي/عربي
+    // احتياطي: لو المصادر الأكاديمية رجّعت أقل من 3 (مثلًا موضوع سعودي/عربي
     // محلي)، نكمّل ببحث الويب القديم بدل ما نرجّع الطالبة بيد فاضية
     if (results.length < 3) {
       const fb = await supabase!.functions.invoke("ai-assist", {
@@ -92,7 +96,7 @@ export function useResearchSearch() {
         setSearching(false);
         return {
           row: null as ResearchSearchQuery | null,
-          error: f?.error ?? p?.error ?? fb.error?.message ?? primary.error?.message ?? "تعذّر إتمام البحث",
+          error: f?.error ?? p?.error ?? fb.error?.message ?? primary.error?.message ?? tr("تعذّر إتمام البحث"),
         };
       }
     }
@@ -111,7 +115,7 @@ export function useResearchSearch() {
       .single();
     setSearching(false);
     if (!insertError && inserted) {
-      const row = mapRow(inserted as SearchRowDb);
+      const row = { ...mapRow(inserted as SearchRowDb), scholarQuery, scholarInside: !!p?.scholarInside };
       setSearches((prev) => [row, ...prev]);
       return { row, error: undefined as string | undefined };
     }

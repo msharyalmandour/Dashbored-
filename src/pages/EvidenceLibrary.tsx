@@ -473,7 +473,11 @@ export default function EvidenceLibrary() {
         })}
         {shown.length === 0 && (
           <div className={clsx(glassCard, "col-span-full p-2")}>
-            <EmptyState icon={BookMarked} title={q.trim() ? tr("ما لقينا شي بهالبحث") : tr("لا توجد دراسات بهذا القسم")} desc={tr("جرّبوا فلتر ثاني.")} />
+            <EmptyState
+              icon={BookMarked}
+              title={q.trim() ? tr("ما لقينا شي بهالبحث") : papers.length === 0 ? tr("هنا تنحط دراساتكم") : tr("لا توجد دراسات بهذا القسم")}
+              desc={q.trim() ? tr("جرّبوا كلمة ثانية.") : papers.length === 0 ? tr("ارموا ملف الدراسة أو الصقوا رابطها من البطاقة فوق.") : tr("جرّبوا فلتر ثاني.")}
+            />
           </div>
         )}
       </div>

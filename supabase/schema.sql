@@ -207,6 +207,8 @@ create table if not exists public.profiles (
 alter table public.profiles add column if not exists team_id uuid references public.teams (id) on delete set null;
 alter table public.profiles add column if not exists gender text check (gender in ('male', 'female'));
 alter table public.profiles add column if not exists is_super_admin boolean not null default false;
+alter table public.profiles add column if not exists onboarding_step text;
+
 -- ترقية من نسخة قديمة كانت تحط الاشتراك على كل حساب بدل الفريق (لم تعد مستخدمة)
 alter table public.profiles drop column if exists subscription_status;
 alter table public.profiles drop column if exists trial_ends_at;

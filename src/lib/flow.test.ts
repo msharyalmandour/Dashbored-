@@ -41,6 +41,16 @@ describe("next steps", () => {
     const withTask = { ...base, tasks: [{ id: "t", title: "x", description: "", assigneeId: "u1", dueDate: "2026-10-02", status: "todo" as const, priority: "medium" as const }] };
     expect(computeNextSteps(withTask).map((s) => s.id)).not.toContain("stage-templates");
   });
+  it("always leaves one next step when nothing else is waiting", () => {
+    const ready = {
+      ...base,
+      hasDeadline: true,
+      stageReady: true,
+      tasks: [{ id: "t", title: "x", description: "", assigneeId: "u2", dueDate: "2026-12-01", status: "done" as const, priority: "low" as const }],
+      sections: [],
+    };
+    expect(computeNextSteps(ready).some((s) => s.id === "next-always" || s.id.startsWith("stage-"))).toBe(true);
+  });
   it("drops the stage nudge when the stage is ready", () => {
     expect(computeNextSteps(base).map((s) => s.id)).toContain("stage-topic");
     expect(computeNextSteps({ ...base, stageReady: true }).map((s) => s.id)).not.toContain("stage-topic");

@@ -146,6 +146,17 @@ export function computeNextSteps(input: {
     });
   }
 
+  if (steps.length === 0) {
+    steps.push({
+      id: "next-always",
+      title: tr("خطوتك الجاية"),
+      why: tr("افتحوا قوالب المرحلة وخذوا مهمة وحدة. الباقي يجي وراها."),
+      to: "/journey",
+      cta: tr("شوفوا الخطوة"),
+      tone: "calm",
+    });
+  }
+
   return steps;
 }
 

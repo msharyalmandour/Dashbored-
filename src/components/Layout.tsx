@@ -23,6 +23,7 @@ import TourGuide from "./TourGuide";
 import WesyHint from "./WesyHint";
 import "../styles/wesy-guide.css";
 import AcademyCoach from "./AcademyCoach";
+import WesyStart from "./home/WesyStart";
 import WesyNudges from "./onboarding/WesyNudges";
 import PendingTaskRedirect from "./onboarding/PendingTaskRedirect";
 import GlobalDrop from "./drop/GlobalDrop";
@@ -223,6 +224,7 @@ export default function Layout() {
           </div>
         </main>
       </div>
+      <WesyStart />
       <StudToast />
       <Celebrate />
       <WesyCall />

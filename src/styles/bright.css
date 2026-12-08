@@ -9,7 +9,7 @@
 .bl-nav .lk{display:none}
 @media (min-width:900px){.bl-nav .lk{display:inline}}
 .bl-brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
-.bl-logo{width:38px;height:38px;border-radius:12px;background:var(--or);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px;flex:none}
+.bl-logo{width:38px;height:38px;border-radius:12px;background:#fff;color:#04101f;box-shadow:inset 0 0 0 1px rgba(4,16,31,.12);display:grid;place-items:center;font-weight:900;font-size:20px;flex:none}
 .bl-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;border:0;font-family:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
 .bl-pill:hover{transform:translateY(-2px)}
 .bl-pill:active{transform:translateY(0) scale(.98)}

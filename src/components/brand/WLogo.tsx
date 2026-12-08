@@ -15,17 +15,19 @@ const SPARK = (() => {
   return `M${cx} ${cy - r}L${cx + r * 0.28} ${cy - r * 0.28}L${cx + r} ${cy}L${cx + r * 0.28} ${cy + r * 0.28}L${cx} ${cy + r}L${cx - r * 0.28} ${cy + r * 0.28}L${cx - r} ${cy}L${cx - r * 0.28} ${cy - r * 0.28}Z`;
 })();
 
-export const W_INK = "#1E0B05";
-export const W_CREAM = "#F3E9DC";
+export const W_INK = "#04101F";
+export const W_CREAM = "#FFFFFF";
 
 export type WLogoTone = "cream" | "ink" | "ember" | "bare";
 export type WLogoState = "idle" | "loading" | "sync";
 
-/** ألوان كل نوع من brand/logo: cream = مربع كريمي وW حبر (على الداكن) · ink = العكس (على الكريمي) · ember = برتقالي وW أبيض */
+/** قانون اللون (AGENTS.md §5، المالك ٢٠٢٦-١٢-٠٨): الشعار أبيض دايمًا.
+    cream = مربع أبيض وW كحلي (على الداكن) · ink = مربع أسود وW أبيض (على الفاتح) · ember = نفس cream (كان برتقالي) */
+const LOGO_WHITE = { bg: "#FFFFFF", fg: "#04101F", gold: "#8EB4FF" };
 const TONES: Record<Exclude<WLogoTone, "bare">, { bg: string; fg: string; gold: string }> = {
-  cream: { bg: W_CREAM, fg: W_INK, gold: "#E39A2E" },
-  ink: { bg: W_INK, fg: W_CREAM, gold: "#FFB547" },
-  ember: { bg: "#E9651F", fg: "#FFFFFF", gold: "#FFB547" },
+  cream: LOGO_WHITE,
+  ink: { bg: "#05060C", fg: "#FFFFFF", gold: "#8EB4FF" },
+  ember: LOGO_WHITE,
 };
 
 export default function WLogo({

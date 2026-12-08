@@ -55,9 +55,9 @@ export function WelcomeModal({ open, onClose }: { open: boolean; onClose: () => 
 }
 
 const OFFER_SLIDES: StageSlide[] = [
-  { img: "/lux/ph-team.webp", kicker: tr("الفرق المؤسِّسة"), title: tr("سعر يظل لكم لين تتخرجون"), sub: tr("أول ٥٠ فريق ياخذون أقل سعر عندنا."), label: tr("السعر") },
-  { img: "/lux/ph-purple.webp", kicker: tr("ويسي كامل"), title: tr("الوكيل والبحث والمحضر"), sub: tr("كل شي داخل الباقة، ما فيه إضافات مخفية."), label: tr("ويسي") },
-  { img: "/lux/ph-yellow.webp", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب ولا دفع."), label: tr("الدكتورة") },
+  { img: "/ph/t2.webp", kicker: tr("الفرق المؤسِّسة"), title: tr("سعر يظل لكم لين تتخرجون"), sub: tr("أول ٥٠ فريق ياخذون أقل سعر عندنا."), label: tr("السعر") },
+  { img: "/ph/s3.webp", kicker: tr("ويسي كامل"), title: tr("الوكيل والبحث والمحضر"), sub: tr("كل شي داخل الباقة، ما فيه إضافات مخفية."), label: tr("ويسي") },
+  { img: "/ph/m2.webp", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب ولا دفع."), label: tr("الدكتورة") },
 ];
 
 /** عرض الباقة (الفرق المؤسِّسة) */

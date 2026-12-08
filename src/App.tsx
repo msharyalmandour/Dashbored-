@@ -30,6 +30,7 @@ const AiChat = lazyPage(() => import("./pages/AiChat"));
 const ResearchSearch = lazyPage(() => import("./pages/ResearchSearch"));
 const StatsStudio = lazyPage(() => import("./pages/StatsStudio"));
 const SupervisorFeedback = lazyPage(() => import("./pages/SupervisorFeedback"));
+const Requests = lazyPage(() => import("./pages/Requests"));
 const StudyKit = lazyPage(() => import("./pages/StudyKit"));
 const ToolsLibrary = lazyPage(() => import("./pages/ToolsLibrary"));
 const Planner = lazyPage(() => import("./pages/Planner"));
@@ -140,6 +141,7 @@ export default function App() {
         <Route path="/research-search/studies" element={<ResearchSearch />} />
         <Route path="/stats" element={<StatsStudio />} />
         <Route path="/feedback" element={<SupervisorFeedback />} />
+        <Route path="/requests" element={<Requests />} />
         <Route path="/study-kit" element={<StudyKit />} />
         <Route path="/surveys" element={<Surveys />} />
         <Route path="/surveys/:id" element={<SurveyBuilder />} />

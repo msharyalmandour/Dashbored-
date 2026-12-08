@@ -24,6 +24,8 @@ export interface Commitment {
   created_task_id: string | null;
   done_at: string | null;
   proof_name: string | null;
+  /** التسليم برابط (عمود جديد — قبل ملف SQL يكون undefined) */
+  proof_url?: string | null;
   receipt_sent_at: string | null;
   receipt_ack_at: string | null;
   created_at: string;
@@ -31,7 +33,39 @@ export interface Commitment {
 
 const db = () => supabase!;
 const rpcErr = (m: string) =>
-  /leader_only/.test(m) ? tr("الاعتماد للقائد بس.") : /read_only/.test(m) ? tr("الاشتراك منتهي — الفريق يقدر يشوف بس.") : tr("ما انحفظ — جرّبوا مرة ثانية.");
+  /leader_only/.test(m)
+    ? tr("الاعتماد للقائد بس.")
+    : /read_only/.test(m)
+      ? tr("الاشتراك منتهي — الفريق يقدر يشوف بس.")
+      : /bad_url/.test(m)
+        ? tr("الرابط لازم يبدأ بـ https://")
+        : /Could not find the function|does not exist|PGRST202/.test(m)
+          ? tr("الميزة تحتاج تحديث بسيط بقاعدة البيانات — بلّغوا الدعم.")
+          : tr("ما انحفظ — جرّبوا مرة ثانية.");
+
+/** طلب قالته الدكتورة بالكلام أو الواتساب ← التزام «من الدكتورة» + مهمة على طول (أي عضو) */
+export async function addSupervisorRequest(r: { title: string; quote?: string; assignee?: string | null; due?: string | null; important?: boolean }) {
+  const { data, error } = await db().rpc("add_supervisor_request", {
+    p_title: r.title,
+    p_quote: r.quote ?? "",
+    p_assignee: r.assignee ?? null,
+    p_due: r.due || null,
+    p_important: !!r.important,
+  });
+  return error ? { error: rpcErr(error.message), id: null } : { error: null, id: data as string };
+}
+
+/** التسليم برابط (Drive / Docs …) */
+export async function attachProofLink(id: string, url: string) {
+  const { error } = await db().rpc("attach_commitment_link", { p_id: id, p_url: url.trim() });
+  return { error: error ? rpcErr(error.message) : null };
+}
+
+/** «سلّمناه»: المهمة تصير منتهية ← الالتزام يخلص ← الإيصال يطلع للدكتورة (trigger بالقاعدة) */
+export async function markDelivered(taskId: string, done = true) {
+  const { error } = await db().from("tasks").update({ status: done ? "done" : "todo" }).eq("id", taskId);
+  return { error: error ? rpcErr(error.message) : null };
+}
 
 export async function listCommitments(): Promise<Commitment[]> {
   if (!isSupabaseConfigured) return [];
@@ -80,6 +114,8 @@ export interface SupItem {
   task_status: string | null;
   proof_name: string | null;
   has_proof: boolean;
+  /** التسليم برابط (بعد ملف SQL طلبات الدكتورة) */
+  proof_url?: string | null;
   receipt_sent_at: string | null;
   receipt_ack_at: string | null;
   receipt_note: string | null;

@@ -100,6 +100,7 @@ export const workSections: NavSection[] = [
     label: tr("المشرف/ة"),
     icon: NotebookPen,
     pages: [
+      { to: "/requests", label: tr("طلبات الدكتورة") },
       { to: "/meeting-minutes", label: tr("الاجتماعات والقرارات") },
       { to: "/meet", label: tr("اجتماع فيديو") },
       { to: "/feedback", label: tr("ملاحظات المشرف/ة") },

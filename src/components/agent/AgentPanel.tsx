@@ -131,7 +131,6 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
-  const sentBoot = useRef(0);
 
   const aiOk = hasAiAccess(team);
   const live = isSupabaseConfigured;

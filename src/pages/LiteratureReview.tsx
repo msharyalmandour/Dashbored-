@@ -3,12 +3,10 @@ import { Link } from "react-router-dom";
 import clsx from "clsx";
 import { BookMarked, ExternalLink } from "lucide-react";
 import EmptyState from "../components/ui/EmptyState";
-import { ResearchHeader, SourceTag, glassCard, gradientPill, sourceFromLink, themeLabelAr } from "../components/ui/researchUi";
-import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
+import { ResearchHeader, glassCard, themeLabelAr } from "../components/ui/researchUi";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import type { LiteratureTheme } from "../data/types";
-import { tr, tre, trxe } from "../lib/i18n";
+import { tre } from "../lib/i18n";
 
 const themeOrder: LiteratureTheme[] = [
   "Delirium",
@@ -17,9 +15,6 @@ const themeOrder: LiteratureTheme[] = [
   "Tool Utilization",
   "Patient Outcomes",
 ];
-
-/** أرقام غربية 0–9 بكل مكان */
-const arDigit = (n: number) => String(n);
 
 export default function LiteratureReview() {
   const { papers, updateReviewStatus } = useEvidencePapers();

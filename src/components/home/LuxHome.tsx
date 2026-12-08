@@ -6,8 +6,6 @@ import type { Task } from "../../data/types";
 import type { NextStep } from "../../lib/nextSteps";
 import type { ReviewIssue } from "../../lib/taskLinks";
 import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
-import { readSummaryCache } from "../../lib/chatIntel";
-import { useAuth } from "../../context/AuthContext";
 import { daysUntil, formatDateShort } from "../../lib/date";
 import { num } from "../v3/WriteHeader";
 import { useCountUp } from "../../hooks/useCountUp";
@@ -43,14 +41,12 @@ export default function LuxHome(props: {
   top?: ReactNode;
   aside?: ReactNode;
 }) {
-  const { firstName, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, collected, target, hasSurvey, weeks, streakOk, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside } = props;
+  const { firstName, now, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside } = props;
   const { next } = useUpcoming(now);
   const { items: feedback, patch } = useSupervisorFeedback();
   const openNotes = feedback.filter((f) => f.status === "open");
   const note = openNotes[0];
   const [noteLater, setNoteLater] = useState(false);
-  const { team } = useAuth();
-  const summary = team ? readSummaryCache(team.id)?.summary ?? null : null;
   const nameOf = (id: string) => first(roster.find((m) => m.id === id)?.name ?? "");
 
   // المواعيد المستحقة: أقرب ٣ مهام ما خلصت (المتأخر أول)، وموعد التسليم لو قرب
@@ -267,64 +263,6 @@ function Gauge({ pct }: { pct: number }) {
         <line className="oh-needle" x1={cx} y1={cy} x2={nx} y2={ny} />
       </svg>
     </div>
-  );
-}
-
-function FullRing({ pct }: { pct: number }) {
-  const p = Math.max(0, Math.min(100, Math.round(pct)));
-  const shown = useCountUp(p);
-  const c = 2 * Math.PI * 54;
-  return (
-    <div className="oh-ring" role="img" aria-label={tr("بحثكم وصل {0}٪", num(p))}>
-      <svg viewBox="0 0 140 140" aria-hidden>
-        <defs>
-          <linearGradient id="ohRing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#d7e6ff" />
-            <stop offset="1" stopColor="#4c7cf0" />
-          </linearGradient>
-        </defs>
-        <circle cx="70" cy="70" r="54" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="10" />
-        <circle cx="70" cy="70" r="54" fill="none" stroke="url(#ohRing)" strokeWidth="10" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p / 100)} transform="rotate(-90 70 70)" />
-      </svg>
-      <b>{num(shown)}<small>٪</small></b>
-    </div>
-  );
-}
-
-/** القوس: نسبة البحث، يعبّي ويتنفس */
-function Arc({ pct }: { pct: number }) {
-  const p = Math.max(0, Math.min(100, Math.round(pct)));
-  const shown = useCountUp(p);
-  return (
-    <div className="lh-arc" role="img" aria-label={tr("بحثكم وصل {0}٪", num(p))}>
-      <svg viewBox="0 0 300 160" aria-hidden>
-        <defs>
-          <linearGradient id="lhArc" x1="1" x2="0">
-            <stop offset="0" stopColor="#3E73C4" />
-            <stop offset="1" stopColor="#8FBAFF" />
-          </linearGradient>
-        </defs>
-        <path d="M22 150 A128 128 0 0 1 278 150" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="12" strokeLinecap="round" />
-        <path className="lh-arc-v" d="M278 150 A128 128 0 0 0 22 150" pathLength={100} strokeDasharray="100" style={{ ["--to" as string]: 100 - p }} fill="none" stroke="url(#lhArc)" strokeWidth="12" strokeLinecap="round" />
-      </svg>
-      <b className="lh-arc-n">
-        {num(shown)}
-        <small>٪</small>
-      </b>
-    </div>
-  );
-}
-
-function Ring({ value, label }: { value: number; label: string }) {
-  const v = Math.max(0, Math.min(1, value));
-  return (
-    <span className="lh-ring" aria-hidden>
-      <svg viewBox="0 0 80 80">
-        <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="8" />
-        <circle cx="40" cy="40" r="33" fill="none" stroke="var(--c, #3E73C4)" strokeWidth="8" strokeLinecap="round" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - v * 100} transform="rotate(-90 40 40)" />
-      </svg>
-      <b>{label}</b>
-    </span>
   );
 }
 

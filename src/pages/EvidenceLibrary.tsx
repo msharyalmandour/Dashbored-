@@ -8,9 +8,7 @@ import { PageDropOverlay, StudyDropCard, usePageDrop, useStudyQueue } from "../c
 import { useResearchProject } from "../hooks/useResearchProject";
 import { hasAiAccess } from "../lib/plans";
 import clsx from "clsx";
-import { ResearchHeader, glassCard, gradientPill, pillField, themeLabelAr } from "../components/ui/researchUi";
-import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
+import { glassCard, gradientPill, pillField, themeLabelAr } from "../components/ui/researchUi";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import { useAuth } from "../context/AuthContext";
@@ -154,7 +152,6 @@ export default function EvidenceLibrary() {
     );
 
   const inTable = (p: EvidencePaper) => !!(p.aim?.trim() && p.keyFinding?.trim());
-  const tableCount = papers.filter(inTable).length;
   const shown = filtered.filter((p) => !q.trim() || `${p.title} ${p.authors} ${p.country ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
   const segs = sectionFilters.filter((f) => f.id === "all" || f.id !== "other" || countFor("other") > 0);
 

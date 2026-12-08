@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "../../context/AuthContext";
+import { supervisorLink } from "../../lib/meetings";
+import { publicOrigin } from "../../lib/publicUrl";
 import { useTour } from "../../context/TourContext";
 import { useAcademy } from "../../hooks/useAcademy";
 import { useStartLesson } from "../AcademyCoach";
@@ -13,6 +15,7 @@ import { AppleLogo, GoogleCalendarLogo } from "../ui/BrandLogos";
 import { tr } from "../../lib/i18n";
 
 const DONE = (uid: string) => `wesync.onboard.v2.${uid}`;
+const IMP = (uid: string, id: string) => `wesync.imp.${uid}.${id}`;
 
 type Step = {
   id: string;
@@ -23,19 +26,14 @@ type Step = {
 };
 
 export default function HomeOnboarding({ firstName }: { firstName: string }) {
-  const { currentUser } = useAuth();
+  const { currentUser, team } = useAuth();
   const uid = currentUser?.id ?? "";
+  const supervisorUrl = team?.shareToken ? supervisorLink(publicOrigin(), team.shareToken) : null;
   const { finished, activeIndex, startTour } = useTour();
   const { loaded, refresh, next } = useAcademy();
   const startLesson = useStartLesson();
   const [i, setI] = useState(0);
-  const [closed, setClosed] = useState(() => {
-    try {
-      return !uid || localStorage.getItem(DONE(uid)) === "1";
-    } catch {
-      return true;
-    }
-  });
+  const [closed, setClosed] = useState(false);
   const [driveOn, setDriveOn] = useState(() => peekDriveStatus(uid)?.connected === true);
   const [cal, setCal] = useState<{ google: string; apple: string } | null>(null);
 
@@ -65,11 +63,49 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
     }
   })();
 
+  const introDone = (() => {
+    try {
+      return !uid || localStorage.getItem(DONE(uid)) === "1";
+    } catch {
+      return true;
+    }
+  })();
+  const impDone = (id: string) => {
+    try {
+      return localStorage.getItem(IMP(uid, id)) === "1";
+    } catch {
+      return false;
+    }
+  };
+  const markImp = (id: string) => {
+    try {
+      localStorage.setItem(IMP(uid, id), "1");
+    } catch {
+      /* */
+    }
+  };
+
   const steps = useMemo(() => {
     const name = firstName.trim();
     const hey = (t: string) => (name ? `${name}، ${t}` : t);
     const list: Step[] = [];
-    if (!tourSeen && !finished && activeIndex === null) {
+    if (supervisorUrl && !impDone("sup")) {
+      list.push({
+        id: "sup",
+        title: hey(tr("رابط المشرفة")),
+        body: tr("ترسلونه لها. تدخل بدون حساب، وتشوف الموعد والمحضر."),
+        go: tr("انسخوا الرابط"),
+        run: async () => {
+          try {
+            await navigator.clipboard.writeText(supervisorUrl);
+          } catch {
+            /* */
+          }
+          markImp("sup");
+        },
+      });
+    }
+    if (!introDone && !tourSeen && !finished && activeIndex === null) {
       list.push({
         id: "tour",
         title: name ? tr("هلا {0}، أنا ويسي", name) : tr("هلا، أنا ويسي"),
@@ -81,7 +117,7 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
         },
       });
     }
-    if (next) {
+    if (next && !introDone) {
       list.push({
         id: "need",
         title: hey(tr("ويسي يحتاجكم")),
@@ -90,37 +126,40 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
         run: () => startLesson(next.id),
       });
     }
-    if (isSupabaseConfigured && !driveOn) {
+    if (isSupabaseConfigured && !driveOn && !impDone("drive")) {
       list.push({
         id: "drive",
         title: hey(tr("اربطوا درايف الفريق")),
         body: tr("مجلد واحد، وينشارك مع المشرف/ة."),
         go: tr("اربطوا درايف"),
         run: async () => {
+          markImp("drive");
           const r = await startDriveConnect();
           if (r.data?.url) window.location.href = r.data.url;
         },
       });
     }
-    if (cal) {
+    if (cal && !impDone("cal")) {
       list.push({
         id: "cal",
         title: hey(tr("ضيفوا المواعيد")),
         body: tr("قوقل أو آبل."),
         go: tr("تم"),
-        run: () => {},
+        run: () => markImp("cal"),
       });
     }
-    list.push({
-      id: "help",
-      title: hey(tr("ويسي يساعدكم")),
-      body: tr("اسألوه أي شي عن بحثكم."),
-      go: tr("اسألوا ويسي"),
-      run: () => openAgent(),
-    });
+    if (!introDone) {
+      list.push({
+        id: "help",
+        title: hey(tr("ويسي يساعدكم")),
+        body: tr("اسألوه أي شي عن بحثكم."),
+        go: tr("اسألوا ويسي"),
+        run: () => openAgent(),
+      });
+    }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tourSeen, finished, activeIndex, firstName, next, driveOn, cal, uid]);
+  }, [tourSeen, finished, activeIndex, firstName, next, driveOn, cal, uid, introDone, supervisorUrl]);
 
   const close = () => {
     try { localStorage.setItem(DONE(uid), "1"); } catch { /* */ }
@@ -156,6 +195,7 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
         <div className="ob-copy" key={step.id}>
           <h2>{step.title}</h2>
           <p>{step.body}</p>
+          {step.id === "sup" && supervisorUrl && <p className="ob-link" dir="ltr">{supervisorUrl}</p>}
           {step.id === "cal" && cal && (
             <div className="ob-cals">
               <a href={cal.google} target="_blank" rel="noreferrer">

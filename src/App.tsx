@@ -22,6 +22,7 @@ import { useAuth } from "./context/AuthContext";
 import { isFemaleUser } from "./lib/gender";
 const Overview = lazyPage(() => import("./pages/Overview"));
 const Proposal = lazyPage(() => import("./pages/Proposal"));
+const ResearchDesk = lazyPage(() => import("./pages/ResearchDesk"));
 const FullDocumentExport = lazyPage(() => import("./pages/FullDocumentExport"));
 const LiteratureReview = lazyPage(() => import("./pages/LiteratureReview"));
 const Methodology = lazyPage(() => import("./pages/Methodology"));
@@ -132,6 +133,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Overview />} />
         <Route path="/proposal" element={<Proposal />} />
+        <Route path="/desk" element={<ResearchDesk />} />
         <Route path="/proposal/export" element={<FullDocumentExport />} />
         <Route path="/literature-review" element={<LiteratureReview />} />
         <Route path="/methodology" element={<Methodology />} />

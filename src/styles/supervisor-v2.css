@@ -161,16 +161,16 @@
   .rp-print { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: var(--ws-r-l); font-weight: 800; color: #060B16; background: linear-gradient(90deg, #3E73C4, #4C8DF6); box-shadow: 0 10px 26px rgba(76,141,246,.30); }
   .rp-page { max-width: 794px; margin: 0 auto; padding: 40px 44px; border-radius: var(--ws-r-s); background: #FFFCF8; color: #1C130E; font-family: Tajawal, system-ui, sans-serif; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
   .rp-head { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 3px solid #3E73C4; }
-  .rp-kicker { margin: 0; font-size: 14px; font-weight: 800; color: #C2400A; }
+  .rp-kicker { margin: 0; font-size: 14px; font-weight: 800; color: #4C8DF6; }
   .rp-title { margin: 4px 0 0; font-size: 26px; font-weight: 800; line-height: 1.35; }
   .rp-sub { margin: 6px 0 0; font-size: 14px; color: #5B4A3E; }
-  .rp-logo { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 800; color: #060B16; background: radial-gradient(circle at 50% 38%, #E2EDFD, #8FBAFF 30%, #3E73C4 65%, #C2400A); }
+  .rp-logo { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 800; color: #060B16; background: radial-gradient(circle at 50% 38%, #E2EDFD, #8FBAFF 30%, #3E73C4 65%, #4C8DF6); }
   .rp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 20px 0; }
   .rp-stats div { padding: 12px; border-radius: var(--ws-r-s); background: #FFF2E4; border: 1px solid #F6D9BC; }
   .rp-stats b { display: block; font-size: 22px; font-weight: 800; color: #1C130E; }
   .rp-stats span { display: block; margin-top: 2px; font-size: 12px; color: #5B4A3E; }
   .rp-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 18px; }
-  .rp-cols h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: #C2400A; }
+  .rp-cols h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: #4C8DF6; }
   .rp-cols ul { margin: 0; padding: 0; list-style: none; }
   .rp-cols li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #F0E3D6; font-size: 14px; }
   .rp-cols li em { flex: none; font-style: normal; font-size: 12px; color: #5B4A3E; }

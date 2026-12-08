@@ -89,7 +89,7 @@ export function PhotoGrid({ cols = 5, children }: { cols?: 3 | 4 | 5; children: 
   return (
     <div
       className={clsx(
-        "grid gap-4 sm:gap-5",
+        "ph-grid grid gap-4 sm:gap-5",
         "grid-cols-2",
         cols === 5 && "md:grid-cols-3 lg:grid-cols-5",
         cols === 4 && "md:grid-cols-3 lg:grid-cols-4",
@@ -110,7 +110,7 @@ export function GlassStats({
   accent?: string;
 }) {
   return (
-    <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <div className="gs mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {items.map((s) => (
         <div
           key={s.label}

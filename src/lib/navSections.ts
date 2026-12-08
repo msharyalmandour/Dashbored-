@@ -61,6 +61,7 @@ export const journeySections: NavSection[] = [
     stages: ["proposal", "research-gap", "research-questions", "methodology"],
     pages: [
       { to: "/proposal", label: tr("المقترح البحثي") },
+      { to: "/desk", label: tr("ويسي يكتب") },
       { to: "/methodology", label: tr("المنهجية") },
       { to: "/ethical-approval", label: tr("الموافقة الأخلاقية") },
     ],
@@ -97,13 +98,9 @@ export const workSections: NavSection[] = [
   },
   {
     id: "supervisor",
-    label: tr("المشرف/ة"),
+    label: tr("الاجتماعات"),
     icon: NotebookPen,
-    pages: [
-      { to: "/meeting-minutes", label: tr("الاجتماعات والقرارات") },
-      { to: "/meet", label: tr("اجتماع فيديو") },
-      { to: "/feedback", label: tr("ملاحظات المشرف/ة") },
-    ],
+    pages: [{ to: "/meeting-minutes", label: tr("الاجتماعات") }],
   },
   {
     id: "calendar",

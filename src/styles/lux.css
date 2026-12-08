@@ -7,7 +7,7 @@
   .lx-side { position: sticky; top: 24px; align-self: flex-start; flex: none; width: 272px; height: calc(100vh - 48px); margin: 24px; margin-inline-end: 0; border-radius: var(--ws-r-l); z-index: 20;
     background: linear-gradient(180deg, rgba(224,236,253,.075), rgba(224,236,253,.025)); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 }
-.lx-orb { width: 36px; height: 36px; flex: none; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #E2EDFD 0, #8FBAFF 22%, #4C8DF6 55%, #C2400A 82%, #5A1A04 100%); box-shadow: 0 0 24px rgba(255,140,30,.55); }
+.lx-orb { width: 36px; height: 36px; flex: none; border-radius: 50%; background: radial-gradient(circle at 50% 60%, #E2EDFD 0, #8FBAFF 22%, #4C8DF6 55%, #1a3d8c 82%, #05060c 100%); box-shadow: 0 0 24px rgba(76,141,246,.35); }
 .lx-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 16px; color: #D9CEC4; transition: background .2s, color .2s; flex: none; }
 .lx-link:hover { background: rgba(224,236,253,.06); color: #F2EBE3; }
 .lx-link.on { background: #F2EBE3; color: #050A14; font-weight: 700; }

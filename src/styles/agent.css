@@ -93,7 +93,7 @@
 .ag-send.on { color: #060B16; background: linear-gradient(135deg, #3E73C4, #4C8DF6); box-shadow: 0 10px 28px rgba(76,141,246,.4); }
 .ag-chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 7px; border-radius: 999px; font-size: 14px; font-weight: 700; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; color: #F2EBE3; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 [dir="rtl"] .ag-chip { padding: 0 7px 0 14px; }
-.ag-chip-orb { width: 24px; height: 24px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #D6E6FC, #4C8DF6 60%, #C2400A); }
+.ag-chip-orb { width: 24px; height: 24px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #D6E6FC, #4C8DF6 60%, #102454); }
 .ag-more { width: 38px; height: 38px; flex: none; border-radius: 50%; font-size: 14px; font-weight: 700; color: #E9D3B8; border: 1.5px dashed rgba(255,255,255,.3); display: flex; align-items: center; justify-content: center; }
 .ag-pop { position: absolute; bottom: 46px; inset-inline-start: 0; z-index: 3; display: flex; flex-direction: column; min-width: 200px; max-height: 240px; overflow-y: auto; padding: 6px; border-radius: var(--ws-r-m); background: #22150F; box-shadow: inset 0 0 0 1px rgba(170,200,250,.2), 0 20px 50px rgba(0,0,0,.6); animation: ag-fade .2s ease-out both; }
 .ag-pop-i { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border-radius: var(--ws-r-s); font-size: 14px; color: #F2EBE3; text-align: start; }

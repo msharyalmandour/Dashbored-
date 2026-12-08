@@ -33,6 +33,8 @@ import Dialog from "../components/ui/Dialog";
 import { evenPlan } from "../lib/taskBalance";
 import { V3Glow, num } from "../components/v3/WriteHeader";
 import { LuxHead, ReviewCard, Segmented } from "../components/lux/Lux";
+import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import { SectionSwitch } from "../components/SectionTabs";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -572,6 +574,39 @@ export default function Tasks() {
           </button>
         )}
       </LuxHead>
+
+      {tasks.length > 0 && (() => {
+        const mine = tasks.filter((t) => t.assigneeId === currentUser?.id);
+        const open = tasks.filter((t) => t.status !== "done");
+        const late = tasks.filter(isLate);
+        const shown = [...open].sort((x, y) => x.dueDate.localeCompare(y.dueDate)).slice(0, 4);
+        return (
+          <div className="mb-5">
+            <PhotoGrid>
+              {shown.map((t, i) => (
+                <PhotoCard
+                  key={t.id}
+                  photo={photoFor("team", i)}
+                  pill={t.dueDate.slice(5)}
+                  tag={isLate(t) ? tr("متأخرة") : t.status === "done" ? tr("تمت") : t.status === "in-progress" ? tr("جارية") : tr("لم تبدأ")}
+                  tagState={isLate(t) ? "late" : t.status === "done" ? "go" : t.status === "in-progress" ? "wait" : "plain"}
+                  title={t.title}
+                  meta={t.dueDate}
+                />
+              ))}
+              {isLeader && canWrite && <PhotoAddCard label={tr("مهمة جديدة")} onClick={() => setShowForm(true)} />}
+            </PhotoGrid>
+            <GlassStats
+              items={[
+                { label: tr("مهامك"), value: mine.filter((t) => t.status !== "done").length, note: tr("مفتوحة") },
+                { label: tr("الكل"), value: tasks.length, note: tr("مهمة") },
+                { label: tr("متأخرة"), value: late.length, note: tr("تحتاج متابعة") },
+                { label: tr("أُغلقت"), value: tasks.filter((t) => t.status === "done").length, note: tr("خلصت") },
+              ]}
+            />
+          </div>
+        );
+      })()}
 
       {/* ── إسناد مهمة جديدة (نفس الحقول ونفس الحفظ) ── */}
       {showForm && isLeader && canWrite && (

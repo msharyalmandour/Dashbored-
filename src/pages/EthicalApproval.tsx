@@ -7,6 +7,8 @@ import { openAgent, setAgentContext } from "../lib/agentBus";
 import { Link } from "react-router-dom";
 import FileAttach from "../components/FileAttach";
 import WriteHeader, { V3Glow, num } from "../components/v3/WriteHeader";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import { usePaperMode } from "../lib/paperMode";
 import { useAuth } from "../context/AuthContext";
 import { SavedTick } from "../components/v3/Motion";
@@ -221,6 +223,31 @@ export default function EthicalApprovalPage() {
     <div className="v3 relative">
       <V3Glow />
       <WriteHeader fallbackTitle={tr("الموافقة الأخلاقية")} style={rise(0)} live={{ ethics: s3 }} />
+
+      <div className="mb-[18px]">
+        <PhotoGrid cols={4}>
+          {steps.map((st, i) => (
+            <PhotoCard
+              key={st.id}
+              photo={photoFor("write", i)}
+              pill={st.done ? tr("تمت") : st.started ? tr("جارية") : tr("لم تبدأ")}
+              tag={st.done ? tr("مكتملة") : st.started ? tr("ناقصة") : tr("فاضية")}
+              tagState={st.done ? "go" : st.started ? "wait" : "plain"}
+              title={st.ar}
+              meta={st.en}
+              onClick={() => setStopIdx(STOPS.findIndex((x) => x.step === st.id))}
+            />
+          ))}
+        </PhotoGrid>
+        <GlassStats
+          items={[
+            { label: tr("الخطوات"), value: `${steps.filter((x) => x.done).length} ${tr("من")} ${steps.length}`, note: tr("مكتملة") },
+            { label: tr("المبادئ"), value: `${s3} ${tr("من")} ${PRINCIPLE_KEYS.length}`, note: tr("مُجابة") },
+            { label: tr("بيانات المشروع"), value: `${s1} ${tr("من")} ${STEP1.length}`, note: tr("حقول") },
+            { label: tr("الفريق"), value: `${s2} ${tr("من")} ${STEP2.length}`, note: tr("حقول") },
+          ]}
+        />
+      </div>
 
       <div className="relative grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[340px_minmax(0,1fr)]">
         <SectionRail

@@ -57,13 +57,9 @@ export default function StageModal({
 }) {
   const card = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [calm, setCalm] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    setIdx(0);
     const prev = document.activeElement as HTMLElement | null;
     card.current?.focus();
     const onKey = (e: KeyboardEvent) => {
@@ -72,23 +68,12 @@ export default function StageModal({
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    setCalm(!!mq?.matches);
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
       prev?.focus?.();
     };
   }, [open, onClose, dismissible]);
-
-  const next = useCallback(() => setIdx((i) => (i + 1) % Math.max(1, slides.length)), [slides.length]);
-
-  // التقدّم يمشي بـCSS (عرض الشريط)، والانتقال للشريحة الجاية لما يخلص الوقت
-  useEffect(() => {
-    if (!open || paused || calm || slides.length < 2) return;
-    const t = window.setTimeout(next, interval);
-    return () => window.clearTimeout(t);
-  }, [open, paused, calm, idx, interval, next, slides.length]);
 
   if (!open) return null;
 
@@ -119,52 +104,86 @@ export default function StageModal({
           {footer && <div className="wm-foot">{footer}</div>}
         </div>
 
-        <div
-          className="wm-media"
-          data-calm={calm || paused ? "" : undefined}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-        >
-          {slides.map((s, i) => (
-            <figure key={s.img + i} className="wm-slide" data-on={i === idx ? "" : undefined} aria-hidden={i !== idx}>
-              <img src={s.img} alt="" loading={i === 0 ? "eager" : "lazy"} />
-            </figure>
-          ))}
-          <div className="wm-shade" />
+        <StageMedia slides={slides} interval={interval}>
           {dismissible && (
             <button type="button" className="wm-x" onClick={onClose} aria-label={tr("إغلاق")}>
               <X size={16} strokeWidth={2.6} />
             </button>
           )}
-          <div className="wm-cap" aria-live="polite">
-            {slides[idx]?.kicker && <span className="wm-kicker">{slides[idx].kicker}</span>}
-            <p className="wm-cap-title">{slides[idx]?.title}</p>
-            {slides[idx]?.sub && <p className="wm-cap-sub">{slides[idx].sub}</p>}
-            {slides.length > 1 && (
-              <div className="wm-steps" role="tablist" aria-label={tr("الشرائح")}>
-                {slides.map((s, i) => (
-                  <button
-                    key={s.label + i}
-                    type="button"
-                    role="tab"
-                    aria-selected={i === idx}
-                    className="wm-step"
-                    data-state={i < idx ? "done" : i === idx ? "on" : undefined}
-                    onClick={() => setIdx(i)}
-                  >
-                    <span className="wm-bar">
-                      <i key={i === idx ? `on-${idx}` : "off"} style={{ animationDuration: `${interval}ms` }} />
-                    </span>
-                    <span className="wm-step-label">{s.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        </StageMedia>
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** جهة الصور المتحركة (شرائح + شريط تقدّم بأسلوب الستوري) — تُستخدم بالنوافذ وبصفحة الدخول والهبوط */
+export function StageMedia({
+  slides,
+  interval = 6000,
+  className = "",
+  children,
+}: {
+  slides: StageSlide[];
+  interval?: number;
+  className?: string;
+  /** فوق الصور (مثل زر الإغلاق) */
+  children?: ReactNode;
+}) {
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [calm, setCalm] = useState(false);
+  useEffect(() => {
+    setCalm(!!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+  }, []);
+  const next = useCallback(() => setIdx((i) => (i + 1) % Math.max(1, slides.length)), [slides.length]);
+  // التقدّم يمشي بـCSS (عرض الشريط)، والانتقال للشريحة الجاية لما يخلص الوقت
+  useEffect(() => {
+    if (paused || calm || slides.length < 2) return;
+    const t = window.setTimeout(next, interval);
+    return () => window.clearTimeout(t);
+  }, [paused, calm, idx, interval, next, slides.length]);
+  const cur = slides[idx];
+  return (
+    <div
+      className={`wm-media ${className}`.trim()}
+      data-calm={calm || paused ? "" : undefined}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      {slides.map((s, i) => (
+        <figure key={s.img + i} className="wm-slide" data-on={i === idx ? "" : undefined} aria-hidden={i !== idx}>
+          <img src={s.img} alt="" loading={i === 0 ? "eager" : "lazy"} />
+        </figure>
+      ))}
+      <div className="wm-shade" />
+      {children}
+      <div className="wm-cap" aria-live="polite">
+        {cur?.kicker && <span className="wm-kicker">{cur.kicker}</span>}
+        <p className="wm-cap-title">{cur?.title}</p>
+        {cur?.sub && <p className="wm-cap-sub">{cur.sub}</p>}
+        {slides.length > 1 && (
+          <div className="wm-steps" role="tablist" aria-label={tr("الشرائح")}>
+            {slides.map((s, i) => (
+              <button
+                key={s.label + i}
+                type="button"
+                role="tab"
+                aria-selected={i === idx}
+                className="wm-step"
+                data-state={i < idx ? "done" : i === idx ? "on" : undefined}
+                onClick={() => setIdx(i)}
+              >
+                <span className="wm-bar">
+                  <i key={i === idx ? `on-${idx}` : "off"} style={{ animationDuration: `${interval}ms` }} />
+                </span>
+                <span className="wm-step-label">{s.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 

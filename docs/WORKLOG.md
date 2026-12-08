@@ -4,6 +4,10 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
+- ٢٠٢٦-١٢-٠٨ · Claude · الإنتاج · خلص · صفحة هبوط جديدة `src/pages/WesyncLanding.tsx` (+ `styles/landing-ws.css`، بأسلوب Luma، قانون اللون)
+  على «/» و«/welcome» (القديمة باقية على `/welcome-bright`)، والدخول/التسجيل `Login.tsx` صار داكن ومقسوم مع `StageMedia` (منطق الدخول ما تغيّر).
+  عرض البداية ٢٠٪ لأول ٣ شهور: `lib/plans` + `CheckoutModal` + `moyasar-webhook` v32 — **ينتظر المالك يشغّل `supabase/PENDING_2026-12-08_intro_offer.sql`**.
+  `ai-assist/billing.ts` تعدّل بالريبو بس، ما انشر (الدالة ملفات كثيرة).
 - ٢٠٢٦-١٢-٠٨ · Claude · الإنتاج · خلص · نوافذ «المسرح» (`StageModal`) انربطت: الترحيب على أزرار «ابدأوا» بصفحة الهبوط،
   `StageWatchers` بالـLayout (طلبات الدكتورة الجديدة للقائد ← تحذير التجربة ≤٣ أيام مرة باليوم ← عرض الباقة مرة بنص التجربة)،
   و`askConfirm()` بدل `window.confirm` (٦ أماكن). أي تأكيد جديد استخدموا `askConfirm` مو `window.confirm`.

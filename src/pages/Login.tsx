@@ -8,7 +8,8 @@ import Logo from "../components/Logo";
 import LangToggle from "../components/ui/LangToggle";
 import { tr } from "../lib/i18n";
 import { clearSignupRef, parseRef, storedSignupRef } from "../lib/signupSource";
-import "../styles/bright.css";
+import "../styles/auth-ws.css";
+import { StageMedia, type StageSlide } from "../components/ui/StageModal";
 
 /** اقتراحات جاهزة بخانة "الجامعة" وقت التسجيل — الحقل نص حر أصلًا
     (datalist)، فأي جامعة مو بالقائمة تُكتب يدويًا بدون أي قيد */
@@ -40,13 +41,25 @@ const saudiUniversities = [
     للشعار — بدل القطع الفجائي المباشر للوحة الفريق */
 function SuccessTransition() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#03060a] animate-[success-fade_0.5s_ease-out_forwards]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#05060c] animate-[success-fade_0.5s_ease-out_forwards]">
       <div className="animate-[success-pulse_0.65s_ease-out_forwards]">
         <Logo size={72} />
       </div>
     </div>
   );
 }
+
+const SIGNUP_SLIDES: StageSlide[] = [
+  { img: "/ph/t1.webp", kicker: tr("الفريق"), title: tr("فريق واحد، خطوة كل أسبوع"), sub: tr("كل واحد يعرف وش عليه، وويسي يذكّركم."), label: tr("الفريق") },
+  { img: "/ph/m4.webp", kicker: tr("اجتماعات"), title: tr("اجتماع يكتب محضره بنفسه"), sub: tr("نص حي ومحضر جاهز ومهام."), label: tr("الاجتماعات") },
+  { img: "/ph/m1.webp", kicker: tr("الدكتورة"), title: tr("طلبات الدكتورة ما تضيع"), sub: tr("وتتابعكم من لوحتها مجانًا."), label: tr("الدكتورة") },
+  { img: "/ph/s4.webp", kicker: tr("بحث"), title: tr("دراسات حقيقية، بالعربي"), sub: tr("PubMed وOpenAlex وCrossref بضغطة."), label: tr("البحث") },
+];
+const LOGIN_SLIDES: StageSlide[] = [
+  { img: "/ph/t2.webp", kicker: tr("ويسي"), title: tr("فريقكم ينتظركم"), sub: tr("نكمّل من وين وقفتوا؟"), label: tr("هلا") },
+  { img: "/ph/w2.webp", kicker: tr("المقترح"), title: tr("فصل فصل، بدون ضغط"), sub: tr("ويسي يرتّب كلامكم، والكتابة منكم."), label: tr("المقترح") },
+  { img: "/ph/t3.webp", kicker: tr("المناقشة"), title: tr("تدخلون المناقشة واثقين"), sub: tr("أسئلة اللجنة من بحثكم نفسه."), label: tr("المناقشة") },
+];
 
 export default function Login() {
   const { currentUser, mode, loginAsMock, signInWithPassword, signUpWithPassword, resetPassword } =
@@ -201,23 +214,18 @@ export default function Login() {
   const clearValidity = (e: React.ChangeEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity("");
 
   const inputClass =
-    "w-full rounded-2xl border border-[#E2D9D0] bg-white px-[18px] py-3.5 text-base text-[#141414] outline-none transition-[border-color,box-shadow] placeholder:text-[#8F8378] focus:border-[#3E73C4] focus:shadow-[0_0_0_4px_rgba(255,106,0,0.14)]";
+    "w-full rounded-2xl border border-white/10 bg-[#0c0e14] px-[18px] py-3.5 text-base text-white outline-none transition-[border-color,box-shadow] placeholder:text-[#aeb8c9]/60 focus:border-[#4c8df6] focus:shadow-[0_0_0_4px_rgba(76,141,246,0.18)]";
   const glowButtonClass =
-    "w-full rounded-full bg-[#3E73C4] py-4 text-lg font-bold text-white shadow-[0_14px_30px_-10px_rgba(255,106,0,0.8)] hover:-translate-y-0.5 transition hover:brightness-110 disabled:opacity-60";
+    "w-full rounded-full bg-white py-4 text-lg font-semibold text-[#04101f] transition hover:shadow-[0_0_0_5px_rgba(142,180,255,0.22)] disabled:opacity-60";
   // في النسخة التجريبية (mock) ما فيه إنشاء حساب، فعنوان الإنشاء يطلع بس بالوضع الحقيقي
   const signUpView = isSignUp && mode === "supabase";
 
   return (
-    <div className={`bl${blDone ? " done" : ""}`}>
-      <div className="bl-auth">
-        <div className="form">
-          <div className="bl-strip" aria-hidden>
-            {(signUpView ? ["team", "pink", "mint"] : ["turq", "purple", "yellow"]).map((k) => (
-              <div key={k} className="bl-tile"><img src={`/lux/ph-${k}.webp`} alt="" /></div>
-            ))}
-          </div>
+    <div className={`wau${blDone ? " done" : ""}`}>
+      <div className="wau-grid">
+        <div className="wau-form">
           <main className="flex w-full flex-1 flex-col justify-center py-6">
-            <div className="bl-pop mx-auto w-full max-w-[480px] text-[#141414]">
+            <div className="wau-pop mx-auto w-full max-w-[440px] text-white">
               <div className="mb-7 space-y-5">
                 <div className="flex items-center justify-between gap-3">
                   <Link to="/" aria-label={tr("Wesync — الصفحة الرئيسية")} className="flex items-center gap-2.5 font-kufi text-xl font-extrabold">
@@ -232,39 +240,39 @@ export default function Login() {
                         setIsSignUp((v) => !v);
                         setError(null);
                       }}
-                      className="text-sm text-[#6b625c]"
+                      className="text-sm text-[#aeb8c9]"
                     >
                       {isSignUp ? (
-                        <>{tr("عندك حساب؟ ")}<span className="text-[#E05A00]">{tr("ادخل")}</span>
+                        <>{tr("عندك حساب؟ ")}<span className="text-[#8eb4ff]">{tr("ادخل")}</span>
                         </>
                       ) : (
-                        <>{tr("ما عندك حساب؟ ")}<span className="text-[#E05A00]">{tr("أنشئ واحد")}</span>
+                        <>{tr("ما عندك حساب؟ ")}<span className="text-[#8eb4ff]">{tr("أنشئ واحد")}</span>
                         </>
                       )}
                     </button>
                   )}
-                    <LangToggle className="border-black/15 !bg-white !text-[#141414] hover:bg-black/5" />
+                    <LangToggle className="border-white/15 !bg-transparent !text-white hover:bg-white/5" />
                   </div>
                 </div>
                 <div>
-                  <h1 className="text-[40px] font-black leading-[1.15] sm:text-[48px]">
+                  <h1 className="text-[34px] font-normal leading-[1.25] sm:text-[42px]">
                     {isForgotPassword ? (
                       tr("استرجاع كلمة المرور")
                     ) : signUpView ? (
-                      <>{tr("ابدأوا بحثكم")}<br /><span className="bl-mark in" style={{ ["--m" as string]: "#FFC93C" }}>{tr("بالترتيب الصح.")}</span></>
+                      <>{tr("ابدأوا بحثكم")}<br />{tr("بالترتيب الصح.")}</>
                     ) : (
-                      <>{tr("هلا")} <span className="bl-mark in" style={{ ["--m" as string]: "#5EE0C0" }}>{tr("من جديد")}</span></>
+                      <>{tr("هلا من جديد")}</>
                     )}
                   </h1>
                   {signUpView && !isForgotPassword && (
-                    <p className="mt-2 font-light text-[#6b625c]">{tr("14 يوم مجانًا كاملة، بدون بطاقة دفع.")}</p>
+                    <p className="mt-2 font-light text-[#aeb8c9]">{tr("14 يوم مجانًا كاملة، بدون بطاقة دفع.")}</p>
                   )}
                   {inviteTeamId && mode === "supabase" && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#E05A00]">
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1a3d8c]/50 px-3 py-1 text-xs font-bold text-[#8eb4ff]">
                       <Users size={13} />{tr("دعوة انضمام لفريق بحثي — أكملوا التسجيل بالأسفل")}</span>
                   )}
                   {!inviteTeamId && referralCode && mode === "supabase" && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#E05A00]">
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1a3d8c]/50 px-3 py-1 text-xs font-bold text-[#8eb4ff]">
                       <Gift size={13} />{tr("دعوة من فريق بحثي — أنشئوا حسابكم وابدأوا تجربة 14 يوم مجانية. لما تبدأون فعليًا تاخذون أسبوعين هدية أنتم وهم، ولما تشتركون شهر 🎉")}</span>
                   )}
                 </div>
@@ -273,7 +281,7 @@ export default function Login() {
               {mode === "supabase" && isForgotPassword ? (
                 <>
                   {resetSent ? (
-                    <p className="rounded-xl bg-[#3ED6A0]/15 px-3 py-3 text-center text-sm font-semibold text-[#E05A00]">{tr("تم إرسال رابط إعادة تعيين كلمة المرور لبريدك — تحقق منه واضغط الرابط لتعيين كلمة مرور جديدة.")}</p>
+                    <p className="rounded-xl bg-[#1a3d8c]/50 px-3 py-3 text-center text-sm font-semibold text-[#8eb4ff]">{tr("تم إرسال رابط إعادة تعيين كلمة المرور لبريدك — تحقق منه واضغط الرابط لتعيين كلمة مرور جديدة.")}</p>
                   ) : (
                     <form onSubmit={handleResetSubmit} className="space-y-3">
                       <label className="block text-sm">
@@ -298,7 +306,7 @@ export default function Login() {
                       </label>
 
                       {resetError && (
-                        <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
+                        <p className="rounded-xl border border-[#8eb4ff]/40 bg-[#102454]/70 px-3 py-2 text-sm font-medium text-white">
                           {resetError}
                         </p>
                       )}
@@ -315,7 +323,7 @@ export default function Login() {
                       setResetSent(false);
                       setResetError(null);
                     }}
-                    className="mt-4 w-full text-center text-sm font-semibold text-[#E05A00] hover:underline"
+                    className="mt-4 w-full text-center text-sm font-semibold text-[#8eb4ff] hover:underline"
                   >{tr("الرجوع لتسجيل الدخول")}</button>
                 </>
               ) : mode === "supabase" ? (
@@ -340,7 +348,7 @@ export default function Login() {
                     {isSignUp && (
                       <div className="text-sm">
                         <span className="mb-2 block font-semibold">{tr("نخاطبك بـ")}</span>
-                        <div className="flex rounded-full border border-[#E2D9D0] bg-white p-1">
+                        <div className="flex rounded-full border border-white/10 bg-[#0c0e14] p-1">
                           {(
                             [
                               ["female", tr("أنتِ")],
@@ -354,8 +362,8 @@ export default function Login() {
                               aria-pressed={gender === g}
                               className={`flex-1 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors ${
                                 gender === g
-                                  ? "bg-[#141414] text-white"
-                                  : "text-[#6b625c] hover:text-[#141414]"
+                                  ? "bg-white text-[#04101f]"
+                                  : "text-[#aeb8c9] hover:text-white"
                               }`}
                             >
                               {label}
@@ -408,7 +416,7 @@ export default function Login() {
 
                     {isSignUp && !inviteTeamId && !manualTeamCode.trim() && (
                       <label className="block text-sm">
-                        <span className="mb-2 block font-semibold">{tr("الجامعة ")}<span className="font-normal text-[#8F8378]">{tr("(اختياري)")}</span>
+                        <span className="mb-2 block font-semibold">{tr("الجامعة ")}<span className="font-normal text-[#aeb8c9]">{tr("(اختياري)")}</span>
                         </span>
                         <input
                           list="university-options"
@@ -437,7 +445,7 @@ export default function Login() {
                       </label>
                     )}
                     {error && (
-                      <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
+                      <p className="rounded-xl border border-[#8eb4ff]/40 bg-[#102454]/70 px-3 py-2 text-sm font-medium text-white">
                         {error}
                       </p>
                     )}
@@ -449,8 +457,8 @@ export default function Login() {
                       <button
                         type="button"
                         onClick={() => setShowManualTeamCode(true)}
-                        className="block w-full text-center text-sm text-[#6b625c]"
-                      >{tr("عندك رمز دعوة من فريقك؟ ")}<span className="text-[#E05A00]">{tr("ادخله هنا")}</span>
+                        className="block w-full text-center text-sm text-[#aeb8c9]"
+                      >{tr("عندك رمز دعوة من فريقك؟ ")}<span className="text-[#8eb4ff]">{tr("ادخله هنا")}</span>
                       </button>
                     )}
                   </form>
@@ -461,7 +469,7 @@ export default function Login() {
                         setIsForgotPassword(true);
                         setError(null);
                       }}
-                      className="mt-3 w-full text-center text-xs font-semibold text-[#8a8079] hover:text-[#E05A00] hover:underline"
+                      className="mt-3 w-full text-center text-xs font-semibold text-[#aeb8c9] hover:text-[#8eb4ff] hover:underline"
                     >{tr("نسيت كلمة المرور؟")}</button>
                   )}
 
@@ -495,7 +503,7 @@ export default function Login() {
                     </label>
 
                     {mockError && (
-                      <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
+                      <p className="rounded-xl border border-[#8eb4ff]/40 bg-[#102454]/70 px-3 py-2 text-sm font-medium text-white">
                         {mockError}
                       </p>
                     )}
@@ -505,13 +513,13 @@ export default function Login() {
 
                   <button
                     onClick={() => setShowDemoCreds((s) => !s)}
-                    className="mt-4 w-full text-center text-sm font-semibold text-[#E05A00] hover:underline"
+                    className="mt-4 w-full text-center text-sm font-semibold text-[#8eb4ff] hover:underline"
                   >
                     {showDemoCreds ? tr("إخفاء بيانات الدخول التجريبية") : tr("عرض بيانات الدخول التجريبية")}
                   </button>
 
                   {showDemoCreds && (
-                    <div className="mt-3 space-y-1.5 rounded-xl bg-white p-3">
+                    <div className="mt-3 space-y-1.5 rounded-xl bg-[#0c0e14] p-3">
                       {demoCredentials.map((c) => {
                         const member = teamMembers.find((m) => m.id === c.memberId)!;
                         return (
@@ -523,15 +531,15 @@ export default function Login() {
                               setMockPassword(c.password);
                               setMockError(null);
                             }}
-                            className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-xs hover:bg-black/5"
+                            className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-xs hover:bg-white/5"
                           >
-                            <span className="font-semibold text-[#3a3330]">
+                            <span className="font-semibold text-white">
                               {member.name}
                               {member.role === "leader" && (
-                                <span className="ms-1 text-[#E05A00]">{tr("(قائدة الفريق)")}</span>
+                                <span className="ms-1 text-[#8eb4ff]">{tr("(قائدة الفريق)")}</span>
                               )}
                             </span>
-                            <span className="font-mono text-[#8a8079]" dir="ltr">
+                            <span className="font-mono text-[#aeb8c9]" dir="ltr">
                               {c.universityId} / {c.password}
                             </span>
                           </button>
@@ -540,36 +548,17 @@ export default function Login() {
                     </div>
                   )}
 
-                  <p className="mt-6 text-center text-xs text-[#8a8079]">{tr("هذا تسجيل دخول تجريبي بمحاكاة بوابة الطالب — لتفعيل تسجيل دخول حقيقي بالبريد الجامعي وكلمة المرور، أضف مفاتيح Supabase في متغيرات البيئة (راجع ملف .env.example).")}</p>
+                  <p className="mt-6 text-center text-xs text-[#aeb8c9]">{tr("هذا تسجيل دخول تجريبي بمحاكاة بوابة الطالب — لتفعيل تسجيل دخول حقيقي بالبريد الجامعي وكلمة المرور، أضف مفاتيح Supabase في متغيرات البيئة (راجع ملف .env.example).")}</p>
                 </>
               )}
             </div>
           </main>
-          <footer className="pb-1 text-center text-xs tracking-wide text-[#8a8079]">{tr("منصة إدارة أبحاث التمريض")}</footer>
+          <footer className="pb-1 text-center text-xs tracking-wide text-[#aeb8c9]">{tr("منصة إدارة أبحاث التمريض")}</footer>
         </div>
 
-        {/* الجنب: صور حقيقية ملوّنة — كولاج للتسجيل، وصورة + ويسي للدخول */}
-        <aside className="side" aria-hidden>
-          {signUpView ? (
-            <div className="bl-mosaic">
-              {[["purple", "#7B61FF", tr("اكتبوا")], ["team", "#3E73C4", tr("الفريق")], ["mint", "#3ED6A0", tr("راجعوا")], ["poster", "#7B61FF", tr("قدّموا")], ["yellow", "#FFC93C", tr("حلّلوا")]].map(([k, c, t], i) => (
-                <div key={k} className="bl-tile bl-pop" style={{ background: c, animationDelay: `${0.1 + i * 0.12}s` }}>
-                  <img src={`/lux/ph-${k}.webp`} alt="" style={{ objectPosition: "center 30%" }} />
-                  <span className="bl-tag">{t}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="bl-tile bl-pop" style={{ height: "100%", borderRadius: 36, background: "#5EE0C0" }}>
-              <img src="/lux/ph-turq.webp" alt="" style={{ objectPosition: "center 40%" }} />
-              <div className="bl-fl" style={{ position: "absolute", top: 44, insetInlineStart: 36, zIndex: 2 }}>
-                <div className="bl-card bl-bub" style={{ width: 330 }}>
-                  <img src="/lux/wesy-face.webp" alt="" />
-                  <div><b>{tr("ويسي")}</b><p>{tr("هلا من جديد. فريقكم ينتظركم، نكمّل من وين وقفتوا؟")}</p></div>
-                </div>
-              </div>
-            </div>
-          )}
+        {/* الجنب: صور حقيقية (بألوانها) تتقلّب بشريط تقدّم — بأسلوب Luma */}
+        <aside className="wau-side" aria-hidden>
+          <StageMedia slides={signUpView ? SIGNUP_SLIDES : LOGIN_SLIDES} interval={5500} />
         </aside>
       </div>
     </div>

@@ -1,0 +1,53 @@
+/* ═══ الدخول والتسجيل (Login.tsx) — wau- ═══
+   بأسلوب Luma: الفورم على أسود بجهة، والصور الحقيقية تتقلّب بشريط تقدّم بالجهة الثانية (StageMedia).
+   قانون اللون (AGENTS.md §5) — أسود وأزرق وأبيض بس، والعناوين وزن 400. */
+
+.wau {
+  min-height: 100dvh;
+  background:
+    radial-gradient(70% 50% at 50% 120%, rgba(26, 61, 140, 0.55), transparent 70%),
+    #05060c;
+  color: #fff;
+  font-family: var(--font-sans);
+}
+.wau-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 0;
+  min-height: 100dvh;
+}
+.wau-form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 28px clamp(20px, 5vw, 64px) 22px;
+}
+.wau-side {
+  position: relative;
+  padding: 14px;
+  padding-inline-start: 0;
+}
+.wau-side .wm-media {
+  position: sticky;
+  top: 14px;
+  height: calc(100dvh - 28px);
+  margin: 0;
+  border-radius: 28px;
+}
+.wau-pop { animation: wau-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes wau-in { from { opacity: 0; transform: translateY(12px); } }
+.wau h1 { color: #fff; -webkit-text-fill-color: #fff; background: none; }
+.wau label > span:first-child,
+.wau .text-sm > span:first-child { color: #fff; }
+
+@media (max-width: 900px) {
+  .wau-grid { grid-template-columns: 1fr; min-height: 0; }
+  .wau-side { order: -1; padding: 10px 10px 0; }
+  .wau-side .wm-media { position: relative; top: 0; height: 230px; border-radius: 24px; }
+  .wau-side .wm-cap-title { font-size: 20px; }
+  .wau-side .wm-cap-sub { display: none; }
+  .wau-form { padding-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wau-pop { animation: none; }
+}

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlarmClock, BellRing, ChevronDown, CreditCard, GraduationCap, LogIn, Mail, Trash2, UserRound } from "lucide-react";
 import StageModal, { ModalAction, ModalOr, ModalPoints, ModalPrice, type StageSlide } from "../ui/StageModal";
-import { TRIAL_DAYS } from "../../lib/plans";
+import { INTRO_DISCOUNT, TIER_PRICES, TRIAL_DAYS, personPrice } from "../../lib/plans";
 import { tr } from "../../lib/i18n";
 
 /* نوافذ Wesync الجاهزة فوق StageModal — كل وحدة تاخذ بياناتها من برّا، وما تحفظ شي بنفسها.
@@ -54,6 +54,50 @@ export function WelcomeModal({ open, onClose }: { open: boolean; onClose: () => 
   );
 }
 
+/** عرض البداية لزوّار صفحة الهبوط: ٢٠٪ على الشهري لأول 3 شهور لو اشتركوا قبل نهاية التجربة (نفس lib/plans) */
+export function LaunchOfferModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const navigate = useNavigate();
+  const pct = Math.round(INTRO_DISCOUNT * 100);
+  const full = TIER_PRICES.team.month;
+  const now = personPrice("month", false, "team", true);
+  return (
+    <StageModal
+      open={open}
+      onClose={onClose}
+      brand
+      eyebrow={tr("عرض البداية")}
+      title={tr("{0}٪ خصم لأول 3 شهور", pct)}
+      sub={tr("جرّبوا {0} يوم مجانًا، واشتركوا قبل ما تخلص التجربة.", TRIAL_DAYS)}
+      slides={[
+        { img: "/ph/t2.webp", kicker: tr("عرض البداية"), title: tr("{0}٪ أقل، 3 شهور كاملة", pct), sub: tr("الخصم على الاشتراك الشهري لكل طالب بالفريق."), label: tr("العرض") },
+        { img: "/ph/m4.webp", kicker: tr("اجتماعات"), title: tr("ويسي يكتب محضركم"), sub: tr("نص حي ومحضر جاهز ومهام على كل واحد."), label: tr("الاجتماعات") },
+        { img: "/ph/m1.webp", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب."), label: tr("الدكتورة") },
+      ]}
+      footer={tr("السعر لكل طالب بالفريق. لحالك أو الفرق المؤسِّسة؟ نفس الخصم على سعركم.")}
+    >
+      <ModalPrice now={String(now)} was={String(full)} unit={tr("ر.س للطالب شهريًا")} />
+      <ModalPoints
+        items={[
+          tr("{0} يوم تجربة مجانية، بدون بطاقة", TRIAL_DAYS),
+          tr("اشتركوا قبل نهاية التجربة ويثبت لكم الخصم 3 شهور"),
+          tr("كل ميزات ويسي داخل السعر"),
+        ]}
+      />
+      <ModalAction
+        variant="primary"
+        icon={<Mail size={18} />}
+        onClick={() => {
+          onClose();
+          navigate("/login?signup=1");
+        }}
+      >
+        {tr("ابدأوا تجربتكم المجانية")}
+      </ModalAction>
+      <ModalAction onClick={onClose}>{tr("بعدين")}</ModalAction>
+    </StageModal>
+  );
+}
+
 /** عرض الباقة. السعر يجي من plans.ts حسب شريحة الفريق — «was» بس للفرق المؤسِّسة (سعر الفريق العادي مشطوب) */
 export function OfferModal({
   open,
@@ -72,7 +116,7 @@ export function OfferModal({
 }) {
   const slides: StageSlide[] = [
     founding
-      ? { img: "/ph/t2.webp", kicker: tr("الفرق المؤسِّسة"), title: tr("سعر يظل لكم لين تتخرجون"), sub: tr("فريقكم من أول ٥٠ فريق، وسعركم ما يتغيّر."), label: tr("السعر") }
+      ? { img: "/ph/t2.webp", kicker: tr("الفرق المؤسِّسة"), title: tr("سعر يظل لكم لين تتخرجون"), sub: tr("فريقكم من أول 50 فريق، وسعركم ما يتغيّر."), label: tr("السعر") }
       : { img: "/ph/t2.webp", kicker: tr("الباقة"), title: tr("كل الفريق بسعر واحد"), sub: tr("السعر لكل طالب، وأي عضو يقدر يدفع حصته."), label: tr("السعر") },
     { img: "/ph/s3.webp", kicker: tr("ويسي كامل"), title: tr("الوكيل والبحث والمحضر"), sub: tr("كل شي داخل الباقة، ما فيه إضافات مخفية."), label: tr("ويسي") },
     { img: "/ph/m2.webp", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب ولا دفع."), label: tr("الدكتورة") },

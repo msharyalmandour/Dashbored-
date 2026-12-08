@@ -165,6 +165,8 @@ export interface Task {
   source?: "supervisor" | "drop" | "meeting" | null;
   /** طلب الدكتورة اللي طلعت منه (للإيصال) */
   commitmentId?: string | null;
+  /** مفتاح قالب المرحلة، لو المهمة انضافت من قوالب رحلة البحث */
+  templateKey?: string | null;
 }
 
 export interface TaskComment {

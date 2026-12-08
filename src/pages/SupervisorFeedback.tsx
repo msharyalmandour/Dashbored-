@@ -20,7 +20,8 @@ import { useSupervisorMessages } from "../hooks/useSupervisorMessages";
 import { hasAiAccess } from "../lib/plans";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { getMyEmailStatus, notifySupervisor } from "../lib/supervisorEmail";
-import { formatDateLong } from "../lib/date";
+import { addDaysISO, formatDateLong, toISODate } from "../lib/date";
+import ReviewRequests from "../components/journey/ReviewRequests";
 import { tr, trx } from "../lib/i18n";
 import { publicBase } from "../lib/publicUrl";
 
@@ -31,12 +32,12 @@ interface Draft {
 }
 
 export default function SupervisorFeedback() {
-  const { currentUser, team } = useAuth();
+  const { currentUser, team, isLeader, canWrite } = useAuth();
   const { showToast } = useToast();
   const { project } = useResearchProject();
   const { roster } = useTeamRoster();
   const { items: commitments } = useCommitments();
-  const { tasks } = useTasksData();
+  const { tasks, addTask } = useTasksData();
   const tasksById = useMemo(() => new Map(tasks.map((t) => [t.id, t.title])), [tasks]);
   const supervisorName = project?.supervisorName ?? "";
   const { items, loading, addItems, patch, remove } = useSupervisorFeedback();
@@ -148,6 +149,31 @@ export default function SupervisorFeedback() {
     if (!error) setManual("");
   };
 
+  const noteToTask = async (comment: string, sectionKey: string, assigneeId: string | null) => {
+    if (!isLeader || !currentUser) return;
+    const title = comment.trim().slice(0, 160);
+    if (!title) return;
+    if (tasks.some((t) => t.title === title)) {
+      showToast({ title: tr("المهمة موجودة في مهامي"), icon: Check, tone: "brand" });
+      return;
+    }
+    const owner = assigneeId || currentUser.id;
+    const { error } = await addTask({
+      title,
+      description: tr("من ملاحظة المشرفة على {0}.\n{1}", sectionLabels[sectionKey] ?? tr("القسم"), comment.trim()),
+      assigneeId: owner,
+      dueDate: addDaysISO(toISODate(new Date()), 7),
+      priority: "high",
+      sectionKey,
+      source: "supervisor",
+    });
+    showToast(
+      error
+        ? { title: tr("ما انضافت المهمة"), desc: error, icon: Trash2, tone: "rose" }
+        : { title: tr("صارت مهمة بموعد خلال أسبوع"), icon: Check, tone: "brand" },
+    );
+  };
+
   const writeMail = async (kind: "remind" | "progress") => {
     setMailBusy(true);
     setMailMsg(null);
@@ -174,6 +200,8 @@ export default function SupervisorFeedback() {
         <h1 className="text-xl font-extrabold text-brand-950">{tr("ملاحظات المشرف")}</h1>
         <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("ملاحظات المشرفة غالبًا تجي بشكل كلام طويل وتضيع. هنا تحوّلونها لقائمة مهام صغيرة، كل وحدة تنحل وتنعلّم، وتشوفون وين وقفتوا.")}</p>
       </div>
+
+      <ReviewRequests projectId={project?.id ?? null} supervisorName={supervisorName} />
 
 
       {items.length > 0 && (
@@ -457,6 +485,15 @@ export default function SupervisorFeedback() {
                 ))}
               </select>
               {i.assigneeId && memberName(i.assigneeId) && <span className="sr-only">{memberName(i.assigneeId)}</span>}
+              {i.status === "open" && isLeader && canWrite && (
+                <button
+                  type="button"
+                  onClick={() => noteToTask(i.comment, i.sectionKey, i.assigneeId)}
+                  className="rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-ws-accent3 hover:bg-white/5"
+                >
+                  {tr("حوّلوها لمهمة")}
+                </button>
+              )}
               <button onClick={() => remove(i.id)} title={tr("حذف")} className="rounded-xl p-1.5 text-brand-950/30 hover:bg-rose-50 hover:text-rose-600">
                 <Trash2 size={15} />
               </button>

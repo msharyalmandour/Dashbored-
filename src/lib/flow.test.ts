@@ -36,6 +36,11 @@ describe("next steps", () => {
     expect(ids({ hasTitle: false, evidenceCount: 0 })).not.toContain("agent-kickstart");
     expect(ids({})).not.toContain("agent-kickstart");
   });
+  it("points an empty task list at the stage templates", () => {
+    expect(computeNextSteps(base).map((s) => s.id)).toContain("stage-templates");
+    const withTask = { ...base, tasks: [{ id: "t", title: "x", description: "", assigneeId: "u1", dueDate: "2026-10-02", status: "todo" as const, priority: "medium" as const }] };
+    expect(computeNextSteps(withTask).map((s) => s.id)).not.toContain("stage-templates");
+  });
   it("drops the stage nudge when the stage is ready", () => {
     expect(computeNextSteps(base).map((s) => s.id)).toContain("stage-topic");
     expect(computeNextSteps({ ...base, stageReady: true }).map((s) => s.id)).not.toContain("stage-topic");

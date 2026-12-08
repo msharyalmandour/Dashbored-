@@ -61,6 +61,7 @@ const baseItems: PaletteItem[] = [
   { to: "/methodology", label: tr("المنهجية"), icon: FlaskConical, keywords: tr("methods تصميم عينة") },
   { to: "/ethical-approval", label: tr("الموافقة الأخلاقية"), icon: FileCheck2, keywords: tr("irb ethics اخلاقيات") },
   { to: "/tasks", label: tr("مهامي"), icon: ListChecks, keywords: "tasks" },
+  { to: "/journey", label: tr("قوالب مراحل البحث"), icon: ListChecks, keywords: tr("قوالب مراحل رحلة بحث مهام جاهزة journey") },
   { to: "/evidence", label: tr("مكتبة الأدلة"), icon: Library, keywords: tr("مراجع references papers") },
   { to: "/stats", label: tr("استوديو الإحصاء"), icon: Calculator, keywords: tr("spss احصاء تحليل statistics t-test") },
   { to: "/feedback", label: tr("ملاحظات المشرف"), icon: MessageSquareText },

@@ -575,6 +575,14 @@ export default function Tasks() {
         )}
       </LuxHead>
 
+      <Link to="/journey" className="lx-card mb-4 flex items-center justify-between gap-3 px-4 py-3">
+        <span>
+          <span className="block text-sm font-extrabold">{tr("قوالب المراحل السبع")}</span>
+          <span className="block text-sm text-ws-muted">{tr("مهام جاهزة من اختيار الموضوع لين المناقشة، تتوزع على الفريق.")}</span>
+        </span>
+        <span className="shrink-0 text-sm font-extrabold text-ws-accent3">{tr("افتحوا")}</span>
+      </Link>
+
       {tasks.length > 0 && (() => {
         const mine = tasks.filter((t) => t.assigneeId === currentUser?.id);
         const open = tasks.filter((t) => t.status !== "done");

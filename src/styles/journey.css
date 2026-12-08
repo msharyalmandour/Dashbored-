@@ -1,0 +1,26 @@
+/* سطح ثابت. قاعدة الكرت الزوجي البرتقالي تخلي النص الفاتح يختفي على هالصفحة. */
+:root[data-theme="black"] .lx-card.jr-card:nth-child(n),
+.lx-card.jr-card {
+  background: #17110e !important;
+  color: #f2ebe3 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 20px !important;
+}
+.jr-muted {
+  color: #aba095 !important;
+}
+.jr-ok {
+  color: #7fd6a0 !important;
+}
+.jr-late {
+  color: #ff8a7a !important;
+}
+.jr-bar {
+  background: linear-gradient(to left, #ffb547, #ff6a00) !important;
+}
+:root[data-theme="black"] .jr-go,
+.jr-go {
+  background: linear-gradient(to left, #ffb547, #ff6a00) !important;
+  color: #1a0f0a !important;
+  box-shadow: none !important;
+}

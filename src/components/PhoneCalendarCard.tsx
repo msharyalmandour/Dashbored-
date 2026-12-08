@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { askConfirm } from "./modals/ConfirmHost";
 import { Check, Copy, RefreshCw } from "lucide-react";
 import { Panel } from "./ui/page";
 import { AppleLogo, GoogleCalendarLogo } from "./ui/BrandLogos";
@@ -49,7 +50,16 @@ export default function PhoneCalendarCard() {
 
   const rotate = async () => {
     if (!supabase || busy) return;
-    if (!window.confirm(tr("تغيير الرابط يوقف الاشتراك القديم بكل أجهزتكم — لازم تربطون من جديد. نكمل؟"))) return;
+    const ok = await askConfirm({
+      title: tr("تغيّرون رابط التقويم؟"),
+      sub: tr("الرابط القديم يوقف بكل أجهزتكم، ولازم تربطون من جديد."),
+      name: tr("رابط التقويم"),
+      details: tr("الربط مع تقويم الجوال"),
+      confirmLabel: tr("غيّروه"),
+      cancelLabel: tr("لا، خلّوه"),
+      img: "/ph/o1.webp",
+    });
+    if (!ok) return;
     setBusy(true);
     setError(null);
     const { data, error: e } = await supabase.rpc("rotate_calendar_token");

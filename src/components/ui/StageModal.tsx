@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { tr } from "../../lib/i18n";
+import WLogo from "../brand/WLogo";
 
 /** شريحة بالجهة المصوّرة: صورة كاملة + عنوان كبير + اسم قصير تحت شريط التقدّم */
 export interface StageSlide {
@@ -26,6 +27,7 @@ export default function StageModal({
   open,
   onClose,
   tone = "brand",
+  brand = false,
   icon,
   eyebrow,
   title,
@@ -39,6 +41,8 @@ export default function StageModal({
   open: boolean;
   onClose: () => void;
   tone?: StageTone;
+  /** شعار Wesync (أبيض) + الاسم بدل الأيقونة — للترحيب والعروض */
+  brand?: boolean;
   icon?: ReactNode;
   eyebrow?: string;
   title: string;
@@ -98,7 +102,14 @@ export default function StageModal({
     >
       <div ref={card} className="wm-card" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div className="wm-body">
-          {icon && <div className="wm-icon">{icon}</div>}
+          {brand ? (
+            <div className="wm-brand">
+              <WLogo size={40} />
+              <span>Wesync</span>
+            </div>
+          ) : (
+            icon && <div className="wm-icon">{icon}</div>
+          )}
           {eyebrow && <p className="wm-eyebrow">{eyebrow}</p>}
           <h2 id={titleId} className="wm-title">
             {title}

@@ -1,4 +1,5 @@
 import SeasonCard from "../components/team/SeasonCard";
+import { askConfirm } from "../components/modals/ConfirmHost";
 import FounderBadge from "../components/team/FounderBadge";
 import { useFounderNumber } from "../hooks/useFounderNumber";
 import { useEffect, useState } from "react";
@@ -187,7 +188,16 @@ function SupervisorContactSection() {
 
   const rotate = async () => {
     if (!supabase || rotating) return;
-    if (!window.confirm(tr("تغيير الرابط يعطّل الرابط القديم فورًا — لازم ترسلون الجديد للمشرفة. نكمل؟"))) return;
+    const ok = await askConfirm({
+      title: tr("تغيّرون رابط الدكتورة؟"),
+      sub: tr("الرابط القديم يتعطّل فورًا، ولازم ترسلون لها الجديد."),
+      name: tr("رابط الدكتورة"),
+      details: tr("لوحة المشرفة"),
+      confirmLabel: tr("غيّروه"),
+      cancelLabel: tr("لا، خلّوه"),
+      img: "/ph/m1.webp",
+    });
+    if (!ok) return;
     setRotating(true);
     setRotateError(false);
     const { error } = await supabase.rpc("rotate_share_token");

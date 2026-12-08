@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { askConfirm } from "../components/modals/ConfirmHost";
 import { Link, useNavigate } from "react-router-dom";
 import { ClipboardPen, Plus, Trash2 } from "lucide-react";
 import { PageColumns, PageHeader, Panel, StatusChip, primaryBtn, rowSurface, type ChipTone } from "../components/ui/page";
@@ -71,7 +72,16 @@ export default function Surveys() {
                       <Link to={`/surveys/${s.id}`} className="text-sm font-semibold text-amber-accent-400 hover:underline">{tr("افتحوه")}</Link>
                       {canWrite && (
                         <button
-                          onClick={() => window.confirm(tr("تحذفون هذا الاستبيان وكل ردوده؟ ما ينرجع.")) && remove(s.id)}
+                          onClick={async () => {
+                            const ok = await askConfirm({
+                              danger: true,
+                              title: tr("تحذفون «{0}»؟", s.title),
+                              sub: tr("الاستبيان وكل ردوده. ما نقدر نرجّعه."),
+                              name: s.title,
+                              details: tr("الاستبيان وكل ردوده"),
+                            });
+                            if (ok) remove(s.id);
+                          }}
                           className="rounded-xl p-1.5 text-brand-950/35 hover:bg-rose-500/10 hover:text-rose-500"
                           title={tr("حذف")}
                         >

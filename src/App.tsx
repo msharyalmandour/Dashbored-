@@ -1,4 +1,5 @@
 import { Suspense, useEffect } from "react";
+import ConfirmHost from "./components/modals/ConfirmHost";
 import { lazyPage } from "./lib/lazyPage";
 import { Route, Routes, useLocation } from "react-router-dom";
 const Layout = lazyPage(() => import("./components/Layout"));
@@ -106,6 +107,7 @@ export default function App() {
   return (
     <>
     <TopProgress />
+    <ConfirmHost />
     <Suspense fallback={<AppSplash />}>
     <Routes>
       <Route path="/login" element={<Login />} />

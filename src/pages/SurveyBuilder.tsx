@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { askConfirm } from "../components/modals/ConfirmHost";
 import { WSpin } from "../components/brand/WLogo";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -632,7 +633,17 @@ export default function SurveyBuilder() {
                 ) : null}
                 {responses.length > 0 && edit && (
                   <button
-                    onClick={() => window.confirm(tr("تحذفون كل الردود؟ (مفيد لو كانت تجريبية) — ما ينرجع.")) && clear()}
+                    onClick={async () => {
+                      const ok = await askConfirm({
+                        danger: true,
+                        title: tr("تحذفون كل الردود؟"),
+                        sub: tr("مفيد لو كانت ردود تجريبية. ما نقدر نرجّعها."),
+                        name: tr("{0} رد", responses.length),
+                        details: tr("كل ردود هالاستبيان"),
+                        confirmLabel: tr("احذفوا الردود"),
+                      });
+                      if (ok) clear();
+                    }}
                     className="text-xs font-bold text-rose-600 underline"
                   >{tr("احذفوا كل الردود (بعد التجربة مثلًا)")}</button>
                 )}

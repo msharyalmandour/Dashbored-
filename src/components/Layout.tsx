@@ -11,6 +11,7 @@ import { doorFor } from "../lib/doorFor";
 import TopNav from "./TopNav";
 import SectionTabs from "./SectionTabs";
 import LuxSectionScene, { LuxSideScene, sectionOf, useHasScene } from "./LuxSectionScene";
+import StageWatchers from "./modals/StageWatchers";
 import "../styles/lux-global.css";
 import { PageHelpButton } from "./help/PageHelp";
 import PaymentProofUpload from "./PaymentProofUpload";
@@ -226,6 +227,7 @@ export default function Layout() {
       <Celebrate />
       <WesyCall />
       {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
+      <StageWatchers trialDaysLeft={trialDaysLeft} showTrial={!!showTrialBanner} onCheckout={() => setCheckoutOpen(true)} />
     </div>
     </ResearchAgentProvider>
   );

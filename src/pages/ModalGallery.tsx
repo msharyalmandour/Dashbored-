@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { AlarmClock, Crown, GraduationCap, Sparkles, Trash2 } from "lucide-react";
 import { DeleteModal, OfferModal, SupervisorAskModal, TrialEndingModal, WelcomeModal } from "../components/modals/WesyModals";
 import { tr } from "../lib/i18n";
+import { TIER_PRICES } from "../lib/plans";
 
 type Kind = "welcome" | "offer" | "warning" | "delete" | "request";
 
@@ -50,8 +51,8 @@ export default function ModalGallery() {
       </div>
 
       <WelcomeModal open={open === "welcome"} onClose={close} />
-      <OfferModal open={open === "offer"} onClose={close} />
-      <TrialEndingModal open={open === "warning"} onClose={close} daysLeft={3} />
+      <OfferModal open={open === "offer"} onClose={close} onActivate={close} founding price={TIER_PRICES.founding.month} was={TIER_PRICES.team.month} />
+      <TrialEndingModal open={open === "warning"} onClose={close} onSubscribe={close} daysLeft={3} />
       <DeleteModal
         open={open === "delete"}
         onClose={close}

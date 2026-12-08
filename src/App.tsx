@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 // كل الصفحات تتحمّل وقت الحاجة (2026-11-26): صفحة الهبوط كانت تنزّل التطبيق كامل (~650KB) قبل ما تطلع
 const BrandBoard = lazyPage(() => import("./pages/BrandBoard"));
+const ModalGallery = lazyPage(() => import("./pages/ModalGallery"));
 const Stickers = lazyPage(() => import("./pages/Stickers"));
 const LandingV3 = lazyPage(() => import("./pages/LandingV3"));
 const LuxLanding = lazyPage(() => import("./pages/LuxLanding"));
@@ -109,6 +110,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/brand" element={<BrandBoard />} />
+      <Route path="/modals" element={<ModalGallery />} />
       <Route path="/legal/:doc" element={<Legal />} />
       {/* نفس صفحة الهبوط اللي على «/» — رابط قديم نخليه شغّال */}
       <Route path="/welcome" element={<Suspense fallback={<AppSplash />}><BrightLanding /></Suspense>} />

@@ -1,0 +1,212 @@
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { tr } from "../../lib/i18n";
+
+/** شريحة بالجهة المصوّرة: صورة كاملة + عنوان كبير + اسم قصير تحت شريط التقدّم */
+export interface StageSlide {
+  img: string;
+  /** شارة صغيرة فوق العنوان (مثل «جديد») */
+  kicker?: string;
+  title: string;
+  sub?: string;
+  /** اسم الشريحة تحت شريط التقدّم */
+  label: string;
+}
+
+/** نبرة النافذة: لون الأيقونة والزر الأساسي والتفاصيل */
+export type StageTone = "brand" | "offer" | "warning" | "danger" | "request";
+
+/**
+ * نافذة «المسرح»: نصّين — المحتوى والقرار بجهة، وصور متحركة تشرح بالجهة الثانية.
+ * نستخدمها للترحيب والعروض والتحذيرات وطلبات الدكتورة. على الجوال تصير ورقة من تحت والصور فوق.
+ * تتقفل بـEsc أو الضغط برا أو زر ×، والصور توقف لما المؤشر فوقها أو لو «قلّل الحركة» مفعّل.
+ */
+export default function StageModal({
+  open,
+  onClose,
+  tone = "brand",
+  icon,
+  eyebrow,
+  title,
+  sub,
+  children,
+  footer,
+  slides,
+  interval = 6000,
+  dismissible = true,
+}: {
+  open: boolean;
+  onClose: () => void;
+  tone?: StageTone;
+  icon?: ReactNode;
+  eyebrow?: string;
+  title: string;
+  sub?: ReactNode;
+  /** الأزرار والمحتوى (ModalAction / ModalOr / ModalPoints …) */
+  children?: ReactNode;
+  footer?: ReactNode;
+  slides: StageSlide[];
+  interval?: number;
+  /** false = لازم يختار زر (ما تتقفل بالضغط برا) — للتحذيرات المهمة */
+  dismissible?: boolean;
+}) {
+  const card = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [calm, setCalm] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setIdx(0);
+    const prev = document.activeElement as HTMLElement | null;
+    card.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && dismissible) onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    setCalm(!!mq?.matches);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      prev?.focus?.();
+    };
+  }, [open, onClose, dismissible]);
+
+  const next = useCallback(() => setIdx((i) => (i + 1) % Math.max(1, slides.length)), [slides.length]);
+
+  // التقدّم يمشي بـCSS (عرض الشريط)، والانتقال للشريحة الجاية لما يخلص الوقت
+  useEffect(() => {
+    if (!open || paused || calm || slides.length < 2) return;
+    const t = window.setTimeout(next, interval);
+    return () => window.clearTimeout(t);
+  }, [open, paused, calm, idx, interval, next, slides.length]);
+
+  if (!open) return null;
+
+  return createPortal(
+    <div
+      className="wm"
+      data-tone={tone}
+      onMouseDown={(e) => {
+        if (dismissible && e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div ref={card} className="wm-card" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+        <div className="wm-body">
+          {icon && <div className="wm-icon">{icon}</div>}
+          {eyebrow && <p className="wm-eyebrow">{eyebrow}</p>}
+          <h2 id={titleId} className="wm-title">
+            {title}
+          </h2>
+          {sub && <div className="wm-sub">{sub}</div>}
+          {children && <div className="wm-actions">{children}</div>}
+          {footer && <div className="wm-foot">{footer}</div>}
+        </div>
+
+        <div
+          className="wm-media"
+          data-calm={calm || paused ? "" : undefined}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          {slides.map((s, i) => (
+            <figure key={s.img + i} className="wm-slide" data-on={i === idx ? "" : undefined} aria-hidden={i !== idx}>
+              <img src={s.img} alt="" loading={i === 0 ? "eager" : "lazy"} />
+            </figure>
+          ))}
+          <div className="wm-shade" />
+          {dismissible && (
+            <button type="button" className="wm-x" onClick={onClose} aria-label={tr("إغلاق")}>
+              <X size={16} strokeWidth={2.6} />
+            </button>
+          )}
+          <div className="wm-cap" aria-live="polite">
+            {slides[idx]?.kicker && <span className="wm-kicker">{slides[idx].kicker}</span>}
+            <p className="wm-cap-title">{slides[idx]?.title}</p>
+            {slides[idx]?.sub && <p className="wm-cap-sub">{slides[idx].sub}</p>}
+            {slides.length > 1 && (
+              <div className="wm-steps" role="tablist" aria-label={tr("الشرائح")}>
+                {slides.map((s, i) => (
+                  <button
+                    key={s.label + i}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === idx}
+                    className="wm-step"
+                    data-state={i < idx ? "done" : i === idx ? "on" : undefined}
+                    onClick={() => setIdx(i)}
+                  >
+                    <span className="wm-bar">
+                      <i key={i === idx ? `on-${idx}` : "off"} style={{ animationDuration: `${interval}ms` }} />
+                    </span>
+                    <span className="wm-step-label">{s.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** زر بعرض النافذة: primary (لون النبرة) أو ghost (حدّ خفيف) أو danger */
+export function ModalAction({
+  icon,
+  children,
+  onClick,
+  variant = "ghost",
+  disabled,
+  type = "button",
+}: {
+  icon?: ReactNode;
+  children: ReactNode;
+  onClick?: () => void;
+  variant?: "primary" | "ghost" | "danger";
+  disabled?: boolean;
+  type?: "button" | "submit";
+}) {
+  return (
+    <button type={type} className="wm-btn" data-variant={variant} onClick={onClick} disabled={disabled}>
+      {icon && <span className="wm-btn-ico">{icon}</span>}
+      <span>{children}</span>
+    </button>
+  );
+}
+
+export function ModalOr({ label = tr("أو") }: { label?: string }) {
+  return (
+    <div className="wm-or" role="separator">
+      <span>{label}</span>
+    </div>
+  );
+}
+
+/** نقاط قصيرة بعلامة ✓ (مزايا عرض، أو اللي بيصير لو كمّلتوا) */
+export function ModalPoints({ items }: { items: ReactNode[] }) {
+  return (
+    <ul className="wm-points">
+      {items.map((it, i) => (
+        <li key={i}>{it}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** سعر كبير مع السعر القديم مشطوب (اختياري) */
+export function ModalPrice({ now, was, unit }: { now: string; was?: string; unit: string }) {
+  return (
+    <div className="wm-price">
+      <b>{now}</b>
+      {was && <s>{was}</s>}
+      <span>{unit}</span>
+    </div>
+  );
+}

@@ -7,7 +7,7 @@ import { useTeamPayments } from "../hooks/useTeamPayments";
 import { supabase } from "../lib/supabaseClient";
 import MoyasarPayment from "./MoyasarPayment";
 import { tr, trx } from "../lib/i18n";
-import { BEST_PLAN, GRANT_DONATION, PLAN_OPTIONS, perMonth, personPrice, planSaving, tierOf, type BillingPeriod } from "../lib/plans";
+import { BEST_PLAN, GRANT_DONATION, INTRO_DISCOUNT, PLAN_OPTIONS, TIER_PRICES, introEligible, perMonth, personPrice, planSaving, tierOf, type BillingPeriod } from "../lib/plans";
 
 /** نافذة الدفع (2026-11-27 — السعر لكل شخص):
     ١) المدة: شهري · فصل · ⭐ السنة الدراسية (الأوفر، مختارة افتراضيًا) — السعر حسب شريحة الفريق (lib/plans TIER_PRICES)
@@ -67,9 +67,14 @@ export default function CheckoutModal({ onClose, forProfileId }: { onClose: () =
   const friend = friends.find((m) => m.id === friendId) ?? unpaidFriends[0] ?? friends[0];
   const seats = who === "team" ? memberCount : 1;
   const tier = tierOf(memberCount, team.isFounder, team.priceTier);
-  const unit = personPrice(period, streak, tier);
+  // عرض البداية: ٢٠٪ على الشهري لأول ٣ شهور لو اشتركوا قبل ما تخلص التجربة (السيرفر يطبّق نفس القاعدة)
+  const intro = introEligible(team);
+  const introOn = intro && period === "month" && personPrice("month", streak, tier, true) < personPrice("month", streak, tier);
+  const unit = personPrice(period, streak, tier, intro);
   const donation = donate ? GRANT_DONATION : 0;
-  const total = unit * seats + donation;
+  // بالهللة — ٢٣٫٢ × ٣ ما تطلع ٦٩٫٦٠٠٠٠١
+  const sharesTotal = Math.round(unit * seats * 100) / 100;
+  const total = Math.round((sharesTotal + donation) * 100) / 100;
   const forId = who === "friend" ? friend?.id : undefined;
 
   // بورتال: صفحة الاشتراك داخل حاوية فيها animation (transform)، فالنافذة كانت تنحبس تحت شريط الجوال السفلي
@@ -110,7 +115,8 @@ export default function CheckoutModal({ onClose, forProfileId }: { onClose: () =
                   {PLAN_OPTIONS.map((p) => {
                     const on = period === p.id;
                     const best = p.id === BEST_PLAN;
-                    const price = personPrice(p.id, streak, tier);
+                    const price = personPrice(p.id, streak, tier, intro);
+                    const discounted = p.id === "month" && price < personPrice("month", streak, tier);
                     return (
                       <button
                         key={p.id}
@@ -129,13 +135,16 @@ export default function CheckoutModal({ onClose, forProfileId }: { onClose: () =
                           </span>
                           <span className="block text-xs text-brand-950/50">
                             {p.id === "month"
-                              ? streak
-                                ? tr("خصم الاستمرار: فريقكم اشتغل كل أسبوع 🔥")
-                                : PLAN_SPAN.month()
+                              ? discounted
+                                ? tr("عرض البداية: {0}٪ خصم لأول ٣ شهور", Math.round(INTRO_DISCOUNT * 100))
+                                : streak
+                                  ? tr("خصم الاستمرار: فريقكم اشتغل كل أسبوع 🔥")
+                                  : PLAN_SPAN.month()
                               : trx("{0} · يعني {1} بالشهر · توفّر {2} ريال", PLAN_SPAN[p.id](), perMonth(p.id, tier), planSaving(p.id, tier))}
                           </span>
                         </span>
                         <span className="shrink-0 text-end">
+                          {discounted && <s className="me-1.5 text-xs text-brand-950/40">{TIER_PRICES[tier].month}</s>}
                           <b className="font-display text-xl font-extrabold text-brand-950">{price}</b>
                           <span className="ms-1 text-xs text-brand-950/50">{tr("ريال للشخص")}</span>
                         </span>
@@ -208,7 +217,7 @@ export default function CheckoutModal({ onClose, forProfileId }: { onClose: () =
               <div className="rounded-2xl bg-surface-muted p-4">
                 <div className="flex items-center justify-between text-sm text-brand-950/60">
                   <span>{who === "team" ? trx("{0} × {1} أعضاء", unit, memberCount) : who === "friend" ? trx("حصة {0}", friend?.name ?? "") : tr("حصتك")}</span>
-                  <span>{trx("{0} ريال", unit * seats)}</span>
+                  <span>{trx("{0} ريال", sharesTotal)}</span>
                 </div>
                 {donation > 0 && (
                   <div className="mt-1 flex items-center justify-between text-sm text-brand-950/60">
@@ -247,6 +256,7 @@ export default function CheckoutModal({ onClose, forProfileId }: { onClose: () =
                   ...(forId ? { for_profile_id: forId } : {}),
                   ...(donation ? { donation: String(donation) } : {}),
                   ...(streak && period === "month" ? { streak: "1" } : {}),
+                  ...(introOn ? { intro: "1" } : {}),
                 }}
               />
             </div>

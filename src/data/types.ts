@@ -35,6 +35,8 @@ export interface Team {
   priceTier?: string | null;
   /** true لين أول تفعيل اشتراك حقيقي — يميّز الأيام الثلاثة المجانية عن التجديد */
   isOnTrial: boolean;
+  /** عرض البداية (٢٠٪ على الشهري) ساري لين هالتاريخ — ينحط بأول دفعة وقت التجربة (lib/plans introEligible) */
+  introUntil?: string | null;
   /** رمز رابط المشرف الأكاديمي (وضع Supabase الحقيقي فقط) */
   shareToken?: string;
   /** آخر ملاحظة أرسلها المشرف الأكاديمي عبر رابطه (وضع Supabase الحقيقي فقط) */

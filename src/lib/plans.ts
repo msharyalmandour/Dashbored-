@@ -48,10 +48,31 @@ export function tierOf(members: number, isFounder = false, priceTier?: string | 
   return isFounder ? "founding" : "team";
 }
 
-/** سعر الطالب لهالمدة (الشهري ينقص مع خصم الاستمرار) */
-export function personPrice(period: BillingPeriod, streak = false, tier: PriceTier = "team"): number {
+/** عرض البداية (قرار المالك 2026-12-08): ٢٠٪ على الاشتراك الشهري لأول ٣ شهور، للفرق اللي تشترك قبل ما تخلص تجربتها.
+    أول دفعة وقت التجربة تفتح النافذة (teams.intro_until = يومها + INTRO_DAYS) — moyasar-webhook يطبّق نفس القاعدة بالضبط.
+    ما يشمل الفصل والسنة، ولا الفرق القديمة (legacy). ما يتراكم مع خصم الاستمرار: ناخذ الأرخص. */
+export const INTRO_DISCOUNT = 0.2;
+export const INTRO_DAYS = 90;
+
+/** هل الدفعة الشهرية الجاية عليها عرض البداية؟ today/introUntil/trialEnd بصيغة YYYY-MM-DD */
+export function introEligible(
+  t: { isOnTrial: boolean; subscriptionEndDate: string | null; introUntil?: string | null; priceTier?: string | null },
+  today: string = new Date().toISOString().slice(0, 10),
+): boolean {
+  if (t.priceTier === "legacy") return false;
+  if (t.introUntil) return t.introUntil >= today;
+  return t.isOnTrial && !!t.subscriptionEndDate && t.subscriptionEndDate >= today;
+}
+
+const halalas = (n: number) => Math.round(n * 100) / 100;
+
+/** سعر الطالب لهالمدة (الشهري ينقص مع خصم الاستمرار، أو عرض البداية — الأرخص) */
+export function personPrice(period: BillingPeriod, streak = false, tier: PriceTier = "team", intro = false): number {
   const base = TIER_PRICES[tier][period];
-  return period === "month" && streak ? base - STREAK_DISCOUNT : base;
+  if (period !== "month") return base;
+  const withStreak = streak ? base - STREAK_DISCOUNT : base;
+  const withIntro = intro && tier !== "legacy" ? halalas(base * (1 - INTRO_DISCOUNT)) : base;
+  return Math.min(withStreak, withIntro);
 }
 
 /** كم يوفّر الطالب بالمدة الطويلة مقارنة بالدفع الشهري لنفس الشهور */

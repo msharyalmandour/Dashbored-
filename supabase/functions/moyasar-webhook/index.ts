@@ -121,6 +121,25 @@ Deno.serve(async (req: Request) => {
     const { data: streakOk } = await supabaseAdmin.rpc("team_streak_ok", { p_team: teamId });
     if (streakOk === true) unit = PRICES.month - 3;
   }
+  // ── عرض البداية (2026-12-08) — نفس src/lib/plans.ts (introEligible / personPrice) ──
+  //   ٢٠٪ على الشهري لأول ٩٠ يوم من أول دفعة، بشرط إن أول دفعة صارت والفريق بتجربته (on_trial وما خلصت).
+  //   teams.intro_until يحفظ نهاية النافذة. نطبّقه بس لو الواجهة طلبته (metadata.intro) — اللي دفع كامل ياخذ أيامه كاملة.
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let introRow = (await supabaseAdmin.from("teams").select("on_trial, subscription_end_date, intro_until").eq("id", teamId).maybeSingle()).data as
+    | { on_trial?: boolean; subscription_end_date?: string | null; intro_until?: string | null }
+    | null;
+  const introColumn = !!introRow; // null = العمود لسا ما انضاف (قبل ملف SQL)
+  if (!introRow) {
+    introRow = (await supabaseAdmin.from("teams").select("on_trial, subscription_end_date").eq("id", teamId).maybeSingle()).data as
+      | { on_trial?: boolean; subscription_end_date?: string | null }
+      | null;
+  }
+  const trialOpen = !!introRow?.on_trial && !!introRow?.subscription_end_date && String(introRow.subscription_end_date) >= todayStr;
+  const introEligible =
+    tierName !== "legacy" && (introRow?.intro_until ? String(introRow.intro_until) >= todayStr : trialOpen);
+  if (period === "month" && introEligible && metadata?.intro === "1") {
+    unit = Math.min(unit, Math.round(PRICES.month * 0.8 * 100) / 100);
+  }
   // المبلغ أقل من سعر شخص واحد لهالمدة (أو نقص عن الفريق كامل) → نحسبه شهري بالتناسب، ما نعطي سعر مدة ما انشرت
   const seats = forTeam ? members : 1;
   if (net < unit * seats - 0.5) {
@@ -181,11 +200,23 @@ Deno.serve(async (req: Request) => {
   newEnd.setDate(newEnd.getDate() + daysToAdd);
   const newEndStr = newEnd.toISOString().slice(0, 10);
 
-  await supabaseAdmin
+  // أول دفعة والفريق بتجربته تفتح نافذة عرض البداية ٩٠ يوم (مرة وحدة)
+  const openIntro = introColumn && !introRow?.intro_until && trialOpen && tierName !== "legacy";
+  const introUntil = new Date(today);
+  introUntil.setDate(introUntil.getDate() + 90);
+  const { error: teamUpdError } = await supabaseAdmin
     .from("teams")
     // الاشتراك شامل: أي دفعة تفتح المساعد الذكي (plan='ai') حتى للفرق القديمة اللي كانت Basic
-    .update({ subscription_end_date: newEndStr, on_trial: false, plan: "ai" })
+    .update({
+      subscription_end_date: newEndStr,
+      on_trial: false,
+      plan: "ai",
+      ...(openIntro ? { intro_until: introUntil.toISOString().slice(0, 10) } : {}),
+    })
     .eq("id", teamId);
+  if (teamUpdError && openIntro) {
+    await supabaseAdmin.from("teams").update({ subscription_end_date: newEndStr, on_trial: false, plan: "ai" }).eq("id", teamId);
+  }
 
   // أول تمديد حقيقي لفريق مُحال: شهر مجاني للفريقين (الداعي والجديد) — مرة وحدة بس، نفس منطق admin_extend_subscription
   if (team.referred_by_team_id && !team.referral_reward_granted) {

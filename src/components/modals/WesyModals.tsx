@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { AlarmClock, BellRing, ChevronDown, Crown, GraduationCap, LogIn, Mail, Sparkles, Trash2, UserRound } from "lucide-react";
 import StageModal, { ModalAction, ModalOr, ModalPoints, ModalPrice, type StageSlide } from "../ui/StageModal";
 import { TIER_PRICES, TRIAL_DAYS } from "../../lib/plans";
-import { tr, trx } from "../../lib/i18n";
+import { tr } from "../../lib/i18n";
 
 /* نوافذ Wesync الجاهزة فوق StageModal — كل وحدة تاخذ بياناتها من برّا، وما تحفظ شي بنفسها. */
 
@@ -28,7 +28,7 @@ export function WelcomeModal({ open, onClose }: { open: boolean; onClose: () => 
       tone="brand"
       icon={<Sparkles size={22} strokeWidth={2.4} />}
       title={tr("هلا بكم في Wesync")}
-      sub={trx("بحث التخرج كامل بمكان واحد. جرّبوه {0} يوم مجانًا، بدون بطاقة.", TRIAL_DAYS)}
+      sub={tr("بحث التخرج كامل بمكان واحد. جرّبوه {0} يوم مجانًا، بدون بطاقة.", TRIAL_DAYS)}
       slides={WELCOME_SLIDES}
       footer={
         <>
@@ -109,10 +109,10 @@ export function TrialEndingModal({ open, onClose, daysLeft }: { open: boolean; o
       tone="warning"
       icon={<AlarmClock size={22} strokeWidth={2.4} />}
       eyebrow={tr("تنبيه")}
-      title={daysLeft <= 1 ? tr("تجربتكم تخلص بكرة") : trx("تجربتكم تخلص بعد {0} أيام", daysLeft)}
+      title={daysLeft <= 1 ? tr("تجربتكم تخلص بكرة") : tr("تجربتكم تخلص بعد {0} أيام", daysLeft)}
       sub={tr("بعدها يوقف ويسي والبحث والمحضر. شغلكم كله يظل محفوظ ويرجع أول ما تشتركون.")}
       slides={[
-        { img: "/ph/o1.webp", kicker: trx("باقي {0}", daysLeft <= 1 ? tr("يوم") : trx("{0} أيام", daysLeft)), title: tr("لا يوقف شغلكم قبل التسليم"), sub: tr("اشتركوا الحين وكمّلوا من نفس المكان."), label: tr("الموعد") },
+        { img: "/ph/o1.webp", kicker: tr("باقي {0}", daysLeft <= 1 ? tr("يوم") : tr("{0} أيام", daysLeft)), title: tr("لا يوقف شغلكم قبل التسليم"), sub: tr("اشتركوا الحين وكمّلوا من نفس المكان."), label: tr("الموعد") },
       ]}
     >
       <ModalAction
@@ -153,7 +153,7 @@ export function DeleteModal({
       tone="danger"
       dismissible={false}
       icon={<Trash2 size={22} strokeWidth={2.4} />}
-      title={trx("تحذفون «{0}»؟", name)}
+      title={tr("تحذفون «{0}»؟", name)}
       sub={tr("ما نقدر نرجّعه بعد الحذف، ولا من النسخ الاحتياطية.")}
       slides={[{ img: "/ph/w3.webp", kicker: tr("اللي بينحذف"), title: name, sub: details, label: tr("الحذف") }]}
     >
@@ -199,7 +199,7 @@ export function SupervisorAskModal({
       tone="request"
       icon={<GraduationCap size={22} strokeWidth={2.4} />}
       eyebrow={from}
-      title={trx("الدكتورة طلبت منكم {0}", asks.length === 1 ? tr("شي واحد") : trx("{0} أشياء", asks.length))}
+      title={tr("الدكتورة طلبت منكم {0}", asks.length === 1 ? tr("شي واحد") : tr("{0} أشياء", asks.length))}
       sub={tr("اختاروا مين يمسك كل طلب، ونحطها مهام بموعدها.")}
       slides={[
         {
@@ -241,7 +241,7 @@ export function SupervisorAskModal({
         disabled={!picked.length}
         onClick={() => onApprove(picked.map((a) => ({ id: a.id, assigneeId: who[a.id] || null })))}
       >
-        {picked.length === asks.length ? tr("اعتمدوها كلها مهام") : trx("اعتمدوا {0} منها", picked.length)}
+        {picked.length === asks.length ? tr("اعتمدوها كلها مهام") : tr("اعتمدوا {0} منها", picked.length)}
       </ModalAction>
       <ModalAction onClick={onClose}>{tr("بعدين")}</ModalAction>
     </StageModal>

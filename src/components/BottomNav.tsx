@@ -62,7 +62,7 @@ export default function BottomNav() {
       <nav className="hg-tabbar print:hidden md:hidden" aria-label={tr("التنقل")}>
         {tab("/", tr("الرئيسية"), House, true)}
         {/* قبل ما ينفتح «أكتب» (أول دراسة)، التبويب هو «أبحث» */}
-        {doors.isOpen("write") ? tab("/proposal", tr("أكتب"), PenLine) : tab("/research-search", tr("أبحث"), Search)}
+        {doors.isOpen("write") ? tab("/proposal", tr("أكتب"), PenLine) : tab("/research-search", tr("ويسي"), Search)}
         <button
           type="button"
           className="hg-fab select-none"
@@ -116,7 +116,7 @@ export default function BottomNav() {
                   navigate("/drop");
                 }}
               >
-                <span className="dr-ic" style={{ background: "rgba(255,199,119,.14)", color: "#FFB547" }} aria-hidden>
+                <span className="dr-ic" style={{ background: "rgba(255,199,119,.14)", color: "#8FBAFF" }} aria-hidden>
                   <Download size={16} />
                 </span>
                 {tr("ارموا أي شي")}

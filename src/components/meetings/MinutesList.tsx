@@ -86,7 +86,7 @@ export default function MinutesList(props: MinutesListProps) {
                     {x.attendees.length > 0 && (
                       <span className="mt-avs" aria-label={tr("{0} حضروا", x.attendees.length)}>
                         {x.attendees.slice(0, 4).map((a, k) => (
-                          <i key={k} style={{ background: ["#FFB547", "#FF8A24", "#FFE3C2", "#FF8A7A"][k % 4] }} title={a}>
+                          <i key={k} style={{ background: ["#8FBAFF", "#4C8DF6", "#D8E7FC", "#7AA8FF"][k % 4] }} title={a}>
                             {a.trim().charAt(0)}
                           </i>
                         ))}

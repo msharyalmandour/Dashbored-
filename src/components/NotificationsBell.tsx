@@ -87,7 +87,7 @@ export default function NotificationsBell({ up: _up = false }: { up?: boolean } 
                       </span>
                       <span className="sn-m">
                         <b>{t.title}</b>
-                        <span style={{ color: days < 0 ? "#FF8A7A" : undefined }}>{days < 0 ? tr("متأخرة") : days === 0 ? tr("مستحقة اليوم") : days === 1 ? tr("مستحقة بكرة") : tr("مستحقة بعد يومين")}</span>
+                        <span style={{ color: days < 0 ? "#7AA8FF" : undefined }}>{days < 0 ? tr("متأخرة") : days === 0 ? tr("مستحقة اليوم") : days === 1 ? tr("مستحقة بكرة") : tr("مستحقة بعد يومين")}</span>
                       </span>
                     </Link>
                   ))}

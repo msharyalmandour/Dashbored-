@@ -588,9 +588,9 @@ export default function Drop() {
           <svg className="dp-rings" viewBox="0 0 390 420">
             <defs>
               <linearGradient id="dpm-g" x1="0" x2="1">
-                <stop offset="0" stopColor="#FFB547" stopOpacity="0" />
-                <stop offset=".5" stopColor="#FFB547" stopOpacity=".7" />
-                <stop offset="1" stopColor="#FF8A24" stopOpacity="0" />
+                <stop offset="0" stopColor="#8FBAFF" stopOpacity="0" />
+                <stop offset=".5" stopColor="#8FBAFF" stopOpacity=".7" />
+                <stop offset="1" stopColor="#4C8DF6" stopOpacity="0" />
               </linearGradient>
             </defs>
             <ellipse cx="195" cy="176.4" rx="152" ry="200" fill="none" stroke="rgba(255,199,119,0.07)" />
@@ -647,9 +647,9 @@ export default function Drop() {
             <svg className="dp-rings" viewBox="0 0 1096 560" aria-hidden>
               <defs>
                 <linearGradient id="dp-g" x1="0" x2="1">
-                  <stop offset="0" stopColor="#FFB547" stopOpacity="0" />
-                  <stop offset=".5" stopColor="#FFB547" stopOpacity=".7" />
-                  <stop offset="1" stopColor="#FF8A24" stopOpacity="0" />
+                  <stop offset="0" stopColor="#8FBAFF" stopOpacity="0" />
+                  <stop offset=".5" stopColor="#8FBAFF" stopOpacity=".7" />
+                  <stop offset="1" stopColor="#4C8DF6" stopOpacity="0" />
                 </linearGradient>
               </defs>
               <ellipse cx="548" cy="235.2" rx="473" ry="218" fill="none" stroke="rgba(255,199,119,0.07)" />

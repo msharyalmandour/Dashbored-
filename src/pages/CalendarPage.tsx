@@ -3,6 +3,8 @@ import { WSpin } from "../components/brand/WLogo";
 import clsx from "clsx";
 import { CalendarClock, Check, MapPin, Users2, Flag, ClipboardCheck, Plus, Trash2, X } from "lucide-react";
 import { HighlightCard, PageColumns, PageHeader, Panel, primaryBtn, rowSurface } from "../components/ui/page";
+import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import MiniCalendar from "../components/MiniCalendar";
@@ -29,7 +31,7 @@ const typeColor: Record<CalendarEventType, string> = {
   meeting: "bg-brand-500/15 text-amber-accent-400",
   review: "bg-ws-accent3/15 text-ws-accent3",
   fieldwork: "bg-amber-accent-400/15 text-amber-accent-400",
-  deadline: "bg-[#FF8A7A]/15 text-[#FF8A7A]",
+  deadline: "bg-[#7AA8FF]/15 text-[#7AA8FF]",
 };
 
 const typeLabel: Record<CalendarEventType, string> = {
@@ -107,6 +109,42 @@ export default function CalendarPage() {
           </>
         }
       />
+
+      {events.length > 0 && (() => {
+        const today = new Date().toISOString().slice(0, 10);
+        const upcoming = [...events].filter((e) => e.date >= today).sort((x, y) => x.date.localeCompare(y.date));
+        const shown = (upcoming.length ? upcoming : [...events].sort((x, y) => y.date.localeCompare(x.date))).slice(0, 4);
+        const days = (d: string) => Math.round((new Date(`${d}T00:00`).getTime() - new Date(`${today}T00:00`).getTime()) / 86400000);
+        return (
+          <div>
+            <PhotoGrid>
+              {shown.map((ev, i) => {
+                const n = days(ev.date);
+                return (
+                  <PhotoCard
+                    key={ev.id}
+                    photo={photoFor("more", i)}
+                    pill={ev.time || ev.date.slice(5)}
+                    tag={n < 0 ? tr("فات") : n === 0 ? tr("اليوم") : `${tr("بعد")} ${n} ${tr("يوم")}`}
+                    tagState={n < 0 ? "late" : n === 0 ? "wait" : "plain"}
+                    title={ev.title}
+                    meta={ev.location || ev.date}
+                  />
+                );
+              })}
+              {canWrite && <PhotoAddCard label={tr("إضافة موعد")} onClick={() => setShowForm(true)} />}
+            </PhotoGrid>
+            <GlassStats
+              items={[
+                { label: tr("المواعيد"), value: events.length, note: tr("مسجّلة") },
+                { label: tr("قادمة"), value: upcoming.length, note: tr("ما زالت") },
+                { label: tr("اليوم"), value: events.filter((e) => e.date === today).length, note: tr("مواعيد") },
+                { label: tr("الأقرب"), value: upcoming[0] ? `${Math.max(0, days(upcoming[0].date))} ${tr("يوم")}` : "—", note: tr("على أقرب موعد") },
+              ]}
+            />
+          </div>
+        );
+      })()}
 
       {showForm && canWrite && (
         <Panel className="relative">

@@ -15,7 +15,7 @@
   height: 460px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 106, 0, 0.4), rgba(255, 106, 0, 0) 68%);
+  background: radial-gradient(circle, rgba(76,141,246,0.4), rgba(76,141,246,0) 68%);
   pointer-events: none;
   animation: wa-glow 4s ease-in-out infinite;
 }
@@ -35,7 +35,7 @@
   font-weight: 700;
   font-size: clamp(32px, 5vw, 54px);
   line-height: 1.2;
-  background: linear-gradient(180deg, #fff8f0 35%, #ebc79a 100%);
+  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -55,8 +55,8 @@
   border: 1px solid transparent;
   background:
     linear-gradient(180deg, #160c07, #0d0705) padding-box,
-    linear-gradient(135deg, rgba(255, 200, 130, 0.6), rgba(255, 106, 0, 0.12) 40%, rgba(255, 181, 71, 0.4)) border-box;
-  box-shadow: 0 30px 80px -30px rgba(255, 106, 0, 0.5);
+    linear-gradient(135deg, rgba(255, 200, 130, 0.6), rgba(76,141,246,0.12) 40%, rgba(143,186,255,0.4)) border-box;
+  box-shadow: 0 30px 80px -30px rgba(76,141,246,0.5);
 }
 .wa-box textarea {
   width: 100%;
@@ -87,16 +87,16 @@
   font-size: 13px;
   color: #cdbfaf;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 220, 180, 0.14);
+  border: 1px solid rgba(196,218,251,0.14);
 }
 .wa-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #ff6a00;
+  background: #3E73C4;
 }
 .wa-dot.g {
-  background: #ffb547;
+  background: #8FBAFF;
 }
 .wa-dot.c {
   background: #f4ece4;
@@ -118,11 +118,11 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .wa-send {
-  background: linear-gradient(180deg, #ff9a3c, #ff6a00);
-  color: #1a0a02;
+  background: linear-gradient(180deg, #5F9AF8, #3E73C4);
+  color: #060B16;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 10px 24px -10px rgba(255, 106, 0, 0.9);
+    0 10px 24px -10px rgba(76,141,246,0.9);
 }
 .wa-ctx {
   margin-top: 14px;
@@ -151,7 +151,7 @@
   margin: 0 0 4px;
   font-size: 14px;
   font-weight: 700;
-  color: #ffb547;
+  color: #8FBAFF;
 }
 .wa-sugg {
   width: 100%;
@@ -168,7 +168,7 @@
   cursor: pointer;
 }
 .wa-sugg:hover b {
-  color: #ffb547;
+  color: #8FBAFF;
 }
 .wa-sugg b {
   display: block;
@@ -187,9 +187,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 106, 0, 0.12);
-  border: 1px solid rgba(255, 138, 36, 0.3);
-  color: #ffb547;
+  background: rgba(76,141,246,0.12);
+  border: 1px solid rgba(95,154,248,0.3);
+  color: #8FBAFF;
   font-weight: 900;
 }
 .wa-foot {

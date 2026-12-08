@@ -152,7 +152,7 @@ export function ExtensionSheet({
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <Hourglass px={76} />
         <div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#FFB547" }}>{tr("طلب تمديد رسمي")}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#8FBAFF" }}>{tr("طلب تمديد رسمي")}</div>
           <div className="sd-ttl" style={{ fontSize: 24 }}>
             {tr("تحتاجون وقت أكثر؟")}
           </div>
@@ -161,7 +161,7 @@ export function ExtensionSheet({
       <div style={{ marginTop: 12, padding: 12, borderRadius: 16, background: "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)" }}>
         <div style={{ fontSize: 12, color: "#ABA095" }}>{tr("المهمة")}</div>
         <b style={{ fontSize: 16 }}>{task.title}</b>
-        <div style={{ fontSize: 12, color: "#FF8A7A" }}>
+        <div style={{ fontSize: 12, color: "#7AA8FF" }}>
           {task.dueDate ? tr("موعدها {0}", dayLabel(task.dueDate)) : tr("بدون موعد")}
           {fromSupervisor ? ` · ${tr("طلب من المشرف/ة")}` : ""}
         </div>
@@ -176,7 +176,7 @@ export function ExtensionSheet({
             {n && n > 0 ? (
               <>
                 {" · "}
-                <span style={{ color: "#FFB547" }}>+{dayCount(n)}</span>
+                <span style={{ color: "#8FBAFF" }}>+{dayCount(n)}</span>
               </>
             ) : null}
           </div>
@@ -203,7 +203,7 @@ export function ExtensionSheet({
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 8, fontSize: 12, color: "#ABA095" }}>
             <span>
-              <i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, boxShadow: "inset 0 0 0 1.5px #FF8A7A" }} /> {tr("الموعد الحالي")}
+              <i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, boxShadow: "inset 0 0 0 1.5px #7AA8FF" }} /> {tr("الموعد الحالي")}
             </span>
             <span>
               <i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, background: "#F2EBE3" }} /> {tr("المطلوب")}
@@ -226,7 +226,7 @@ export function ExtensionSheet({
             <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder={tr("كلمتين توضح السبب (يشوفها المشرف/ة)")} aria-label={tr("ملاحظة")} />
           </label>
           {err && (
-            <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#FF8A7A" }}>
+            <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#7AA8FF" }}>
               {err}
             </p>
           )}

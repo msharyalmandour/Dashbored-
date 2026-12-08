@@ -8,7 +8,7 @@ import { TEAM_TONE, TONE_RANK, teamStatus, type TeamData, type WaitItem } from "
 /* بوابة الدكتورة — الرئيسية (DocHome2 / DocHomeM2):
    الشريط البرتقالي «أشياء تنتظرك» (3 بلاطات بالكثير، فعل واحد لكل وحدة) ← «يومك» (3 بلاطات، الجاي كريمي) ← كروت الفرق مرتبة باللي يحتاجك أكثر. */
 
-const AV = ["#FFB547", "#FFB547", "#FFE3C2", "#FF8A24"];
+const AV = ["#8FBAFF", "#8FBAFF", "#D8E7FC", "#4C8DF6"];
 
 export function DocWaitStrip({ waits, icon, onOpen, onAll }: { waits: WaitItem[]; icon: (w: WaitItem) => ReactNode; onOpen: (w: WaitItem) => void; onAll: () => void }) {
   const list = waits.filter((w) => w.kind !== "radar");

@@ -23,7 +23,7 @@ const FullDocumentExport = lazyPage(() => import("./pages/FullDocumentExport"));
 const LiteratureReview = lazyPage(() => import("./pages/LiteratureReview"));
 const Methodology = lazyPage(() => import("./pages/Methodology"));
 const EthicalApprovalPage = lazyPage(() => import("./pages/EthicalApproval"));
-const ResearchSearch = lazyPage(() => import("./pages/ResearchSearch"));
+const AiChat = lazyPage(() => import("./pages/AiChat"));
 const StatsStudio = lazyPage(() => import("./pages/StatsStudio"));
 const SupervisorFeedback = lazyPage(() => import("./pages/SupervisorFeedback"));
 const StudyKit = lazyPage(() => import("./pages/StudyKit"));
@@ -129,7 +129,7 @@ export default function App() {
         <Route path="/literature-review" element={<LiteratureReview />} />
         <Route path="/methodology" element={<Methodology />} />
         <Route path="/ethical-approval" element={<EthicalApprovalPage />} />
-        <Route path="/research-search" element={<ResearchSearch />} />
+        <Route path="/research-search" element={<AiChat />} />
         <Route path="/stats" element={<StatsStudio />} />
         <Route path="/feedback" element={<SupervisorFeedback />} />
         <Route path="/study-kit" element={<StudyKit />} />

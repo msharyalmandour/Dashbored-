@@ -5,7 +5,7 @@ import { deepLink } from "./drops";
 describe("hero landed → sidebar section", () => {
   it("maps each destination's deep link to its sidebar section", () => {
     const at = (destination: string, payload: Record<string, unknown> = {}) => sectionOf(deepLink({ destination, payload, created_entities: [] } as never));
-    expect(at("library")).toBe("search");
+    expect(at("library")).toBe("library");
     expect(at("tasks")).toBe("tasks");
     expect(at("supervisor_note")).toBe("supervisor");
     expect(at("minutes")).toBe("supervisor");

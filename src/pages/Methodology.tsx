@@ -10,6 +10,8 @@ import { useResearchProject } from "../hooks/useResearchProject";
 import { methodologyTemplates, type MethodologyTemplate } from "../data/methodologyTemplates";
 import type { Methodology as MethodologyData } from "../data/types";
 import WriteHeader, { V3Glow } from "../components/v3/WriteHeader";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import { usePaperMode } from "../lib/paperMode";
 import { useAuth } from "../context/AuthContext";
 import { SavedTick } from "../components/v3/Motion";
@@ -267,6 +269,34 @@ export default function Methodology() {
     <div className="v3 relative">
       <V3Glow />
       <WriteHeader fallbackTitle={tr("المنهجية")} style={rise(0)} live={{ methodology: readyCount }} />
+
+      <div className="mb-6">
+        <PhotoGrid cols={4}>
+          {PARTS.slice(0, 4).map((part, i) => {
+            const done = part.ready(m);
+            const txt = (part.summary(m) ?? "").toString().trim();
+            return (
+              <PhotoCard
+                key={part.key}
+                photo={photoFor("write", i)}
+                pill={txt ? tr("مكتوب") : tr("فاضي")}
+                tag={done ? tr("جاهز") : tr("ناقص")}
+                tagState={done ? "go" : "wait"}
+                title={part.ar}
+                meta={part.en}
+              />
+            );
+          })}
+        </PhotoGrid>
+        <GlassStats
+          items={[
+            { label: tr("الأقسام"), value: `${readyCount} ${tr("من")} ${PARTS.length}`, note: tr("جاهزة") },
+            { label: tr("ناقصة"), value: PARTS.length - readyCount, note: tr("تحتاج إكمال") },
+            { label: tr("الإنجاز"), value: `${Math.round((readyCount / PARTS.length) * 100)}%`, note: tr("من الفصل") },
+            { label: tr("القوالب"), value: methodologyTemplates.length, note: tr("جاهزة للاستخدام") },
+          ]}
+        />
+      </div>
 
       <div className="relative grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[340px_minmax(0,1fr)]">
         <SectionRail

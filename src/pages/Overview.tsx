@@ -12,7 +12,7 @@ import { useToast } from "../context/ToastContext";
 import { daysUntil, formatDateLong, toISODate } from "../lib/date";
 import { useResearchStages } from "../hooks/useResearchStages";
 import LuxHome from "../components/home/LuxHome";
-import WesyNeeds from "../components/home/WesyNeeds";
+import HomeOnboarding from "../components/home/HomeOnboarding";
 import { strictReview } from "../lib/taskLinks";
 import { useNavigate } from "react-router-dom";
 import { startSeen } from "./Start";
@@ -31,7 +31,6 @@ import { getCurrentStage, getOverallProgress } from "../lib/progress";
 import { splitReminders } from "../lib/taskReminders";
 import { teamWeeks } from "../lib/homeCalm";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
-import WesyTourOffer from "../components/home/WesyTourOffer";
 import { tr } from "../lib/i18n";
 
 // بالعرض التجريبي البيانات مثبّتة على أغسطس 2026، فنثبّت «اليوم» عليه عشان الحسابات تطلع منطقية
@@ -186,21 +185,14 @@ export default function Overview() {
           </div>
         }
         top={
-          <>
+          mode === "supabase" ? (
             <ErrorBoundary>
-              <WesyTourOffer firstName={firstName} />
+              <HomeAway />
             </ErrorBoundary>
-            <ErrorBoundary>
-              <WesyNeeds />
-            </ErrorBoundary>
-            {mode === "supabase" && (
-              <ErrorBoundary>
-                <HomeAway />
-              </ErrorBoundary>
-            )}
-          </>
+          ) : undefined
         }
       />
+      <HomeOnboarding firstName={firstName} />
 
       {mode !== "supabase" && <p className="v3-mut relative mt-3 text-center text-xs">{tr("عرض تجريبي — التاريخ مثبّت على {0}", formatDateLong(todayIso))}</p>}
 

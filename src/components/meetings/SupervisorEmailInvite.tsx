@@ -60,7 +60,7 @@ export default function SupervisorEmailInvite({ status, onSent }: { status: Emai
               disabled={!canWrite}
               className="min-h-[44px] min-w-0 flex-1 basis-full rounded-full border border-[rgba(255,240,225,.14)] sm:basis-auto bg-[rgba(255,245,235,.05)] px-4 text-base text-ws-text outline-none focus:border-[rgba(255,199,119,.55)]"
             />
-            <button type="button" onClick={send} disabled={busy || !canWrite || !/^\S+@\S+\.\S+$/.test(email.trim())} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ws-text px-4 text-sm font-extrabold text-[#160904] disabled:opacity-50">
+            <button type="button" onClick={send} disabled={busy || !canWrite || !/^\S+@\S+\.\S+$/.test(email.trim())} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ws-text px-4 text-sm font-extrabold text-[#050A14] disabled:opacity-50">
               {msg?.ok ? <Check size={15} aria-hidden /> : <Mail size={15} aria-hidden />}
               {busy ? tr("لحظة…") : tr("فعّلوا إيميلات المشرف/ة")}
             </button>
@@ -70,7 +70,7 @@ export default function SupervisorEmailInvite({ status, onSent }: { status: Emai
         <p className="m-0 text-sm text-ws-muted">{tr("القائد يكتب إيميل المشرف/ة من هنا.")}</p>
       )}
       {msg && (
-        <p className={`m-0 mt-2 text-sm leading-relaxed ${msg.ok ? "text-ws-accent3" : "text-[#FF8A7A]"}`} role={msg.ok ? "status" : "alert"}>
+        <p className={`m-0 mt-2 text-sm leading-relaxed ${msg.ok ? "text-ws-accent3" : "text-[#7AA8FF]"}`} role={msg.ok ? "status" : "alert"}>
           {msg.text}
         </p>
       )}

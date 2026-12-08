@@ -120,7 +120,7 @@ export function OrphanStrip({
         {knower ? tr("ينتظر جواب من {0} ساعة · يعرفه {1}؟", hours, knower) : tr("ينتظر جواب من {0} ساعة", hours)}
       </div>
       <div className="mt-1.5 flex items-center gap-2">
-        <Avatar initials="" name={asker.name} avatar={asker.avatar ?? undefined} px={26} ring="#1A120E" />
+        <Avatar initials="" name={asker.name} avatar={asker.avatar ?? undefined} px={26} ring="#080E1C" />
         <span className="min-w-0 flex-1 text-sm text-ws-text" dir="auto">
           «{body}»
         </span>
@@ -161,7 +161,7 @@ export function CatchupSheet({ away, lines, onClose, onJump }: { away: string; l
           </div>
           <div>
             <div className="text-xs font-bold text-ws-accent3">{away}</div>
-            <h2 id="ci-catch-h" className="m-0 bg-gradient-to-b from-[#FFF6EC] to-[#E9C9A0] bg-clip-text text-[24px] font-extrabold text-transparent">
+            <h2 id="ci-catch-h" className="m-0 bg-gradient-to-b from-[#EEF4FE] to-[#E9C9A0] bg-clip-text text-[24px] font-extrabold text-transparent">
               {tr("اللي فاتك ويخصك")}
             </h2>
           </div>

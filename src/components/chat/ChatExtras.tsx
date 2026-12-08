@@ -24,7 +24,7 @@ export function UpdateCard({ body, time }: { body: string; time: string }) {
         <div className="flex items-center gap-2.5">
           <WesyAvatar size={34} state="greet" />
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-[11px] font-bold text-[#ffb547]">{tr("ويسي")} · {time}</p>
+            <p className="m-0 text-[11px] font-bold text-[#8FBAFF]">{tr("ويسي")} · {time}</p>
             <p className="m-0 text-sm font-extrabold text-ws-text">{title}</p>
           </div>
         </div>
@@ -32,7 +32,7 @@ export function UpdateCard({ body, time }: { body: string; time: string }) {
           <ul className="m-0 mt-2.5 flex list-none flex-col gap-1.5 p-0">
             {points.map((p, i) => (
               <li key={i} className="flex gap-2 text-sm leading-relaxed text-ws-text-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff8a24]" aria-hidden />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4C8DF6]" aria-hidden />
                 {p}
               </li>
             ))}

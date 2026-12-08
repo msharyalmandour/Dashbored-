@@ -63,7 +63,7 @@ export function CharacterSvg({ character, size }: { character: AvatarCharacter; 
         <>
           <path d="M10.5 19C10.5 12.5 15 10 20 10C25.5 10 29.5 12.5 29.5 19Z" fill="#F2EBE3" />
           <path d="M10.5 19H4.5C4.5 17.3 6.5 16.6 10.5 16.8Z" fill="#E6D8C8" />
-          <circle cx="20" cy="10.6" r="1.2" fill="#FF6A00" />
+          <circle cx="20" cy="10.6" r="1.2" fill="#3E73C4" />
         </>
       )}
       <circle cx="16.5" cy="22" r="1.15" fill="#2A140A" />
@@ -80,7 +80,7 @@ export function CharacterSvg({ character, size }: { character: AvatarCharacter; 
       )}
       {p === "curly" && (
         <>
-          <path d="M8.6 23C8.6 11.5 31.4 11.5 31.4 23" fill="none" stroke="#FF6A00" strokeWidth="2" />
+          <path d="M8.6 23C8.6 11.5 31.4 11.5 31.4 23" fill="none" stroke="#3E73C4" strokeWidth="2" />
           <rect x="6.6" y="20.5" width="4.4" height="7.4" rx="2.2" fill="#2A1A12" />
           <rect x="29" y="20.5" width="4.4" height="7.4" rx="2.2" fill="#2A1A12" />
         </>
@@ -99,7 +99,7 @@ export default function Avatar({ initials, color = "brand", size = "md", name, a
         {online && (
           <span
             className="absolute rounded-full"
-            style={{ width: dot, height: dot, bottom: -1, insetInlineEnd: -1, background: "#FFB547", boxShadow: `0 0 0 2px ${ring}` }}
+            style={{ width: dot, height: dot, bottom: -1, insetInlineEnd: -1, background: "#8FBAFF", boxShadow: `0 0 0 2px ${ring}` }}
           />
         )}
       </span>

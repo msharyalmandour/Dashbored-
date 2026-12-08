@@ -65,7 +65,7 @@ export default function Meet() {
       preJoinExtra={
         !callParam && (
           <label className="mt-hint" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, marginTop: 10, cursor: "pointer", color: "#E9D3B8", fontSize: 14 }}>
-            <input type="checkbox" checked={wantCall} onChange={(e) => setCallTeam(e.target.checked)} style={{ width: 20, height: 20, accentColor: "#FFC777" }} />
+            <input type="checkbox" checked={wantCall} onChange={(e) => setCallTeam(e.target.checked)} style={{ width: 20, height: 20, accentColor: "#A8C8FA" }} />
             {tr("ويسي يتصل على الفريق لما تدخل 📞")}
           </label>
         )

@@ -21,8 +21,8 @@ function Ring({ done, total }: { done: number; total: number }) {
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
         <defs>
           <linearGradient id="ac-ring" x1="0" x2="1">
-            <stop offset="0" stopColor="#FF6A00" />
-            <stop offset="1" stopColor="#FFB547" />
+            <stop offset="0" stopColor="#3E73C4" />
+            <stop offset="1" stopColor="#8FBAFF" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,240,225,.1)" strokeWidth={sw} />

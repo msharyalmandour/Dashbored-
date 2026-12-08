@@ -8,9 +8,7 @@ import { PageDropOverlay, StudyDropCard, usePageDrop, useStudyQueue } from "../c
 import { useResearchProject } from "../hooks/useResearchProject";
 import { hasAiAccess } from "../lib/plans";
 import clsx from "clsx";
-import { ResearchHeader, glassCard, gradientPill, pillField, themeLabelAr } from "../components/ui/researchUi";
-import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
+import { glassCard, gradientPill, pillField, themeLabelAr } from "../components/ui/researchUi";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import { useAuth } from "../context/AuthContext";
@@ -66,6 +64,7 @@ export default function EvidenceLibrary() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [copiedList, setCopiedList] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [q, setQ] = useState("");
   const [form, setForm] = useState(emptyForm);
@@ -153,41 +152,65 @@ export default function EvidenceLibrary() {
     );
 
   const inTable = (p: EvidencePaper) => !!(p.aim?.trim() && p.keyFinding?.trim());
-  const tableCount = papers.filter(inTable).length;
   const shown = filtered.filter((p) => !q.trim() || `${p.title} ${p.authors} ${p.country ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
   const segs = sectionFilters.filter((f) => f.id === "all" || f.id !== "other" || countFor("other") > 0);
 
   return (
     <div className="space-y-6">
-      <ResearchHeader title={tr("مكتبة الأدلة")} subtitle={papers.length ? tr("{0} دراسة · {1} منها بالجدول", papers.length, tableCount) : tr("لسه فاضية")} />
+      <div className="rv">
+        <p className="rv-k">{tr("مراجعكم")}</p>
+        <h1>{tr("نراجع بحثنا")}</h1>
+        <p className="rv-sub">{papers.length ? tr("{0} مرجع · {1} مراجَعة", papers.length, papers.filter((x) => x.reviewStatus === "reviewed").length) : tr("أضيفوا أول مرجع")}</p>
+      </div>
 
       {papers.length > 0 && (
-        <>
-          <PhotoGrid>
-            {shown.slice(0, 4).map((paper, i) => (
-              <PhotoCard
-                key={paper.id}
-                photo={photoFor("search", i)}
-                pill={String(paper.year)}
-                tag={inTable(paper) ? tr("بالجدول") : paper.reviewStatus === "reviewed" ? tr("مراجَعة") : tr("ناقص ملخّص")}
-                tagState={inTable(paper) ? "go" : paper.reviewStatus === "reviewed" ? "plain" : "wait"}
-                title={paper.title}
-                meta={[paper.country, paper.sample, paper.studyDesign].map((x) => (x ?? "").trim()).filter(Boolean).join(" · ")}
-                onClick={() => setView("cards")}
-              />
-            ))}
-            <PhotoAddCard label={tr("أضيفوا مرجعًا")} onClick={() => setShowForm(true)} />
-          </PhotoGrid>
-          <GlassStats
-            items={[
-              { label: tr("المراجع"), value: papers.length, note: tr("محفوظة") },
-              { label: tr("بالجدول"), value: tableCount, note: tr("لها ملخّص") },
-              { label: tr("ناقصة ملخّص"), value: papers.length - tableCount, note: tr("تحتاج إكمال") },
-              { label: tr("مراجَعة"), value: papers.filter((x) => x.reviewStatus === "reviewed").length, note: tr("علّمتوها") },
-            ]}
-          />
-        </>
+        <div className="rd-list rv-refs">
+          {shown.map((paper) => (
+            <button key={paper.id} type="button" className={paper.id === openId ? "on" : ""} onClick={() => setOpenId(paper.id)}>
+              <b>{paper.title}</b>
+              <span>{[paper.authors, paper.year].filter(Boolean).join(" · ")}{paper.reviewStatus === "reviewed" ? ` · ${tr("مراجَعة")}` : ""}</span>
+            </button>
+          ))}
+          <button type="button" onClick={() => setShowForm(true)}>
+            <b>{tr("أضيفوا مرجعًا")}</b>
+          </button>
+        </div>
       )}
+
+      {(() => {
+        const paper = papers.find((p) => p.id === openId);
+        if (!paper) return null;
+        const bits = [
+          [tr("الهدف"), paper.aim],
+          [tr("العينة"), paper.sample],
+          [tr("جمع البيانات"), paper.dataCollection],
+          [tr("أهم النتائج"), paper.keyFinding],
+          [tr("الصلة ببحثكم"), paper.relevance],
+        ];
+        return (
+          <article className="rd-read">
+            <p className="rd-k">{[paper.authors, paper.year, paper.country, paper.studyDesign].filter(Boolean).join(" · ")}</p>
+            <h3>{paper.title}</h3>
+            {bits.map(([k, v]) => (
+              <section key={k}>
+                <p>{k}</p>
+                <div>{v || "—"}</div>
+              </section>
+            ))}
+            <div className="rd-acts">
+              {paper.link && (
+                <a href={paper.link} target="_blank" rel="noreferrer">
+                  <ExternalLink size={14} /> {tr("الأصل")}
+                </a>
+              )}
+              <button type="button" onClick={() => updateReviewStatus(paper.id, paper.reviewStatus === "reviewed" ? "collected" : "reviewed")}>
+                {paper.reviewStatus === "reviewed" ? tr("راجعتها") : tr("علّموها مراجَعة")}
+              </button>
+              <button type="button" className="ghost" onClick={() => setOpenId(null)}>{tr("إغلاق")}</button>
+            </div>
+          </article>
+        );
+      })()}
 
       {dropOn ? (
         <>

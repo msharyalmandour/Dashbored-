@@ -56,7 +56,7 @@ export default function VoiceBubble({ meta }: { meta: VoiceMeta }) {
         </button>
         <div aria-hidden className="vm-wave !h-[26px] flex-1">
           {peaks.map((v, i) => (
-            <i key={i} style={{ height: Math.max(5, Math.round(v * 26)), background: i < done ? "#FFB547" : "rgba(255,244,234,.75)" }} />
+            <i key={i} style={{ height: Math.max(5, Math.round(v * 26)), background: i < done ? "#8FBAFF" : "rgba(255,244,234,.75)" }} />
           ))}
         </div>
         <span className="whitespace-nowrap text-xs text-ws-text-accent" dir="ltr">

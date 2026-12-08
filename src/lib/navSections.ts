@@ -4,7 +4,6 @@ import {
   ClipboardList,
   LayoutDashboard,
   NotebookPen,
-  Search,
   Users,
   MessagesSquare,
   CalendarClock,
@@ -37,11 +36,17 @@ export interface NavSection {
 export const journeySections: NavSection[] = [
   {
     id: "search",
-    label: tr("أبحث"),
-    icon: Search,
-    stages: ["topic", "literature-review"],
+    label: tr("ويسي"),
+    icon: MessagesSquare,
+    stages: ["topic"],
+    pages: [{ to: "/research-search", label: tr("محادثة") }],
+  },
+  {
+    id: "library",
+    label: tr("المكتبة"),
+    icon: BookA,
+    stages: ["literature-review"],
     pages: [
-      { to: "/research-search", label: tr("البحث عن دراسات") },
       { to: "/evidence", label: tr("مكتبة الأدلة") },
       { to: "/literature-review", label: tr("مراجعة الأدبيات") },
     ],

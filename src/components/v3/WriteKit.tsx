@@ -18,8 +18,8 @@ function Ring({ pct }: { pct: number }) {
         {pct > 0 && <circle cx="27" cy="27" r={r} fill="none" stroke="url(#wf-ring)" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} />}
         <defs>
           <linearGradient id="wf-ring" x1="0" x2="1">
-            <stop offset="0" stopColor="#FF6A00" />
-            <stop offset="1" stopColor="#FFB547" />
+            <stop offset="0" stopColor="#3E73C4" />
+            <stop offset="1" stopColor="#8FBAFF" />
           </linearGradient>
         </defs>
       </svg>

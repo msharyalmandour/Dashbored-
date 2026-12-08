@@ -45,7 +45,7 @@ export default function SupervisorEmailAction() {
           <button
             type="button"
             onClick={() => void go()}
-            className="min-h-[48px] rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 text-base font-extrabold text-[#1A0802] shadow-[0_10px_30px_-10px_rgba(255,106,0,.7)]"
+            className="min-h-[48px] rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 text-base font-extrabold text-[#060B16] shadow-[0_10px_30px_-10px_rgba(255,106,0,.7)]"
           >
             {stop ? tr("أوقفوا الإشعارات") : tr("أكّدوا الاشتراك")}
           </button>
@@ -53,7 +53,7 @@ export default function SupervisorEmailAction() {
       )}
       {state === "loading" && <WSpin size={28} className="text-ws-accent2" label={tr("لحظة…")} />}
       {state === "ok" && <CheckCircle2 size={36} className="text-ws-accent3" />}
-      {state === "error" && <XCircle size={36} className="text-[#FF8A7A]" />}
+      {state === "error" && <XCircle size={36} className="text-[#7AA8FF]" />}
       {(state === "ok" || state === "error") && (
         <p role="status" className="m-0 max-w-sm text-base font-semibold text-ws-text-accent">
           {message}

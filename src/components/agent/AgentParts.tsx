@@ -148,7 +148,7 @@ export function PlanCard({
           <b>{tr("ليش كذا؟")}</b> {why}
         </p>
       )}
-      {blocked.length > 0 && blocked.length === rows.length && <p className="m-0 mt-2 text-sm text-[#FF8A7A]">{tr("ما تقدرون توافقون على هالخطة: {0}. اطلبوها من القائد.", blocked[0].blockedWhy)}</p>}
+      {blocked.length > 0 && blocked.length === rows.length && <p className="m-0 mt-2 text-sm text-[#7AA8FF]">{tr("ما تقدرون توافقون على هالخطة: {0}. اطلبوها من القائد.", blocked[0].blockedWhy)}</p>}
       <div className="mt-3 flex items-stretch gap-2">
         <button type="button" className="ag-btn glass" disabled={running || !rows.some((r) => r.allowed)} aria-pressed={edit} onClick={() => setEdit((e) => !e)}>
           {edit ? tr("خلاص") : tr("عدّلوا")}
@@ -213,7 +213,7 @@ export function ReceiptCard({ r, failed, onUndo, undoing }: { r: Receipt; failed
             )}
           </li>
         ))}
-        {failed > 0 && <li className="ag-drow text-sm text-[#FF8A7A]">{tr("{0} ما انسوت. جرّبوها مرة ثانية من الخطة.", failed)}</li>}
+        {failed > 0 && <li className="ag-drow text-sm text-[#7AA8FF]">{tr("{0} ما انسوت. جرّبوها مرة ثانية من الخطة.", failed)}</li>}
       </ul>
     </section>
   );

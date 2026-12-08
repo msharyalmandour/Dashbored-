@@ -247,7 +247,7 @@ export default function Collect() {
                 </div>
                 <span
                   className="grid h-11 w-11 place-items-center rounded-xl sm:h-[46px] sm:w-[46px]"
-                  style={now ? { background: "linear-gradient(90deg,#FF6A00,#FF8A24)", color: "#1A0802" } : { background: "rgba(255,255,255,.07)", color: "var(--ws-c-text)" }}
+                  style={now ? { background: "linear-gradient(90deg,#3E73C4,#4C8DF6)", color: "#060B16" } : { background: "rgba(255,255,255,.07)", color: "var(--ws-c-text)" }}
                 >
                   <Icon size={21} aria-hidden />
                 </span>
@@ -307,8 +307,8 @@ export default function Collect() {
                       style={{
                         ...({ ["--v3-d" as string]: i } as CSSProperties),
                         ...(filled
-                          ? { background: "linear-gradient(135deg,#FF8A24,#FFB547)", color: "#1A0802" }
-                          : { border: `1.5px dashed ${next ? "rgba(255,180,68,.7)" : "rgba(255,255,255,.2)"}`, color: next ? "#FFB547" : "var(--ws-c-muted)" }),
+                          ? { background: "linear-gradient(135deg,#4C8DF6,#8FBAFF)", color: "#060B16" }
+                          : { border: `1.5px dashed ${next ? "rgba(255,180,68,.7)" : "rgba(255,255,255,.2)"}`, color: next ? "#8FBAFF" : "var(--ws-c-muted)" }),
                       }}
                     >
                       {perDot === 1 ? num(i + 1) : ""}
@@ -419,7 +419,7 @@ export default function Collect() {
                       style={{
                         ...({ ["--v3-i" as string]: i } as CSSProperties),
                         height: `${Math.max(6, (b.n / themeMax) * 100)}%`,
-                        background: i === themeBars.length - 1 ? "linear-gradient(180deg,#FFF0C2,#FF6A00)" : "rgba(255,180,68,.4)",
+                        background: i === themeBars.length - 1 ? "linear-gradient(180deg,#E2EDFD,#3E73C4)" : "rgba(255,180,68,.4)",
                       }}
                     />
                   ))}
@@ -452,7 +452,7 @@ export default function Collect() {
                       style={{
                         ...({ ["--v3-i" as string]: i } as CSSProperties),
                         height: `${Math.max(6, (c.total / chartMax) * 100)}%`,
-                        background: i === chart.length - 1 ? "linear-gradient(180deg,#FFF0C2,#FF6A00)" : "rgba(255,180,68,.4)",
+                        background: i === chart.length - 1 ? "linear-gradient(180deg,#E2EDFD,#3E73C4)" : "rgba(255,180,68,.4)",
                       }}
                     />
                   ))}

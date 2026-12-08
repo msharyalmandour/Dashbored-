@@ -2,6 +2,8 @@ import { useState } from "react";
 import { WSpin } from "../components/brand/WLogo";
 import { Check, Copy, GraduationCap, Lightbulb, Presentation, Wand2 } from "lucide-react";
 import Card from "../components/ui/Card";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import AiLockedCard from "../components/AiLockedCard";
 import { useAuth } from "../context/AuthContext";
 import { callStudy } from "../hooks/useStudyTools";
@@ -107,6 +109,30 @@ export default function Viva() {
               <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${(readyCount / result.questions.length) * 100}%` }} />
             </div>
             <span className="text-xs font-extrabold text-brand-950/60">{trx("جاهزين لـ {0} / {1}", readyCount, result.questions.length)}</span>
+          </div>
+
+          <div className="mb-5">
+            <PhotoGrid cols={4}>
+              {result.questions.slice(0, 4).map((q, i) => (
+                <PhotoCard
+                  key={`ph-${i}`}
+                  photo={photoFor("more", i)}
+                  pill={`${i + 1}`}
+                  tag={ready[i] ? tr("جاهز") : tr("لسه")}
+                  tagState={ready[i] ? "go" : "wait"}
+                  title={q.question}
+                  meta={q.category || tr("سؤال متوقّع")}
+                />
+              ))}
+            </PhotoGrid>
+            <GlassStats
+              items={[
+                { label: tr("الأسئلة"), value: result.questions.length, note: tr("متوقّعة من نصّكم") },
+                { label: tr("جاهزة"), value: readyCount, note: tr("جهّزتوا جوابها") },
+                { label: tr("باقية"), value: result.questions.length - readyCount, note: tr("تحتاج تحضير") },
+                { label: tr("الشرائح"), value: result.slides.length, note: tr("في المخطط") },
+              ]}
+            />
           </div>
 
           <div className="space-y-3">

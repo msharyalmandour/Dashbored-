@@ -117,12 +117,12 @@ export function TodoCard({
   };
 
   const dueLabel = (t: Task, kind: TodoKind) => {
-    if (kind === "done") return { text: tr("خلصت ✓"), color: "#FFB547" };
+    if (kind === "done") return { text: tr("خلصت ✓"), color: "#8FBAFF" };
     if (kind === "late") {
       const n = -daysUntil(t.dueDate, new Date(`${today}T12:00:00`));
-      return { text: n <= 1 ? tr("متأخرة يوم") : n === 2 ? tr("متأخرة يومين") : n <= 10 ? tr("متأخرة {0} أيام", num(n)) : tr("متأخرة {0} يوم", num(n)), color: "#FF8A7A" };
+      return { text: n <= 1 ? tr("متأخرة يوم") : n === 2 ? tr("متأخرة يومين") : n <= 10 ? tr("متأخرة {0} أيام", num(n)) : tr("متأخرة {0} يوم", num(n)), color: "#7AA8FF" };
     }
-    if (kind === "today") return { text: tr("اليوم"), color: "#FFB547" };
+    if (kind === "today") return { text: tr("اليوم"), color: "#8FBAFF" };
     const d = daysUntil(t.dueDate, new Date(`${today}T12:00:00`));
     return { text: d === 1 ? tr("بكرة") : d <= 6 ? weekdayAr(new Date(`${t.dueDate}T00:00:00`)) : dayMonth(t.dueDate), color: "#ABA095" };
   };
@@ -258,7 +258,7 @@ export function GaugeSvg({ pct }: { pct: number }) {
         </linearGradient>
         <radialGradient id="hg-gi" cx=".5" cy=".9" r=".9">
           <stop offset="0" stopColor="#FF5A00" />
-          <stop offset=".7" stopColor="#FF8A24" />
+          <stop offset=".7" stopColor="#4C8DF6" />
           <stop offset="1" stopColor="#FF9A45" />
         </radialGradient>
       </defs>
@@ -413,7 +413,7 @@ export function DeadlineCard({
               </span>
               <span className="hg-bar" aria-hidden>
                 {latePct > 0 && <i style={{ width: `${Math.max(4, latePct)}%`, background: "#FF5A4A", animationDelay: `${0.4 + i * 0.06}s` }} />}
-                {donePct > 0 && <i style={{ width: `${donePct}%`, background: "linear-gradient(90deg,#FF8A24,#FFB547)", animationDelay: `${0.52 + i * 0.06}s` }} />}
+                {donePct > 0 && <i style={{ width: `${donePct}%`, background: "linear-gradient(90deg,#4C8DF6,#8FBAFF)", animationDelay: `${0.52 + i * 0.06}s` }} />}
               </span>
               <span className="hg-num w-10 text-sm text-ws-text" aria-hidden>
                 {b.total ? `${b.done}/${b.total}` : "—"}
@@ -484,7 +484,7 @@ export function MobileTiles({
           <span className="hg-num text-[46px] leading-[1.05] text-ws-text">{weekDone}</span>
           <b className="text-base">{weekDone === 1 ? tr("مهمة") : weekDone === 2 ? tr("مهمتين") : weekDone <= 10 ? tr("مهام") : tr("مهمة")}</b>
         </div>
-        <div className="text-xs" style={{ color: weekDiff > 0 ? "#FFB547" : "#ABA095" }}>
+        <div className="text-xs" style={{ color: weekDiff > 0 ? "#8FBAFF" : "#ABA095" }}>
           {weekDiff > 0 ? tr("+{0} عن اللي قبله", num(weekDiff)) : weekDiff < 0 ? tr("{0} أقل من اللي قبله", num(-weekDiff)) : tr("نفس الأسبوع اللي قبله")}
         </div>
       </Link>
@@ -496,7 +496,7 @@ export function MobileTiles({
 
 export type JourneyStep = { key: string; label: string; state: "done" | "now" | "todo" | "deliver"; long: string; short: string; to: string };
 
-const STATE_COLOR = { done: "#FFB547", now: "#FFB547", todo: "#ABA095", deliver: "#FF8A24" } as const;
+const STATE_COLOR = { done: "#8FBAFF", now: "#8FBAFF", todo: "#ABA095", deliver: "#4C8DF6" } as const;
 const XS = [750, 570, 390, 210, 30];
 
 export function JourneyCard({ steps, headerNote, style, className }: { steps: JourneyStep[]; headerNote: string; style?: CSSProperties; className?: string }) {
@@ -539,7 +539,7 @@ export function JourneyCard({ steps, headerNote, style, className }: { steps: Jo
             </filter>
             <linearGradient id="hg-fb" x1={isEn ? 0 : 1} x2={isEn ? 1 : 0}>
               <stop offset="0" stopColor="#FFB15C" />
-              <stop offset={curOff * 0.6} stopColor="#FF8A24" />
+              <stop offset={curOff * 0.6} stopColor="#4C8DF6" />
               <stop offset={curOff} stopColor="#C2400A" stopOpacity=".55" />
               <stop offset="1" stopColor="#5A1A05" stopOpacity=".2" />
             </linearGradient>
@@ -547,10 +547,10 @@ export function JourneyCard({ steps, headerNote, style, className }: { steps: Jo
           {xs.map((x, i) => (
             <g key={i}>
               <line x1={x} y1="18" x2={x} y2="190" stroke="rgba(255,255,255,.14)" strokeDasharray="3 4" />
-              <circle cx={x} cy="18" r="3.5" fill={i <= curIdx ? "#FF8A24" : "#6E645C"} />
+              <circle cx={x} cy="18" r="3.5" fill={i <= curIdx ? "#4C8DF6" : "#6E645C"} />
             </g>
           ))}
-          <path d={band([5, 12, 28, 38, 45])} fill="#FF6A00" opacity=".25" filter="url(#hg-bl8)" />
+          <path d={band([5, 12, 28, 38, 45])} fill="#3E73C4" opacity=".25" filter="url(#hg-bl8)" />
           <path d={band([23, 29, 40, 46, 50])} fill="url(#hg-fb)" opacity=".55" filter="url(#hg-bl2)" />
           <path d={band([42, 45, 51, 54, 56])} fill="url(#hg-fb)" />
         </svg>
@@ -595,19 +595,19 @@ export function JourneyMini({ steps, long = false }: { steps: JourneyStep[]; lon
           </filter>
           <linearGradient id={`${uid}mfb`} x1={isEn ? 0 : 1} x2={isEn ? 1 : 0}>
             <stop offset="0" stopColor="#FFB15C" />
-            <stop offset={curOff * 0.6} stopColor="#FF8A24" />
+            <stop offset={curOff * 0.6} stopColor="#4C8DF6" />
             <stop offset={curOff} stopColor="#C2400A" stopOpacity=".5" />
             <stop offset="1" stopColor="#5A1A05" stopOpacity=".2" />
           </linearGradient>
         </defs>
-        <path d={isEn ? "M0 7 L6 7 L88 12 L170 20 L252 26 L334 30 L340 30 L340 44 L334 44 L252 48 L170 54 L88 62 L6 67 L0 67 Z" : "M340 7 L334 7 L252 12 L170 20 L88 26 L6 30 L0 30 L0 44 L6 44 L88 48 L170 54 L252 62 L334 67 L340 67 Z"} fill="#FF6A00" opacity=".25" filter={`url(#${uid}m6)`} />
+        <path d={isEn ? "M0 7 L6 7 L88 12 L170 20 L252 26 L334 30 L340 30 L340 44 L334 44 L252 48 L170 54 L88 62 L6 67 L0 67 Z" : "M340 7 L334 7 L252 12 L170 20 L88 26 L6 30 L0 30 L0 44 L6 44 L88 48 L170 54 L252 62 L334 67 L340 67 Z"} fill="#3E73C4" opacity=".25" filter={`url(#${uid}m6)`} />
         <path d={isEn ? "M0 18 L6 18 L88 21 L170 27 L252 30 L334 32 L340 32 L340 42 L334 42 L252 44 L170 47 L88 53 L6 56 L0 56 Z" : "M340 18 L334 18 L252 21 L170 27 L88 30 L6 32 L0 32 L0 42 L6 42 L88 44 L170 47 L252 53 L334 56 L340 56 Z"} fill={`url(#${uid}mfb)`} opacity=".55" filter={`url(#${uid}m1)`} />
         <path d={isEn ? "M0 28 L6 28 L88 30 L170 32.5 L252 34 L334 35 L340 35 L340 39 L334 39 L252 40 L170 41.5 L88 44 L6 46 L0 46 Z" : "M340 28 L334 28 L252 30 L170 32.5 L88 34 L6 35 L0 35 L0 39 L6 39 L88 40 L170 41.5 L252 44 L334 46 L340 46 Z"} fill={`url(#${uid}mfb)`} />
         {[334, 252, 170, 88, 6].map((x0, i) => {
           const x = isEn ? 340 - x0 : x0;
           const s = steps[i];
           const cur = s && (s.state === "now" || (s.state === "deliver" && i === curIdx));
-          return <circle key={i} cx={x} cy="37" r={cur ? 5 : 3.5} fill={s && (s.state === "done" || cur) ? "#FFF3E8" : "#6E645C"} stroke={cur ? "#FF8A24" : "none"} strokeWidth="3" />;
+          return <circle key={i} cx={x} cy="37" r={cur ? 5 : 3.5} fill={s && (s.state === "done" || cur) ? "#FFF3E8" : "#6E645C"} stroke={cur ? "#4C8DF6" : "none"} strokeWidth="3" />;
         })}
       </svg>
     </div>
@@ -616,7 +616,7 @@ export function JourneyMini({ steps, long = false }: { steps: JourneyStep[]; lon
         <li key={s.key} className={clsx("text-center", long ? "min-w-0 flex-1" : "w-[62px]")} aria-current={s.state === "now" ? "step" : undefined}>
           {long ? (
             <>
-              <div className="text-sm font-extrabold" style={{ color: s.state === "now" ? "#FF8A24" : "#F2EBE3" }}>
+              <div className="text-sm font-extrabold" style={{ color: s.state === "now" ? "#4C8DF6" : "#F2EBE3" }}>
                 {s.label}
               </div>
               <div className="text-xs font-bold" style={{ color: STATE_COLOR[s.state] }}>
@@ -625,10 +625,10 @@ export function JourneyMini({ steps, long = false }: { steps: JourneyStep[]; lon
             </>
           ) : (
             <>
-              <div className="text-sm font-extrabold" style={{ color: s.state === "done" ? "#FFB547" : s.state === "deliver" ? "#FF8A24" : s.state === "now" ? "#F2EBE3" : "#ABA095" }}>
+              <div className="text-sm font-extrabold" style={{ color: s.state === "done" ? "#8FBAFF" : s.state === "deliver" ? "#4C8DF6" : s.state === "now" ? "#F2EBE3" : "#ABA095" }}>
                 {s.short}
               </div>
-              <div className="text-xs" style={{ color: s.state === "now" ? "#FF8A24" : "#ABA095", fontWeight: s.state === "now" ? 800 : 500 }}>
+              <div className="text-xs" style={{ color: s.state === "now" ? "#4C8DF6" : "#ABA095", fontWeight: s.state === "now" ? 800 : 500 }}>
                 {s.label}
               </div>
             </>
@@ -691,8 +691,8 @@ export function TeamChartCard({ tasks, today, style, className }: { tasks: Task[
       <svg viewBox={`0 0 ${W} 174`} className="mt-2.5 block w-full" role="img" aria-label={tr("مهام خلصت بآخر {0} أسابيع، هالأسبوع {1}", num(weeks), num(last?.done ?? 0))}>
         <defs>
           <linearGradient id="hg-ar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#FF8A24" stopOpacity=".55" />
-            <stop offset="1" stopColor="#FF8A24" stopOpacity="0" />
+            <stop offset="0" stopColor="#4C8DF6" stopOpacity=".55" />
+            <stop offset="1" stopColor="#4C8DF6" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0, top / 2, top].map((v) => (
@@ -705,8 +705,8 @@ export function TeamChartCard({ tasks, today, style, className }: { tasks: Task[
         ))}
         <polygon points={`${x(0).toFixed(1)},150 ${donePts} ${x(weeks - 1).toFixed(1)},150`} fill="url(#hg-ar)" />
         <polyline points={planPts} fill="none" stroke="#E9C9A0" strokeWidth="1.5" strokeDasharray="4 5" opacity=".7" />
-        <polyline key={weeks} className="hg-draw" points={donePts} fill="none" stroke="#FF8A24" strokeWidth="2.5" strokeLinejoin="round" pathLength={1} />
-        {last && <circle cx={x(weeks - 1)} cy={y(last.done)} r="9" fill="#FF8A24" stroke="#FFE7CF" strokeWidth="2.5" />}
+        <polyline key={weeks} className="hg-draw" points={donePts} fill="none" stroke="#4C8DF6" strokeWidth="2.5" strokeLinejoin="round" pathLength={1} />
+        {last && <circle cx={x(weeks - 1)} cy={y(last.done)} r="9" fill="#4C8DF6" stroke="#FFE7CF" strokeWidth="2.5" />}
         {series.map((_, i) =>
           i % labelEvery === 0 || i === weeks - 1 ? (
             <text key={i} x={x(i)} y="170" textAnchor="middle" fontSize="10" fill="#8F857C" fontFamily="Tajawal">

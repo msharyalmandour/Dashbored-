@@ -99,8 +99,8 @@ const GROUPS: { id: string; ar: string; en: string; keys: (keyof EthicalPrincipl
 ];
 
 const ANSWERS: { v: Exclude<EthicalPrincipleAnswer, null>; label: string; on: CSSProperties }[] = [
-  { v: "yes", label: "نعم", on: { background: "#FFB547", color: "#160904" } },
-  { v: "no", label: "لا", on: { background: "#FF8A7A", color: "#160904" } },
+  { v: "yes", label: "نعم", on: { background: "#8FBAFF", color: "#050A14" } },
+  { v: "no", label: "لا", on: { background: "#7AA8FF", color: "#050A14" } },
   { v: "na", label: "لا ينطبق", on: { background: "rgba(255,255,255,.22)", color: "#F2EBE3" } },
 ];
 
@@ -465,7 +465,7 @@ export default function EthicalApprovalPage() {
               </h3>
               <div className="mt-0.5 text-sm text-ws-muted">{tr("لما تكتمل الأقسام والمرفقات، نزّلوا النموذج الرسمي وقدّموه.")}</div>
               <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/[0.07]" role="progressbar" aria-valuemin={0} aria-valuemax={STOPS.length} aria-valuenow={doneStops} aria-label={tr("جاهزية التقديم")}>
-                <div className="h-full rounded-full" style={{ width: `${(doneStops / STOPS.length) * 100}%`, background: "linear-gradient(90deg,#FF6A00,#FFB547)" }} />
+                <div className="h-full rounded-full" style={{ width: `${(doneStops / STOPS.length) * 100}%`, background: "linear-gradient(90deg,#3E73C4,#8FBAFF)" }} />
               </div>
               <div className="mt-2.5">
                 <div className="wf-kv">
@@ -488,7 +488,7 @@ export default function EthicalApprovalPage() {
                 </div>
                 <div className="wf-kv">
                   <span>{tr("النتيجة")}</span>
-                  <b style={{ color: ea.outcome === "granted" ? "#FFB547" : ea.outcome === "rejected" ? "#FF8A7A" : "#ABA095" }}>{tr(outcomeLabel[ea.outcome] ?? outcomeLabel.pending)}</b>
+                  <b style={{ color: ea.outcome === "granted" ? "#8FBAFF" : ea.outcome === "rejected" ? "#7AA8FF" : "#ABA095" }}>{tr(outcomeLabel[ea.outcome] ?? outcomeLabel.pending)}</b>
                 </div>
               </div>
             </section>

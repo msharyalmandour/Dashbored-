@@ -528,9 +528,9 @@ function Rings() {
     <svg aria-hidden className="hd-orb" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
       <defs>
         <linearGradient id="hd-rgd" x1="0" x2="1">
-          <stop offset="0" stopColor="#FFB547" stopOpacity="0" />
-          <stop offset=".5" stopColor="#FFB547" stopOpacity=".7" />
-          <stop offset="1" stopColor="#FF8A24" stopOpacity="0" />
+          <stop offset="0" stopColor="#8FBAFF" stopOpacity="0" />
+          <stop offset=".5" stopColor="#8FBAFF" stopOpacity=".7" />
+          <stop offset="1" stopColor="#4C8DF6" stopOpacity="0" />
         </linearGradient>
       </defs>
       <ellipse cx="720" cy="430" rx="430" ry="250" fill="none" stroke="rgba(255,199,119,0.10)" vectorEffect="non-scaling-stroke" />
@@ -648,14 +648,14 @@ function Threads({ cols }: { cols: number }) {
       {xs.map((x, i) => (
         <g key={i}>
           <path d={`M500 0 Q ${(x + 500) / 2} 40 ${x} 58`} fill="none" stroke="rgba(255,199,119,0.55)" strokeWidth="1.3" vectorEffect="non-scaling-stroke" style={{ ["--len" as string]: 700, strokeDasharray: 700, animation: `hdDraw .7s cubic-bezier(.2,.8,.2,1) ${0.15 + i * 0.12}s both` } as CSSProperties} />
-          <circle cx={x} cy="61" r="3" fill="#FFB547" />
+          <circle cx={x} cy="61" r="3" fill="#8FBAFF" />
         </g>
       ))}
     </svg>
   );
 }
 
-const AV_BG = ["#FFE3C2", "#FF8A24", "#FFB547", "#FF8A7A", "#E9C9A0"];
+const AV_BG = ["#D8E7FC", "#4C8DF6", "#8FBAFF", "#7AA8FF", "#E9C9A0"];
 
 function HeroCard({ r, i, roster, isLeader, onToggle, onMove }: { r: DropResult; i: number; roster: TeamMember[]; isLeader: boolean; onToggle: (v: boolean) => void; onMove: () => void }) {
   const Icon = DEST_ICON[r.destination] ?? FileText;
@@ -840,7 +840,7 @@ function Flights({ ids }: { ids: string[] }) {
   return (
     <svg aria-hidden className="hd-flight" width="100%" height="100%">
       {paths.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#FFB547" strokeOpacity=".75" strokeWidth="1.4" style={{ animationDelay: `${i * 0.1}s` }} />
+        <path key={i} d={d} fill="none" stroke="#8FBAFF" strokeOpacity=".75" strokeWidth="1.4" style={{ animationDelay: `${i * 0.1}s` }} />
       ))}
     </svg>
   );

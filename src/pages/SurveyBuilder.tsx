@@ -534,7 +534,7 @@ export default function SurveyBuilder() {
                 <button
                   disabled={!edit || !canOpen}
                   onClick={() => update(s.id, { status: "open" })}
-                  className="rounded-2xl bg-ws-text px-5 py-2.5 text-sm font-extrabold text-[#160904] hover:bg-white disabled:opacity-40"
+                  className="rounded-2xl bg-ws-text px-5 py-2.5 text-sm font-extrabold text-[#050A14] hover:bg-white disabled:opacity-40"
                 >{tr("افتحوه للمشاركين")}</button>
               ) : (
                 <button disabled={!edit} onClick={() => update(s.id, { status: "closed" })} className="rounded-2xl bg-rose-600 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-rose-700 disabled:opacity-40">{tr("أغلقوا الاستبيان")}</button>

@@ -314,7 +314,7 @@ export default function MinutesNew() {
               type="button"
               disabled={!canNext}
               onClick={() => setStep((s) => s + 1)}
-              className="inline-flex items-center justify-center rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 py-2.5 text-sm font-bold text-[#1A0F00] shadow-[0_8px_28px_-8px_#FF6A00] transition hover:brightness-110 disabled:opacity-50"
+              className="inline-flex items-center justify-center rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 py-2.5 text-sm font-bold text-[#1A0F00] shadow-[0_8px_28px_-8px_#3E73C4] transition hover:brightness-110 disabled:opacity-50"
             >{tr("التالي")}</button>
           ) : (
             <LoadingButton loading={saving} error={failed} loadingText={tr("جاري الحفظ…")} onClick={submit} disabled={!discussion.trim() || !!dateProblem}>{tr("حفظ المحضر")}</LoadingButton>

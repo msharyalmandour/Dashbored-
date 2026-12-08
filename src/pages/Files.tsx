@@ -33,7 +33,7 @@ const kindIcon: Record<Kind, typeof FileText> = {
 };
 
 const kindColor: Record<Kind, string> = {
-  pdf: "bg-[#FF8A7A]/15 text-[#FF8A7A]",
+  pdf: "bg-[#7AA8FF]/15 text-[#7AA8FF]",
   doc: "bg-brand-500/15 text-amber-accent-400",
   sheet: "bg-ws-accent3/15 text-ws-accent3",
   image: "bg-amber-accent-400/15 text-amber-accent-400",

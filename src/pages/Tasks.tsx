@@ -353,7 +353,7 @@ export default function Tasks() {
 
   const dueText = (t: Task) =>
     t.status !== "done" && isLate(t) ? (
-      <span className="font-bold text-[#FF8A7A]">{lateLabel(t.dueDate)}</span>
+      <span className="font-bold text-[#7AA8FF]">{lateLabel(t.dueDate)}</span>
     ) : (
       <span className="text-[var(--ws-c-text)]">
         {t.dueDate === today ? tr("اليوم") : t.dueDate === tomorrow ? tr("بكرة") : formatDateShort(t.dueDate)}
@@ -417,11 +417,11 @@ export default function Tasks() {
               style={
                 task.status === "done"
                   ? proof?.met === false
-                    ? { boxShadow: "0 0 0 2px #FFB547, 0 0 0 5px rgba(255,199,119,.14)", background: "rgba(255,199,119,.08)", color: "#FFB547" }
-                    : { background: "#FFB547", color: "#2A1404" }
+                    ? { boxShadow: "0 0 0 2px #8FBAFF, 0 0 0 5px rgba(255,199,119,.14)", background: "rgba(255,199,119,.08)", color: "#8FBAFF" }
+                    : { background: "#8FBAFF", color: "#2A1404" }
                   : task.status === "in-progress"
-                    ? { boxShadow: "inset 0 0 0 1.6px #FF8A24" }
-                    : { boxShadow: `inset 0 0 0 1.6px ${late ? "#FF8A7A" : "rgba(255,255,255,.3)"}` }
+                    ? { boxShadow: "inset 0 0 0 1.6px #4C8DF6" }
+                    : { boxShadow: `inset 0 0 0 1.6px ${late ? "#7AA8FF" : "rgba(255,255,255,.3)"}` }
               }
             >
               {task.status === "done" && <Check size={14} strokeWidth={3} />}
@@ -658,7 +658,7 @@ export default function Tasks() {
             </label>
           </div>
           {formError && (
-            <p className="mt-3 rounded-2xl bg-[rgba(255,138,122,.13)] px-3 py-2 text-sm font-bold text-[#FF8A7A]" role="alert">
+            <p className="mt-3 rounded-2xl bg-[rgba(255,138,122,.13)] px-3 py-2 text-sm font-bold text-[#7AA8FF]" role="alert">
               {formError}
             </p>
           )}
@@ -695,7 +695,7 @@ export default function Tasks() {
           <small>{tr("الدكتورة تشوفها «بدون دليل»")}</small>
         </div>
         <div className="lx-stat">
-          <b dir="ltr" className={lateCount ? "text-[#FF8A7A]" : "text-ws-text"}>
+          <b dir="ltr" className={lateCount ? "text-[#7AA8FF]" : "text-ws-text"}>
             {num(lateCount)}
           </b>
           <div>{tr("متأخرة")}</div>
@@ -805,8 +805,8 @@ export default function Tasks() {
                         width: `${mine.length === 0 ? 0 : Math.max(8, (mine.length / maxLoad) * 100)}%`,
                         background:
                           imbalanced && member.id === most.member.id
-                            ? "linear-gradient(90deg,#FF6A00,#FF8A7A)"
-                            : "linear-gradient(90deg,#FF6A00,#FFD25A)",
+                            ? "linear-gradient(90deg,#3E73C4,#7AA8FF)"
+                            : "linear-gradient(90deg,#3E73C4,#FFD25A)",
                       }}
                     />
                   </div>

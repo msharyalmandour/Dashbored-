@@ -202,7 +202,7 @@ export default function DriveCard({ status, onChanged }: DriveCardProps) {
                 href={status.folderLink}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-5 py-2.5 text-sm font-bold text-[#1A0F00] shadow-[0_8px_28px_-8px_#FF6A00] transition hover:brightness-110"
+                className="flex items-center gap-2 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-5 py-2.5 text-sm font-bold text-[#1A0F00] shadow-[0_8px_28px_-8px_#3E73C4] transition hover:brightness-110"
               >
                 <ExternalLink size={15} />{tr("افتحوا المجلد")}</a>
             )}

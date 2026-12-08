@@ -104,7 +104,7 @@ export function PhotoGrid({ cols = 5, children }: { cols?: 3 | 4 | 5; children: 
 /** صف أرقام زجاجي بأسلوب الكانفس */
 export function GlassStats({
   items,
-  accent = "currentColor",
+  accent = "#9DB4FF",
 }: {
   items: { label: string; value: string | number; note?: string }[];
   accent?: string;

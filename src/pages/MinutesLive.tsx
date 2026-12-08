@@ -33,8 +33,8 @@ function Ring({ pct, size, children }: { pct: number; size: number; children: Re
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="-rotate-90">
         <defs>
           <linearGradient id="ml-ring" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#FFB547" />
-            <stop offset="1" stopColor="#FF8A24" />
+            <stop offset="0" stopColor="#8FBAFF" />
+            <stop offset="1" stopColor="#4C8DF6" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="6" />
@@ -233,7 +233,7 @@ export default function MinutesLive() {
       <div className="v3 mx-auto max-w-[640px] px-4 pb-[140px] pt-6">
         <section className="sup-glass">
           <div className="text-xs font-bold text-ws-accent3">{tr("وضع الاجتماع")}</div>
-          <h1 className="m-0 mt-1 bg-gradient-to-b from-[#FFF6EC] to-[#E9C9A0] bg-clip-text text-[26px] font-extrabold text-transparent">{tr("نبدأ الاجتماع")}</h1>
+          <h1 className="m-0 mt-1 bg-gradient-to-b from-[#EEF4FE] to-[#E9C9A0] bg-clip-text text-[26px] font-extrabold text-transparent">{tr("نبدأ الاجتماع")}</h1>
           <label className="sup-lbl block" htmlFor="ml-title">
             {tr("عنوان الاجتماع")}
           </label>
@@ -258,7 +258,7 @@ export default function MinutesLive() {
           <div className="mt-1 flex flex-wrap gap-2">
             {d.attendance.map((a) => (
               <button key={a.id} type="button" className="sup-who" aria-pressed={!!a.joinedAt} onClick={() => toggleAtt(a.id)}>
-                {a.role === "supervisor" ? <DocAvatar name={a.name} px={28} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={28} ring="#1A120E" />}
+                {a.role === "supervisor" ? <DocAvatar name={a.name} px={28} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={28} ring="#080E1C" />}
                 {a.name.split(/\s+/)[0]}
               </button>
             ))}
@@ -282,7 +282,7 @@ export default function MinutesLive() {
       <div className="flex">
         {d.attendance.map((a) => (
           <button key={a.id} type="button" className="ml-face" aria-pressed={!!a.joinedAt} aria-label={a.joinedAt ? tr("{0} حاضر", a.name) : tr("علّموا {0} حاضر", a.name)} onClick={() => toggleAtt(a.id)}>
-            {a.role === "supervisor" ? <DocAvatar name={a.name} px={30} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={30} ring="#1A120E" />}
+            {a.role === "supervisor" ? <DocAvatar name={a.name} px={30} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={30} ring="#080E1C" />}
             {a.joinedAt && <i aria-hidden>✓</i>}
           </button>
         ))}
@@ -304,7 +304,7 @@ export default function MinutesLive() {
         <span className="w-10 flex-none pt-1 text-xs text-ws-muted" dir="ltr">
           {hhmm(c.at)}
         </span>
-        {sup ? <DocAvatar name={tr("الدكتورة")} px={28} /> : p ? <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={28} ring="#1A120E" /> : <span className="ml-mic-av" aria-label={tr("من الصوت")}><Mic size={14} aria-hidden /></span>}
+        {sup ? <DocAvatar name={tr("الدكتورة")} px={28} /> : p ? <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={28} ring="#080E1C" /> : <span className="ml-mic-av" aria-label={tr("من الصوت")}><Mic size={14} aria-hidden /></span>}
         <div className="min-w-0 flex-1">
           {c.auto ? (
             <button type="button" className={`sup-chip${c.tag === "decision" || c.tag === "task" ? " gold" : ""}`} style={{ border: 0, cursor: "pointer", fontFamily: "inherit" }} aria-label={tr("غيّروا الوسم ({0})", TAG_LABEL[c.tag])} onClick={() => retag(c.id)}>
@@ -366,7 +366,7 @@ export default function MinutesLive() {
           <div key={i} className="ml-built">
             <span aria-hidden className="ml-box" />
             <span className="min-w-0 flex-1" dir="auto">{t.text}</span>
-            {p && <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={22} ring="#1A120E" />}
+            {p && <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={22} ring="#080E1C" />}
           </div>
         );
       }) : <p className="m-0 text-sm text-ws-muted">{tr("لا شي للحين")}</p>}
@@ -489,7 +489,7 @@ export default function MinutesLive() {
         </Ring>
         <div className="min-w-0 flex-1">
           <span className="ml-live">{video ? tr("من اجتماع الفيديو") : tr("الاجتماع شغّال")}</span>
-          <h1 className="m-0 mt-1 truncate bg-gradient-to-b from-[#FFF6EC] to-[#E9C9A0] bg-clip-text text-[36px] font-extrabold text-transparent">{d.title}</h1>
+          <h1 className="m-0 mt-1 truncate bg-gradient-to-b from-[#EEF4FE] to-[#E9C9A0] bg-clip-text text-[36px] font-extrabold text-transparent">{d.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             {faces}
             {d.room && <span className="text-sm text-ws-muted">{d.room}</span>}

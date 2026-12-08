@@ -112,7 +112,7 @@ export default function LuxHome(props: {
 
         {/* ── الصف الأول: المواعيد · الاجتماع · ملاحظات الدكتورة ── */}
         <div className="lh-grid lh-grid-3">
-          <section className="lh-card" style={{ ["--c" as string]: "#FF8A24" }} aria-label={tr("المواعيد المستحقة")}>
+          <section className="lh-card" style={{ ["--c" as string]: "#4C8DF6" }} aria-label={tr("المواعيد المستحقة")}>
             <div className="lh-hd">
               <span className="lh-gold">{tr("المواعيد المستحقة")}</span>
               <Link to="/calendar" className="lh-link">
@@ -323,8 +323,8 @@ function Arc({ pct }: { pct: number }) {
       <svg viewBox="0 0 300 160" aria-hidden>
         <defs>
           <linearGradient id="lhArc" x1="1" x2="0">
-            <stop offset="0" stopColor="#FF6A00" />
-            <stop offset="1" stopColor="#FFB547" />
+            <stop offset="0" stopColor="#3E73C4" />
+            <stop offset="1" stopColor="#8FBAFF" />
           </linearGradient>
         </defs>
         <path d="M22 150 A128 128 0 0 1 278 150" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="12" strokeLinecap="round" />
@@ -344,7 +344,7 @@ function Ring({ value, label }: { value: number; label: string }) {
     <span className="lh-ring" aria-hidden>
       <svg viewBox="0 0 80 80">
         <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="8" />
-        <circle cx="40" cy="40" r="33" fill="none" stroke="var(--c, #FF6A00)" strokeWidth="8" strokeLinecap="round" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - v * 100} transform="rotate(-90 40 40)" />
+        <circle cx="40" cy="40" r="33" fill="none" stroke="var(--c, #3E73C4)" strokeWidth="8" strokeLinecap="round" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - v * 100} transform="rotate(-90 40 40)" />
       </svg>
       <b>{label}</b>
     </span>
@@ -360,15 +360,15 @@ function WesyScene() {
         <defs>
           <linearGradient id="lhDoor" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#FFD9A0" />
-            <stop offset="1" stopColor="#FF6A00" />
+            <stop offset="1" stopColor="#3E73C4" />
           </linearGradient>
         </defs>
-        <path d="M0 520 Q90 490 180 520 T360 512" fill="none" stroke="#FFB547" strokeOpacity=".35" strokeWidth="2" />
+        <path d="M0 520 Q90 490 180 520 T360 512" fill="none" stroke="#8FBAFF" strokeOpacity=".35" strokeWidth="2" />
         <g className="lh-float">
           <path d="M42 572 V360 a50 50 0 0 1 100 0 V572" fill="#1C0E06" stroke="#F4ECE4" strokeWidth="2.5" />
           <path className="lh-glow" d="M55 572 V364 a37 37 0 0 1 74 0 V572" fill="url(#lhDoor)" />
         </g>
-        <path d="M55 572 L129 572 L200 630 L-20 630 Z" fill="#FFB547" opacity=".12" />
+        <path d="M55 572 L129 572 L200 630 L-20 630 Z" fill="#8FBAFF" opacity=".12" />
         <path d="M18 572 H342" stroke="#F4ECE4" strokeOpacity=".22" strokeWidth="2" />
       </svg>
       <img className="lh-wesy" src="/lux/wz-wave.webp" alt="" width={260} height={612} loading="lazy" decoding="async" />

@@ -18,7 +18,7 @@ type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
 
 const base = "inline-flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed";
 const variants = {
-  primary: "bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#1A0F00] shadow-[0_8px_28px_-8px_#FF6A00] hover:brightness-110 disabled:opacity-60",
+  primary: "bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#1A0F00] shadow-[0_8px_28px_-8px_#3E73C4] hover:brightness-110 disabled:opacity-60",
   ghost: "border border-ws-accent/40 text-ws-accent3 hover:bg-ws-accent/10 disabled:opacity-60",
 };
 

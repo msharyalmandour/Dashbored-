@@ -295,7 +295,7 @@ export function StudyDropCard({
                   {it.status === "duplicate" && <p className="sd-sub">{tr("هذي الدراسة موجودة بمكتبتكم من قبل، ما أضفناها مرة ثانية.")}</p>}
                   {it.status === "removed" && <p className="sd-sub">{tr("تراجعنا وشلناها.")}</p>}
                   {it.status === "failed" && (
-                    <p className="sd-sub !text-[#FF8A7A]" role="alert">
+                    <p className="sd-sub !text-[#7AA8FF]" role="alert">
                       {it.error}
                     </p>
                   )}

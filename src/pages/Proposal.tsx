@@ -478,7 +478,7 @@ export default function Proposal() {
             {/* تحذير الفجوة الموجود — بطاقة تحت المحرر */}
             {gapRelated && !gap.connectsToAim && (
               <div className="hg-card flex flex-wrap items-center gap-3.5 !py-4" style={{ ...rise(3), boxShadow: "inset 0 0 0 1px rgba(255,138,122,.3), 0 30px 70px rgba(0,0,0,.45)" }} role="note">
-                <AlertCircle size={22} color="#FF8A7A" className="shrink-0" />
+                <AlertCircle size={22} color="#7AA8FF" className="shrink-0" />
                 <div className="min-w-[200px] flex-1">
                   <div className="font-bold">{tr("الهدف لازم يطلع من الفجوة")}</div>
                   <div className="text-sm text-ws-muted">{tr("الفجوة البحثية لسا ما ترتبط بوضوح بهدف الدراسة. صيغوا الفجوة بشكل نهائي أول، وبعدها اكتبوا الهدف منها.")}</div>
@@ -499,7 +499,7 @@ export default function Proposal() {
                     {tr("الملخص")}
                   </h3>
                   {!isEn && <span className="text-xs text-ws-muted" dir="ltr">Abstract</span>}
-                  <span className="ms-auto text-xs" style={{ color: abstractWords >= 150 && abstractWords <= 250 ? "#FFB547" : "#ABA095" }}>
+                  <span className="ms-auto text-xs" style={{ color: abstractWords >= 150 && abstractWords <= 250 ? "#8FBAFF" : "#ABA095" }}>
                     {abstractWords > 0 && (
                       <>
                         <span className="wf-num">{abstractWords}</span> /{" "}

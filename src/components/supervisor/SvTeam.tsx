@@ -96,8 +96,8 @@ function Ring({ pct }: { pct: number }) {
       <svg viewBox="0 0 96 96" aria-hidden>
         <defs>
           <linearGradient id="svRingG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#FFB547" />
-            <stop offset="1" stopColor="#FF6A00" />
+            <stop offset="0" stopColor="#8FBAFF" />
+            <stop offset="1" stopColor="#3E73C4" />
           </linearGradient>
         </defs>
         <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="9" />
@@ -390,7 +390,7 @@ export default function SvTeam({
       <div style={{ display: "grid", gap: 18 }}>
         {backBtn}
         <section className="sd-glass" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(255,138,122,.12)] text-[#FF8A7A]">
+          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(255,138,122,.12)] text-[#7AA8FF]">
             <AlertTriangle size={22} />
           </span>
           <p className="m-0 text-base font-bold text-ws-text-accent">{error}</p>
@@ -514,7 +514,7 @@ export default function SvTeam({
               <div className="mt-3 flex flex-wrap gap-2">
                 {typeLabel && <span className="sv-chip">{trx("بحث {0}", typeLabel)}</span>}
                 {daysLeft !== null && (
-                  <span className="sv-chip" style={{ color: daysLeft < 0 ? "#FF8A7A" : "#FFB547" }}>
+                  <span className="sv-chip" style={{ color: daysLeft < 0 ? "#7AA8FF" : "#8FBAFF" }}>
                     {daysLeft < 0 ? tr("فات موعد التسليم") : trx("التسليم بعد {0} يوم", <span key="d" className="sv-num">{daysLeft}</span>)}
                   </span>
                 )}

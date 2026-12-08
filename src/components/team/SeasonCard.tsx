@@ -42,7 +42,7 @@ export default function SeasonCard() {
               {formatDateShort(e.startsOn)}
               {e.endsOn ? ` – ${formatDateShort(e.endsOn)}` : ""}
             </span>
-            <button type="button" className="grid h-11 w-11 place-items-center rounded-xl text-ws-muted hover:text-[#FF8A7A]" aria-label={tr("احذفوا {0}", e.title)} onClick={() => void remove(e.id)}>
+            <button type="button" className="grid h-11 w-11 place-items-center rounded-xl text-ws-muted hover:text-[#7AA8FF]" aria-label={tr("احذفوا {0}", e.title)} onClick={() => void remove(e.id)}>
               <Trash2 size={15} aria-hidden />
             </button>
           </li>

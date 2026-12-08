@@ -13,7 +13,7 @@ const arDigit = (n: number) => String(n);
 const SPARKS = Array.from({ length: 28 }, (_, i) => {
   const a = (i / 28) * Math.PI * 2;
   const r = 130 + (i % 4) * 38;
-  return { x: Math.cos(a) * r, y: Math.sin(a) * r, s: 4 + (i % 3) * 2, d: (i % 7) * 0.05, c: i % 2 ? "#FFB547" : "#FF6A00" };
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r, s: 4 + (i % 3) * 2, d: (i % 7) * 0.05, c: i % 2 ? "#8FBAFF" : "#3E73C4" };
 });
 
 /** احتفال إنهاء مرحلة: الكرة تنبض برقم المرحلة، شرارات برتقالية وذهبية، «خلصتوا [المرحلة]!»، و«يلا للمرحلة التالية» */

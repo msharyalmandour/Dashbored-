@@ -53,7 +53,7 @@ export function ConfidencePill({ value }: { value: number }) {
   );
 }
 
-const AV_BG = ["#FFE3C2", "#FF8A24", "#FFB547", "#FF8A7A", "#E9C9A0"];
+const AV_BG = ["#D8E7FC", "#4C8DF6", "#8FBAFF", "#7AA8FF", "#E9C9A0"];
 function Owner({ id, roster }: { id: string | null; roster: TeamMember[] }) {
   const i = roster.findIndex((m) => m.id === id);
   if (i < 0) return null;
@@ -304,7 +304,7 @@ export function DestinationSheet({ r, onClose, onPick }: { r: DropResult | null;
             const cur = d === r.destination;
             return (
               <button key={d} type="button" className="dr-menu-i disabled:opacity-40" disabled={!ok} aria-current={cur || undefined} onClick={() => onPick(d)} style={cur ? { background: "rgba(255,154,60,.12)" } : undefined}>
-                <span className="dr-ic" style={cur ? { background: "rgba(255,199,119,.14)", color: "#FFB547" } : undefined} aria-hidden>
+                <span className="dr-ic" style={cur ? { background: "rgba(255,199,119,.14)", color: "#8FBAFF" } : undefined} aria-hidden>
                   <Icon size={16} />
                 </span>
                 <span className="flex-1">{DEST_LABEL[d]}</span>

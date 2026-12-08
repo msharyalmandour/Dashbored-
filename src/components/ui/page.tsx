@@ -108,7 +108,7 @@ export function Segmented<T extends string>({
 export type ChipTone = "late" | "active" | "todo" | "done" | "neutral";
 
 const chipTone: Record<ChipTone, string> = {
-  late: "border-[#FF8A7A] text-[#FF8A7A]",
+  late: "border-[#7AA8FF] text-[#7AA8FF]",
   active: "border-amber-accent-400 text-amber-accent-400",
   todo: "border-[#9aa3f0] text-[#9aa3f0]",
   done: "border-ws-accent3 text-ws-accent3",
@@ -116,7 +116,7 @@ const chipTone: Record<ChipTone, string> = {
 };
 
 export const chipDot: Record<ChipTone, string> = {
-  late: "bg-[#FF8A7A]",
+  late: "bg-[#7AA8FF]",
   active: "bg-amber-accent-400",
   todo: "bg-[#9aa3f0]",
   done: "bg-ws-accent3",

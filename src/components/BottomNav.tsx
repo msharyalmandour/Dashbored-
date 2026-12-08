@@ -116,7 +116,7 @@ export default function BottomNav() {
                   navigate("/drop");
                 }}
               >
-                <span className="dr-ic" style={{ background: "rgba(255,199,119,.14)", color: "#FFB547" }} aria-hidden>
+                <span className="dr-ic" style={{ background: "rgba(255,199,119,.14)", color: "#8FBAFF" }} aria-hidden>
                   <Download size={16} />
                 </span>
                 {tr("ارموا أي شي")}

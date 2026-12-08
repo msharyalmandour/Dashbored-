@@ -19,7 +19,7 @@ import { tr } from "../lib/i18n";
 /* الدرايف ومين مربوط (DriveD) — مجلد واحد للفريق والمشرف/ة، فيه 6 مجلدات فرعية.
    كل شخص بسطر: الحالة وإجراء واحد (ذكّروه بالواتساب / أضيفوا إيميله / غيّروا الصلاحية). */
 
-const AV = ["#FFB547", "#FF8A24", "#FFE3C2", "#FFB547", "#F2EBE3"];
+const AV = ["#8FBAFF", "#4C8DF6", "#D8E7FC", "#8FBAFF", "#F2EBE3"];
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 export const inviteLink = () => `${window.location.origin}/#/drive/join`;
 
@@ -230,8 +230,8 @@ export default function Drive() {
             <circle cx="70" cy="70" r="62" fill="none" stroke="url(#dv-ring)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${pct * 389.6} 389.6`} className="dv-ring" />
             <defs>
               <linearGradient id="dv-ring" x1="0" x2="1">
-                <stop offset="0" stopColor="#FFB547" />
-                <stop offset="1" stopColor="#FF8A24" />
+                <stop offset="0" stopColor="#8FBAFF" />
+                <stop offset="1" stopColor="#4C8DF6" />
               </linearGradient>
             </defs>
           </svg>

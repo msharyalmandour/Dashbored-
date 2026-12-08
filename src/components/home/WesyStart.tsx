@@ -110,7 +110,7 @@ export default function WesyStart() {
       return (
         <>
           <h2>{tr("هلا، أنا ويسي")}</h2>
-          <p>{tr("ثلاث أسئلة بس: موضوعكم، موعد التسليم، والفريق. بعدها أورّيكم خطوتكم الجاية. تقدرون تتخطون وترجعون من نفس المكان.")}</p>
+          <p>{tr("ثلاث أسئلة بس: موضوعكم، موعد التسليم، والفريق. بعدها أورّيكم خطوتكم الجاية. لو سكّرتوا الصفحة نكمّل من هنا، والتخطي يخفيها.")}</p>
           <button type="button" className="jr-go ob-next" onClick={() => go("topic")}>
             {tr("يلا نبدأ")}
           </button>
@@ -187,7 +187,7 @@ export default function WesyStart() {
   })();
 
   return createPortal(
-    <div className="ob" role="dialog" aria-modal="true" aria-label={tr("بداية ويسي")}>
+    <div className="ob jr-start" role="dialog" aria-modal="true" aria-label={tr("بداية ويسي")}>
       <div className="ob-card" style={{ background: "#17110E", color: "#F2EBE3" }}>
         <div className="ob-copy">
           {body}

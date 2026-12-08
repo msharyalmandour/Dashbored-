@@ -3,7 +3,7 @@ import { MeetLiveStrip } from "../components/meet/MeetLive";
 import { Award, CalendarPlus, CircleHelp, FileText, Plus, Video } from "lucide-react";
 import { GoogleDriveLogo } from "../components/ui/BrandLogos";
 import DriveStrip from "../components/DriveStrip";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import clsx from "clsx";
 import { Check, HardDrive, MessageCircle, X } from "lucide-react";
@@ -20,11 +20,15 @@ import { useResearchProject } from "../hooks/useResearchProject";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useMinutesActions } from "../hooks/useMinutesActions";
+import { useSupervisorFeedback } from "../hooks/useSupervisorFeedback";
 import { getMyEmailStatus, type EmailStatus } from "../lib/supervisorEmail";
 import { driveReturnMessage } from "../lib/driveTeam";
 import { formatDateFull, formatDateShort, formatWeekday } from "../lib/date";
 import { approvalRequestMessage, effectiveApproval, whatsappUrl } from "../lib/meetings";
 import { tr, trx } from "../lib/i18n";
+import { openAgent } from "../lib/agentBus";
+import { extractVoice, transcribeServer, uploadVoice } from "../lib/voice";
+import { useTasksData } from "../hooks/useTasksData";
 import { loadDraft } from "../lib/minutesLive";
 
 type Tab = "minutes" | "decisions" | "appointments";
@@ -55,7 +59,12 @@ export default function MeetingMinutes() {
   const { project, updateProject } = useResearchProject();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const { addTask } = useTasksData();
   const a = useMinutesActions();
+  const audioRef = useRef<HTMLInputElement>(null);
+  const [after, setAfter] = useState<string[]>([]);
+  const [hearing, setHearing] = useState(false);
+  const { items: notes } = useSupervisorFeedback();
   const liveOn = !!(team && loadDraft(team.id)?.startedAt);
   const { meetings, driveStatus, refreshDrive, supervisorUrl, today, nextBooking, justSaved, setJustSaved } = a;
 
@@ -130,270 +139,111 @@ export default function MeetingMinutes() {
     .filter((t) => t.trim())
     .slice(0, 3);
 
+  const note = notes.find((n) => n.status === "open")?.comment || team?.supervisorNote || "";
+
   return (
-    <div className="space-y-6">
-      <LuxHead kicker={tr("المشرف/ة")} title={tr("غرفة الاجتماعات")} sub={tr("محاضر تتحول لمهام، وقرارات بضغطة، ومواعيد ما تفوتكم")}>
-        <LuxSeg label={tr("الاجتماعات")} items={TABS.map((t) => ({ id: t.id, label: t.label, count: badge(t.id) || undefined }))} value={tab} onChange={setTab} />
-      </LuxHead>
+    <div className="mv mv-cards">
+      <article className="mv-card room">
+        <p className="rv-k">{liveOn ? tr("الغرفة مفتوحة") : tr("غرفة الاجتماع")}</p>
+        <h1>{nextBooking ? (supName ? tr("مع {0}", supName) : formatWeekday(nextBooking.date)) : tr("ما فيه اجتماع")}</h1>
+        <p className="rv-sub">
+          {nextBooking
+            ? `${formatDateShort(nextBooking.date)} · ${nextBooking.time}${left ? ` · ${tr("باقي {0}", left.label)}` : ""}`
+            : tr("لما ينحجز موعد، يطلع هنا.")}
+        </p>
+        <Link to="/meet">{tr("ادخلوا الغرفة")}</Link>
+        <button
+          type="button"
+          className="mv-ghost"
+          onClick={() =>
+            openAgent(
+              tr(
+                "جهّز اجتماع المشرفة{0}. النقاط المفتوحة: {1}. اكتب الأجندة وثلاثة أسئلة، ولا تحجز شيء إلا بعد موافقتنا.",
+                nextBooking ? tr(" يوم {0} الساعة {1}", formatDateShort(nextBooking.date), nextBooking.time) : "",
+                agendaPreview.join("، ") || tr("ما فيه"),
+              ),
+            )
+          }
+        >
+          {tr("قبل الاجتماع")}
+        </button>
+      </article>
 
-      {tab === "minutes" && (
-        <>
-          {/* ── الاجتماع الجاي (MeetLux) ── */}
-          <section className="mt-hero lx-in flex flex-col gap-6 md:flex-row md:items-center">
-            {nextBooking && (
-              <div className="mt-date relative" aria-hidden>
-                <span>{formatWeekday(nextBooking.date)}</span>
-                <b>{new Date(`${nextBooking.date}T00:00`).getDate()}</b>
-                <span>{formatDateShort(nextBooking.date).replace(/^\d+\s*/, "")}</span>
-              </div>
-            )}
-            <div className="relative min-w-0 flex-1 md:max-w-[68%]">
-              <div className="text-sm font-bold text-ws-accent3">{liveOn ? tr("اجتماع شغّال الحين") : tr("الاجتماع الجاي")}</div>
-              <h2 className="lx-h1 !mt-1 !text-[40px] md:!text-[52px]" dir="auto">
-                {nextBooking ? (supName ? tr("{0} مع {1}", formatWeekday(nextBooking.date), supName) : formatWeekday(nextBooking.date)) : tr("ما فيه موعد محجوز")}
-              </h2>
-              <p className="m-0 mt-2 flex flex-wrap items-center gap-x-3 text-base text-ws-text-accent">
-                {nextBooking ? (
-                  <>
-                    <span>{formatDateShort(nextBooking.date)}</span>
-                    <span aria-hidden>·</span>
-                    <span dir="ltr">{nextBooking.time}</span>
-                    {nextBooking.note && (
-                      <>
-                        <span aria-hidden>·</span>
-                        <span dir="auto">{nextBooking.note}</span>
-                      </>
-                    )}
-                  </>
-                ) : (
-                  tr("احجزوا من أوقات المشرف/ة، ويوصلكم تذكير قبله.")
-                )}
-              </p>
-              {agendaPreview.length > 0 && (
-                <div className="mt-agenda">
-                  <span className="text-sm font-bold text-ws-accent3">{tr("الأجندة (ويسي جهّزها من آخر محضر والأسئلة المفتوحة)")}</span>
-                  <ol>
-                    {agendaPreview.map((t, i) => (
-                      <li key={i} dir="auto">
-                        {t}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-              {canWrite && (
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <Link to="/meeting-minutes/live" className="lx-go">
-                    <Plus size={18} aria-hidden />
-                    {liveOn ? tr("كمّلوا الاجتماع") : tr("ابدأوا محضر جديد")}
-                  </Link>
-                  {nextBooking ? (
-                    <button type="button" className="lx-ghost" onClick={() => downloadIcs(nextBooking.date, nextBooking.time, nextBooking.durationMin, supName)}>
-                      <CalendarPlus size={17} aria-hidden />
-                      {tr("أضيفوه للتقويم")}
-                    </button>
-                  ) : (
-                    <button type="button" className="lx-ghost" onClick={() => setTab("appointments")}>
-                      <CalendarPlus size={17} aria-hidden />
-                      {tr("احجزوا موعد")}
-                    </button>
-                  )}
-                  <Link to="/meet" className="lx-ghost">
-                    <Video size={17} aria-hidden />
-                    {tr("اجتماع فيديو")}
-                  </Link>
-                  <Link data-learn="new-minutes" to="/meeting-minutes/new" className="lx-fix !min-h-[44px] px-1">
-                    {tr("أو اكتبوا محضر اجتماع خلص")}
-                  </Link>
-                </div>
-              )}
-            </div>
-            <div className="mt-count relative self-start md:me-0 md:ms-auto md:self-center" role="timer" aria-label={left ? tr("باقي {0}", left.label) : tr("ما فيه موعد")}>
-              <span className="text-sm font-bold text-ws-accent3">{tr("باقي")}</span>
-              <b dir="ltr">{left ? left.big : "—"}</b>
-              <span className="mt-1 text-sm text-ws-text-accent">{left ? left.small : tr("بدون موعد")}</span>
-            </div>
-          </section>
-
-          <MeetLiveStrip />
-          <DriveStrip />
-
-          {/* ── الجاهزية: جدول الأعمال + تجهيز المشرف/ة + أسئلة للدكتورة ── */}
-          <section className="lx-card lx-in flex flex-col gap-5 py-5 md:flex-row md:gap-0" aria-label={tr("جاهزية الاجتماع")}>
-            {[
-              { title: tr("جدول الأعمال"), done: a.readiness.doneCount, total: a.readiness.totalCount, note: a.readiness.totalCount === 0 ? tr("ما فيه بنود سابقة") : a.readiness.doneCount >= a.readiness.totalCount ? tr("جاهز") : tr("كمّلوه"), go: () => setDlg("meeting") },
-              { title: tr("تجهيز المشرف/ة"), done: setupDone, total: 4, note: setupDone === 4 ? tr("جاهزة") : 4 - setupDone === 1 ? tr("باقي خطوة وحدة") : tr("باقي {0} خطوات", 4 - setupDone), go: () => setDlg("supervisor") },
-              { title: tr("أسئلة للدكتورة"), done: answered, total: answered + openDecisions, note: openDecisions ? tr("{0} تنتظر", openDecisions) : tr("جاهزة"), go: () => setTab("decisions") },
-            ].map((p) => (
-              <button key={p.title} type="button" className="mt-prog text-start" onClick={p.go}>
-                <span className="flex items-center justify-between gap-3">
-                  <b className="text-base text-ws-text">{p.title}</b>
-                  <b className="text-base text-ws-accent3" dir="ltr">
-                    {p.done}/{p.total}
-                  </b>
-                </span>
-                <span className="mtl-bar block" aria-hidden>
-                  <i style={{ width: `${p.total ? Math.round((Math.min(p.done, p.total) / p.total) * 100) : 0}%` }} />
-                </span>
-                <span className="text-sm font-bold text-ws-accent3">{p.note}</span>
-              </button>
-            ))}
-          </section>
-
-          {justSaved && (
-            <div className={clsx(glassCard, "relative p-4")}>
-              <button onClick={() => setJustSaved(null)} aria-label={tr("إغلاق")} className="absolute end-3 top-3 text-ws-muted hover:text-ws-text">
-                <X size={16} />
-              </button>
-              <p className="flex items-center gap-2 text-sm font-extrabold">
-                <Check size={16} className="text-ws-accent3" />{trx("انحفظ محضر {0}", formatDateFull(justSaved.date))}</p>
-              <p className="mt-1 text-xs text-ws-muted">
-                {justSaved.sent ? tr("وانرسل للاعتماد. لو المشرف/ة ما فعّلت الإيميل، أرسلوا لها الرابط بواتساب:") : tr("ما أُرسل للاعتماد. تقدرون ترسلونه من القائمة تحت.")}
-              </p>
-              {justSaved.sent && supervisorUrl && (
-                <a
-                  href={whatsappUrl(approvalRequestMessage(formatDateFull(justSaved.date), supervisorUrl))}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-ws-accent2/50 px-4 py-1.5 text-xs font-bold text-ws-accent3 hover:bg-ws-accent/10"
-                >
-                  <MessageCircle size={14} />{tr("أرسلوا الرابط بواتساب")}</a>
-              )}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)]">
-            <section className="lx-card lx-in p-[18px] lg:order-2" aria-labelledby="mt-min-h">
-              <div className="mb-2 flex items-center gap-2.5 px-1">
-                <span className="lx-ic" aria-hidden>
-                  <FileText size={17} />
-                </span>
-                <h2 id="mt-min-h" className="lx-h2 flex-1">
-                  {tr("المحاضر")}
-                </h2>
-                <span className="text-sm text-ws-muted">{tr("{0} محاضر · {1} معتمدة", a.minutes.length, approvedCount)}</span>
-              </div>
-              <MinutesList
-                minutes={a.minutes}
-                loading={a.loading}
-                actions={meetings.actions}
-                approvals={meetings.approvals}
-                tasks={a.tasks}
-                memberName={a.memberName}
-                canDelete={(m) => isLeader || m.createdById === currentUser?.id}
-                onDelete={(id) => void a.deleteMinutes(id)}
-                driveConnected={!!driveStatus?.connected}
-                uploadingId={a.uploadingId}
-                onUploadDrive={a.handleUploadDrive}
-                onDownload={a.handleDownload}
-                onSendApproval={a.handleSendApproval}
-                supervisorUrl={supervisorUrl}
-                highlightId={justSaved?.id}
-              />
-            </section>
-            <div className="flex flex-col gap-[18px] lg:order-1">
-              <section className="lx-card lx-in p-[18px]" aria-labelledby="mt-dec-h">
-                <div className="mb-1 flex items-center gap-2.5">
-                  <span className="lx-ic" aria-hidden>
-                    <Award size={17} />
-                  </span>
-                  <h2 id="mt-dec-h" className="lx-h2 flex-1">
-                    {tr("قرارات للمشرف/ة")}
-                  </h2>
-                </div>
-                {recentDecisions.length === 0 ? (
-                  <p className="m-0 mt-2 text-sm text-ws-muted">{tr("ما فيه قرارات للحين. اسألوا المشرف/ة بضغطة من تبويب القرارات.")}</p>
-                ) : (
-                  <ul className="m-0 list-none p-0">
-                    {recentDecisions.map((d) => (
-                      <li key={d.id} className="mt-dec">
-                        <span className={clsx("mt-dec-ic", d.status === "answered" ? "done" : "wait")} aria-hidden>
-                          {d.status === "answered" ? <Check size={14} strokeWidth={3} /> : <CircleHelp size={15} />}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate text-sm font-bold text-ws-text" dir="auto" title={d.question}>
-                          {d.status === "answered" && d.chosenIndex !== null && d.options[d.chosenIndex] ? d.options[d.chosenIndex] : d.question}
-                        </span>
-                        <span className={clsx("text-xs font-extrabold", d.status === "answered" ? "text-ws-accent3" : "text-ws-muted")}>{d.status === "answered" ? tr("معتمد") : tr("ينتظر")}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-              <button type="button" className="lx-card lx-in flex items-center gap-3 p-[18px] text-start" onClick={() => navigate("/drive")}>
-                <span className="lx-ic lg" aria-hidden>
-                  <GoogleDriveLogo size={22} />
-                </span>
-                <span className="min-w-0 flex-1 leading-[1.4]">
-                  <b className="block text-base text-ws-text">{driveStatus?.connected ? tr("درايف الفريق مربوط") : tr("درايف الفريق: {0}", driveValue)}</b>
-                  <span className="block text-sm text-ws-muted">{driveStatus?.connected ? tr("كل محضر معتمد PDF ينحفظ لحاله") : tr("اربطوه عشان المحاضر تنحفظ لحالها")}</span>
-                </span>
-                <span className="lx-fix">{driveStatus?.connected ? tr("افتحوه") : tr("اربطوه")}</span>
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-
-      {tab === "decisions" && (
-        <DecisionsTab decisions={meetings.decisions} availability={meetings.availability} supervisorUrl={supervisorUrl} canWrite={canWrite} onAsk={meetings.askDecision} onCancel={meetings.cancelDecision} />
-      )}
-
-      {tab === "appointments" && (
-        <AppointmentsTab availability={meetings.availability} bookings={meetings.bookings} supervisorUrl={supervisorUrl} canWrite={canWrite} onBook={meetings.bookSlot} onCancel={meetings.cancelBooking} />
-      )}
-
-      <Dialog open={dlg === "meeting"} onClose={() => setDlg(null)} title={tr("الاجتماع القادم")}>
-        <div className="space-y-4">
-          <p className="text-sm">
-            {nextBooking ? (
-              <>
-                <b>{formatDateFull(nextBooking.date)}</b> · {nextBooking.time}
-              </>
-            ) : (
-              <span className="text-ws-muted">{tr("ما فيه اجتماع محجوز. احجزوا موعد من تبويب «المواعيد».")}</span>
-            )}
-          </p>
-          {!nextBooking && (
+      <article className="mv-card">
+        <p className="rv-k">{tr("المحضر")}</p>
+        <h2>{tr("محضر الاجتماع")}</h2>
+        <p className="rv-sub">{tr("{0} محضر · {1} معتمد", a.minutes.length, approvedCount)}</p>
+        {canWrite && (
+          <Link to={liveOn ? "/meeting-minutes/live" : "/meeting-minutes/new"}>
+            {liveOn ? tr("كمّلوا المحضر") : tr("اكتبوا المحضر")}
+          </Link>
+        )}
+        <button type="button" className="mv-ghost" disabled={hearing} onClick={() => audioRef.current?.click()}>
+          {hearing ? tr("نفرّغ التسجيل…") : tr("بعد الاجتماع")}
+        </button>
+        <input
+          ref={audioRef}
+          type="file"
+          accept="audio/*,.mp3,.m4a,.wav,.webm"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file || !team) return;
+            setHearing(true);
+            void (async () => {
+              const path = await uploadVoice(team.id, file);
+              const text = path ? await transcribeServer(path) : null;
+              const pulled = text ? await extractVoice(text) : null;
+              const lines = (pulled?.items ?? []).map((i) => i.title).filter(Boolean);
+              setHearing(false);
+              if (lines.length) setAfter(lines);
+              else openAgent(text ? tr("هذا تفريغ اجتماع. استخرج المحضر والمهام والقرارات واقترحها، ولا تنفّذ شيء إلا بعد موافقتنا.\n\n{0}", text.slice(0, 4000)) : tr("ما قدرنا نفرّغ التسجيل."));
+            })();
+          }}
+        />
+        {after.length > 0 && (
+          <div className="mv-after">
+            <ol>
+              {after.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ol>
             <button
               type="button"
               onClick={() => {
-                setDlg(null);
-                setTab("appointments");
+                const due = new Date();
+                due.setDate(due.getDate() + 7);
+                const day = due.toISOString().slice(0, 10);
+                void Promise.all(
+                  after.map((title) =>
+                    addTask({ title: title.slice(0, 200), description: tr("من تسجيل الاجتماع"), assigneeId: currentUser?.id ?? "", dueDate: day, priority: "medium" }),
+                  ),
+                ).then(() => setAfter([]));
               }}
-              className="rounded-full border border-ws-accent2/50 px-4 py-1.5 text-sm font-bold text-ws-accent3 hover:bg-ws-accent/10"
-            >{tr("افتحوا المواعيد")}</button>
-          )}
-          {canWrite && (
-            <ReadinessCard
-              readiness={a.readiness}
-              nextBooking={nextBooking}
-              onUseAgenda={(text) => {
-                setDlg(null);
-                navigate("/meeting-minutes/new", { state: { agendaSeed: text } });
-              }}
-            />
-          )}
-        </div>
-      </Dialog>
-
-      <Dialog open={dlg === "supervisor"} onClose={() => setDlg(null)} title={tr("تجهيز المشرف/ة")}>
-        <SupervisorSetupCard
-          supervisorName={project?.supervisorName ?? ""}
-          onSaveName={(supervisorName) => updateProject({ supervisorName })}
-          supervisorUrl={supervisorUrl}
-          projectTitle={project?.title ?? ""}
-          hasAvailability={hasAvailability}
-          canWrite={canWrite}
-        />
-      </Dialog>
-
-      <Dialog open={dlg === "drive"} onClose={() => setDlg(null)} title={tr("درايف الفريق")}>
-        {driveStatus && (driveStatus.configured || driveStatus.unreachable) ? (
-          <DriveCard status={driveStatus} onChanged={refreshDrive} />
-        ) : (
-          <p className="text-sm leading-relaxed text-ws-muted">{tr("ربط الدرايف مو مفعّل على الخادم بعد.")}</p>
+            >
+              {tr("أضيفوها كمهام")}
+            </button>
+          </div>
         )}
-      </Dialog>
+        <MinutesList
+          minutes={a.minutes}
+          loading={a.loading}
+          actions={meetings.actions}
+          approvals={meetings.approvals}
+          tasks={a.tasks}
+          memberName={a.memberName}
+          canDelete={(m) => isLeader || m.createdById === currentUser?.id}
+          onDelete={(id) => void a.deleteMinutes(id)}
+          driveConnected={!!driveStatus?.connected}
+          uploadingId={a.uploadingId}
+          onUploadDrive={a.handleUploadDrive}
+          onDownload={a.handleDownload}
+          onSendApproval={a.handleSendApproval}
+          supervisorUrl={supervisorUrl}
+          highlightId={justSaved?.id}
+        />
+      </article>
     </div>
   );
 }

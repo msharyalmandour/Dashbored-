@@ -14,7 +14,7 @@ const DOORS = [
   { to: "/proposal", label: "أكتب", door: "write" },
   { to: "/fieldwork", label: "أجمع", door: "collect" },
   { to: "/team", label: "الفريق", door: "team" },
-  { to: "/meeting-minutes", label: "المشرفة", door: "sup" },
+  { to: "/meeting-minutes", label: "الاجتماعات", door: "sup" },
 ] as const;
 
 export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {

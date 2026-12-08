@@ -24,7 +24,7 @@ export function ResearchHeader({ title, subtitle, action }: { title: string; sub
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="font-kufi text-4xl font-extrabold leading-tight text-ws-text md:text-5xl">{title}</h1>
+        <h1 className="font-kufi text-4xl font-normal leading-tight text-ws-text md:text-5xl">{title}</h1>
         {subtitle && <p className="mt-2 max-w-[60ch] text-base text-ws-muted">{subtitle}</p>}
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}

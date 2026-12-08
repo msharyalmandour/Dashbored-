@@ -4,9 +4,11 @@ import clsx from "clsx";
 import { BookMarked, ExternalLink } from "lucide-react";
 import EmptyState from "../components/ui/EmptyState";
 import { ResearchHeader, SourceTag, glassCard, gradientPill, sourceFromLink, themeLabelAr } from "../components/ui/researchUi";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import type { LiteratureTheme } from "../data/types";
-import { tre, trxe } from "../lib/i18n";
+import { tr, tre, trxe } from "../lib/i18n";
 
 const themeOrder: LiteratureTheme[] = [
   "Delirium",
@@ -64,6 +66,36 @@ export default function LiteratureReview() {
       <div className="h-1.5 max-w-md overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
         <div className="h-full rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent transition-all duration-700" style={{ width: `${pct}%` }} />
       </div>
+
+      {collected > 0 && (
+        <div dir="rtl" lang="ar">
+          <PhotoGrid cols={4}>
+            {themes.slice(0, 4).map(({ theme, studies }, i) => {
+              const done = studies.filter((x) => x.reviewStatus === "reviewed").length;
+              return (
+                <PhotoCard
+                  key={theme}
+                  photo={photoFor("search", i)}
+                  pill={`${studies.length}`}
+                  tag={statusOf(studies)}
+                  tagState={studies.length > 0 && done === studies.length ? "go" : done > 0 ? "wait" : "plain"}
+                  title={themeLabelAr[theme] ?? theme}
+                  meta={tr("{0} من {1} تمت مراجعتها", done, studies.length)}
+                  onClick={() => setPicked(theme)}
+                />
+              );
+            })}
+          </PhotoGrid>
+          <GlassStats
+            items={[
+              { label: tr("المحاور"), value: themes.length, note: tr("في الفصل") },
+              { label: tr("الدراسات"), value: collected, note: tr("مجموعة") },
+              { label: tr("مراجَعة"), value: reviewed, note: tr("خلصت") },
+              { label: tr("الإنجاز"), value: `${pct}%`, note: tr("من الفصل") },
+            ]}
+          />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
         <div>

@@ -9,6 +9,8 @@ import { useResearchProject } from "../hooks/useResearchProject";
 import { hasAiAccess } from "../lib/plans";
 import clsx from "clsx";
 import { ResearchHeader, glassCard, gradientPill, pillField, themeLabelAr } from "../components/ui/researchUi";
+import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import { useAuth } from "../context/AuthContext";
@@ -158,6 +160,34 @@ export default function EvidenceLibrary() {
   return (
     <div className="space-y-6">
       <ResearchHeader title={tr("مكتبة الأدلة")} subtitle={papers.length ? tr("{0} دراسة · {1} منها بالجدول", papers.length, tableCount) : tr("لسه فاضية")} />
+
+      {papers.length > 0 && (
+        <>
+          <PhotoGrid>
+            {shown.slice(0, 4).map((paper, i) => (
+              <PhotoCard
+                key={paper.id}
+                photo={photoFor("search", i)}
+                pill={String(paper.year)}
+                tag={inTable(paper) ? tr("بالجدول") : paper.reviewStatus === "reviewed" ? tr("مراجَعة") : tr("ناقص ملخّص")}
+                tagState={inTable(paper) ? "go" : paper.reviewStatus === "reviewed" ? "plain" : "wait"}
+                title={paper.title}
+                meta={[paper.country, paper.sample, paper.studyDesign].map((x) => (x ?? "").trim()).filter(Boolean).join(" · ")}
+                onClick={() => setView("cards")}
+              />
+            ))}
+            <PhotoAddCard label={tr("أضيفوا مرجعًا")} onClick={() => setShowForm(true)} />
+          </PhotoGrid>
+          <GlassStats
+            items={[
+              { label: tr("المراجع"), value: papers.length, note: tr("محفوظة") },
+              { label: tr("بالجدول"), value: tableCount, note: tr("لها ملخّص") },
+              { label: tr("ناقصة ملخّص"), value: papers.length - tableCount, note: tr("تحتاج إكمال") },
+              { label: tr("مراجَعة"), value: papers.filter((x) => x.reviewStatus === "reviewed").length, note: tr("علّمتوها") },
+            ]}
+          />
+        </>
+      )}
 
       {dropOn ? (
         <>

@@ -6,6 +6,8 @@ import { PageHeader, primaryBtn } from "../components/ui/page";
 import Avatar from "../components/ui/Avatar";
 import ProgressBar from "../components/ui/ProgressBar";
 import { fieldworkSites, teamMembers } from "../data/mockData";
+import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import { useAuth } from "../context/AuthContext";
 import { useSurveys, useSurveyResponseCounts } from "../hooks/useSurveys";
 import { useMethodology } from "../hooks/useMethodology";
@@ -37,7 +39,35 @@ function FieldworkDemo() {
   const collectedPct = totalTarget > 0 ? Math.round((totalCollected / totalTarget) * 100) : 0;
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <>
+      <PhotoGrid>
+        {fieldworkSites.map((site, i) => {
+          const lead = memberById(site.leadId);
+          const pct = site.target > 0 ? Math.round((site.collected / site.target) * 100) : 0;
+          return (
+            <PhotoCard
+              key={site.id}
+              photo={photoFor("collect", i)}
+              pill={`${site.collected}/${site.target}`}
+              tag={statusLabel[site.status]}
+              tagState={site.status === "completed" ? "go" : site.status === "active" ? "wait" : "plain"}
+              title={site.city}
+              meta={`${pct}% · ${tr("مسؤولها")} ${lead?.name.split(" ")[0] ?? "—"}`}
+            />
+          );
+        })}
+        <PhotoAddCard label={tr("أضيفوا محطة")} to="/surveys" />
+      </PhotoGrid>
+      <GlassStats
+        items={[
+          { label: tr("المحطات"), value: fieldworkSites.length, note: tr("مسجّلة") },
+          { label: tr("جُمعت"), value: totalCollected, note: tr("استجابة") },
+          { label: tr("المستهدف"), value: totalTarget, note: tr("استجابة") },
+          { label: tr("نسبة الإنجاز"), value: `${collectedPct}%`, note: tr("من الهدف") },
+        ]}
+      />
+
+    <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div className="flex items-start gap-3 rounded-3xl border border-sky-accent-200 bg-sky-accent-50 px-5 py-4 lg:col-span-3">
         <Info size={18} className="mt-0.5 shrink-0 text-sky-accent-600" />
         <p className="text-sm font-semibold text-sky-accent-700">{tr("مرحلة جمع البيانات (Data Collection) ما بدأت بعد — هذي الصفحة تنشط تلقائيًا بعد اكتمال المنهجية والحصول على الموافقة الأخلاقية.")}</p>
@@ -114,6 +144,7 @@ function FieldworkDemo() {
         })}
       </div>
     </div>
+    </>
   );
 }
 

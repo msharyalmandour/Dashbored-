@@ -9,6 +9,8 @@ import FileAttach, { type AttachedFileMeta } from "../components/FileAttach";
 import QuestionSuggestions from "../components/QuestionSuggestions";
 import { useAuth } from "../context/AuthContext";
 import { useProposal } from "../hooks/useProposal";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import SectionDrafts from "../components/write/SectionDrafts";
 import SectionTasks from "../components/write/SectionTasks";
 import { useResearchProject } from "../hooks/useResearchProject";
@@ -269,6 +271,32 @@ export default function Proposal() {
       <div className="relative print:hidden">
         <V3Glow />
         <WriteHeader fallbackTitle={tr("المقترح البحثي")} style={rise(0)} live={{ proposal: doneCount }} />
+
+        {ordered.length > 0 && (
+          <div className="mb-6">
+            <PhotoGrid cols={4}>
+              {ordered.slice(0, 4).map((sec, i) => (
+                <PhotoCard
+                  key={sec.key}
+                  photo={photoFor("write", i)}
+                  pill={sec.content.trim() ? `${sec.content.trim().split(/\s+/).length} ${tr("كلمة")}` : tr("فاضي")}
+                  tag={sec.status === "done" ? tr("مكتمل") : sec.status === "in-progress" ? tr("جارٍ") : tr("لم يبدأ")}
+                  tagState={sec.status === "done" ? "go" : sec.status === "in-progress" ? "wait" : "plain"}
+                  title={sec.labelAr}
+                  meta={sec.labelEn}
+                />
+              ))}
+            </PhotoGrid>
+            <GlassStats
+              items={[
+                { label: tr("الأقسام"), value: `${doneCount} ${tr("من")} ${ordered.length}`, note: tr("مكتملة") },
+                { label: tr("الكلمات"), value: ordered.reduce((n, x) => n + (x.content.trim() ? x.content.trim().split(/\s+/).length : 0), 0), note: tr("في المقترح") },
+                { label: tr("جارية"), value: ordered.filter((x) => x.status === "in-progress").length, note: tr("شغّالين عليها") },
+                { label: tr("لم تبدأ"), value: ordered.filter((x) => x.status === "not-started").length, note: tr("باقية") },
+              ]}
+            />
+          </div>
+        )}
 
         <div className="relative grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[340px_minmax(0,1fr)]">
           {/* 1) قائمة الأقسام */}

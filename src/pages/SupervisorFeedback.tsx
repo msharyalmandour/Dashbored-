@@ -3,6 +3,8 @@ import { WSpin } from "../components/brand/WLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Check, ClipboardCheck, Copy, GraduationCap, Mail, MessageCircle, Plus, Send, Wand2, Trash2 } from "lucide-react";
 import Card from "../components/ui/Card";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import EmptyState from "../components/ui/EmptyState";
 import AiLockedCard from "../components/AiLockedCard";
 import { useAuth } from "../context/AuthContext";
@@ -172,6 +174,34 @@ export default function SupervisorFeedback() {
         <h1 className="text-xl font-extrabold text-brand-950">{tr("ملاحظات المشرف")}</h1>
         <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("ملاحظات المشرفة غالبًا تجي بشكل كلام طويل وتضيع. هنا تحوّلونها لقائمة مهام صغيرة، كل وحدة تنحل وتنعلّم، وتشوفون وين وقفتوا.")}</p>
       </div>
+
+
+      {items.length > 0 && (
+        <div>
+          <PhotoGrid cols={4}>
+            {[...open, ...done].slice(0, 4).map((it, i) => (
+              <PhotoCard
+                key={it.id}
+                photo={photoFor("sup", i)}
+                pill={sectionLabels[it.sectionKey] ?? tr("أخرى")}
+                tag={it.status === "done" ? tr("نُفّذت") : tr("مفتوحة")}
+                tagState={it.status === "done" ? "go" : "wait"}
+                title={it.comment}
+                meta={formatDateLong(it.feedbackDate)}
+                onClick={() => setFilter(it.status)}
+              />
+            ))}
+          </PhotoGrid>
+          <GlassStats
+            items={[
+              { label: tr("الملاحظات"), value: items.length, note: tr("من المشرفة") },
+              { label: tr("مفتوحة"), value: open.length, note: tr("تحتاج رد") },
+              { label: tr("نُفّذت"), value: done.length, note: tr("خلصت") },
+              { label: tr("الإنجاز"), value: `${items.length ? Math.round((done.length / items.length) * 100) : 0}%`, note: tr("من الملاحظات") },
+            ]}
+          />
+        </div>
+      )}
 
       <TeamTimeCard titleOf={(id) => tasksById.get(id) ?? tr("مهمة")} />
 

@@ -2,6 +2,8 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import { BarChart3, Calculator, Check, Copy, Compass, FileUp, FlaskConical, Lightbulb, TableProperties, TriangleAlert } from "lucide-react";
 import Card from "../components/ui/Card";
 import { PageHeader, Segmented } from "../components/ui/page";
+import PhotoCard, { PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import Term from "../components/Term";
 import {
   alphaLabel,
@@ -29,7 +31,7 @@ import {
   type Dataset,
   type SampleSizeResult,
 } from "../lib/stats";
-import { tre, trxe } from "../lib/i18n";
+import { tr, tre, trxe } from "../lib/i18n";
 
 type Tab = "size" | "choose" | "analyze";
 
@@ -812,6 +814,23 @@ export default function StatsStudio() {
         action={<Segmented items={tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={setTab} />}
       />
       <p className="-mt-3 text-sm text-brand-950/50">{tabs.find((t) => t.id === tab)?.when}</p>
+
+      <div dir="rtl" lang="ar">
+        <PhotoGrid cols={3}>
+          {tabs.map((t, i) => (
+            <PhotoCard
+              key={t.id}
+              photo={photoFor("collect", i)}
+              pill={tab === t.id ? tr("مفتوح") : tr("اضغط")}
+              tag={tab === t.id ? tr("الحالي") : tr("أداة")}
+              tagState={tab === t.id ? "go" : "plain"}
+              title={t.label}
+              meta={t.when}
+              onClick={() => setTab(t.id)}
+            />
+          ))}
+        </PhotoGrid>
+      </div>
 
       {tab === "size" && <SampleSizeTab />}
       {tab === "choose" && <ChooserTab goToAnalyze={() => setTab("analyze")} />}

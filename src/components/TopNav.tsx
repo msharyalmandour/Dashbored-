@@ -10,7 +10,7 @@ import Avatar from "./ui/Avatar";
     نفس المسارات بلا أي تغيير. */
 const DOORS = [
   { to: "/", label: "الرئيسية", door: "home" },
-  { to: "/research-search", label: "أبحث", door: "search" },
+  { to: "/research-search", label: "ويسي", door: "search" },
   { to: "/proposal", label: "أكتب", door: "write" },
   { to: "/fieldwork", label: "أجمع", door: "collect" },
   { to: "/team", label: "الفريق", door: "team" },

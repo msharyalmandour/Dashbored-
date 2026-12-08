@@ -1,0 +1,187 @@
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { useAuth } from "../../context/AuthContext";
+import { useTour } from "../../context/TourContext";
+import { useAcademy } from "../../hooks/useAcademy";
+import { useStartLesson } from "../AcademyCoach";
+import { explainSeen } from "../../pages/Explain";
+import { wesyNeeds } from "../../data/wesyNeeds";
+import { getDriveStatus, peekDriveStatus, startDriveConnect } from "../../lib/driveTeam";
+import { isSupabaseConfigured, supabase } from "../../lib/supabaseClient";
+import { openAgent } from "../../lib/agentBus";
+import { AppleLogo, GoogleCalendarLogo } from "../ui/BrandLogos";
+import { tr } from "../../lib/i18n";
+
+const DONE = (uid: string) => `wesync.onboard.v2.${uid}`;
+
+type Step = {
+  id: string;
+  title: string;
+  body: string;
+  go: string;
+  run: () => void | Promise<void>;
+};
+
+export default function HomeOnboarding({ firstName }: { firstName: string }) {
+  const { currentUser } = useAuth();
+  const uid = currentUser?.id ?? "";
+  const { finished, activeIndex, startTour } = useTour();
+  const { loaded, refresh, next } = useAcademy();
+  const startLesson = useStartLesson();
+  const [i, setI] = useState(0);
+  const [closed, setClosed] = useState(() => {
+    try {
+      return !uid || localStorage.getItem(DONE(uid)) === "1";
+    } catch {
+      return true;
+    }
+  });
+  const [driveOn, setDriveOn] = useState(() => peekDriveStatus(uid)?.connected === true);
+  const [cal, setCal] = useState<{ google: string; apple: string } | null>(null);
+
+  useEffect(() => {
+    if (!loaded) refresh();
+  }, [loaded, refresh]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !uid) return;
+    getDriveStatus().then((s) => {
+      if (!s.unreachable) setDriveOn(s.connected);
+    });
+    supabase!.rpc("get_or_create_calendar_token").then(({ data }) => {
+      const base = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+      if (!data || !base) return;
+      const https = `${base}/functions/v1/calendar-feed?t=${data}&scope=team`;
+      const webcal = https.replace(/^https:/, "webcal:");
+      setCal({ apple: webcal, google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}` });
+    });
+  }, [uid]);
+
+  const tourSeen = (() => {
+    try {
+      return localStorage.getItem(`wesync.tourOffer.${uid}`) === "1" || explainSeen(uid);
+    } catch {
+      return true;
+    }
+  })();
+
+  const steps = useMemo(() => {
+    const name = firstName.trim();
+    const hey = (t: string) => (name ? `${name}، ${t}` : t);
+    const list: Step[] = [];
+    if (!tourSeen && !finished && activeIndex === null) {
+      list.push({
+        id: "tour",
+        title: name ? tr("هلا {0}، أنا ويسي", name) : tr("هلا، أنا ويسي"),
+        body: tr("أوريكم المكان بدقيقة."),
+        go: tr("ورّوني"),
+        run: () => {
+          try { localStorage.setItem(`wesync.tourOffer.${uid}`, "1"); } catch { /* */ }
+          startTour();
+        },
+      });
+    }
+    if (next) {
+      list.push({
+        id: "need",
+        title: hey(tr("ويسي يحتاجكم")),
+        body: wesyNeeds[next.id]?.ask || tr("خطوة وحدة، ويخلّص طلبه."),
+        go: tr("ساعدوه"),
+        run: () => startLesson(next.id),
+      });
+    }
+    if (isSupabaseConfigured && !driveOn) {
+      list.push({
+        id: "drive",
+        title: hey(tr("اربطوا درايف الفريق")),
+        body: tr("مجلد واحد، وينشارك مع المشرف/ة."),
+        go: tr("اربطوا درايف"),
+        run: async () => {
+          const r = await startDriveConnect();
+          if (r.data?.url) window.location.href = r.data.url;
+        },
+      });
+    }
+    if (cal) {
+      list.push({
+        id: "cal",
+        title: hey(tr("ضيفوا المواعيد")),
+        body: tr("قوقل أو آبل."),
+        go: tr("تم"),
+        run: () => {},
+      });
+    }
+    list.push({
+      id: "help",
+      title: hey(tr("ويسي يساعدكم")),
+      body: tr("اسألوه أي شي عن بحثكم."),
+      go: tr("اسألوا ويسي"),
+      run: () => openAgent(),
+    });
+    return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourSeen, finished, activeIndex, firstName, next, driveOn, cal, uid]);
+
+  const close = () => {
+    try { localStorage.setItem(DONE(uid), "1"); } catch { /* */ }
+    setClosed(true);
+  };
+
+  useEffect(() => {
+    if (closed) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [closed, uid]);
+
+  if (closed || steps.length === 0) return null;
+  const step = steps[Math.min(i, steps.length - 1)];
+
+  const advance = async () => {
+    await step.run();
+    if (i >= steps.length - 1) close();
+    else setI((n) => n + 1);
+  };
+
+  return createPortal(
+    <div className="ob" role="dialog" aria-modal="true" aria-label={step.title}>
+      <div className="ob-card">
+        <div className="ob-copy" key={step.id}>
+          <h2>{step.title}</h2>
+          <p>{step.body}</p>
+          {step.id === "cal" && cal && (
+            <div className="ob-cals">
+              <a href={cal.google} target="_blank" rel="noreferrer">
+                <GoogleCalendarLogo size={20} />
+                {tr("قوقل")}
+              </a>
+              <a href={cal.apple}>
+                <AppleLogo size={20} />
+                {tr("آبل")}
+              </a>
+            </div>
+          )}
+          <button type="button" className="ob-next" onClick={advance}>
+            {step.go}
+          </button>
+          <button type="button" className="ob-skip" onClick={close}>
+            {tr("تخطّوا")}
+          </button>
+        </div>
+        <div className="ob-visual" aria-hidden>
+          <span className="ob-heat" />
+          <img src="/lux/wz-wave.webp" alt="" />
+        </div>
+        <i className="ob-line" style={{ width: `${((Math.min(i, steps.length - 1) + 1) / steps.length) * 100}%` }} />
+      </div>
+    </div>,
+    document.body,
+  );
+}

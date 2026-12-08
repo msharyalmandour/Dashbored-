@@ -57,12 +57,15 @@ export default function AgentPanel() {
   const { mode, currentUser } = useAuth();
   const [open, setOpen] = useState(false);
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null);
+  const [boot, setBoot] = useState<{ n: number; voice?: boolean; files?: File[]; send?: boolean; text?: string } | null>(null);
 
   useEffect(() => {
     const onOpen = (e: Event) => {
-      const text = (e as CustomEvent<{ text?: string }>).detail?.text ?? "";
+      const d = (e as CustomEvent<{ text?: string; voice?: boolean; files?: File[]; send?: boolean; n?: number }>).detail ?? {};
+      const n = d.n ?? Date.now();
       setOpen(true);
-      if (text) setPrefill({ text, n: Date.now() });
+      if (d.text && !d.send) setPrefill({ text: d.text, n });
+      if (d.voice || d.files?.length || d.send) setBoot({ n, voice: d.voice, files: d.files, send: d.send, text: d.text });
     };
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -92,12 +95,12 @@ export default function AgentPanel() {
       >
         <AgentOrb size={56} />
       </button>
-      {open && <AgentBody onClose={() => setOpen(false)} prefill={prefill} />}
+      {open && <AgentBody onClose={() => setOpen(false)} prefill={prefill} boot={boot} />}
     </>
   );
 }
 
-function AgentBody({ onClose, prefill }: { onClose: () => void; prefill: { text: string; n: number } | null }) {
+function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: { text: string; n: number } | null; boot: { n: number; voice?: boolean; files?: File[]; send?: boolean; text?: string } | null }) {
   const { currentUser, team, isLeader, canWrite } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -128,6 +131,7 @@ function AgentBody({ onClose, prefill }: { onClose: () => void; prefill: { text:
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const sentBoot = useRef(0);
 
   const aiOk = hasAiAccess(team);
   const live = isSupabaseConfigured;
@@ -147,6 +151,11 @@ function AgentBody({ onClose, prefill }: { onClose: () => void; prefill: { text:
   useEffect(() => {
     if (prefill?.text) setText(prefill.text);
   }, [prefill?.n, prefill?.text]);
+  useEffect(() => {
+    if (!boot) return;
+    if (boot.voice) setListen(true);
+    if (boot.files?.length) setStudy({ key: boot.n, files: boot.files });
+  }, [boot]);
   useEffect(() => {
     const on = (e: Event) => setCtxLabel((e as CustomEvent<{ label: string | null }>).detail?.label ?? null);
     window.addEventListener(AGENT_CONTEXT_EVENT, on);

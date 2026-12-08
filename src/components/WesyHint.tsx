@@ -11,7 +11,7 @@ import { tr } from "../lib/i18n";
 
 const LINES: { prefix: string; id: string; line: () => string }[] = [
   { prefix: "/tasks", id: "tasks", line: () => tr("أول مرة هنا؟ هذي مهامك. اضغط الدائرة جنب المهمة لما تخلصها.") },
-  { prefix: "/research-search", id: "search", line: () => tr("اكتب موضوعك بكلمتين، وأنا أطلع لك دراسات.") },
+  { prefix: "/research-search", id: "search", line: () => tr("اكتب لي، وأساعدك في بحثكم.") },
   { prefix: "/evidence", id: "evidence", line: () => tr("هنا الدراسات اللي حفظتوها، كل وحدة جاهزة للاقتباس.") },
   { prefix: "/proposal", id: "proposal", line: () => tr("المقترح مقسوم أقسام. كل واحد منكم يمسك قسم.") },
   { prefix: "/chat", id: "chat", line: () => tr("هنا تتكلمون كفريق. اللي ينقال هنا ما يضيع.") },

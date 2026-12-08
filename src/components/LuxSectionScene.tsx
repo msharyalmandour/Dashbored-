@@ -8,7 +8,8 @@ type Scene = { match: string[]; pose: Pose; tag: string; say: string; flip?: boo
 
 /** مشهد ويسي لكل قسم (التصميم الموحّد): رسم كرتوني بسيط + جملة منه + «اسأل ويسي». ويسي ما يختفي من أي قسم. */
 const SCENES: Scene[] = [
-  { match: ["/research-search", "/evidence", "/literature-review"], pose: "point", tag: "المكتبة", say: "أدوّر وأقرأ عنكم، وأنتم تقررون", art: "search", big: "دراسات تجاوب على سؤالكم" },
+  { match: ["/research-search"], pose: "wave", tag: "ويسي", say: "اسألني أي شيء عن بحثكم", art: "search", big: "كيف أقدر أساعدك؟" },
+  { match: ["/evidence", "/literature-review"], pose: "point", tag: "المكتبة", say: "أقرأ معكم، وأنتم تقررون", art: "search", big: "دراسة دراسة، بهدوء" },
   { match: ["/proposal", "/methodology", "/ethical-approval"], pose: "clip", tag: "المكتب", say: "أرتّب كلامكم، ما أكتب بدالكم", art: "write", big: "فصل فصل، بدون ضغط" },
   { match: ["/collect", "/study-kit", "/surveys", "/stats", "/fieldwork"], pose: "point", tag: "غرفة البيانات", say: "أتابع الردود، وأشرح لكم الأرقام بالعربي", art: "collect", big: "الرقم يصير جملة تفهمونها", flip: true },
   { match: ["/tasks", "/team"], pose: "gantt", tag: "غرفة الفريق", say: "كل واحد له خطوة واضحة، وما أحد يشيل الحمل لحاله", art: "team", big: "فريق واحد، خطوة كل أسبوع" },
@@ -19,7 +20,8 @@ const SCENES: Scene[] = [
 ];
 /** لون كل قسم (كسر الألوان — قرار المالك 2026-11-28): البرتقالي يظل للأزرار والهوية */
 const SECTION_OF: [string[], string][] = [
-  [["/research-search", "/evidence", "/literature-review"], "search"],
+  [["/research-search"], "search"],
+  [["/evidence", "/literature-review"], "library"],
   [["/proposal", "/methodology", "/ethical-approval"], "write"],
   [["/collect", "/study-kit", "/surveys", "/stats", "/fieldwork"], "collect"],
   [["/meeting-minutes", "/feedback", "/minutes", "/meet"], "supervisor"],

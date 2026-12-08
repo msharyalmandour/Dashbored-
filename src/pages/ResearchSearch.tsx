@@ -33,6 +33,7 @@ import type { LiteratureTheme, ResearchSearchResult } from "../data/types";
 import { g, isFemaleUser } from "../lib/gender";
 import { formatTimestampLong } from "../lib/date";
 import { tr, trx } from "../lib/i18n";
+import { queueDrop } from "../lib/dropQueue";
 
 const SEARCH_MONTHLY_LIMIT = 2;
 const GUIDE_KEY = "wesync.research.guide.dismissed";
@@ -326,6 +327,7 @@ export default function ResearchSearch() {
   const busyOn: Record<ResearchTab, boolean> = { papers: st.searching, tools: st.toolsBusy, strategy: st.strategyBusy };
 
   const resultsRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   // «ويسي» صار لوحة وحدة (الكرة أو Ctrl K) — هالصفحة للبحث عن دراسات بس
   useEffect(() => {
     if (st.activeResult) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -337,122 +339,74 @@ export default function ResearchSearch() {
     "min-w-0 flex-1 bg-transparent text-base text-ws-text outline-none placeholder:text-[#8F8378] md:text-lg";
 
   return (
-    <div className="space-y-6">
+    <div className="rs">
       {!aiOk && <AiLockedCard feature={tr("ويسي للبحث العلمي")} />}
 
       {aiOk && (
-        <div className="flex flex-wrap gap-2">
-          {tabs.map((t) => (
-            <FilterPill key={t.id} active={st.tab === t.id} onClick={() => st.setTab(t.id)}>
-              {busyOn[t.id] ? `${t.label} …` : t.label}
-            </FilterPill>
-          ))}
-        </div>
-      )}
+        <>
+          <h1 className="rs-title">{tr("ابحثوا")}</h1>
+          <p className="rs-sub">{tr("ارموا سؤال، أو ملف، أو مقطع. ويسي يدور ويرتّب المكان.")}</p>
 
-      {aiOk && <HowItWorks />}
-
-      {aiOk && (
-        <details className="group rounded-3xl border border-[rgba(255,107,0,.3)] bg-[rgba(24,16,8,.88)] px-5 py-4 backdrop-blur-xl open:pb-5">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-ws-text">
-            <span>
-              {tr("جهّزوا لنا البداية")}
-              <span className="ms-2 text-xs font-normal text-ws-muted">{tr("دراسات + فجوة + أسئلة + مهام، وأنتم توافقون على اللي يعجبكم")}</span>
-            </span>
-            <ChevronDown size={16} className="shrink-0 text-ws-muted transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="mt-4">
-            <AgentKickstart />
-          </div>
-        </details>
-      )}
-
-      {aiOk && st.tab === "papers" && (
-        <section className="relative isolate overflow-hidden rounded-3xl border border-[rgba(255,107,0,.3)] bg-[radial-gradient(ellipse_at_50%_0%,#2E0E04_0,#140804_55%,#0A0605_100%)] px-5 py-10 text-center text-ws-text sm:px-8 md:py-12">
-          <div aria-hidden className="pointer-events-none absolute left-1/2 -top-[160px] -z-10 h-[360px] w-[560px] -translate-x-1/2 rounded-full bg-[#E8400A] opacity-40 blur-[100px]" />
-          <div className="mx-auto flex max-w-[720px] flex-col items-center gap-4">
-            <h1 className="font-kufi text-3xl font-extrabold leading-tight md:text-5xl">{tr("عن وش تدوّرون؟")}</h1>
-            <p className="text-base font-light text-ws-muted md:text-lg">{tr("نبحث في ")}<bdi>PubMed</bdi>{tr(" و")}<bdi>OpenAlex</bdi>{tr(" و")}<bdi>Crossref</bdi>{tr(" مع بعض، ونلخّص لكم كل دراسة بالعربي.")}</p>
-
+          <section className="rs-stage" aria-label={tr("بحث ويسي")}>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                st.setTab("papers");
                 st.startSearch();
               }}
-              className="mt-2 flex w-full items-center gap-3 rounded-full border border-[rgba(255,200,130,.4)] bg-white/[0.07] py-2 ps-2 pe-6 shadow-[0_20px_60px_rgba(0,0,0,.45)] backdrop-blur-[22px]"
             >
               <input
                 value={st.topic}
                 onChange={(e) => st.setTopic(e.target.value)}
-                placeholder={tr("مثال: الاحتراق الوظيفي لدى ممرضات العناية المركزة")}
+                placeholder={tr("وش تبي ويسي يدور عنه؟")}
                 aria-label={tr("موضوع البحث")}
                 dir="auto"
-                className={fieldPill}
               />
-              <button type="submit" disabled={st.searching || !st.topic.trim()} className={`${gradientPill} !px-7 !py-3 shrink-0`}>
+              <button type="submit" disabled={st.searching || !st.topic.trim()}>
                 {st.searching ? <WSpin size={16} /> : <Search size={16} />}
-                {st.searching ? tr("جاري البحث...") : tr("ابحث")}
+                {st.searching ? tr("يدور") : tr("ابحثوا")}
               </button>
             </form>
-
-            <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-ws-muted">
-              <span>{tr("المصادر:")}</span>
-              {(st.activeResult?.scholarInside
-                ? ([["pubmed", "PubMed"], ["openalex", "OpenAlex"], ["crossref", "Crossref"], ["scholar", "Google Scholar"]] as const)
-                : ([["pubmed", "PubMed"], ["openalex", "OpenAlex"], ["crossref", "Crossref"]] as const)
-              ).map(([k, label]) => (
-                <span key={k} className="flex items-center gap-2 rounded-full border border-ws-accent2/50 py-1 ps-3.5 pe-1.5 text-ws-text">
-                  <Check size={13} className="text-ws-accent3" />
-                  {label}
-                  <SourceLogo name={k} />
-                </span>
-              ))}
-              <a
-                href={`https://scholar.google.com/scholar?q=${encodeURIComponent(scholarTerms)}`}
-                target="_blank"
-                rel="noreferrer"
-                aria-disabled={!scholarTerms}
-                onClick={(e) => !scholarTerms && e.preventDefault()}
-                title={scholarTerms ? tr("يفتح Google Scholar بكلمات البحث بالإنجليزي بنافذة جديدة: {0}", scholarTerms) : tr("اكتبوا موضوعكم أول")}
-                className={`flex items-center gap-2 rounded-full border border-dashed border-white/20 py-1 ps-3.5 pe-1.5 text-ws-text transition hover:border-ws-accent2/60 ${scholarTerms ? "" : "pointer-events-none opacity-50"}`}
-              >
-                <ExternalLink size={12} />
-                Google Scholar
-                <SourceLogo name="scholar" />
-              </a>
+            <div className="rs-throw">
+              <button type="button" onClick={() => fileRef.current?.click()}>
+                {tr("ارموا ملف")}
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                multiple
+                hidden
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  if (files.length) queueDrop(files, "global");
+                }}
+              />
+              <span>{tr("أو اسحبوه على الصفحة. ويسي يحطه بمكانه.")}</span>
             </div>
-            <p className="-mt-1 text-xs text-ws-muted/80">{tr("النتائج تجي من ")}<bdi>PubMed</bdi>{tr(" و")}<bdi>OpenAlex</bdi>{tr(" و")}<bdi>Crossref</bdi>{tr("، و")}<bdi>Google Scholar</bdi>{tr(" يفتح ببحث خارجي بكلمات بحثكم بالإنجليزي.")}</p>
-
             {!st.topic.trim() && !st.searching && (
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <span className="text-xs font-bold text-ws-muted/70">{tr("جرّبوا مثلًا:")}</span>
+              <div className="rs-ex">
                 {exampleTopics.map((ex) => (
-                  <button
-                    key={ex}
-                    onClick={() => st.setTopic(ex)}
-                    className="rounded-full border border-white/10 px-3.5 py-1 text-xs text-ws-text transition hover:border-ws-accent2/60 hover:bg-ws-accent/10"
-                  >
+                  <button key={ex} type="button" onClick={() => st.setTopic(ex)}>
                     {ex}
                   </button>
                 ))}
               </div>
             )}
-
             {st.searching && <div className="w-full"><SearchProgress /></div>}
+            {st.searchError && <p className="rs-err">{st.searchError}</p>}
+            {st.limitMessage && <p className="rs-err">{st.limitMessage}</p>}
+          </section>
 
-            {!st.searching && (
-              <p className="text-xs text-ws-muted/80">{trx("استخدمتم {0} من {1} عمليات بحث هالشهر (باقي {2}). فتح بحث قديم من القائمة بالأسفل ما يحسب عليكم.", usedThisMonth, SEARCH_MONTHLY_LIMIT, left)}</p>
-            )}
-
-            {st.searchError && <p className="rounded-2xl bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-300">{st.searchError}</p>}
-            {st.limitMessage && (
-              <p className="flex items-start gap-2 rounded-2xl bg-ws-accent/10 px-4 py-2.5 text-start text-sm font-medium text-ws-accent3">
-                <Wand2 size={15} className="mt-0.5 shrink-0" />
-                {st.limitMessage}
-              </p>
-            )}
+          <div className="rs-modes" role="tablist" aria-label={tr("نوع البحث")}>
+            {tabs.map((t) => (
+              <button key={t.id} type="button" role="tab" aria-selected={st.tab === t.id} className={st.tab === t.id ? "on" : ""} onClick={() => st.setTab(t.id)}>
+                <b>{busyOn[t.id] ? `${t.label} …` : t.label}</b>
+                <span>{t.when}</span>
+              </button>
+            ))}
           </div>
-        </section>
+        </>
       )}
 
       {aiOk && st.tab !== "papers" && (

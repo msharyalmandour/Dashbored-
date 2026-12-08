@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { FileSpreadsheet, FileText, FileImage, File as FileIcon, ExternalLink, FolderOpen } from "lucide-react";
 import clsx from "clsx";
 import { HighlightCard, PageColumns, PageHeader, Panel, rowSurface } from "../components/ui/page";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import Avatar from "../components/ui/Avatar";
 import EmptyState from "../components/ui/EmptyState";
 import FileAttach from "../components/FileAttach";
@@ -126,6 +128,36 @@ export default function Files() {
         title={tr("الملفات")}
         subtitle={tr("كل ملفات البحث بمكان واحد، ومرتبطة بمجلد الفريق على درايف.")}
       />
+
+      {folders.length > 0 && (
+        <div>
+          <PhotoGrid cols={4}>
+            {folders.slice(0, 4).map((name, i) => {
+              const n = files.filter((f) => categoryLabel(f) === name).length;
+              return (
+                <PhotoCard
+                  key={name}
+                  photo={photoFor("more", i)}
+                  pill={`${n}`}
+                  tag={n > 0 ? tr("مرتبط") : tr("فاضي")}
+                  tagState={n > 0 ? "go" : "plain"}
+                  title={name}
+                  meta={`${n} ${tr("ملف")}`}
+                  onClick={() => setFolder(name)}
+                />
+              );
+            })}
+          </PhotoGrid>
+          <GlassStats
+            items={[
+              { label: tr("الملفات"), value: files.length, note: tr("مرفوعة") },
+              { label: tr("المجلدات"), value: folders.length, note: tr("مصنّفة") },
+              { label: tr("المعروضة"), value: filtered.length, note: folder === "all" ? tr("الكل") : folder },
+              { label: tr("درايف"), value: teamFolderLink ? tr("مربوط") : tr("غير مربوط"), note: tr("مجلد الفريق") },
+            ]}
+          />
+        </div>
+      )}
 
       <PageColumns
         side={

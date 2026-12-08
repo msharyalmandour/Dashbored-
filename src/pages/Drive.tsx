@@ -10,6 +10,8 @@ import { useResearchProject } from "../hooks/useResearchProject";
 import Dialog from "../components/ui/Dialog";
 import { GoogleDriveLogo, WhatsAppLogo } from "../components/ui/BrandLogos";
 import { LuxHead } from "../components/lux/Lux";
+import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import { driveReturnMessage, getDriveStatus, setDriveEmail, setSupervisorRole, startDriveConnect, type DriveStatus } from "../lib/driveTeam";
 import { DEFAULT_FOLDERS, isLinked, missingSentence, useDriveMembers, type DriveMemberRow, type DriveMemberStatus } from "../lib/driveMembers";
 import { whatsappUrl } from "../lib/meetings";
@@ -221,6 +223,32 @@ export default function Drive() {
           </a>
         )}
       </LuxHead>
+
+      {people.length > 0 && (
+        <div className="mb-[18px]">
+          <PhotoGrid>
+            {people.slice(0, 4).map((p, i) => (
+              <PhotoCard
+                key={p.key}
+                photo={photoFor("team", i)}
+                pill={isLinked(p.status) ? tr("مربوط") : tr("ناقص")}
+                tag={isLinked(p.status) ? tr("متزامن") : tr("ما ربط")}
+                tagState={isLinked(p.status) ? "go" : "late"}
+                title={p.name}
+                meta={p.role || (p.supervisor ? tr("المشرف/ة") : tr("عضو الفريق"))}
+              />
+            ))}
+          </PhotoGrid>
+          <GlassStats
+            items={[
+              { label: tr("مربوطون"), value: `${linked} ${tr("من")} ${total}`, note: tr("حساباتهم") },
+              { label: tr("ناقصون"), value: total - linked, note: tr("ما ربطوا") },
+              { label: tr("المجلدات"), value: DEFAULT_FOLDERS.length, note: tr("مشتركة") },
+              { label: tr("الحالة"), value: status?.connected ? tr("مربوط") : tr("غير مربوط"), note: tr("مجلد الفريق") },
+            ]}
+          />
+        </div>
+      )}
 
       {/* البطل: الحلقة + مين ناقص وليش + «أرسلوا رابط الربط للباقين» */}
       <section className="lx-card gold lx-in mb-[18px] flex flex-col items-center gap-5 p-6 text-center md:flex-row md:text-start">

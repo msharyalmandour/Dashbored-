@@ -2,6 +2,9 @@
 
 - **Other agents (Grok, other Claude sessions) work on this repo too** — owner asked 2026-12-08 that we work together.
   Shared rules: `AGENTS.md`; who-does-what log: `docs/WORKLOG.md`. Read both first, log your work, review the other agent's PRs.
+- **COLOUR LAW (owner, 2026-12-08) — overrides every colour note below:** only black `#05060c` `#0c0e14`, blue `#102454`
+  `#1a3d8c` `#4c8df6` `#8eb4ff`, white `#ffffff` (text on white button `#04101f`), muted `#aeb8c9`. Headings white weight 400.
+  No orange/gold/green/brown/rainbow, never invent a colour. Full text: `AGENTS.md` §5.
 - **2026-12-08 owner chose BLUE over orange for the site** («لا ما نظل» على البرتقالي) and shipped Grok's blue look
   (`src/styles/opal.css`) to production. This overrides the orange/section-colour notes below for the SITE; leftover orange is cleanup debt.
 - Reply to the owner in Saudi-dialect Arabic; use they/them for unknown pronouns.

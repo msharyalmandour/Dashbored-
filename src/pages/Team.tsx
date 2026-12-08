@@ -32,6 +32,8 @@ import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { recentActivity, teamMembers } from "../data/mockData";
+import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
+import { photoFor } from "../lib/doorPhotos";
 import type { Task, TeamMember } from "../data/types";
 import { g, isFemaleUser } from "../lib/gender";
 import { formatDateLong } from "../lib/date";
@@ -536,6 +538,47 @@ export default function Team() {
         </div>
       )}
       {isLeader && mode === "supabase" && <SupervisorContactSection />}
+
+      {roster.length > 0 && (() => {
+        const stat = (m: (typeof roster)[number]) => {
+          const mt = tasks.filter((t) => t.assigneeId === m.id);
+          const total = isSupabaseConfigured ? mt.length : m.tasksTotal;
+          const done = isSupabaseConfigured ? mt.filter((t) => t.status === "done").length : m.tasksDone;
+          const late = mt.filter((t) => t.status === "overdue").length;
+          return { total, done, late };
+        };
+        const all = roster.map(stat);
+        return (
+          <div className="mb-6">
+            <PhotoGrid>
+              {roster.slice(0, 4).map((m, i) => {
+                const { total, done, late } = stat(m);
+                return (
+                  <PhotoCard
+                    key={m.id}
+                    photo={photoFor("team", i)}
+                    pill={total > 0 ? `${done}/${total}` : tr("بلا مهام")}
+                    tag={late > 0 ? tr("{0} متأخرة", late) : total > 0 && done === total ? tr("خلّص") : tr("شغّال")}
+                    tagState={late > 0 ? "late" : total > 0 && done === total ? "go" : "plain"}
+                    title={m.name}
+                    meta={m.role}
+                  />
+                );
+              })}
+              <PhotoAddCard label={tr("ادعوا عضوًا")} onClick={() => document.getElementById("invite")?.scrollIntoView({ behavior: "smooth", block: "center" })} />
+            </PhotoGrid>
+            <GlassStats
+              items={[
+                { label: tr("الأعضاء"), value: roster.length, note: tr("في الفريق") },
+                { label: tr("المهام"), value: all.reduce((n, x) => n + x.total, 0), note: tr("إجمالي") },
+                { label: tr("مكتملة"), value: all.reduce((n, x) => n + x.done, 0), note: tr("أُغلقت") },
+                { label: tr("متأخرة"), value: all.reduce((n, x) => n + x.late, 0), note: tr("تحتاج متابعة") },
+              ]}
+            />
+          </div>
+        );
+      })()}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {roster.map((member, i) => {
         const memberTasks = tasks.filter((t) => t.assigneeId === member.id);

@@ -1,5 +1,7 @@
 # Wesync — notes for Claude
 
+- **Other agents (Grok, other Claude sessions) work on this repo too** — owner asked 2026-12-08 that we work together.
+  Shared rules: `AGENTS.md`; who-does-what log: `docs/WORKLOG.md`. Read both first, log your work, review the other agent's PRs.
 - Reply to the owner in Saudi-dialect Arabic; use they/them for unknown pronouns.
 - Marketing/ad visuals follow `marketing/AD_STYLE.md`: **one fixed identity** — Obsidian × Ember
   (black `#080808`, orange `#ff6a00`/`#ff8a24`/`#ffb547`, Tajawal) taken from the site itself. Owner decided

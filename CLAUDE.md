@@ -2,6 +2,8 @@
 
 - **Other agents (Grok, other Claude sessions) work on this repo too** — owner asked 2026-12-08 that we work together.
   Shared rules: `AGENTS.md`; who-does-what log: `docs/WORKLOG.md`. Read both first, log your work, review the other agent's PRs.
+- **2026-12-08 owner chose BLUE over orange for the site** («لا ما نظل» على البرتقالي) and shipped Grok's blue look
+  (`src/styles/opal.css`) to production. This overrides the orange/section-colour notes below for the SITE; leftover orange is cleanup debt.
 - Reply to the owner in Saudi-dialect Arabic; use they/them for unknown pronouns.
 - Marketing/ad visuals follow `marketing/AD_STYLE.md`: **one fixed identity** — Obsidian × Ember
   (black `#080808`, orange `#ff6a00`/`#ff8a24`/`#ffb547`, Tajawal) taken from the site itself. Owner decided

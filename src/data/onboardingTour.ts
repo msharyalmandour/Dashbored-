@@ -23,7 +23,7 @@ export interface TourStep {
 export const tourSteps: TourStep[] = [
   { id: "overview", route: "/", nav: "home", label: tr("الرئيسية"), icon: House, title: tr("هنا تبدؤون كل يوم"), body: tr("كل يوم تلقون فيها خطوة وحدة تبدؤون فيها، وين وصلتوا، ومواعيدكم.") },
   { id: "tasks", route: "/tasks", nav: "tasks", label: tr("مهامي"), icon: CheckSquare, title: tr("مهامك"), body: tr("كل مهمة لها صاحب وموعد. اضغطوا الدائرة جنبها لما تخلص، والفريق يشوف.") },
-  { id: "search", route: "/research-search", nav: "search", label: tr("أبحث"), icon: Search, title: tr("تدوّرون دراسات"), body: tr("اكتبوا موضوعكم بكلمتين، واحفظوا الدراسات في مكتبتكم.") },
+  { id: "search", route: "/research-search/studies", nav: "search", label: tr("أبحث"), icon: Search, title: tr("تدوّرون دراسات"), body: tr("اكتبوا موضوعكم بكلمتين، واحفظوا الدراسات في مكتبتكم.") },
   { id: "proposal", route: "/proposal", nav: "write", label: tr("أكتب"), icon: PenLine, title: tr("تكتبون المقترح"), body: tr("المقترح مقسوم أقسام، وكل واحد منكم يمسك قسم.") },
   { id: "chat", route: "/chat", nav: "chat", label: tr("المحادثة"), icon: MessagesSquare, title: tr("تتكلمون كفريق"), body: tr("بدل قروب الواتساب. اللي ينقال هنا ما يضيع.") },
   { id: "team", route: "/team", nav: "team", label: tr("الفريق"), icon: Users, title: tr("فريقكم"), body: tr("تدعون زملاءكم برابط واحد، والمشرف/ة يتابعكم بدون تسجيل.") },

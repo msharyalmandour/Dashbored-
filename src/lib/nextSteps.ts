@@ -14,7 +14,7 @@ export interface NextStep {
 export const STAGE_ACTION: Record<string, { title: string; why: string; to: string; cta: string }> = {
   topic: { title: tr("ثبّتوا عنوان بحثكم"), why: tr("كل شي بعده يبني عليه — اكتبوه بجملة واضحة (الفئة + المتغير)."), to: "/proposal", cta: tr("افتحوا المقترح") },
   proposal: { title: tr("كمّلوا أقسام المقترح"), why: tr("المقترح هو أساس البحث، والمشرفة تراجعه أول شي."), to: "/proposal", cta: tr("افتحوا المقترح") },
-  "literature-review": { title: tr("دوّروا دراسات وأضيفوها لمكتبتكم"), why: tr("مراجعة الأدبيات تحدد فجوتكم البحثية."), to: "/research-search?tab=studies", cta: tr("ابدأوا البحث") },
+  "literature-review": { title: tr("دوّروا دراسات وأضيفوها لمكتبتكم"), why: tr("مراجعة الأدبيات تحدد فجوتكم البحثية."), to: "/research-search/studies", cta: tr("ابدأوا البحث") },
   "research-gap": { title: tr("اكتبوا الفجوة البحثية"), why: tr("الفجوة تبرر ليش بحثكم مهم — اربطوها بالدراسات اللي جمعتوها."), to: "/proposal", cta: tr("اكتبوا الفجوة") },
   "research-questions": { title: tr("صيغوا أسئلة البحث"), why: tr("استخدموا إطار PICO — سؤال لكل متغير رئيسي."), to: "/proposal", cta: tr("افتحوا الأسئلة") },
   methodology: { title: tr("حدّدوا منهجيتكم"), why: tr("التصميم والعينة والأداة — وبعدها تحسبون حجم العينة."), to: "/methodology", cta: tr("افتحوا المنهجية") },
@@ -99,7 +99,7 @@ export function computeNextSteps(input: {
       id: "agent-kickstart",
       title: tr("خلّوا ويسي يجهّز لكم البداية"),
       why: tr("يدوّر بدراسات منشورة عن عنوانكم ويطلّع دراسات ومسودة فجوة وأسئلة ومهام — وأنتم توافقون على اللي يعجبكم."),
-      to: "/research-search",
+      to: "/research-search/studies",
       cta: tr("جهّزوا البداية"),
       tone: "normal",
     });

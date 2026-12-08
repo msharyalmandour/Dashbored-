@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Mic, Paperclip } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { openAgent } from "../lib/agentBus";
@@ -26,6 +27,7 @@ const MOVES = [
 
 export default function AiChat() {
   const { team } = useAuth();
+  const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -85,6 +87,9 @@ export default function AiChat() {
         <button type="submit" disabled={busy}>{tr("أرسل")}</button>
       </form>
       <div className="aiq-moves">
+        <button type="button" onClick={() => navigate("/research-search/studies")}>
+          {tr("ابحث عن دراسات")}
+        </button>
         {MOVES.map((m) => (
           <button key={m.label} type="button" onClick={() => openAgent(m.ask)}>
             {m.label}

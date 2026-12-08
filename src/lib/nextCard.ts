@@ -19,8 +19,8 @@ const left = (n: number) => (n === 1 ? tr("دراسة وحدة كمان") : n ==
 export function journeyNext(s: DoorSignals): Step {
   if (s.papers < 3) {
     return s.papers === 0
-      ? { key: "papers-0", title: tr("جيبوا أول 3 دراسات عن موضوعكم"), why: tr("المقترح ينفتح لكم بعد أول دراسة"), to: "/research-search?tab=studies", cta: tr("يلا نبدأ"), done: tr("تم ✓ أول دراسة") }
-      : { key: `papers-${s.papers}`, title: tr("باقي {0} وتكتمل أول 3", left(3 - s.papers)), why: tr("كل دراسة تقوّي الفجوة البحثية"), to: "/research-search?tab=studies", cta: tr("كمّلوا البحث"), done: tr("تم ✓ أول 3 دراسات") };
+      ? { key: "papers-0", title: tr("جيبوا أول 3 دراسات عن موضوعكم"), why: tr("المقترح ينفتح لكم بعد أول دراسة"), to: "/research-search/studies", cta: tr("يلا نبدأ"), done: tr("تم ✓ أول دراسة") }
+      : { key: `papers-${s.papers}`, title: tr("باقي {0} وتكتمل أول 3", left(3 - s.papers)), why: tr("كل دراسة تقوّي الفجوة البحثية"), to: "/research-search/studies", cta: tr("كمّلوا البحث"), done: tr("تم ✓ أول 3 دراسات") };
   }
   if (s.sectionsWritten === 0) return { key: "sec-0", title: tr("اكتبوا أول قسم بالمقترح"), why: tr("ابدأوا بالخلفية — المساعد يكتب لكم مسودة من دراساتكم"), to: "/proposal", cta: tr("اكتبوا الحين"), done: tr("تم ✓ أول قسم") };
   if (s.sectionsWritten < 4) return { key: `sec-${s.sectionsWritten}`, title: tr("كمّلوا المقترح — {0} من 7", s.sectionsWritten), why: tr("المنهجية انفتحت لكم، بس المقترح أول"), to: "/proposal", cta: tr("كمّلوا الكتابة"), done: tr("تم ✓ قسم جديد") };

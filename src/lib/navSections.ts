@@ -39,7 +39,10 @@ export const journeySections: NavSection[] = [
     label: tr("ويسي"),
     icon: MessagesSquare,
     stages: ["topic"],
-    pages: [{ to: "/research-search", label: tr("محادثة") }],
+    pages: [
+      { to: "/research-search", label: tr("محادثة") },
+      { to: "/research-search/studies", label: tr("ابحث عن دراسات") },
+    ],
   },
   {
     id: "library",

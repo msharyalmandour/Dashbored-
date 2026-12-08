@@ -67,7 +67,7 @@
 }
 
 :root[data-theme="black"] .lh-title,
-:root[data-theme="black"] h1 {
+:root[data-theme="black"] div[data-sec] h1 {
   color: #fff !important;
   background: none !important;
   -webkit-text-fill-color: #fff;
@@ -231,8 +231,9 @@
 :root[data-theme="black"] [data-sec] .md-title,
 :root[data-theme="black"] [data-sec] .lxs-say,
 :root[data-theme="black"] .lx-h1,
-:root[data-theme="black"] h1,
-:root[data-theme="black"] h2 {
+/* داخل صفحات التطبيق بس (div[data-sec] من Layout) — صفحة الهبوط فاتحة وعناوينها غامقة */
+:root[data-theme="black"] div[data-sec] h1,
+:root[data-theme="black"] div[data-sec] h2 {
   background: none !important;
   -webkit-text-fill-color: #fff !important;
   color: #fff !important;

@@ -12,9 +12,12 @@ import {
   Search,
   Wand2,
   Trash2,
+  Lightbulb,
+  X,
 } from "lucide-react";
 import { ResearchHeader, SourceBadge, SourceLogo, glassCard, sourceKey } from "../components/ui/researchUi";
 import AiLockedCard from "../components/AiLockedCard";
+import AgentKickstart from "../components/AgentKickstart";
 import PaperQA from "../components/research/PaperQA";
 import ToolsFinder from "../components/research/ToolsFinder";
 import SearchStrategy from "../components/research/SearchStrategy";
@@ -29,8 +32,11 @@ import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import type { LiteratureTheme, ResearchSearchResult } from "../data/types";
 import { g, isFemaleUser } from "../lib/gender";
 import { formatTimestampLong } from "../lib/date";
-import { tr } from "../lib/i18n";
+import { tr, trx } from "../lib/i18n";
 import { queueDrop } from "../lib/dropQueue";
+
+const SEARCH_MONTHLY_LIMIT = 2;
+const GUIDE_KEY = "wesync.research.guide.dismissed";
 
 const themeOptions: { value: LiteratureTheme; label: string }[] = [
   { value: "Delirium", label: tr("الهذيان") },
@@ -51,6 +57,59 @@ const tabs: { id: ResearchTab; label: string; when: string; icon: typeof Search 
   { id: "tools", label: tr("أدوات القياس"), when: tr("أبي استبيان جاهز ومعتمد أستخدمه"), icon: Ruler },
   { id: "strategy", label: tr("خطة البحث"), when: tr("أبي كلمات وجمل أبحث فيها بنفسي"), icon: ListTree },
 ];
+
+function readGuideDismissed() {
+  try {
+    return localStorage.getItem(GUIDE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function HowItWorks() {
+  const [dismissed, setDismissed] = useState(readGuideDismissed);
+  if (dismissed) return null;
+  const close = () => {
+    setDismissed(true);
+    try {
+      localStorage.setItem(GUIDE_KEY, "1");
+    } catch {
+      // بدون تخزين محلي: يظهر مرة ثانية بالزيارة الجاية، مو مشكلة
+    }
+  };
+  const steps = [
+    [tr("1"), tr("اكتبوا موضوع بحثكم"), tr("عنوان بحثكم أو موضوعه بكلمات بسيطة — مثل: الاحتراق الوظيفي عند الممرضات.")],
+    [tr("2"), tr("اضغطوا «ابحث» وانتظروا"), tr("ياخذ حوالي 20 ثانية. تقدرون تتنقلون بالموقع وتكملون شغلكم، ونخبركم لما تجهز النتائج.")],
+    [tr("3"), tr("اقرأوا وأضيفوا المفيد"), tr("كل دراسة ملخّصة بالعربي. أي وحدة تعجبكم اضغطوا «أضيفوها لمكتبتكم» وتدخل مراجعة الأدبيات وقائمة المراجع تلقائيًا.")],
+  ];
+  return (
+    <div className={`${glassCard} relative p-5`}>
+      <button
+        onClick={close}
+        title={tr("إخفاء الشرح")}
+        aria-label={tr("إخفاء الشرح")}
+        className="absolute end-3 top-3 rounded-full p-1.5 text-ws-muted hover:text-ws-text"
+      >
+        <X size={15} />
+      </button>
+      <p className="mb-3 flex items-center gap-2 text-sm font-extrabold">
+        <Lightbulb size={16} className="text-ws-accent3" />{tr("أول مرة؟ كذا تستخدمونه بثلاث خطوات")}</p>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        {steps.map(([n, title, desc]) => (
+          <div key={n} className="flex gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ws-accent2 text-xs font-extrabold text-ws-accent3">
+              {n}
+            </span>
+            <div>
+              <p className="text-sm font-bold">{title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-ws-muted">{desc}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /** خطوات تقدّم تقريبية أثناء البحث — توقيتها تقديري (مو مربوطة بحالة السيرفر) */
 function SearchProgress() {
@@ -250,6 +309,12 @@ export default function ResearchSearch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project?.title]);
 
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const usedThisMonth = st.searches.filter((s) => new Date(s.createdAt) >= monthStart).length;
+  const left = Math.max(0, SEARCH_MONTHLY_LIMIT - usedThisMonth);
+
   const busyOn: Record<ResearchTab, boolean> = { papers: st.searching, tools: st.toolsBusy, strategy: st.strategyBusy };
 
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -318,6 +383,9 @@ export default function ResearchSearch() {
               </div>
             )}
             {st.searching && <div className="w-full"><SearchProgress /></div>}
+            {!st.searching && (
+              <p className="text-xs text-ws-muted/80">{trx("استخدمتم {0} من {1} عمليات بحث هالشهر (باقي {2}). فتح بحث قديم من القائمة بالأسفل ما يحسب عليكم.", usedThisMonth, SEARCH_MONTHLY_LIMIT, left)}</p>
+            )}
             {st.searchError && <p className="rs-err">{st.searchError}</p>}
             {st.limitMessage && <p className="rs-err">{st.limitMessage}</p>}
           </section>
@@ -330,6 +398,21 @@ export default function ResearchSearch() {
               </button>
             ))}
           </div>
+
+          <HowItWorks />
+
+          <details className="group rounded-3xl border border-white/10 bg-white/[0.04] px-5 py-4 open:pb-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-ws-text">
+              <span>
+                {tr("جهّزوا لنا البداية")}
+                <span className="ms-2 text-xs font-normal text-ws-muted">{tr("دراسات + فجوة + أسئلة + مهام، وأنتم توافقون على اللي يعجبكم")}</span>
+              </span>
+              <ChevronDown size={16} className="shrink-0 text-ws-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="mt-4">
+              <AgentKickstart />
+            </div>
+          </details>
         </>
       )}
 

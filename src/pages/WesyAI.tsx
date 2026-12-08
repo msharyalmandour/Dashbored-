@@ -9,7 +9,6 @@ import { openAgent } from "../lib/agentBus";
 import { GoogleCalendarLogo, GoogleDriveLogo } from "../components/ui/BrandLogos";
 import { num } from "../components/v3/WriteHeader";
 import { tr } from "../lib/i18n";
-import "../styles/wesy-ai.css";
 
 /** صفحة ويسي الذكي: ويسي بالنص، خانة كتابة كبيرة، وش يعرف عن بحثكم، واقتراحات اليوم.
  *  الكتابة هنا تفتح ويسي الجانبي والنص جاهز — ما يرسل شي لحاله (نفس قاعدة openAgent). */

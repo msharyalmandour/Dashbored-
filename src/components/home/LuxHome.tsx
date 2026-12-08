@@ -15,7 +15,6 @@ import { num } from "../v3/WriteHeader";
 import { useCountUp } from "../../hooks/useCountUp";
 import { dateAt, useUpcoming } from "./TeamMeetLux";
 import { isEn, tr } from "../../lib/i18n";
-import "../../styles/lux-home.css";
 
 type Member = { id: string; name: string };
 

@@ -1,150 +1,125 @@
-/* ───────────── Wesync — tokens الراحة البصرية (مصدر واحد للألوان والخط والحركة) ─────────────
-   مبنية على دراسات الراحة البصرية للشاشات الداكنة:
-   - نص أساسي مو أبيض صافي، ونص ثانوي ما ينزل تحت #ABA095 (تباين مريح بدون وهج).
-   - البرتقالي لثلاث أشياء بس: الزر الأساسي، والعنصر الحالي، والموعد. الأحمر الهادي للمتأخر بس، والأخضر للخلصان.
-   - توهّج الخلفية خفيف (≤ .22).
-   - الحركة عند الدخول (مرة وحدة) وعند التفاعل بس — ولا حركة تشتغل للأبد.
-   الهوية ثابتة: Obsidian × Ember + Tajawal. */
+/* Wesync — generated from the design system's tokens.json. لا تحرّره يدويًا. */
 
 :root {
-  /* الألوان */
-  --ws-c-bg: #0F0B09;
-  --ws-c-surface: rgba(255, 255, 255, 0.06);
-  --ws-c-surface-2: rgba(255, 255, 255, 0.025);
-  --ws-c-border: rgba(255, 255, 255, 0.09);
-  --ws-c-border-hover: rgba(255, 255, 255, 0.16);
-  --ws-c-text: #F2EBE3;
-  --ws-c-text-accent: #E9D3B8;
-  --ws-c-muted: #ABA095;
-  --ws-c-en: #9C9187;
-  --ws-c-accent: #FF6A00;
-  --ws-c-accent-2: #FF8A24;
-  --ws-c-accent-3: #FFB547;
-  --ws-c-on-accent: #1A0802;
-  --ws-c-late: #FF8A7A;
-  --ws-c-danger: #FF8A7A;
-  --ws-c-ok: #7FD6A0;
-  --ws-c-done: #FFB547;
-  --ws-c-warn: #FFB547;
-  --ws-glow-opacity: 0.22;
-
-  /* الحواف: ثلاث قيم بس */
-  --ws-r-s: 12px;
-  --ws-r-m: 20px;
-  --ws-r-l: 28px;
-
-  /* الحدود: اثنتين بس (عادي وبارز) + حدّ الكرت البرتقالي */
-  --ws-line: rgba(255, 255, 255, 0.10);
-  --ws-line-strong: rgba(255, 255, 255, 0.20);
-  --ws-card-line: rgba(255, 106, 0, 0.3);
-  --ws-card-bg: rgba(24, 16, 8, 0.72);
-
-  /* الزر الأساسي: تدرّج واحد */
-  --ws-grad-primary: linear-gradient(to left, #FFB547, #FF6A00);
-
-  /* الخط */
-  --ws-font: "Tajawal", ui-sans-serif, system-ui, sans-serif;
-  --ws-fs-body: 16px;
-  --ws-lh-body: 1.7;
-  --ws-fs-label: 14px;
-  --ws-fs-min: 12px;
-  /* أحجام النص: أربعة مستويات بس — 12 (تسمية) 14 (ثانوي) 16 (أساسي) 18 (عنوان صغير)، وما فوقها عناوين */
-
-  /* الحركة */
-  --ws-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ws-rise-y: 12px;
-  --ws-rise-dur: 0.6s;
-  --ws-stagger: 70ms;
-  --ws-hover-dur: 0.25s;
-  --ws-hover-lift: -2px;
-
-  /* وضع الورقة (أكتب) */
-  --ws-paper-bg: radial-gradient(120% 90% at 50% 40%, #F1E6CF 0, #EADBBE 70%, #DCC7A2 100%);
-  --ws-paper-ink: #3B2A1E;
-  --ws-paper-head: #2C1E14;
-  --ws-paper-caret: #B04A1E;
-  --ws-paper-en: #8A6E50;
-  --ws-paper-margin: rgba(170, 70, 50, 0.28);
+  --c-canvas: #0A0B0E;
+  --c-surface: #14161B;
+  --c-surface-raised: #1C1F26;
+  --c-surface-sunken: #0E1014;
+  --c-line: #272B33;
+  --c-ink: #F2F4F8;
+  --c-ink-muted: #99A1AE;
+  --c-ink-faint: #6B7483;
+  --c-accent: #5B9DFF;
+  --c-accent-ink: #04101F;
+  --c-accent-soft: #152338;
+  --c-success: #4ACB92;
+  --c-warning: #E8AC4C;
+  --c-danger: #F0695C;
+  --c-focus: #8FBEFF;
+  --c-scrim: #00000099;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+  --shadow-card: 0 1px 2px rgba(0,0,0,.28);
+  --shadow-float: 0 18px 44px -20px rgba(0,0,0,.72);
+  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
-/* نفس القيم كـ Tailwind theme: bg-ws-bg، text-ws-muted، border-ws-line … */
-@theme {
-  --color-ws-bg: #0F0B09;
-  --color-ws-glass: rgba(255, 255, 255, 0.06);
-  --color-ws-line: rgba(255, 255, 255, 0.09);
-  --color-ws-text: #F2EBE3;
-  --color-ws-text-accent: #E9D3B8;
-  --color-ws-muted: #ABA095;
-  --color-ws-en: #9C9187;
-  --color-ws-accent: #FF6A00;
-  --color-ws-accent2: #FF8A24;
-  --color-ws-accent3: #FFB547;
-  --color-ws-late: #FF8A7A;
-  --color-ws-danger: #FF8A7A;
-  --color-ws-ok: #7FD6A0;
-  --color-ws-done: #FFB547;
-  --color-ws-warn: #FFB547;
-  --ease-ws: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  /* الحواف: rounded-xl صغير، rounded-2xl وسط، rounded-3xl كبير */
-  --radius-xl: 12px;
-  --radius-2xl: 20px;
-  --radius-3xl: 28px;
-
-  /* أحمر وأصفر تحذيري: درجتين بس لكل واحد (فاتح للنص، غامق للخلفية الصلبة) — دلالة مو هوية */
-  --color-rose-50: #3A1714;
-  --color-rose-100: #4A1C18;
-  --color-rose-200: #FF8A7A;
-  --color-rose-300: #FF8A7A;
-  --color-rose-400: #FF8A7A;
-  --color-rose-500: #E5534B;
-  --color-rose-600: #E5534B;
-  --color-rose-700: #E5534B;
-  --color-rose-800: #E5534B;
-  --color-amber-50: #33240F;
-  --color-amber-100: #3D2B12;
-  --color-amber-200: #FFB547;
-  --color-amber-300: #FFB547;
-  --color-amber-400: #FFB547;
-  --color-amber-500: #FF8A24;
-  --color-amber-600: #FF8A24;
-  --color-amber-700: #FF8A24;
-  --color-amber-800: #FF8A24;
-  --color-emerald-300: #7FD6A0;
-  --color-emerald-400: #7FD6A0;
-  --color-emerald-500: #7FD6A0;
+:root[data-theme="light"] {
+  --c-canvas: #F7F8FA;
+  --c-surface: #FFFFFF;
+  --c-surface-raised: #F1F3F7;
+  --c-surface-sunken: #EDEFF4;
+  --c-line: #E2E6ED;
+  --c-ink: #10131A;
+  --c-ink-muted: #4E5664;
+  --c-ink-faint: #656D7C;
+  --c-accent: #1F6FE0;
+  --c-accent-ink: #FFFFFF;
+  --c-accent-soft: #E8F0FF;
+  --c-success: #12805A;
+  --c-warning: #8A5A05;
+  --c-danger: #B4291B;
+  --c-focus: #1F6FE0;
+  --c-scrim: #0A0B0E66;
 }
 
-/* «قلّل الحركة»: مفتاح بالإعدادات (data-reduce-motion على <html>) أو إعداد الجهاز — يوقف كل حركة وانتقال بالموقع */
-html[data-reduce-motion="true"] *,
-html[data-reduce-motion="true"] *::before,
-html[data-reduce-motion="true"] *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
+.t-display {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
+.t-title-1 {
+  font-family: var(--font-sans);
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.t-title-2 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.t-title-3 {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.t-body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  font-weight: 400;
+}
+.t-body-sm {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+.t-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.t-caption {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.t-metric-xl {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.t-metric {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-/* هدوء: الحركات اللي كانت تشتغل للأبد وهي ساكنة (تنفّس، نبض، لمعة، خلفية تتحرك) صارت ثابتة.
-   مؤشرات «يشتغل» (دوّارة التحميل، نقاط الوكيل وهو يفكّر، هيكل التحميل) باقية لأنها توقف أول ما يخلص الشغل. */
-.card-terra,
-.cine-cta,
-.logo-tile,
-.agent-orb[data-state="idle"] .agent-orb__body,
-.hu-ping,
-.hu-breathe,
-.hu-sweep,
-.wsa-orb,
-[class*="card-float"],
-[class*="orb-pulse"],
-[class*="ping_2.6s"],
-[class*="ember-drift"] {
-  animation: none !important;
-}
-.logo-ring, .hu-ping { display: none !important; }

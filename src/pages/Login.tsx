@@ -8,7 +8,6 @@ import Logo from "../components/Logo";
 import LangToggle from "../components/ui/LangToggle";
 import { tr } from "../lib/i18n";
 import { clearSignupRef, parseRef, storedSignupRef } from "../lib/signupSource";
-import "../styles/bright.css";
 
 /** اقتراحات جاهزة بخانة "الجامعة" وقت التسجيل — الحقل نص حر أصلًا
     (datalist)، فأي جامعة مو بالقائمة تُكتب يدويًا بدون أي قيد */

@@ -7,7 +7,6 @@ import { faqs } from "./landingFaqs";
 import { BEST_PLAN, FOUNDING_TEAMS, MAX_TEAM_MEMBERS, PLAN_OPTIONS, TIER_PRICES, TRIAL_DAYS, perMonth, planSaving, type BillingPeriod } from "../lib/plans";
 import LangToggle from "../components/ui/LangToggle";
 import { isEn, tr, trx } from "../lib/i18n";
-import "../styles/lux-landing.css";
 
 /** صفحة الهبوط الفخمة: للزوار بدون تسجيل على «/». كل الأرقام من lib/plans، والشاشات لقطات حقيقية من التطبيق. */
 

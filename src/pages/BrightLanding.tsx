@@ -8,7 +8,6 @@ import { FOUNDING_TEAMS, TIER_PRICES, TRIAL_DAYS } from "../lib/plans";
 import LangToggle from "../components/ui/LangToggle";
 import { AppleLogo, GoogleCalendarLogo, GoogleDriveLogo } from "../components/ui/BrandLogos";
 import { isEn, tr, trx } from "../lib/i18n";
-import "../styles/bright.css";
 
 /** صفحة الهبوط الفاتحة الملوّنة (موافقة المالك 2026-11-28): صور حقيقية + ألوان مكسورة + حركة.
     كل الأسعار من lib/plans. رقم التقدّم في الهيرو مكتوب عليه «مثال». */

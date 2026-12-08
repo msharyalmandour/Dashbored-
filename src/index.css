@@ -1140,38 +1140,39 @@ html[dir="rtl"] .v3-en { display: none; }
    كل شيء هنا محصور في الثيم الأسود. شكل فقط: صفر تغيير في البيانات
    أو المسارات أو الوظائف.
    =================================================================== */
-:root[data-theme="black"] body{
+:root[data-theme="black"] body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
   background:
     linear-gradient(180deg,rgba(3,8,24,.62) 0%,rgba(3,8,24,0) 42%,rgba(3,8,24,.34) 100%),
     linear-gradient(90deg,#0D131B 0%,#060D16 14%,#041232 28%,#192E79 43%,#3250A9 57%,#3C62B4 71%,#5488BF 100%)
     !important;
-  background-attachment:fixed !important;
-  color:#F6EEE6;
+ 
 }
-:root[data-theme="black"][data-sec="write"] body{
+:root[data-theme="black"] body{ color:#F6EEE6; background:#06080F !important; }
+:root[data-theme="black"][data-sec="write"] body::before{
   background:linear-gradient(180deg,rgba(18,10,2,.62) 0%,rgba(18,10,2,0) 42%,rgba(18,10,2,.34) 100%),
     linear-gradient(90deg,#140F08 0%,#1A1109 14%,#3A2608 28%,#7A5213 43%,#946224 57%,#A8762A 71%,#C08F38 100%)
-    !important; background-attachment:fixed !important;
+    !important;
 }
-:root[data-theme="black"][data-sec="collect"] body{
+:root[data-theme="black"][data-sec="collect"] body::before{
   background:linear-gradient(180deg,rgba(2,16,12,.62) 0%,rgba(2,16,12,0) 42%,rgba(2,16,12,.34) 100%),
     linear-gradient(90deg,#0A1512 0%,#07130F 14%,#0A2C23 28%,#145441 43%,#1F6E54 57%,#2E8A6A 71%,#3CA37E 100%)
-    !important; background-attachment:fixed !important;
+    !important;
 }
-:root[data-theme="black"][data-sec="team"] body{
+:root[data-theme="black"][data-sec="team"] body::before{
   background:linear-gradient(180deg,rgba(12,6,26,.62) 0%,rgba(12,6,26,0) 42%,rgba(12,6,26,.34) 100%),
     linear-gradient(90deg,#120E1A 0%,#0E0A17 14%,#20143F 28%,#412781 43%,#54399A 57%,#6A4CB8 71%,#7E5ECF 100%)
-    !important; background-attachment:fixed !important;
+    !important;
 }
-:root[data-theme="black"][data-sec="sup"] body{
+:root[data-theme="black"][data-sec="sup"] body::before{
   background:linear-gradient(180deg,rgba(22,8,2,.62) 0%,rgba(22,8,2,0) 42%,rgba(22,8,2,.34) 100%),
     linear-gradient(90deg,#161009 0%,#140B06 14%,#3A1508 28%,#7E2F12 43%,#9A4720 57%,#B05C2A 71%,#C97237 100%)
-    !important; background-attachment:fixed !important;
+    !important;
 }
-:root[data-theme="black"][data-sec="more"] body{
+:root[data-theme="black"][data-sec="more"] body::before{
   background:linear-gradient(180deg,rgba(2,14,19,.62) 0%,rgba(2,14,19,0) 42%,rgba(2,14,19,.34) 100%),
     linear-gradient(90deg,#0A1418 0%,#071216 14%,#072A34 28%,#11525F 43%,#1C6B7C 57%,#2A8296 71%,#3A9BB0 100%)
-    !important; background-attachment:fixed !important;
+    !important;
 }
 
 /* الأسطح تصير زجاجًا على التدرّج — يعيد تلوين كل الصفحات دفعة واحدة */
@@ -1223,8 +1224,58 @@ html[dir="rtl"] .v3-en { display: none; }
 /* القائمة الجانبية تصير دُرجًا يُفتح من زر — التنقّل صار مستوى واحد فوق */
 :root[data-theme="black"] .lx-side{
   position:fixed !important; inset-block:0 !important; inset-inline-start:0 !important;
-  z-index:40 !important; width:288px !important; height:100vh !important;
+  z-index:40 !important; width:288px !important;
+  height:100vh !important; height:100dvh !important;
+  padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom);
   margin:0 !important; border-radius:0 !important;
   background:linear-gradient(180deg,#141821,#0A0C12) !important;
   -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px);
 }
+
+/* ===================================================================
+   WESYNC · الجوال (iOS + Android)
+   شكل فقط. صفر تغيير في البيانات أو المسارات أو الوظائف.
+   =================================================================== */
+
+/* ١) الخط ما يكبر لما تدوّر الجهاز، وما في سحب مطّاط زايد.
+      ملاحظة: ما نحط overflow-x:hidden على body — يخلّيه حاوية تمرير
+      ويخفي محتوى الصفحات. قصّ العرض أصلًا على جذر Layout. */
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100% }
+body{ overscroll-behavior-y:none }
+
+@media (max-width:767px){
+  /* ملاحظة: جرّبنا نعيد تعريف تدرّج body::before داخل ميديا الجوال،
+     وطلع يخفي محتوى الصفحات على الشاشات الصغيرة. التدرّج الأساسي
+     يُقرأ كويس على الجوال، فتركناه مثل ما هو. */
+
+  /* ٣) الحواف الآمنة: النوتش فوق وشريط الهوم تحت */
+  .ws-topnav{ padding-top:calc(12px + env(safe-area-inset-top)) }
+  main{ padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right)) }
+
+  /* ٤) مساحة اللمس ٤٤ بكسل — الحد الأدنى عند أبل وقوقل */
+  .ws-topnav button, .ws-topnav a[role="button"]{ min-width:44px; min-height:44px }
+
+  /* ٥) الجداول العريضة تنزلق بدل ما تكسر الصفحة */
+  table{ display:block; width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch }
+
+  /* ٦) الزجاج ثقيل على أجهزة الأندرويد المتوسطة — نخفّفه */
+  :root[data-theme="black"] .bg-paper,
+  :root[data-theme="black"] .bg-surface-muted{
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+
+  /* ٧) عنوان الصفحة ما يطلع ضخم زيادة على شاشة صغيرة */
+  .pf-head{ padding:6px 0 2px }
+  .pf-head__title{ font-size:clamp(28px,8.5vw,40px); margin-top:8px }
+  .pf-head__sub{ margin-top:10px; font-size:15px }
+}
+
+/* ٨) الشاشات الصغيرة جدًا (iPhone SE ٣٢٠px) */
+@media (max-width:360px){
+  .pf-head__title{ font-size:25px }
+}
+
+/* شريط الأبواب على الجوال: صف واحد ينزلق، بلا شريط تمرير ظاهر */
+.ws-doors{ scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity }
+.ws-doors::-webkit-scrollbar{ display:none }
+.ws-doors > a{ scroll-snap-align:center }

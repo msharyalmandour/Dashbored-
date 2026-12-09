@@ -114,7 +114,12 @@ export type AgentAction =
   | { type: "remember"; note: string; auto?: boolean }
   | { type: "forget"; memoryId: string; note: string; auto?: boolean }
   | { type: "add_feedback_items"; items: { comment: string; sectionKey: string; assigneeId: string | null; assigneeName: string }[]; auto?: boolean }
+  | { type: "make_output"; what: OutputWhat; format: "docx" | "pdf" | "pptx" | "xlsx"; title: string; auto?: boolean }
+  | { type: "add_requirements"; items: { kind: string; title: string; detail: string; due: string | null }[]; auto?: boolean }
   | { type: "open"; to: string; label: string };
+
+/** المخرجات اللي يقدر ويسي يجهّزها من المحادثة (تنبني من بيانات المشروع وقت التنزيل) */
+export type OutputWhat = "report" | "literature_table" | "requirements" | "themes" | "deck" | "plan";
 
 export interface AskTurn {
   role: "user" | "agent";
@@ -130,7 +135,7 @@ export async function askProjectAgent(
   // «ويسي يفهمك»: سطر سياق قصير عن أسلوب السائل (من بطاقته) — يروح مع السؤال بس، ما ينحفظ ولا يطلع بالمحادثة
   const ctx = styleHint();
   const q = ctx ? `${ctx}\n${question}` : question;
-  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "ask", question: isEn ? `${q}\n\n(Reply in English.)` : q, history, lang } });
+  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "ask", question: isEn ? `${q}\n\n(Reply in English.)` : q, history, lang, caps: ["ws1"] } });
   const reply = data as { answer?: string; actions?: AgentAction[]; error?: string; limitReached?: boolean; message?: string } | null;
   if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
   if (reply?.error) return { message: reply.error };

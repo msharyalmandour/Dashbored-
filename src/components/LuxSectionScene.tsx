@@ -41,7 +41,7 @@ export function sectionOf(pathname: string): string {
 
 /** صفحات ملء الشاشة أو لها مشهدها الخاص */
 // صفحات «أكتب» لها رأسها الخاص مع ويسي (wx، 2026-12-09)
-const SKIP = ["/", "/proposal", "/methodology", "/ethical-approval", "/desk", "/chat", "/meet", "/drop", "/explain", "/start", "/agent", "/wesy", "/meeting-minutes/live", "/meeting-minutes/new", "/meeting-minutes", "/fieldwork", "/team", "/calendar"];
+const SKIP = ["/", "/proposal", "/methodology", "/ethical-approval", "/desk", "/chat", "/meet", "/drop", "/explain", "/start", "/agent", "/wesy", "/meeting-minutes/live", "/meeting-minutes/new", "/meeting-minutes", "/fieldwork", "/team", "/calendar", "/project"];
 // الاجتماعات والميدان صارت لوحة بشاشة وحدة (طلب المالك 2026-12-09) — ويسي باقي بالزر العائم
 
 function useScene(): Scene | null {

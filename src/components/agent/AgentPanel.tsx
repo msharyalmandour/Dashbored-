@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, BarChart3, BookOpen, Clock, Mic, Plus, Send, Undo2, Users, X } from "lucide-react";
+import { AlertCircle, BarChart3, BookOpen, Clock, History, Mic, Plus, Send, SquarePen, Undo2, Users, X } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -12,6 +12,7 @@ import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { askProjectAgent, type AgentAction, type AskTurn } from "../../hooks/useProjectAgent";
 import { insertEvidencePaper } from "../../hooks/useEvidencePapers";
+import { createThread, listThreads, loadMessages, saveMessage, type WesyThread } from "../../hooks/useWesyThreads";
 import AgentOrb from "../ui/AgentOrb";
 import StreamedText from "../ui/StreamedText";
 import ThinkingLine from "../ui/ThinkingLine";
@@ -35,12 +36,13 @@ import { isEn, tr } from "../../lib/i18n";
 
 type Turn =
   | { id: number; role: "user"; text: string }
-  | { id: number; role: "agent"; text: string; at: number; links?: { to: string; label: string }[] }
+  | { id: number; role: "agent"; text: string; at: number; links?: { to: string; label: string }[]; replay?: { request: string; actions: AgentAction[] } }
   | { id: number; role: "plan"; request: string; why: string; rows: PlanRow[]; state: "pending" | "running" | "done" }
   | { id: number; role: "receipt"; receipt: Receipt; failed: number; next: string[] };
 
 // المحادثة تبقى لو انقفلت اللوحة أو تنقّلتوا بين الصفحات (لين يتحدّث المتصفح)
 let cachedTurns: Turn[] = [];
+let cachedThread: string | null = null;
 let seq = 1;
 
 const todayIso = () => new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
@@ -57,15 +59,15 @@ export default function AgentPanel() {
   const { mode, currentUser } = useAuth();
   const [open, setOpen] = useState(false);
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null);
-  const [boot, setBoot] = useState<{ n: number; voice?: boolean; files?: File[]; send?: boolean; text?: string } | null>(null);
+  const [boot, setBoot] = useState<{ n: number; voice?: boolean; files?: File[]; send?: boolean; text?: string; thread?: string } | null>(null);
 
   useEffect(() => {
     const onOpen = (e: Event) => {
-      const d = (e as CustomEvent<{ text?: string; voice?: boolean; files?: File[]; send?: boolean; n?: number }>).detail ?? {};
+      const d = (e as CustomEvent<{ text?: string; voice?: boolean; files?: File[]; send?: boolean; n?: number; thread?: string }>).detail ?? {};
       const n = d.n ?? Date.now();
       setOpen(true);
       if (d.text && !d.send) setPrefill({ text: d.text, n });
-      if (d.voice || d.files?.length || d.send) setBoot({ n, voice: d.voice, files: d.files, send: d.send, text: d.text });
+      if (d.voice || d.files?.length || d.send || d.thread) setBoot({ n, voice: d.voice, files: d.files, send: d.send, text: d.text, thread: d.thread });
     };
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -100,7 +102,7 @@ export default function AgentPanel() {
   );
 }
 
-function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: { text: string; n: number } | null; boot: { n: number; voice?: boolean; files?: File[]; send?: boolean; text?: string } | null }) {
+function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: { text: string; n: number } | null; boot: { n: number; voice?: boolean; files?: File[]; send?: boolean; text?: string; thread?: string } | null }) {
   const { currentUser, team, isLeader, canWrite } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -127,6 +129,14 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
   const [study, setStudy] = useState<{ key: number; files: File[] } | null>(null);
   const [more, setMore] = useState(false);
   const [ctxLabel, setCtxLabel] = useState<string | null>(null);
+  // محادثات الفريق المحفوظة (wesy_threads): كل محادثة ترجع لها من «المحادثات»
+  const [threadId, setThreadIdState] = useState<string | null>(cachedThread);
+  const setThreadId = (id: string | null) => {
+    cachedThread = id;
+    setThreadIdState(id);
+  };
+  const [threads, setThreads] = useState<WesyThread[] | null>(null);
+  const [showThreads, setShowThreads] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -226,15 +236,62 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
     setMore(false);
     const history: AskTurn[] = turns.flatMap((t): AskTurn[] => (t.role === "user" ? [{ role: "user", text: t.text }] : t.role === "agent" ? [{ role: "agent", text: t.text }] : []));
     setTurns((t) => [...t, { id: seq++, role: "user", text: q }]);
+    setShowThreads(false);
     setBusy(true);
+    // الحفظ «أفضل جهد»: لو فشل، المحادثة تكمل عادي
+    const tid = threadId ?? (await createThread(me.id, q).catch(() => null));
+    if (tid && tid !== threadId) setThreadId(tid);
+    if (tid) void saveMessage(tid, me.id, "user", q).catch(() => undefined);
     const r = await askProjectAgent(q, history);
     setBusy(false);
     const actions = r.data?.actions ?? [];
     const writes = actions.filter(isWrite);
     const links = actions.flatMap((a) => (a.type === "open" ? [{ to: a.to, label: a.label }] : []));
+    const answer = r.data?.answer ?? r.message ?? tr("تعذّر الرد.");
+    if (tid && (r.data?.answer || writes.length)) void saveMessage(tid, me.id, "agent", answer, { links, actions: writes, why: r.data?.answer ?? "" }).catch(() => undefined);
     if (writes.length) pushPlan(q, r.data?.answer ?? "", writes);
-    else setTurns((t) => [...t, { id: seq++, role: "agent", text: r.data?.answer ?? r.message ?? tr("تعذّر الرد."), at: Date.now(), links }]);
+    else setTurns((t) => [...t, { id: seq++, role: "agent", text: answer, at: Date.now(), links }]);
   };
+
+  const openThreads = async () => {
+    setShowThreads((s) => !s);
+    if (!showThreads) setThreads((await listThreads()).threads);
+  };
+  const newThread = () => {
+    setThreadId(null);
+    setTurns(() => []);
+    setShowThreads(false);
+    inputRef.current?.focus();
+  };
+  const resumeThread = async (id: string) => {
+    const msgs = await loadMessages(id);
+    setThreadId(id);
+    setShowThreads(false);
+    let lastUser = "";
+    setTurns(() =>
+      msgs.map((m): Turn => {
+        if (m.role === "user") {
+          lastUser = m.text;
+          return { id: seq++, role: "user", text: m.text };
+        }
+        const acts = m.payload.actions ?? [];
+        return { id: seq++, role: "agent", text: m.text, at: 0, links: m.payload.links, replay: acts.length ? { request: lastUser, actions: acts } : undefined };
+      }),
+    );
+  };
+
+  useEffect(() => {
+    if (boot?.thread) void resumeThread(boot.thread);
+    // «أرسل» من مساحة المشروع: المستخدم نفسه ضغط إرسال، فنرسل مباشرة (محادثة جديدة إلا لو اختار محادثة)
+    else if (boot?.send && boot.text) {
+      if (!boot.thread) {
+        setThreadId(null);
+        setTurns(() => []);
+      }
+      void send(boot.text);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boot?.n]);
 
   const goNeed = (n: NeedCard) => {
     if (n.go.kind === "open") {
@@ -322,6 +379,14 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                 <b className="block text-lg">{tr("ويسي")}</b>
                 <span className="ag-head-sub block text-xs leading-snug">{tr("يعرف بحثكم · ما يسوي شي بدون موافقتكم")}</span>
               </div>
+              <button type="button" className="ag-x" onClick={() => void openThreads()} aria-label={tr("المحادثات")} aria-pressed={showThreads} title={tr("محادثات الفريق المحفوظة")}>
+                <History size={18} />
+              </button>
+              {started && (
+                <button type="button" className="ag-x" onClick={newThread} aria-label={tr("محادثة جديدة")} title={tr("محادثة جديدة")}>
+                  <SquarePen size={18} />
+                </button>
+              )}
               <button type="button" className="ag-x" onClick={onClose} aria-label={tr("إغلاق")}>
                 <X size={18} />
               </button>
@@ -342,7 +407,32 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                 </div>
 
                 <div className="ag-scroll">
-                  {study && currentUser ? (
+                  {showThreads ? (
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <b className="flex-1 text-sm">{tr("محادثات الفريق")}</b>
+                        <button type="button" className="ag-btn glass" onClick={newThread}>
+                          <SquarePen size={14} aria-hidden /> {tr("محادثة جديدة")}
+                        </button>
+                      </div>
+                      {threads === null ? (
+                        <p className="m-0 text-sm text-ws-text-accent">{tr("نجيب المحادثات…")}</p>
+                      ) : threads.length === 0 ? (
+                        <p className="m-0 text-sm text-ws-text-accent">{tr("ما فيه محادثات محفوظة بعد. أي شي تكتبونه لويسي ينحفظ هنا للفريق كامل.")}</p>
+                      ) : (
+                        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                          {threads.map((th) => (
+                            <li key={th.id}>
+                              <button type="button" className={clsx("ag-thread", th.id === threadId && "on")} onClick={() => void resumeThread(th.id)}>
+                                <span className="min-w-0 flex-1 truncate text-start" dir="auto">{th.title}</span>
+                                <small>{new Date(th.updatedAt).toLocaleDateString(isEn ? "en-GB" : "ar-SA-u-nu-latn", { day: "numeric", month: "short" })}</small>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ) : study && currentUser ? (
                     <PaperReaderCard key={study.key} compact initialFiles={study.files} onClose={() => setStudy(null)} onSave={(p) => insertEvidencePaper({ ...p, addedById: currentUser.id })} />
                   ) : !started ? (
                     <>
@@ -378,6 +468,11 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                               <p className="m-0 whitespace-pre-wrap">
                                 <StreamedText text={t.text} at={t.at} />
                               </p>
+                              {t.replay && (
+                                <button type="button" className="ag-btn glass mt-2" onClick={() => pushPlan(t.replay!.request, t.text, t.replay!.actions)}>
+                                  {tr("اعرضوا الخطة ({0} خطوات)", t.replay.actions.length)}
+                                </button>
+                              )}
                               {!!t.links?.length && (
                                 <div className="mt-2 flex flex-wrap gap-2">
                                   {t.links.map((l) => (

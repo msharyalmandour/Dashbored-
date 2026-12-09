@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import WLogo from "./brand/WLogo";
 import { NavLink, useLocation } from "react-router-dom";
-import { Award, Check, CheckSquare, Compass, ScrollText, CreditCard, Flag, House, Lock, LogOut, MoreHorizontal, Search, ShieldCheck, Download, Volume2, VolumeX } from "lucide-react";
+import { Award, Check, CheckSquare, Compass, ScrollText, CreditCard, Flag, FolderKanban, House, Lock, LogOut, MoreHorizontal, Search, ShieldCheck, Download, Volume2, VolumeX } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../context/AuthContext";
 import { useResearchStages } from "../hooks/useResearchStages";
@@ -162,6 +162,15 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
               <>
                 <img src="/lux/wz-wave.webp" alt="" aria-hidden className="h-[22px] w-[18px] object-contain object-top" />
                 <span className="flex-1">{tr("ويسي الذكي")}</span>
+                {isActive && <span className="lx-here">{tr("أنتم هنا")}</span>}
+              </>
+            )}
+          </NavLink>
+          <NavLink to="/project" onClick={onClose} data-nav-id="project" className={({ isActive }) => clsx("lx-link", isActive && "on")}>
+            {({ isActive }) => (
+              <>
+                <FolderKanban size={18} strokeWidth={1.8} aria-hidden />
+                <span className="flex-1">{tr("مساحة المشروع")}</span>
                 {isActive && <span className="lx-here">{tr("أنتم هنا")}</span>}
               </>
             )}

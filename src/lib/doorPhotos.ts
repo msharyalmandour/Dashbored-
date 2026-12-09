@@ -4,6 +4,7 @@ import type { Door } from "./doorFor";
     شكل فقط: ما تدخل في أي منطق أو بيانات. */
 const BY_DOOR: Record<Door, string[]> = {
   home: ["t1", "o1", "s1", "w1"],
+  project: ["w1", "s1", "c1", "t1"],
   search: ["s1", "s2", "s3", "s4"],
   write: ["w1", "w2", "w3", "w4"],
   collect: ["c1", "c2", "c3", "c4"],

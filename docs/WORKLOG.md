@@ -4,6 +4,18 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
+- ٢٠٢٦-١٢-٠٩ · Claude · claude/nursync-nursing-research-app-doh9az · خلص (الواجهة + workspace-agent منشورة) / معلّق SQL + نشر project-agent ·
+  «مساحة البحث الذكية» (طلب المالك «سويها كلها»): صفحة `/project` (`src/pages/Project.tsx` + `src/components/workspace/*` + `src/styles/pw.css`)
+  بتبويبات فوق بيانات المشروع الموجودة: نظرة عامة (رحلة ٦ خطوات) · ويسي (محادثات محفوظة) · الملفات والمتطلبات · الخطة · الدراسات · الثيمات · الكتابة · المخرجات · الفريق.
+  - الملفات تنقرا صفحة صفحة بالمتصفح (`src/lib/docPages.ts`: PDF بـ pdf.js، Word حسب فواصل الصفحات، PowerPoint شرائح، Excel أوراق، صور)،
+    ودالة `workspace-agent` (جديدة: extract/plan/screen/themes/gaps/write/deck) تطلّع المتطلبات بملف + صفحة + اقتباس، وتتحقق إن الاقتباس موجود فعلًا
+    (`supabase/functions/workspace-agent/verify.ts`، مختبر). الكتابة: كل استشهاد لازم يطابق دراسة بالمكتبة وإلا «يحتاج مصدر»، والمراجع من المكتبة بس.
+  - المخرجات حقيقية (`src/lib/outputs.ts`): Word (docx) · PDF (طباعة) · PowerPoint (pptxgenjs) · Excel (exceljs) — مكتبات تنحمّل وقت الحاجة.
+  - ويسي: المحادثات تنحفظ للفريق (`useWesyThreads` + زر «المحادثات» باللوحة)، وإجراءين جدد `add_requirements` و`make_output` (تنفّذ بعد الموافقة).
+    الإجراءات الجديدة بالسيرفر تطلع بس لو الواجهة أرسلت `caps:["ws1"]` (النسخة القديمة ما تتأثر). **project-agent المحدّث لسا ما انتشر.**
+  - الحفظ: `src/lib/wsStore.ts` — Supabase، ولو الجدول ما انشأ يحفظ بالجهاز مؤقتًا ويطلع تنبيه. يحتاج `supabase/PENDING_2026-12-09_research_workspace.sql`
+    (٨ جداول جديدة: wesy_threads/messages، project_requirements، research_themes، paper_themes، paper_screening، research_writing، project_outputs).
+  - المدخل: «المشروع» بالشريط العلوي + «مساحة المشروع» بالقائمة الجانبية. ما انحذف ولا تغيّر شي موجود.
 - ٢٠٢٦-١٢-٠٩ · Claude · الإنتاج · خلص · صفحة ويسي (`/research-search` = `src/pages/AiChat.tsx` + `src/styles/wq.css`) انكتبت من جديد
   بمراجع المالك: Sora (كرت ترحيب بالنجوم أول زيارة)، Lovable (خانة كتابة كبيرة: ملف · الوضع · مايك · إرسال)، Clay (اقتراحات بصفوف +
   «آخر أسئلتك» على الجنب — محفوظة بجهاز الشخص). التوهّج أزرق بس (قانون اللون). صفحة الدراسات تقبل `?q=`.

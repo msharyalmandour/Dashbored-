@@ -67,6 +67,7 @@ const Drop = lazyPage(() => import("./pages/Drop"));
 const Start = lazyPage(() => import("./pages/Start"));
 const Explain = lazyPage(() => import("./pages/Explain"));
 const WesyAI = lazyPage(() => import("./pages/WesyAI"));
+const Project = lazyPage(() => import("./pages/Project"));
 const Drive = lazyPage(() => import("./pages/Drive"));
 const DriveJoin = lazyPage(() => import("./pages/DriveJoin"));
 const DropShare = lazyPage(() => import("./pages/DropShare"));
@@ -181,6 +182,8 @@ export default function App() {
         <Route path="/start" element={<Start />} />
         <Route path="/explain" element={<Explain />} />
         <Route path="/wesy" element={<WesyAI />} />
+        <Route path="/project" element={<Project />} />
+        <Route path="/project/:tab" element={<Project />} />
         <Route path="/wesy/me" element={<WesyMe />} />
         <Route path="/drive" element={<Drive />} />
         <Route path="/stickers" element={<Stickers />} />

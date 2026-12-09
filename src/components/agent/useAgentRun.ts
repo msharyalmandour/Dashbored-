@@ -9,6 +9,7 @@ import { useResearchProject } from "../../hooks/useResearchProject";
 import type { AgentAction } from "../../hooks/useProjectAgent";
 import { addDaysISO, toISODate } from "../../lib/date";
 import type { ReceiptItem, UndoPayload } from "../../lib/agentPlan";
+import { wsInsert, wsUpdate } from "../../lib/wsStore";
 
 /** ينفّذ إجراء ويسي بصلاحيات المستخدم (RLS)، ويرجّع وش تغيّر + كيف نتراجع (ينحفظ بالسجل).
     ما ينادى إلا بعد «وافقوا وسوّوها». */
@@ -97,6 +98,23 @@ export function useAgentRun() {
         if (error) return null;
         return item(a.items.map((i) => i.comment).join(" · "), "/meeting-minutes", ids?.length ? { kind: "delete_feedback", ids } : { kind: "none" }, { after: a.items });
       }
+      case "make_output": {
+        if (!currentUser) return null;
+        // «وصفة»: الملف ينبني من آخر بيانات المشروع وقت التنزيل بقسم المخرجات
+        const r = await wsInsert("project_outputs", [{ kind: a.format, title: a.title, source: "wesy", spec: { type: "recipe", what: a.what }, created_by: currentUser.id }]);
+        if (r.error) return null;
+        return item(a.title, "/project/outputs", { kind: "none" }, { after: { what: a.what, format: a.format } });
+      }
+      case "add_requirements": {
+        if (!currentUser) return null;
+        const r = await wsInsert(
+          "project_requirements",
+          a.items.map((it, i) => ({ kind: it.kind, title: it.title, detail: it.detail, due_date: it.due, source_file: "محادثة ويسي", status: "approved", order_index: 1000 + i, created_by: currentUser.id, approved_by: currentUser.id })),
+        );
+        if (r.error) return null;
+        const ids = r.rows.map((x) => String(x.id));
+        return item(a.items.map((x) => x.title).join(" · "), "/project/files", ids.length ? { kind: "dismiss_requirements", ids } : { kind: "none" }, { after: a.items });
+      }
       default:
         return null;
     }
@@ -121,6 +139,11 @@ export function useAgentRun() {
         return !(await removeMemory(u.id)).error;
       case "remember":
         return currentUser ? !(await addMemory(u.note, currentUser.id)).error : false;
+      case "dismiss_requirements": {
+        let ok = true;
+        for (const id of u.ids) ok = !(await wsUpdate("project_requirements", { id }, { status: "dismissed" })).error && ok;
+        return ok;
+      }
       case "delete_feedback": {
         let ok = true;
         for (const id of u.ids) ok = !(await removeFeedback(id)).error && ok;

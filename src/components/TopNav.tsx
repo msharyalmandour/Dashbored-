@@ -6,11 +6,12 @@ import { doorFor } from "../lib/doorFor";
 import Avatar from "./ui/Avatar";
 import { SetupChip } from "./setup/SetupGuide";
 
-/** شريط التنقّل الوحيد: ستة أبواب، مستوى واحد.
+/** شريط التنقّل الوحيد: سبعة أبواب (المشروع انضاف 2026-12-09)، مستوى واحد.
     يستبدل الترويسة القديمة ويُغني عن القائمة الجانبية الثابتة.
     نفس المسارات بلا أي تغيير. */
 const DOORS = [
   { to: "/", label: "الرئيسية", door: "home" },
+  { to: "/project", label: "المشروع", door: "project" },
   { to: "/research-search", label: "ويسي", door: "search" },
   { to: "/proposal", label: "أكتب", door: "write" },
   { to: "/fieldwork", label: "أجمع", door: "collect" },

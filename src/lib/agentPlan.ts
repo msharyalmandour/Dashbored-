@@ -180,6 +180,8 @@ const PLACE: Record<string, string> = {
   remember: tr("ذاكرة المشروع"),
   forget: tr("ذاكرة المشروع"),
   add_feedback_items: tr("ملاحظات المشرف/ة"),
+  make_output: tr("مساحة المشروع · المخرجات"),
+  add_requirements: tr("مساحة المشروع · المتطلبات"),
 };
 
 export const isWrite = (a: AgentAction) => a.type !== "open";
@@ -226,6 +228,12 @@ export function planRows(actions: AgentAction[], ctx: { today: string; isLeader:
         title = tr("{0} ملاحظات للمتتبّع", a.items.length);
         ownerId = a.items[0]?.assigneeId ?? null;
         break;
+      case "make_output":
+        title = tr("جهّزوا «{0}» ({1})", a.title, a.format.toUpperCase());
+        break;
+      case "add_requirements":
+        title = a.items.length === 1 ? tr("متطلب: {0}", a.items[0].title) : tr("{0} متطلبات للمشروع", a.items.length);
+        break;
     }
     const sub = [due ? weekday(due) : "", place].filter(Boolean).join(" · ");
     const allowed = ctx.canWrite && (a.type === "add_task" ? ctx.isLeader : a.type === "update_task" ? a.allowed !== false : true);
@@ -258,6 +266,7 @@ export type UndoPayload =
   | { kind: "forget"; id: string }
   | { kind: "remember"; note: string }
   | { kind: "delete_feedback"; ids: string[] }
+  | { kind: "dismiss_requirements"; ids: string[] }
   | { kind: "none" };
 
 export interface ReceiptItem {
@@ -289,6 +298,8 @@ const ROUTE: Record<string, { to: string; place: string }> = {
   remember: { to: "/", place: tr("الذاكرة") },
   forget: { to: "/", place: tr("الذاكرة") },
   add_feedback_items: { to: "/meeting-minutes", place: tr("المشرف/ة") },
+  make_output: { to: "/project/outputs", place: tr("المخرجات") },
+  add_requirements: { to: "/project/files", place: tr("المتطلبات") },
 };
 export const routeFor = (type: string) => ROUTE[type] ?? { to: "/", place: "" };
 

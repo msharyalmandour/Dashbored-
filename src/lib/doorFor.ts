@@ -1,9 +1,10 @@
 /** يحدّد «الباب» الذي تنتمي له الصفحة الحالية — منه يُشتق لون هويتها. */
 export type Door =
-  | "home" | "search" | "write" | "collect" | "team" | "sup" | "more" | "auth";
+  | "home" | "project" | "search" | "write" | "collect" | "team" | "sup" | "more" | "auth";
 
 const MAP: [RegExp, Door][] = [
   [/^\/(login|welcome|s\/|survey|celebration|brand|legal)/, "auth"],
+  [/^\/project/, "project"],
   [/^\/(research-search|glossary)/, "search"],
   [/^\/(evidence|literature-review)/, "more"],
   [/^\/(proposal|methodology|ethical-approval|story|desk)/, "write"],

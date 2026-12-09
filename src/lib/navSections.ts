@@ -42,6 +42,7 @@ export const journeySections: NavSection[] = [
     pages: [
       { to: "/research-search", label: tr("محادثة") },
       { to: "/research-search/studies", label: tr("ابحث عن دراسات") },
+      { to: "/research-search/skills", label: tr("مهارات ويسي") },
     ],
   },
   {

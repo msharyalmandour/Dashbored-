@@ -230,3 +230,51 @@ export async function readPaperPdf(file: File): Promise<{ data?: PaperReading; m
   if (reply?.paper) return { data: reply.paper };
   return { message: error ? tr("قراءة الورقة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
 }
+
+// ───────── مهارات ويسي (2026-12-08): ثيمات الدراسات + مسودة المناقشة ─────────
+
+export interface StudyTheme {
+  name: string;
+  summary: string;
+  agree: string;
+  disagree: string;
+  gap: string;
+  studies: { id: string; title: string; cite: string }[];
+}
+export interface ThemesResult {
+  list: StudyTheme[];
+  overallGap: string;
+  missing: string;
+  count: number;
+}
+
+/** يرتّب مكتبة الأدلة ثيمات (اتفاق، تعارض، فجوة) — من دراساتكم بس */
+export async function buildThemes(): Promise<{ data?: ThemesResult; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("agent-skills", { body: { action: "themes" } });
+  const reply = data as { themes?: ThemesResult; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.themes) return { data: reply.themes };
+  return { message: error ? tr("الميزة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}
+
+export interface DiscussionDraft {
+  sections: { heading: string; paragraphs: string[] }[];
+  limitations: string[];
+  implications: string[];
+  conclusion: string;
+  check: string[];
+  references: string[];
+}
+
+/** مسودة المناقشة من نتائجكم ومكتبتكم — الاستشهادات من المكتبة بس، ومسودة تعيدون صياغتها */
+export async function draftDiscussion(results: string, lang: "en" | "ar"): Promise<{ data?: DiscussionDraft; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("agent-skills", { body: { action: "discussion", results, lang } });
+  const reply = data as { discussion?: DiscussionDraft; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.discussion) return { data: reply.discussion };
+  return { message: error ? tr("الميزة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}

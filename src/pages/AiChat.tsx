@@ -90,6 +90,9 @@ export default function AiChat() {
         <button type="button" onClick={() => navigate("/research-search/studies")}>
           {tr("ابحث عن دراسات")}
         </button>
+        <button type="button" onClick={() => navigate("/research-search/skills")}>
+          {tr("ثيمات ومسودة المناقشة")}
+        </button>
         {MOVES.map((m) => (
           <button key={m.label} type="button" onClick={() => openAgent(m.ask)}>
             {m.label}

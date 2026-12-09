@@ -8,6 +8,7 @@ type Scene = { match: string[]; pose: Pose; tag: string; say: string; flip?: boo
 
 /** مشهد ويسي لكل قسم (التصميم الموحّد): رسم كرتوني بسيط + جملة منه + «اسأل ويسي». ويسي ما يختفي من أي قسم. */
 const SCENES: Scene[] = [
+  { match: ["/research-search/skills"], pose: "clip", tag: "ويسي", say: "أرتّب دراساتكم ثيمات، وأجهّز لكم مسودة المناقشة من نتائجكم", art: "search", big: "شغل أيام، بدقايق" },
   { match: ["/research-search/studies"], pose: "point", tag: "ويسي", say: "أدوّر في PubMed وOpenAlex وCrossref وألخّص لكم بالعربي", art: "search", big: "دراسات حقيقية قريبة من موضوعكم" },
   { match: ["/research-search"], pose: "wave", tag: "ويسي", say: "اسألني أي شيء عن بحثكم", art: "search", big: "كيف أقدر أساعدك؟" },
   { match: ["/evidence", "/literature-review"], pose: "point", tag: "المكتبة", say: "أقرأ معكم، وأنتم تقررون", art: "search", big: "دراسة دراسة، بهدوء" },

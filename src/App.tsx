@@ -29,6 +29,7 @@ const Methodology = lazyPage(() => import("./pages/Methodology"));
 const EthicalApprovalPage = lazyPage(() => import("./pages/EthicalApproval"));
 const AiChat = lazyPage(() => import("./pages/AiChat"));
 const ResearchSearch = lazyPage(() => import("./pages/ResearchSearch"));
+const AgentSkills = lazyPage(() => import("./pages/AgentSkills"));
 const StatsStudio = lazyPage(() => import("./pages/StatsStudio"));
 const SupervisorFeedback = lazyPage(() => import("./pages/SupervisorFeedback"));
 const Requests = lazyPage(() => import("./pages/Requests"));
@@ -141,6 +142,7 @@ export default function App() {
         <Route path="/ethical-approval" element={<EthicalApprovalPage />} />
         <Route path="/research-search" element={<AiChat />} />
         <Route path="/research-search/studies" element={<ResearchSearch />} />
+        <Route path="/research-search/skills" element={<AgentSkills />} />
         <Route path="/stats" element={<StatsStudio />} />
         <Route path="/feedback" element={<SupervisorFeedback />} />
         <Route path="/requests" element={<Requests />} />

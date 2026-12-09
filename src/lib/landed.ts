@@ -11,6 +11,8 @@ export function sectionOf(route: string): string | null {
   const path = route.split("?")[0];
   // «مهامي» بند لحاله بالقائمة
   if (isPathIn(path, "/tasks")) return "tasks";
+  // صفحات الدكتورة اللي ما لها بند بالقائمة (انشالت منها 2026-12-08) — شارتها تطلع على قسم الاجتماعات
+  if (isPathIn(path, "/feedback") || isPathIn(path, "/meet")) return "supervisor";
   for (const s of [...journeySections, ...workSections]) if (s.pages.some((p) => isPathIn(path, p.to.split("?")[0]))) return s.id;
   return null;
 }

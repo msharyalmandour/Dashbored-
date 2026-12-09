@@ -622,6 +622,13 @@ export default function SupervisorDash() {
           {teamToken && <SvTeam key={teamToken} token={teamToken} openTarget={openTarget} nameDraft={name} setNameDraft={saveName} onBack={() => go("teams")} onToast={setToast} onChanged={() => void reload()} />}
           {!teamToken && view === "home" && (
             <>
+              <article className="sd-focus">
+                <p>{tr("بدون حساب")}</p>
+                <h2>{slots[0] ? tr("اليوم {0} مع {1}", slots[0].time, slots[0].team) : tr("ما فيه اجتماع اليوم")}</h2>
+                <button type="button" onClick={() => go("requests")}>
+                  {minutesWaiting ? tr("{0} ينتظر اعتمادكم", minutesWaiting) : tr("المحاضر والطلبات")}
+                </button>
+              </article>
               <DocWaitStrip waits={waits} icon={(w) => WAIT_ICON[w.kind]} onOpen={openWait} onAll={() => go("requests")} />
               <DocDay slots={slots.map((x) => ({ id: x.id, time: x.time, durationMin: x.durationMin, team: x.team }))} nowMin={nowMin} onAll={() => go("meetings")} />
               {rows.length === 0 && teams.every((t) => t.state !== "loading") ? teamsBlock(false) : <DocTeams teams={ok} waits={waits} onChat={(t) => setParams({ v: "chat", team: t.token })} onOpen={(t) => openTeam(t.token)} />}

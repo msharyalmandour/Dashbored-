@@ -1,7 +1,7 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Clock, Play } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, ChevronLeft, ChevronRight, CircleAlert, Play } from "lucide-react";
 import type { Task } from "../../data/types";
 import type { NextStep } from "../../lib/nextSteps";
 import type { ReviewIssue } from "../../lib/taskLinks";
@@ -15,7 +15,11 @@ import { isEn, tr } from "../../lib/i18n";
 import "../../styles/lux-home.css"; // نافذة ملاحظة الدكتورة (oh-modal)
 import "../../styles/ox.css";
 
-/* 2026-12-09 (ب): اتجاه «Apple × Linear × Notion» من المالك — بصرية 3D وحدة بالترحيب، رسم تقدّم واضح، غلاف للبحث فقط،
+/* 2026-12-09 (د): المالك ألغى صور الـ3D اللامعة كلها — لا صور زينة. الألوان صارت كروت معبّاة بألوان (أصفر/وردي/أزرق فاتح/ليلكي) بنص داكن
+   مثل مرجعه، والرسوم وظيفية بس (حلقة التقدّم، شريط المراحل، قائمة المراحل).
+   2026-12-09 (ج): المالك «اكسر الألوان، MIXED VISUAL» و«صفحة وحدة بدون نزول» — اللوحة كلها بشاشة وحدة بالكمبيوتر
+   (كل عمود ينزل لحاله من داخل لو زاد)، وألوان الأقسام (2026-11-28) للرئيسية بس.
+   2026-12-09 (ب): اتجاه «Apple × Linear × Notion» من المالك — بصرية 3D وحدة بالترحيب، رسم تقدّم واضح، غلاف للبحث فقط،
    التقويم بدون صور، التسليمات بأيقونات بسيطة، المتأخر بتحذير واضح (بألوان القانون)، وويسي له رسمته بكرته.
    الرئيسية — داشبورد بشاشة وحدة (2026-12-09، طلب المالك: «كل شي واضح وما ينزل»، والتقويم بالأسبوع).
    فوق: الترحيب والأرقام. تحت ثلاث أعمدة: «الحين» + الاجتماع · تقويم الأسبوع (وش المطلوب كل يوم) · التسليمات واللي يوقف الشغل.
@@ -34,13 +38,8 @@ interface DayItem {
   done?: boolean;
 }
 
-/** أغلفة البحث (3D، قانون اللون) — كل فريق له غلاف ثابت من اسم مشروعه */
-const COVERS = ["/home/cover-books.webp", "/home/cover-stetho.webp", "/home/cover-search.webp", "/home/cover-chart.webp"];
-function coverFor(key: string): string {
-  let h = 0;
-  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return COVERS[h % COVERS.length];
-}
+/** ألوان الفريق (لوحة الأقسام اللي اعتمدها المالك 2026-11-28) — كل عضو بلون */
+const TEAM_TONES = ["#7B61FF", "#3ED6A0", "#FFC93C", "#FF7AA8", "#5EE0C0", "#A08CFF", "#ff8a24"];
 
 const first = (n: string) => n.trim().split(" ")[0] ?? "";
 const WEEK_AR = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
@@ -152,10 +151,10 @@ export default function HomeDash(props: {
   const due = useMemo(() => {
     const open = tasks
       .filter((t) => t.status !== "done" && t.dueDate)
-      .map((t) => ({ id: t.id, title: t.title, date: t.dueDate, left: daysUntil(t.dueDate, now), who: nameOf(t.assigneeId), to: `/tasks?task=${t.id}` }))
+      .map((t) => ({ id: t.id, title: t.title, date: t.dueDate, left: daysUntil(t.dueDate, now), who: nameOf(t.assigneeId), idx: roster.findIndex((m) => m.id === t.assigneeId), to: `/tasks?task=${t.id}` }))
       .sort((a, b) => a.left - b.left);
     const list = open.slice(0, 3);
-    if (deadline && daysLeft !== null && daysLeft <= 30 && list.length < 3) list.push({ id: "deadline", title: tr("التسليم النهائي"), date: deadline, left: daysLeft, who: tr("الفريق"), to: "/" });
+    if (deadline && daysLeft !== null && daysLeft <= 30 && list.length < 3) list.push({ id: "deadline", title: tr("التسليم النهائي"), date: deadline, left: daysLeft, who: tr("الفريق"), idx: -1, to: "/" });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, now, deadline, daysLeft, roster, meId]);
@@ -169,8 +168,39 @@ export default function HomeDash(props: {
     return { id: m.id, name: first(m.name), open: mine.length, late: mine.filter((t) => t.dueDate && t.dueDate < todayIso).length };
   });
 
+  // ── شاشة وحدة: لوحة بارتفاع اللي باقي من الشاشة (الكمبيوتر)، والجوال ينزل عادي ──
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [boardH, setBoardH] = useState(0);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = rootRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const top = r.top + window.scrollY;
+      // اللي تحت اللوحة بالصفحة (هوامش الإطار، سطر العرض التجريبي) — ما يعتمد على طول اللوحة نفسها
+      // اللي تحت اللوحة: العناصر اللي بعدها لين <main> + هامش main السفلي (بدون الفراغ اللي يعبّي الشاشة)
+      let below = 0;
+      let node: HTMLElement | null = el;
+      while (node && node.tagName !== "MAIN" && node !== document.body) {
+        for (let sib = node.nextElementSibling as HTMLElement | null; sib; sib = sib.nextElementSibling as HTMLElement | null) {
+          const cs = getComputedStyle(sib);
+          if (cs.position === "fixed" || cs.position === "absolute" || cs.display === "none") continue;
+          below += sib.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+        }
+        node = node.parentElement;
+      }
+      if (node && node.tagName === "MAIN") below += parseFloat(getComputedStyle(node).paddingBottom) || 0;
+      setBoardH(Math.max(0, Math.floor(window.innerHeight - top - below - 2)));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
   const stageList = props.stageList ?? [];
   const curStage = stageList.find((x) => x.status !== "done");
+  // قائمة صغيرة: آخر مرحلة خلصت + الحالية
+  const curIdx = curStage ? stageList.indexOf(curStage) : stageList.length;
+  const stageWindow = stageList.slice(Math.max(0, curIdx - 1), Math.max(0, curIdx - 1) + 2);
   const lateCount = tasks.filter((t) => t.status !== "done" && t.dueDate && t.dueDate < todayIso).length;
   const hour = now.getHours();
   const hello = hour < 12 ? tr("صباح الخير يا {0}", firstName) : tr("مساء الخير يا {0}", firstName);
@@ -178,24 +208,31 @@ export default function HomeDash(props: {
   const dayNum = (iso: string) => Number(iso.slice(8, 10));
 
   return (
-    <div className="ox">
-      {/* ── فوق: الترحيب (بصرية 3D وحدة) · التقدّم (رسم واضح) · بحثكم (الغلاف) ── */}
-      <header className="ox-hero">
-        <section className="ox-welcome" aria-labelledby="ox-hello">
-          <img className="ox-art" src="/home/sync-rings.webp" alt="" aria-hidden />
+    <div className="ox" ref={rootRef} style={boardH ? { ["--ox-h" as string]: `${boardH}px` } : undefined}>
+      {top ? <div className="ox-rest">{top}</div> : null}
+
+      <div className="ox-board">
+        {/* ── الحين: الترحيب + الخطوة الجاية + البصرية الوحيدة ── */}
+        <section className="ox-now" aria-labelledby="ox-now-h">
           <span className="ox-kick">{hello}</span>
-          <h1 id="ox-hello">{tr("يومكم واضح")}</h1>
-          <p className="ox-sum">
-            {lateCount
-              ? tr("{0} متأخرة · {1} بنود هالأسبوع", String(lateCount), String(weekCount))
-              : weekCount
-                ? tr("{0} بنود هالأسبوع، وما عليكم متأخر", String(weekCount))
-                : tr("أسبوع هادي. خطوة وحدة تكفي اليوم.")}
-          </p>
+          <h1 id="ox-now-h">{step ? step.title : tr("يومكم واضح. كمّلوا بهدوء.")}</h1>
+          {step?.why ? <p className="ox-why">{step.why}</p> : null}
+          <div className="ox-now-foot">
+            {step ? (
+              <Link to={step.to} className="ox-btn white">
+                <Play size={15} fill="currentColor" aria-hidden />
+                {step.cta}
+              </Link>
+            ) : null}
+            <span className="ox-sum">
+              {lateCount ? tr("{0} متأخرة · {1} بنود هالأسبوع", String(lateCount), String(weekCount)) : weekCount ? tr("{0} بنود هالأسبوع", String(weekCount)) : tr("أسبوع هادي")}
+            </span>
+          </div>
           {aside ? <div className="ox-aside">{aside}</div> : null}
         </section>
 
-        <section className="ox-block" aria-labelledby="ox-prog">
+        {/* ── تقدّم البحث ── */}
+        <section className="ox-block ox-a-prog" aria-labelledby="ox-prog">
           <h2 id="ox-prog">{tr("تقدّم البحث")}</h2>
           <div className="ox-card ox-prog">
             <div className="ox-ring" role="img" aria-label={tr("{0}٪ من البحث", String(Math.round(pct)))} style={{ ["--v" as string]: Math.max(0, Math.min(100, pct)) }}>
@@ -230,74 +267,40 @@ export default function HomeDash(props: {
                 <span>
                   <b>{weeks.weeks}</b> {tr("أسابيع ورا بعض")}
                 </span>
+                {props.hasSurvey && (
+                  <span>
+                    <b>{props.target ? `${props.collected}/${props.target}` : props.collected}</b> {tr("رد")}
+                  </span>
+                )}
               </span>
             </div>
           </div>
         </section>
 
-        <section className="ox-block" aria-labelledby="ox-proj">
+        {/* ── بحثكم (الغلاف) ── */}
+        <section className="ox-block ox-a-proj" aria-labelledby="ox-proj">
           <h2 id="ox-proj">{tr("بحثكم")}</h2>
           <Link to="/proposal" className="ox-card ox-proj">
-            <img src={coverFor(props.project?.id || props.project?.title || "wesync")} alt="" aria-hidden />
-            <span className="body">
-              <span className="t" dir="auto">
-                {props.project?.title?.trim() || tr("سمّوا بحثكم")}
-              </span>
-              <span className="m">{curStage ? tr("المرحلة: {0}", curStage.title) : tr("كل المراحل خلصت")}</span>
+            <span className="t" dir="auto">
+              {props.project?.title?.trim() || tr("سمّوا بحثكم")}
             </span>
+            <span className="m">{tr("خلص {0}/{1}", String(stagesDone), String(stagesTotal))}</span>
+            <span className="bar" aria-hidden>
+              <i style={{ width: `${stagesTotal ? (stagesDone / stagesTotal) * 100 : 0}%` }} />
+            </span>
+            <ul className="chk">
+              {stageWindow.map((st) => (
+                <li key={st.title} className={st.status === "done" ? "done" : st === curStage ? "cur" : undefined}>
+                  <i aria-hidden>{st.status === "done" ? <Check size={11} strokeWidth={3} /> : null}</i>
+                  {st.title}
+                </li>
+              ))}
+            </ul>
           </Link>
         </section>
-      </header>
 
-      {top ? <div className="ox-rest">{top}</div> : null}
-
-      <div className="ox-grid">
-        {/* ── ١) الحين + الاجتماع ── */}
-        <div className="ox-col">
-          <section className="ox-block" aria-labelledby="ox-now">
-            <h2 id="ox-now">{tr("الحين")}</h2>
-            <div className="ox-card ox-now">
-              <h3>{step ? step.title : tr("اليوم فاضي. كمّلوا بحثكم بهدوء.")}</h3>
-              {step?.why ? <p>{step.why}</p> : null}
-              {step ? (
-                <Link to={step.to} className="ox-btn white">
-                  <Play size={15} fill="currentColor" aria-hidden />
-                  {step.cta}
-                </Link>
-              ) : null}
-            </div>
-            {props.breaker}
-          </section>
-
-          <section className="ox-block" aria-labelledby="ox-meet">
-            <div className="ox-bh">
-              <h2 id="ox-meet">{tr("الاجتماع الجاي")}</h2>
-              {meetHours !== null && <span>{meetHours < 24 ? tr("بعد {0} ساعة", String(meetHours)) : tr("بعد {0} يوم", String(Math.ceil(meetHours / 24)))}</span>}
-            </div>
-            <Link to="/meeting-minutes" className="ox-card ox-meet">
-              {next ? (
-                <>
-                  <b dir="ltr">{next.time || "—"}</b>
-                  <span>
-                    <span className="t">{next.title}</span>
-                    <span className="m">
-                      {formatDateShort(next.date)}
-                      {next.where ? ` · ${next.where}` : ""}
-                    </span>
-                  </span>
-                </>
-              ) : (
-                <span>
-                  <span className="t">{tr("ما فيه اجتماع محجوز")}</span>
-                  <span className="m">{tr("احجزوا مع الدكتورة ←")}</span>
-                </span>
-              )}
-            </Link>
-          </section>
-        </div>
-
-        {/* ── ٢) تقويم الأسبوع ── */}
-        <section className="ox-block ox-cal-block" aria-labelledby="ox-cal">
+        {/* ── أسبوعكم ── */}
+        <section className="ox-block ox-a-cal" aria-labelledby="ox-cal">
           <div className="ox-bh">
             <h2 id="ox-cal">{tr("أسبوعكم")}</h2>
             <span>
@@ -315,7 +318,6 @@ export default function HomeDash(props: {
               <div className="ox-days" role="tablist" aria-label={tr("أيام الأسبوع")}>
                 {days.map((d, i) => {
                   const list = byDay(d).filter((x) => !x.done);
-                  const hot = list.some((x) => x.kind === "late" || x.kind === "deadline");
                   return (
                     <button
                       key={d}
@@ -329,8 +331,8 @@ export default function HomeDash(props: {
                       <small>{W[i]}</small>
                       <b>{dayNum(d)}</b>
                       <i className="dots" aria-hidden>
-                        {list.slice(0, 3).map((_x, k) => (
-                          <i key={k} className={hot && k === 0 ? "hot" : undefined} />
+                        {list.slice(0, 3).map((x, k) => (
+                          <i key={k} className={x.kind} />
                         ))}
                       </i>
                     </button>
@@ -372,7 +374,7 @@ export default function HomeDash(props: {
                           {x.text}
                         </span>
                         <span className="m">
-                          {KIND_LABEL[x.kind]}
+                          <i className="k">{KIND_LABEL[x.kind]}</i>
                           {x.who ? ` · ${x.who}` : ""}
                           {x.done ? ` · ${tr("خلصت ✓")}` : ""}
                         </span>
@@ -386,8 +388,8 @@ export default function HomeDash(props: {
           </div>
         </section>
 
-        {/* ── ٣) التسليمات + يوقف شغلكم + ويسي ── */}
-        <div className="ox-col">
+        {/* ── التسليمات + يوقف شغلكم + كاسر التأجيل ── */}
+        <div className="ox-col ox-a-c3">
           <section className="ox-block" aria-labelledby="ox-due">
             <div className="ox-bh">
               <h2 id="ox-due">{tr("لازم تسلّمونه")}</h2>
@@ -399,18 +401,41 @@ export default function HomeDash(props: {
               {due.length === 0 ? (
                 <p className="ox-empty">{tr("ما عليكم تسليم قريب")}</p>
               ) : (
-                due.map((d) => (
-                  <Link key={d.id} to={d.to} className={`ox-due-row${d.left < 0 ? " late" : d.left <= 2 ? " hot" : ""}`}>
-                    <i aria-hidden>{d.left < 0 ? <AlertTriangle size={17} /> : <Clock size={17} />}</i>
-                    <span className="body">
-                      <span className="t" dir="auto">
-                        {d.title}
+                due.map((d) => {
+                  const dIdx = new Date(`${d.date}T12:00:00`).getDay();
+                  return (
+                    <Link key={d.id} to={d.to} className={`ox-tk${d.left < 0 ? " late" : d.left <= 2 ? " hot" : ""}`}>
+                      <span className="ox-tk-date" aria-hidden>
+                        <b>{dayNum(d.date)}</b>
+                        <small>{W[dIdx]}</small>
                       </span>
-                      <span className="m">{d.who}</span>
-                    </span>
-                    <span className="left">{d.left < 0 ? tr("متأخرة") : d.left === 0 ? tr("اليوم") : d.left === 1 ? tr("بكرة") : tr("{0} أيام", String(d.left))}</span>
-                  </Link>
-                ))
+                      <span className="ox-tk-body">
+                        <span className="t" dir="auto">
+                          {d.title}
+                        </span>
+                        <span className="m">
+                          <i className="av" style={{ ["--c" as string]: d.idx >= 0 ? TEAM_TONES[d.idx % TEAM_TONES.length] : "#fff" }} aria-hidden>
+                            {d.who.charAt(0)}
+                          </i>
+                          {d.who}
+                          <span className="when">
+                            {d.left < 0 ? (
+                              <>
+                                <AlertTriangle size={12} aria-hidden /> {tr("متأخرة {0} يوم", String(-d.left))}
+                              </>
+                            ) : d.left === 0 ? (
+                              tr("اليوم")
+                            ) : d.left === 1 ? (
+                              tr("بكرة")
+                            ) : (
+                              tr("بعد {0} أيام", String(d.left))
+                            )}
+                          </span>
+                        </span>
+                      </span>
+                    </Link>
+                  );
+                })
               )}
             </div>
           </section>
@@ -435,47 +460,73 @@ export default function HomeDash(props: {
               </div>
             </section>
           )}
+          {props.breaker}
+        </div>
+
+        {/* ── الاجتماع + الفريق + ويسي ── */}
+        <div className="ox-col ox-a-c4">
+          <section className="ox-block" aria-labelledby="ox-meet">
+            <div className="ox-bh">
+              <h2 id="ox-meet">{tr("الاجتماع الجاي")}</h2>
+              {meetHours !== null && <span>{meetHours < 24 ? tr("بعد {0} ساعة", String(meetHours)) : tr("بعد {0} يوم", String(Math.ceil(meetHours / 24)))}</span>}
+            </div>
+            <Link to="/meeting-minutes" className="ox-card ox-meet">
+              {next ? (
+                <>
+                  <b dir="ltr">{next.time || "—"}</b>
+                  <span>
+                    <span className="t">{next.title}</span>
+                    <span className="m">
+                      {formatDateShort(next.date)}
+                      {next.where ? ` · ${next.where}` : ""}
+                    </span>
+                  </span>
+                </>
+              ) : (
+                <span>
+                  <span className="t">{tr("ما فيه اجتماع محجوز")}</span>
+                  <span className="m">{tr("احجزوا مع الدكتورة ←")}</span>
+                </span>
+              )}
+            </Link>
+          </section>
+
+          <section className="ox-block" aria-labelledby="ox-teamh">
+            <div className="ox-bh">
+              <h2 id="ox-teamh">{tr("الفريق اليوم")}</h2>
+              <Link to="/team" className="ox-link">
+                {tr("الفريق كامل")}
+              </Link>
+            </div>
+            <div className="ox-card ox-team">
+              <div className="ox-faces">
+                {team.map((m, i) => (
+                  <Link
+                    key={m.id}
+                    to="/team"
+                    className={`ox-face${m.late ? " late" : ""}`}
+                    style={{ ["--c" as string]: TEAM_TONES[i % TEAM_TONES.length] }}
+                    title={`${m.id === meId ? tr("أنت") : m.name} · ${m.late ? tr("{0} متأخرة", String(m.late)) : tr("{0} مفتوحة", String(m.open))}`}
+                  >
+                    <i aria-hidden>{m.name.charAt(0)}</i>
+                    <small>{m.id === meId ? tr("أنت") : m.name}</small>
+                  </Link>
+                ))}
+              </div>
+              <p className="ox-teamline">
+                {(() => {
+                  const late = team.filter((m) => m.late);
+                  const open = team.reduce((n, m) => n + m.open, 0);
+                  return late.length ? tr("متأخر عند: {0} · {1} مهمة مفتوحة", late.map((m) => (m.id === meId ? tr("أنت") : m.name)).join("، "), String(open)) : tr("ما فيه متأخر · {0} مهمة مفتوحة", String(open));
+                })()}
+              </p>
+              {props.teamHint}
+            </div>
+          </section>
 
           {props.wesy}
         </div>
       </div>
-
-      {/* ── الفريق ── */}
-      <section className="ox-block" aria-labelledby="ox-teamh">
-      <div className="ox-bh">
-        <h2 id="ox-teamh">{tr("الفريق اليوم")}</h2>
-        <Link to="/team" className="ox-link">
-          {tr("الفريق كامل")}
-        </Link>
-      </div>
-      <div className="ox-team">
-        <div className="ox-people">
-          {team.map((m) => (
-            <Link key={m.id} to="/team" className={`ox-person${m.late ? " late" : ""}`}>
-              <i aria-hidden>{m.name.charAt(0)}</i>
-              <span>
-                <b>{m.id === meId ? tr("أنت") : m.name}</b>
-                <small>{m.late ? tr("{0} متأخرة", String(m.late)) : m.open ? tr("{0} مفتوحة", String(m.open)) : tr("ما عليه شي")}</small>
-              </span>
-            </Link>
-          ))}
-        </div>
-        {props.hasSurvey && (
-          <span className="ox-mini">
-            {tr("جمع البيانات")} <b>{props.target ? `${props.collected}/${props.target}` : props.collected}</b>
-          </span>
-        )}
-        <span className="ox-mini" title={tr("أسابيع فيها شغل")}>
-          <span className="streak" aria-hidden>
-            {weeks.dots.slice(-6).map((on, i) => (
-              <i key={i} className={on ? "on" : undefined} />
-            ))}
-          </span>
-          {props.streakOk ? tr("خصم الاستمرار شغّال") : tr("كل أسبوع خطوة")}
-        </span>
-        {props.teamHint}
-      </div>
-      </section>
 
       {note &&
         !noteLater &&

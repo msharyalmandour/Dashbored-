@@ -5,6 +5,10 @@
 - **COLOUR LAW (owner, 2026-12-08) — overrides every colour note below:** only black `#05060c` `#0c0e14`, blue `#102454`
   `#1a3d8c` `#4c8df6` `#8eb4ff`, white `#ffffff` (text on white button `#04101f`), muted `#aeb8c9`. Headings white weight 400.
   No orange/gold/green/brown/rainbow, never invent a colour. Full text: `AGENTS.md` §5.
+- **HOME exception (owner 2026-12-09, «لا تخلي كل شي أزرق، اكسر الألوان»):** the home dashboard (`HomeDash`/`ox.css`) uses filled colour cards
+  with dark text from the 2026-11-28 section palette (yellow #FFC93C, pink #FF7AA8, light blue #8eb4ff, lilac #A08CFF, mint #3ED6A0, teal #5EE0C0,
+  orange #ff8a24 for overdue). Same day the owner BANNED glossy 3D / AI decorative images: no 3D objects, no neon, no image in every card —
+  only real product UI, functional flat illustrations, or real photos with meaning. Home must fit one screen (no page scroll) on desktop.
 - **2026-12-08 owner chose BLUE over orange for the site** («لا ما نظل» على البرتقالي) and shipped Grok's blue look
   (`src/styles/opal.css`) to production. This overrides the orange/section-colour notes below for the SITE; leftover orange is cleanup debt.
 - Reply to the owner in Saudi-dialect Arabic; use they/them for unknown pronouns.

@@ -116,6 +116,22 @@ export function useSetup() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uid, isLeader, roster.length, team?.shareToken, supInvited, driveAvailable, driveOn, push.state, app.mode, tick]);
 
+  // القياس: كل خطوة خلصت تنسجل بقاعدة البيانات مرة وحدة (setup_events). لو الدالة مو موجودة بعد، نجرب الزيارة الجاية.
+  const doneKey = steps
+    .filter((s) => s.done)
+    .map((s) => s.id)
+    .join(",");
+  useEffect(() => {
+    if (!isSupabaseConfigured || !uid || !doneKey) return;
+    for (const id of doneKey.split(",") as SetupId[]) {
+      const k = `wesync.setup.logged.${uid}.${id}`;
+      if (read(k)) continue;
+      void supabase!.rpc("mark_setup_step", { p_step: id }).then(({ error }) => {
+        if (!error) write(k);
+      });
+    }
+  }, [uid, doneKey]);
+
   const doneCount = steps.filter((s) => s.done).length;
   const pct = steps.length ? Math.round((doneCount / steps.length) * 100) : 100;
   return { uid, steps, doneCount, pct, mark, push, app, cal, isLeader };

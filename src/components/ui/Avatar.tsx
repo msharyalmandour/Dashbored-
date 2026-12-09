@@ -29,15 +29,20 @@ const BODY: Record<AvatarCharacter["piece"], string> = {
   cap: "#F2EBE3",
   shemagh: "#F2EBE3",
   curly: "#5A2A16",
+  hijab: "#22314f",
 };
+/** لون الحجاب (كحلي هادي) */
+const HIJAB = "#26324d";
 
 /** رسم الشخصية بـ viewBox 0 0 40 40: خلفية، جسم، رقبة، وجه، عيون، ابتسامة، خدود، والقطعة المميزة */
-export function CharacterSvg({ character, size }: { character: AvatarCharacter; size: number }) {
+export function CharacterSvg({ character, size, bare = false }: { character: AvatarCharacter; size: number | string; bare?: boolean }) {
   const skin = AVATAR_SKINS[character.skin];
   const p = character.piece;
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" className="block rounded-full" aria-hidden focusable="false">
-      <circle cx="20" cy="20" r="20" fill={AVATAR_BGS[character.bg]} />
+    <svg width={size} height={size} viewBox="0 0 40 40" className={bare ? "block" : "block rounded-full"} aria-hidden focusable="false">
+      {/* bare: بدون الدائرة — لخانات الفريق (InviteSlots) اللي لها خلفيتها */}
+      {!bare && <circle cx="20" cy="20" r="20" fill={AVATAR_BGS[character.bg]} />}
+      {p === "hijab" && <path d="M7.6 41C7.6 23 10.6 9.4 20 9.4C29.4 9.4 32.4 23 32.4 41Z" fill={HIJAB} />}
       <path d="M5 41C7 32.5 13 30.5 20 30.5S33 32.5 35 41Z" fill={BODY[p]} />
       <rect x="17" y="27" width="6" height="5" rx="2" fill={skin} />
       <circle cx="20" cy="21.5" r="9.6" fill={skin} />
@@ -64,6 +69,12 @@ export function CharacterSvg({ character, size }: { character: AvatarCharacter; 
           <path d="M10.5 19C10.5 12.5 15 10 20 10C25.5 10 29.5 12.5 29.5 19Z" fill="#F2EBE3" />
           <path d="M10.5 19H4.5C4.5 17.3 6.5 16.6 10.5 16.8Z" fill="#E6D8C8" />
           <circle cx="20" cy="10.6" r="1.2" fill="#3E73C4" />
+        </>
+      )}
+      {p === "hijab" && (
+        <>
+          <path d="M10.4 23C10.4 14.2 14.6 11.4 20 11.4C25.4 11.4 29.6 14.2 29.6 23" fill="none" stroke={HIJAB} strokeWidth="2.6" />
+          <path d="M10.6 25.5C12.5 31 16 32.6 20 32.6C24 32.6 27.5 31 29.4 25.5L32 41H8Z" fill={HIJAB} />
         </>
       )}
       <circle cx="16.5" cy="22" r="1.15" fill="#2A140A" />

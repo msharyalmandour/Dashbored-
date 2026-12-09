@@ -282,7 +282,7 @@ export default function Journey() {
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-white/10">
-                  <div className={clsx("h-full rounded-full", row.late > 0 ? "bg-[#FF8A7A]" : "jr-bar")} style={{ width: `${Math.round((row.open / maxOpen) * 100)}%` }} />
+                  <div className={clsx("h-full rounded-full", row.late > 0 ? "bg-[#8FB4FF]" : "jr-bar")} style={{ width: `${Math.round((row.open / maxOpen) * 100)}%` }} />
                 </div>
               </li>
             );

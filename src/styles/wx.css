@@ -297,7 +297,7 @@
 .fit > .wx-head .wx-chips { margin-top: 8px; gap: 6px; }
 .fit > .wx-head .wx-chip { min-height: 28px; padding: 0 11px; font-size: 12px; }
 .fit > .wx-head .wx-wesy img { width: 54px; }
-.fit > .wx-head .wx-say { max-width: 280px; padding: 10px 14px; border-radius: 16px 16px 6px 16px; background: #a08cff; color: #04101f; font-size: 13px; line-height: 1.6; }
+.fit > .wx-head .wx-say { max-width: 280px; padding: 10px 14px; border-radius: 16px 16px 6px 16px; background: #ff8a24; color: #04101f; font-size: 13px; line-height: 1.6; }
 .fit > .wx-head .wx-say button { margin-top: 4px; color: #04101f; text-decoration: underline; }
 .fit > .wx-nav { flex: none; margin: 12px 0 14px; padding: 4px; }
 .fit > .wx-nav a,

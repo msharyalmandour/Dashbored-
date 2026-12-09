@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useFitScreen } from "../hooks/useFitScreen";
+import Dialog from "../components/ui/Dialog";
+import "../styles/tm.css";
 import { WSpin } from "../components/brand/WLogo";
 import clsx from "clsx";
 import { CalendarClock, Check, MapPin, Users2, Flag, ClipboardCheck, Plus, Trash2, X } from "lucide-react";
-import { HighlightCard, PageColumns, PageHeader, Panel, primaryBtn, rowSurface } from "../components/ui/page";
-import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
+import { HighlightCard, Panel, primaryBtn, rowSurface } from "../components/ui/page";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import MiniCalendar from "../components/MiniCalendar";
@@ -46,6 +47,7 @@ export default function CalendarPage() {
   const { showToast } = useToast();
   const { events, loading, addEvent, deleteEvent } = useCalendarEvents();
   const [saving, setSaving] = useState(false);
+  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const [selectedDate, setSelectedDate] = useState(toISODate(today));
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
@@ -94,67 +96,47 @@ export default function CalendarPage() {
     .filter((e) => e.date >= todayISO)
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
 
+  const todayStr = toISODate(new Date());
+  const upcoming = [...events].filter((e) => e.date >= todayStr).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
+  const daysTo = (d: string) => Math.round((new Date(`${d}T00:00`).getTime() - new Date(`${todayStr}T00:00`).getTime()) / 86400000);
+
+  // لوحة بشاشة وحدة (طلب المالك 2026-12-09): الأرقام بكروت ملونة، التقويم كبير، ومواعيد اليوم على الجنب — كل عمود ينزل من داخله
   return (
-    <div className="space-y-6">
-      <PageHeader
-        kicker={tr("الفريق")}
-        title={tr("التقويم")}
-        subtitle={tr("مواعيد الفريق ومواعيد التسليم بمكان واحد.")}
-        action={
-          <>
-            {canWrite && (
-              <button onClick={() => setShowForm((s) => !s)} className={primaryBtn}>
-                <Plus size={16} />{tr("إضافة موعد")}</button>
-            )}
-          </>
-        }
-      />
-
-      {events.length > 0 && (() => {
-        const today = new Date().toISOString().slice(0, 10);
-        const upcoming = [...events].filter((e) => e.date >= today).sort((x, y) => x.date.localeCompare(y.date));
-        const shown = (upcoming.length ? upcoming : [...events].sort((x, y) => y.date.localeCompare(x.date))).slice(0, 4);
-        const days = (d: string) => Math.round((new Date(`${d}T00:00`).getTime() - new Date(`${today}T00:00`).getTime()) / 86400000);
-        return (
-          <div>
-            <PhotoGrid>
-              {shown.map((ev, i) => {
-                const n = days(ev.date);
-                return (
-                  <PhotoCard
-                    key={ev.id}
-                    photo={photoFor("more", i)}
-                    pill={ev.time || ev.date.slice(5)}
-                    tag={n < 0 ? tr("فات") : n === 0 ? tr("اليوم") : `${tr("بعد")} ${n} ${tr("يوم")}`}
-                    tagState={n < 0 ? "late" : n === 0 ? "wait" : "plain"}
-                    title={ev.title}
-                    meta={ev.location || ev.date}
-                  />
-                );
-              })}
-              {canWrite && <PhotoAddCard label={tr("إضافة موعد")} onClick={() => setShowForm(true)} />}
-            </PhotoGrid>
-            <GlassStats
-              items={[
-                { label: tr("المواعيد"), value: events.length, note: tr("مسجّلة") },
-                { label: tr("قادمة"), value: upcoming.length, note: tr("ما زالت") },
-                { label: tr("اليوم"), value: events.filter((e) => e.date === today).length, note: tr("مواعيد") },
-                { label: tr("الأقرب"), value: upcoming[0] ? `${Math.max(0, days(upcoming[0].date))} ${tr("يوم")}` : "—", note: tr("على أقرب موعد") },
-              ]}
-            />
-          </div>
-        );
-      })()}
-
-      {showForm && canWrite && (
-        <Panel className="relative">
-          <button
-            onClick={() => setShowForm(false)}
-            className="absolute left-4 top-4 text-brand-950/40 hover:text-brand-700"
-          >
-            <X size={18} />
+    <div className={fitH ? "tm fit" : "tm"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
+      <header className="tm-head">
+        <div>
+          <span className="tm-kick">{tr("الفريق")}</span>
+          <h1>{tr("التقويم")}</h1>
+        </div>
+        {canWrite && (
+          <button type="button" onClick={() => setShowForm(true)} className="tm-add">
+            <Plus size={16} aria-hidden />
+            {tr("إضافة موعد")}
           </button>
-          <h3 className="mb-4 text-base font-bold text-brand-950">{tr("إضافة حدث جديد")}</h3>
+        )}
+      </header>
+
+      <div className="tm-stats">
+        <div className="tm-stat orange">
+          <b>{events.length}</b>
+          <span>{tr("المواعيد")}</span>
+        </div>
+        <div className="tm-stat yellow">
+          <b>{upcoming.length}</b>
+          <span>{tr("قادمة")}</span>
+        </div>
+        <div className="tm-stat mint">
+          <b>{events.filter((e) => e.date === todayStr).length}</b>
+          <span>{tr("اليوم")}</span>
+        </div>
+        <div className="tm-stat sky">
+          <b>{upcoming[0] ? Math.max(0, daysTo(upcoming[0].date)) : "—"}</b>
+          <span>{tr("يوم على أقرب موعد")}</span>
+        </div>
+      </div>
+
+      {canWrite && (
+        <Dialog open={showForm} onClose={() => setShowForm(false)} title={tr("إضافة حدث جديد")}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block text-sm md:col-span-2">
               <span className="mb-1 block font-semibold text-brand-950/70">{tr("العنوان")}</span>
@@ -216,12 +198,11 @@ export default function CalendarPage() {
               ? tr("الموعد يظهر لكل أعضاء الفريق وبالرئيسية، ويتحدّث مباشرة.")
               : tr("وضع العرض التجريبي: الحدث يُحفظ بمتصفحك فقط.")}
           </p>
-        </Panel>
+        </Dialog>
       )}
 
-
-      <PageColumns
-        main={
+      <div className="tm-board cal">
+        <section className="tm-col">
           <Panel>
             <MiniCalendar
               events={events}
@@ -230,9 +211,8 @@ export default function CalendarPage() {
               onSelectDate={setSelectedDate}
             />
           </Panel>
-        }
-        side={
-          <>
+        </section>
+        <section className="tm-col">
             {nextEvent ? (
               <HighlightCard
                 kicker={tr("القادم")}
@@ -286,9 +266,8 @@ export default function CalendarPage() {
               </ul>
             </Panel>
             <PhoneCalendarCard />
-          </>
-        }
-      />
+        </section>
+      </div>
     </div>
   );
 }

@@ -121,8 +121,8 @@
 .mx.fit .mx-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .mx.fit .mx-tile { min-height: 0; gap: 12px; padding: 16px; border-radius: 22px; border: 0; color: #04101f; }
 .mx.fit .mx-tile:nth-child(1) { background: #ffc93c; }
-.mx.fit .mx-tile:nth-child(2) { background: #a08cff; }
-.mx.fit .mx-tile:nth-child(3) { background: #ff7aa8; }
+.mx.fit .mx-tile:nth-child(2) { background: #ff8a24; }
+.mx.fit .mx-tile:nth-child(3) { background: #3ed6a0; }
 .mx.fit .mx-tile:nth-child(4) { background: #8eb4ff; }
 .mx.fit .mx-tile:hover { background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)); }
 .mx.fit .mx-tile .mx-ic { width: 46px; height: 46px; border-radius: 15px; background: rgba(4, 16, 31, 0.12); color: #04101f; }
@@ -140,5 +140,5 @@
 .mx.fit .mx-pane { height: 100%; overflow-y: auto; padding: 20px; scrollbar-width: thin; }
 .mx.fit .mx-pane h3 { font-size: 20px; }
 .mx.fit .mx-empty { min-height: 0; height: 100%; }
-.mx.fit .mx-li[aria-current="true"] { background: #a08cff; color: #04101f; }
+.mx.fit .mx-li[aria-current="true"] { background: #ffc93c; color: #04101f; }
 .mx.fit .mx-li[aria-current="true"] span { color: rgba(4, 16, 31, 0.7); }

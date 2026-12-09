@@ -62,8 +62,8 @@ export default function Fieldwork() {
   const doors = [
     { to: "/surveys", icon: FilePlus2, b: tr("استبيان جديد"), s: tr("سوّوه بالقوالب أو من الصفر"), c: "yellow" },
     { to: "/surveys", icon: Share2, b: tr("شاركوا الرابط"), s: tr("رابط للمشاركين، والردود تنعد هنا"), c: "blue" },
-    { to: "/stats", icon: BarChart3, b: tr("الإحصاء"), s: tr("ويسي يشرح الأرقام بالعربي"), c: "lilac" },
-    { to: "/study-kit", icon: Wrench, b: tr("أدوات الدراسة"), s: tr("مقاييس جاهزة وحجم العينة"), c: "pink" },
+    { to: "/stats", icon: BarChart3, b: tr("الإحصاء"), s: tr("ويسي يشرح الأرقام بالعربي"), c: "orange" },
+    { to: "/study-kit", icon: Wrench, b: tr("أدوات الدراسة"), s: tr("مقاييس جاهزة وحجم العينة"), c: "teal" },
   ];
 
   return (

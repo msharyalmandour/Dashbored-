@@ -114,8 +114,8 @@
 /* ألوان مختلطة للأفكار (مثل الرئيسية): نقطة لون بكل فكرة */
 .wq-idea { position: relative; padding-inline-start: 34px !important; }
 .wq-idea::before { content: ""; position: absolute; top: 50%; inset-inline-start: 15px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #ffc93c; }
-.wq-ideas li:nth-child(4n + 2) .wq-idea::before { background: #ff7aa8; }
-.wq-ideas li:nth-child(4n + 3) .wq-idea::before { background: #a08cff; }
+.wq-ideas li:nth-child(4n + 2) .wq-idea::before { background: #ff8a24; }
+.wq-ideas li:nth-child(4n + 3) .wq-idea::before { background: #8eb4ff; }
 .wq-ideas li:nth-child(4n + 4) .wq-idea::before { background: #3ed6a0; }
 .wq.fit .wq-mascot.sm { width: 48px; height: 48px; border-radius: 16px; }
 .wq.fit .wq-ideas-h p { display: none; }

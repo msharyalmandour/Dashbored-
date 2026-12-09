@@ -1,3 +1,5 @@
+import { useFitScreen } from "../hooks/useFitScreen";
+import "../styles/tm.css";
 import SeasonCard from "../components/team/SeasonCard";
 import { askConfirm } from "../components/modals/ConfirmHost";
 import FounderBadge from "../components/team/FounderBadge";
@@ -19,7 +21,6 @@ import {
   ExternalLink,
 } from "lucide-react";
 import Card, { CardHeader } from "../components/ui/Card";
-import { PageHeader } from "../components/ui/page";
 import Avatar from "../components/ui/Avatar";
 import PeakBar from "../components/ui/PeakBar";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
@@ -33,8 +34,6 @@ import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { recentActivity, teamMembers } from "../data/mockData";
-import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import type { Task, TeamMember } from "../data/types";
 import { g, isFemaleUser } from "../lib/gender";
 import { formatDateLong } from "../lib/date";
@@ -42,6 +41,9 @@ import { getMyEmailStatus, type EmailStatus } from "../lib/supervisorEmail";
 import SupervisorEmailInvite from "../components/meetings/SupervisorEmailInvite";
 import { isEn, tr, trx } from "../lib/i18n";
 import { publicBase } from "../lib/publicUrl";
+
+/** ألوان الأعضاء — بدون وردي ولا بنفسجي (2026-12-09) */
+const TM_TONES = ["#ff8a24", "#3ed6a0", "#ffc93c", "#8eb4ff", "#5ee0c0", "#ffffff"];
 
 function daysAgo(iso: string): number {
   const diff = Date.now() - new Date(iso).getTime();
@@ -533,169 +535,157 @@ export default function Team() {
   const { roster, removeMember } = useTeamRoster();
   const { tasks } = useTasksData();
   const { isLeader, mode, currentUser } = useAuth();
+  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
 
+  const stat = (m: (typeof roster)[number]) => {
+    const mt = tasks.filter((t) => t.assigneeId === m.id);
+    const total = isSupabaseConfigured ? mt.length : m.tasksTotal;
+    const done = isSupabaseConfigured ? mt.filter((t) => t.status === "done").length : m.tasksDone;
+    const late = mt.filter((t) => t.status === "overdue").length;
+    const progress = isSupabaseConfigured ? (total > 0 ? Math.round((done / total) * 100) : 0) : m.progress;
+    return { total, done, late, progress };
+  };
+  const all = roster.map(stat);
+  const sum = (k: "total" | "done" | "late") => all.reduce((n, x) => n + x[k], 0);
+
+  // لوحة بشاشة وحدة (طلب المالك 2026-12-09): الأرقام فوق بكروت ملونة، الأعضاء بالوسط، والدعوة والإعدادات على الجنب — كل عمود ينزل من داخله
   return (
-    <div>
-      <div className="mb-6">
-        <PageHeader kicker={tr("الفريق")} title={tr("الفريق")} subtitle={tr("ادعوا فريقكم والمشرف/ة، وتابعوا إنجاز كل واحد منكم.")} />
+    <div className={fitH ? "tm fit" : "tm"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
+      <header className="tm-head">
+        <div>
+          <span className="tm-kick">{tr("الفريق")}</span>
+          <h1>{tr("فريقكم")}</h1>
+        </div>
         <FounderBadge n={founderN} />
-      </div>
-      {mode === "supabase" && <UniversityField />}
-      {/* رابط الفريق يقدر يرسله أي عضو (مو القائد بس) — كل زميل يجيب زميل */}
-      {mode === "supabase" && (
-        <div className="mb-4">
-          <InviteCard />
+      </header>
+
+      <div className="tm-stats">
+        <div className="tm-stat orange">
+          <b>{roster.length}</b>
+          <span>{tr("الأعضاء")}</span>
         </div>
-      )}
-      {isLeader && mode === "supabase" && <SupervisorContactSection />}
-
-      {roster.length > 0 && (() => {
-        const stat = (m: (typeof roster)[number]) => {
-          const mt = tasks.filter((t) => t.assigneeId === m.id);
-          const total = isSupabaseConfigured ? mt.length : m.tasksTotal;
-          const done = isSupabaseConfigured ? mt.filter((t) => t.status === "done").length : m.tasksDone;
-          const late = mt.filter((t) => t.status === "overdue").length;
-          return { total, done, late };
-        };
-        const all = roster.map(stat);
-        return (
-          <div className="mb-6">
-            <PhotoGrid>
-              {roster.slice(0, 4).map((m, i) => {
-                const { total, done, late } = stat(m);
-                return (
-                  <PhotoCard
-                    key={m.id}
-                    photo={photoFor("team", i)}
-                    pill={total > 0 ? `${done}/${total}` : tr("بلا مهام")}
-                    tag={late > 0 ? tr("{0} متأخرة", late) : total > 0 && done === total ? tr("خلّص") : tr("شغّال")}
-                    tagState={late > 0 ? "late" : total > 0 && done === total ? "go" : "plain"}
-                    title={m.name}
-                    meta={m.role}
-                  />
-                );
-              })}
-              <PhotoAddCard label={tr("ادعوا عضوًا")} onClick={() => document.getElementById("invite")?.scrollIntoView({ behavior: "smooth", block: "center" })} />
-            </PhotoGrid>
-            <GlassStats
-              items={[
-                { label: tr("الأعضاء"), value: roster.length, note: tr("في الفريق") },
-                { label: tr("المهام"), value: all.reduce((n, x) => n + x.total, 0), note: tr("إجمالي") },
-                { label: tr("مكتملة"), value: all.reduce((n, x) => n + x.done, 0), note: tr("أُغلقت") },
-                { label: tr("متأخرة"), value: all.reduce((n, x) => n + x.late, 0), note: tr("تحتاج متابعة") },
-              ]}
-            />
-          </div>
-        );
-      })()}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {roster.map((member, i) => {
-        const memberTasks = tasks.filter((t) => t.assigneeId === member.id);
-        const overdue = memberTasks.filter((t) => t.status === "overdue").length;
-        const tasksTotal = isSupabaseConfigured ? memberTasks.length : member.tasksTotal;
-        const tasksDone = isSupabaseConfigured
-          ? memberTasks.filter((t) => t.status === "done").length
-          : member.tasksDone;
-        const progress = isSupabaseConfigured
-          ? tasksTotal > 0
-            ? Math.round((tasksDone / tasksTotal) * 100)
-            : 0
-          : member.progress;
-
-        return (
-          <Card
-            key={member.id}
-            tone="paper"
-            interactive
-            className="card-terra flex flex-col"
-            style={{ animationDelay: `${(i % 5) * 1.4}s` }}
-          >
-            <div className="flex items-center gap-3">
-              <Avatar initials={member.initials} color={member.color} size="lg" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-bold text-brand-950">{member.name}</p>
-                <p className="flex items-center gap-1 text-sm text-brand-950/50">
-                  {member.role === "leader" && (
-                    <ShieldCheck size={14} className="text-amber-accent-500" />
-                  )}
-                  {member.title}
-                </p>
-              </div>
-              {isLeader && mode === "supabase" && member.id !== currentUser?.id && (
-                <ThreeDotsMenu
-                  items={[
-                    {
-                      label: tr("إزالة من الفريق"),
-                      confirmLabel: tr("تأكيد الإزالة؟"),
-                      icon: UserMinus,
-                      tone: "danger",
-                      onClick: () => removeMember(member.id),
-                    },
-                  ]}
-                />
-              )}
-            </div>
-
-            <a
-              href={`mailto:${member.email}`}
-              className="mt-3 flex items-center gap-1.5 text-sm text-brand-950/45 hover:text-brand-600"
-            >
-              <Mail size={14} />
-              {member.email}
-            </a>
-
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-brand-950/35">
-              <Clock size={12} />
-              {lastActivityFor(member.id) ? tr("آخر نشاط {0}", lastActivityFor(member.id)) : tr("لسا ما بدأ نشاط")}
-            </p>
-
-            <div className="mt-4">
-              <div className="mb-1 flex justify-between text-xs font-semibold text-brand-950/50">
-                <span>{tr("نسبة الإنجاز")}</span>
-                <span className="text-brand-600">{progress}%</span>
-              </div>
-              <PeakBar value={progress} />
-            </div>
-
-            <div className="mt-4 grid grid-cols-3 divide-x divide-x-reverse divide-brand-100/15 rounded-2xl bg-black/25 py-3 text-center">
-              <div>
-                <p className="text-base font-extrabold text-brand-950">{tasksTotal}</p>
-                <p className="text-xs text-brand-950/45">{tr("إجمالي المهام")}</p>
-              </div>
-              <div>
-                <p className="text-base font-extrabold text-brand-600">{tasksDone}</p>
-                <p className="text-xs text-brand-950/45">{tr("مكتملة")}</p>
-              </div>
-              <div>
-                <p className="text-base font-extrabold text-rose-500">{overdue}</p>
-                <p className="text-xs text-brand-950/45">{tr("متأخرة")}</p>
-              </div>
-            </div>
-          </Card>
-        );
-      })}
+        <div className="tm-stat yellow">
+          <b>{sum("total")}</b>
+          <span>{tr("المهام")}</span>
+        </div>
+        <div className="tm-stat mint">
+          <b>{sum("done")}</b>
+          <span>{tr("مكتملة")}</span>
+        </div>
+        <div className={`tm-stat ${sum("late") ? "late" : "sky"}`}>
+          <b>{sum("late")}</b>
+          <span>{tr("متأخرة")}</span>
+        </div>
       </div>
 
-      <WorkloadBalance roster={roster} tasks={tasks} />
-      <AlertsCard />
-      <WhatsAppCard />
-      {mode === "supabase" && isLeader && <ContributionCard roster={roster} tasks={tasks} />}
-      {isLeader && mode === "supabase" && (
-        <div className="mt-4">
-          <ReferralCard />
-          <SeasonCard />
-          <div className="flex flex-wrap gap-2">
-            <Link to="/receipts" className="lx-ghost">
-              {tr("سجل الرحلة والإيصالات")}
-            </Link>
-            <Link to="/ambassador" className="lx-ghost">
-              {tr("صيروا سفراء Wesync")}
-            </Link>
+      <div className="tm-board">
+        <section className="tm-col tm-people" aria-labelledby="tm-ph">
+          <div className="tm-bh">
+            <h2 id="tm-ph">{tr("الأعضاء")}</h2>
+            <button type="button" className="tm-link" onClick={() => document.getElementById("invite")?.scrollIntoView({ behavior: "smooth", block: "center" })}>
+              {tr("+ ادعوا عضوًا")}
+            </button>
           </div>
-        </div>
-      )}
-      {mode === "mock" && <ActivityLog />}
+          <div className="tm-grid">
+            {roster.map((member, i) => {
+              const { total, done, late, progress } = stat(member);
+              const last = lastActivityFor(member.id);
+              return (
+                <article key={member.id} className={`tm-card${late ? " late" : ""}`} style={{ ["--c" as string]: TM_TONES[i % TM_TONES.length] }}>
+                  <div className="tm-top">
+                    <i className="tm-av" aria-hidden>
+                      {member.initials || member.name.charAt(0)}
+                    </i>
+                    <div className="tm-who">
+                      <b>{member.name}</b>
+                      <small>
+                        {member.role === "leader" && <ShieldCheck size={12} aria-hidden />} {member.title}
+                      </small>
+                    </div>
+                    {isLeader && mode === "supabase" && member.id !== currentUser?.id && (
+                      <ThreeDotsMenu
+                        items={[
+                          {
+                            label: tr("إزالة من الفريق"),
+                            confirmLabel: tr("تأكيد الإزالة؟"),
+                            icon: UserMinus,
+                            tone: "danger",
+                            onClick: () => removeMember(member.id),
+                          },
+                        ]}
+                      />
+                    )}
+                  </div>
+                  <div className="tm-pr">
+                    <span>{tr("نسبة الإنجاز")}</span>
+                    <b>{progress}%</b>
+                  </div>
+                  <span className="tm-bar" aria-hidden>
+                    <i style={{ width: `${progress}%` }} />
+                  </span>
+                  <div className="tm-nums">
+                    <span>
+                      <b>{total}</b> {tr("مهمة")}
+                    </span>
+                    <span>
+                      <b>{done}</b> {tr("خلصت")}
+                    </span>
+                    <span className={late ? "hot" : undefined}>
+                      <b>{late}</b> {tr("متأخرة")}
+                    </span>
+                  </div>
+                  <div className="tm-foot">
+                    <a href={`mailto:${member.email}`}>
+                      <Mail size={12} aria-hidden /> {member.email}
+                    </a>
+                    <span>
+                      <Clock size={12} aria-hidden /> {last ? tr("آخر نشاط {0}", last) : tr("لسا ما بدأ نشاط")}
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <WorkloadBalance roster={roster} tasks={tasks} />
+          {mode === "mock" && <ActivityLog />}
+        </section>
+
+        <section className="tm-col" aria-label={tr("الدعوة والمشرف")}>
+          {mode === "supabase" ? (
+            <>
+              <UniversityField />
+              {/* رابط الفريق يقدر يرسله أي عضو (مو القائد بس) — كل زميل يجيب زميل */}
+              <InviteCard />
+              {isLeader && <SupervisorContactSection />}
+            </>
+          ) : (
+            <div className="tm-note" id="invite">
+              <b>{tr("ادعوا فريقكم")}</b>
+              <p>{tr("بالحساب الحقيقي يطلع هنا رابط الفريق، ورابط الدكتورة، وخانة الجامعة.")}</p>
+            </div>
+          )}
+        </section>
+
+        <section className="tm-col" aria-label={tr("التنبيهات والمزيد")}>
+          <AlertsCard />
+          <WhatsAppCard />
+          {mode === "supabase" && isLeader && <ContributionCard roster={roster} tasks={tasks} />}
+          {isLeader && mode === "supabase" && (
+            <>
+              <ReferralCard />
+              <SeasonCard />
+              <div className="flex flex-wrap gap-2">
+                <Link to="/receipts" className="lx-ghost">
+                  {tr("سجل الرحلة والإيصالات")}
+                </Link>
+                <Link to="/ambassador" className="lx-ghost">
+                  {tr("صيروا سفراء Wesync")}
+                </Link>
+              </div>
+            </>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

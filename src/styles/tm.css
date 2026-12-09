@@ -1,0 +1,84 @@
+/* ═══ «الفريق» لوحة بشاشة وحدة (Team.tsx) — tm- ═══
+   نفس لغة الرئيسية: أسود + كروت معبّاة بنص داكن (برتقالي، أصفر، نعناعي، أزرق فاتح). بدون وردي ولا بنفسجي، بدون صور زينة. */
+.tm {
+  --card: #0c0e14;
+  --ink: #04101f;
+  --mut: #aeb8c9;
+  --line: rgba(255, 255, 255, 0.08);
+  --orange: #ff8a24;
+  --yellow: #ffc93c;
+  --mint: #3ed6a0;
+  --sky: #8eb4ff;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #fff;
+}
+.tm h1,
+.tm h2 { margin: 0; font-weight: 400; color: #fff; -webkit-text-fill-color: #fff; background: none; }
+.tm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 2px; }
+.tm-kick { font-size: 13px; color: var(--orange); }
+.tm-head h1 { margin-top: 2px; font-size: 26px; }
+
+.tm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tm-stat { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; border-radius: 20px; color: var(--ink); }
+.tm-stat b { font-weight: 500; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.tm-stat span { font-size: 13px; color: rgba(4, 16, 31, 0.7); }
+.tm-stat.orange { background: var(--orange); }
+.tm-stat.yellow { background: var(--yellow); }
+.tm-stat.mint { background: var(--mint); }
+.tm-stat.sky { background: var(--sky); }
+.tm-stat.late { background: #fff; box-shadow: inset 0 0 0 3px var(--orange); }
+
+.tm-board { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 14px; align-items: start; }
+.tm-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
+.tm-col > * { flex-shrink: 0; margin-top: 0 !important; margin-bottom: 0 !important; }
+.tm-bh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.tm-bh h2 { font-size: 16px; }
+.tm-link { padding: 0; border: 0; background: none; color: var(--sky); font: inherit; font-size: 12.5px; cursor: pointer; }
+
+.tm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tm-card { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+.tm-card.late { border-color: color-mix(in srgb, var(--orange) 55%, transparent); }
+.tm-top { display: flex; align-items: center; gap: 10px; }
+.tm-av { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--c); color: var(--ink); font-style: normal; font-size: 14px; font-weight: 600; }
+.tm-who { flex: 1; min-width: 0; }
+.tm-who b { display: block; font-weight: 400; font-size: 14.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tm-who small { display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--mut); }
+.tm-who small svg { color: var(--yellow); }
+.tm-pr { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--mut); }
+.tm-pr b { font-weight: 400; color: #fff; font-variant-numeric: tabular-nums; }
+.tm-bar { position: relative; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.tm-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: inherit; background: var(--c); }
+[dir="rtl"] .tm-bar i { left: auto; right: 0; }
+.tm-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; font-size: 11.5px; color: var(--mut); }
+.tm-nums b { display: block; font-weight: 400; font-size: 16px; color: #fff; font-variant-numeric: tabular-nums; }
+.tm-nums .hot b { color: var(--orange); }
+.tm-foot { display: grid; gap: 2px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; color: var(--mut); }
+.tm-foot a,
+.tm-foot span { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: inherit; text-decoration: none; }
+.tm-foot a:hover { color: #fff; }
+.tm-note { padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+.tm-note b { font-weight: 400; font-size: 16px; }
+.tm-note p { margin: 6px 0 0; font-size: 13px; line-height: 1.7; color: var(--mut); }
+
+/* شاشة وحدة (الكمبيوتر): كل عمود ينزل من داخله */
+.tm.fit { height: var(--fit-h); overflow: hidden; }
+.tm.fit .tm-board { flex: 1; min-height: 0; align-items: stretch; }
+.tm.fit .tm-col { overflow-y: auto; padding-inline-end: 4px; padding-bottom: 6px; scrollbar-width: thin; }
+
+@media (max-width: 1099px) {
+  .tm-board { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .tm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* التقويم (CalendarPage) بنفس اللوحة */
+.tm-board.cal { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.tm-add { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: #ff8a24; color: #04101f; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.tm-add:hover { filter: brightness(1.06); }
+@media (max-width: 1099px) {
+  .tm-board.cal { grid-template-columns: minmax(0, 1fr); }
+}

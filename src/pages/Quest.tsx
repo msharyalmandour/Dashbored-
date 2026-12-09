@@ -59,7 +59,7 @@ function Setup({ uid, name, teamId, canWrite }: { uid: string; name: string; tea
 
   return (
     <div className="au2 su photo">
-      <div key={st.level} className="au2-photo" style={{ backgroundImage: `url(/auth/${["community", "study", "together", "team"][st.level] ?? "community"}.webp)` }} aria-hidden />
+      <div key={st.level} className="au2-photo" style={{ backgroundImage: `url(/auth/${["community", "study", "together", "community"][st.level] ?? "community"}.webp)` }} aria-hidden />
       <header className="au2-top">
         {st.level > 0 ? (
           <button type="button" className="au2-back" onClick={() => go(st.level - 1)}>

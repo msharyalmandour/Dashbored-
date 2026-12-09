@@ -30,7 +30,7 @@ import { getCurrentStage, getOverallProgress } from "../lib/progress";
 import { splitReminders } from "../lib/taskReminders";
 import { teamWeeks } from "../lib/homeCalm";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
-import { tr } from "../lib/i18n";
+import { isEn, tr } from "../lib/i18n";
 
 // بالعرض التجريبي البيانات مثبّتة على أغسطس 2026، فنثبّت «اليوم» عليه عشان الحسابات تطلع منطقية
 const now = isSupabaseConfigured ? new Date() : new Date(2026, 7, 22, 6);
@@ -178,6 +178,8 @@ export default function Overview() {
         stagesTotal={stages.length}
         canWrite={canWrite}
         onSetDeadline={openDeadlineEditor}
+        project={project ? { id: project.id, title: project.title } : null}
+        stageList={[...stages].sort((a, b) => a.order - b.order).map((s) => ({ title: isEn ? s.titleEn : s.titleAr, status: s.status }))}
         wesy={<WesyHomeCard />}
         breaker={<BreakerRow tasks={tasks} meId={currentUser?.id ?? ""} todayIso={todayIso} />}
         teamHint={<TeamHint tasks={tasks} roster={roster} isLeader={isLeader} />}

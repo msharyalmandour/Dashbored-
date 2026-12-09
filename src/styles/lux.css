@@ -212,3 +212,6 @@ html[data-reduce-motion="true"] .ph-sheet, html[data-reduce-motion="true"] .ph-s
 @media (prefers-reduced-motion: reduce) { .lx-side, .side-handle { transition: none !important; } }
 html[data-reduce-motion="true"] .lx-side, html[data-reduce-motion="true"] .side-handle { transition: none !important; }
 @media print { .side-handle { display: none !important; } }
+
+/* 2026-12-09: القائمة الجانبية صارت درج (الشريط العلوي مكانها)، فمقبض سحبها كان يطلع خط فاضي فوق كروت الرئيسية — نخفيه */
+.side-handle { display: none !important; }

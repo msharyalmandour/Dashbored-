@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, CircleAlert, Clock, Play } from "lucide-react";
 import type { Task } from "../../data/types";
 import type { NextStep } from "../../lib/nextSteps";
 import type { ReviewIssue } from "../../lib/taskLinks";
@@ -15,7 +15,9 @@ import { isEn, tr } from "../../lib/i18n";
 import "../../styles/lux-home.css"; // نافذة ملاحظة الدكتورة (oh-modal)
 import "../../styles/ox.css";
 
-/* الرئيسية — داشبورد بشاشة وحدة (2026-12-09، طلب المالك: «كل شي واضح وما ينزل»، والتقويم بالأسبوع).
+/* 2026-12-09 (ب): اتجاه «Apple × Linear × Notion» من المالك — بصرية 3D وحدة بالترحيب، رسم تقدّم واضح، غلاف للبحث فقط،
+   التقويم بدون صور، التسليمات بأيقونات بسيطة، المتأخر بتحذير واضح (بألوان القانون)، وويسي له رسمته بكرته.
+   الرئيسية — داشبورد بشاشة وحدة (2026-12-09، طلب المالك: «كل شي واضح وما ينزل»، والتقويم بالأسبوع).
    فوق: الترحيب والأرقام. تحت ثلاث أعمدة: «الحين» + الاجتماع · تقويم الأسبوع (وش المطلوب كل يوم) · التسليمات واللي يوقف الشغل.
    آخر شي: شريط الفريق. كل اللي كان بـ LuxHome باقي (الخطوة، التقدّم، الاجتماع، التسليمات، يوقف شغلكم، نافذة ملاحظة الدكتورة). */
 
@@ -30,6 +32,14 @@ interface DayItem {
   kind: Kind;
   to: string;
   done?: boolean;
+}
+
+/** أغلفة البحث (3D، قانون اللون) — كل فريق له غلاف ثابت من اسم مشروعه */
+const COVERS = ["/home/cover-books.webp", "/home/cover-stetho.webp", "/home/cover-search.webp", "/home/cover-chart.webp"];
+function coverFor(key: string): string {
+  let h = 0;
+  for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return COVERS[h % COVERS.length];
 }
 
 const first = (n: string) => n.trim().split(" ")[0] ?? "";
@@ -84,6 +94,10 @@ export default function HomeDash(props: {
   breaker?: ReactNode;
   /** اقتراح التوزيع للقائد بشريط الفريق */
   teamHint?: ReactNode;
+  /** مشروع البحث (للغلاف والاسم) */
+  project?: { id: string; title: string } | null;
+  /** مراحل البحث بالترتيب (لشريط التقدّم المقسّم) */
+  stageList?: { title: string; status: string }[];
 }) {
   const { firstName, now, todayIso, meId, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside, weeks } = props;
   const { next } = useUpcoming(now);
@@ -155,6 +169,9 @@ export default function HomeDash(props: {
     return { id: m.id, name: first(m.name), open: mine.length, late: mine.filter((t) => t.dueDate && t.dueDate < todayIso).length };
   });
 
+  const stageList = props.stageList ?? [];
+  const curStage = stageList.find((x) => x.status !== "done");
+  const lateCount = tasks.filter((t) => t.status !== "done" && t.dueDate && t.dueDate < todayIso).length;
   const hour = now.getHours();
   const hello = hour < 12 ? tr("صباح الخير يا {0}", firstName) : tr("مساء الخير يا {0}", firstName);
   const W = isEn ? WEEK_EN : WEEK_AR;
@@ -162,48 +179,74 @@ export default function HomeDash(props: {
 
   return (
     <div className="ox">
-      {/* ── فوق ── */}
-      <header className="ox-top">
-        <div className="ox-hi">
-          <span>{hello}</span>
-          <h1>{tr("يومكم واضح")}</h1>
-        </div>
-        <div className="ox-stats">
-          <div className="ox-statw">
-            <small>{tr("تقدّم البحث")}</small>
-            <div className="ox-stat">
+      {/* ── فوق: الترحيب (بصرية 3D وحدة) · التقدّم (رسم واضح) · بحثكم (الغلاف) ── */}
+      <header className="ox-hero">
+        <section className="ox-welcome" aria-labelledby="ox-hello">
+          <img className="ox-art" src="/home/sync-rings.webp" alt="" aria-hidden />
+          <span className="ox-kick">{hello}</span>
+          <h1 id="ox-hello">{tr("يومكم واضح")}</h1>
+          <p className="ox-sum">
+            {lateCount
+              ? tr("{0} متأخرة · {1} بنود هالأسبوع", String(lateCount), String(weekCount))
+              : weekCount
+                ? tr("{0} بنود هالأسبوع، وما عليكم متأخر", String(weekCount))
+                : tr("أسبوع هادي. خطوة وحدة تكفي اليوم.")}
+          </p>
+          {aside ? <div className="ox-aside">{aside}</div> : null}
+        </section>
+
+        <section className="ox-block" aria-labelledby="ox-prog">
+          <h2 id="ox-prog">{tr("تقدّم البحث")}</h2>
+          <div className="ox-card ox-prog">
+            <div className="ox-ring" role="img" aria-label={tr("{0}٪ من البحث", String(Math.round(pct)))} style={{ ["--v" as string]: Math.max(0, Math.min(100, pct)) }}>
+              <svg viewBox="0 0 120 120" aria-hidden>
+                <circle cx="60" cy="60" r="52" className="tr" />
+                <circle cx="60" cy="60" r="52" className="fl" pathLength={100} />
+              </svg>
               <b>{Math.round(pct)}%</b>
-              <span>{tr("{0} من {1} مراحل", String(stagesDone), String(stagesTotal))}</span>
+            </div>
+            <div className="ox-pinfo">
+              <span className="now">{curStage ? curStage.title : tr("خلصت المراحل")}</span>
+              <span className="m">{tr("{0} من {1} مراحل", String(stagesDone), String(stagesTotal))}</span>
+              {stageList.length > 0 && (
+                <span className="ox-segs" aria-hidden>
+                  {stageList.map((st, i) => (
+                    <i key={i} className={st.status === "done" ? "done" : st === curStage ? "cur" : undefined} title={st.title} />
+                  ))}
+                </span>
+              )}
+              <span className="ox-facts">
+                {daysLeft !== null ? (
+                  <span className={daysLeft <= 7 ? "hot" : undefined}>
+                    <b>{daysLeft < 0 ? "!" : daysLeft}</b> {daysLeft < 0 ? tr("فات التسليم") : tr("يوم للتسليم")}
+                  </span>
+                ) : canWrite ? (
+                  <button type="button" className="ox-link" onClick={onSetDeadline}>
+                    {tr("+ حددوا موعد التسليم")}
+                  </button>
+                ) : (
+                  <span>{tr("التسليم ما تحدد")}</span>
+                )}
+                <span>
+                  <b>{weeks.weeks}</b> {tr("أسابيع ورا بعض")}
+                </span>
+              </span>
             </div>
           </div>
-          <div className="ox-statw">
-            <small>{tr("التسليم")}</small>
-            {daysLeft !== null ? (
-              <div className={`ox-stat${daysLeft <= 7 ? " on" : ""}`}>
-                <b>{daysLeft < 0 ? "!" : daysLeft}</b>
-                <span>{daysLeft < 0 ? tr("فات التسليم") : tr("يوم باقي")}</span>
-              </div>
-            ) : canWrite ? (
-              <button type="button" className="ox-stat btn" onClick={onSetDeadline}>
-                <b>+</b>
-                <span>{tr("حددوا الموعد")}</span>
-              </button>
-            ) : (
-              <div className="ox-stat">
-                <b>—</b>
-                <span>{tr("ما تحدد")}</span>
-              </div>
-            )}
-          </div>
-          <div className="ox-statw">
-            <small>{tr("الاستمرار")}</small>
-            <div className="ox-stat">
-              <b>{weeks.weeks}</b>
-              <span>{tr("أسابيع ورا بعض")}</span>
-            </div>
-          </div>
-          {aside}
-        </div>
+        </section>
+
+        <section className="ox-block" aria-labelledby="ox-proj">
+          <h2 id="ox-proj">{tr("بحثكم")}</h2>
+          <Link to="/proposal" className="ox-card ox-proj">
+            <img src={coverFor(props.project?.id || props.project?.title || "wesync")} alt="" aria-hidden />
+            <span className="body">
+              <span className="t" dir="auto">
+                {props.project?.title?.trim() || tr("سمّوا بحثكم")}
+              </span>
+              <span className="m">{curStage ? tr("المرحلة: {0}", curStage.title) : tr("كل المراحل خلصت")}</span>
+            </span>
+          </Link>
+        </section>
       </header>
 
       {top ? <div className="ox-rest">{top}</div> : null}
@@ -214,7 +257,6 @@ export default function HomeDash(props: {
           <section className="ox-block" aria-labelledby="ox-now">
             <h2 id="ox-now">{tr("الحين")}</h2>
             <div className="ox-card ox-now">
-              <img src="/lux/wesy-face.webp" alt="" aria-hidden />
               <h3>{step ? step.title : tr("اليوم فاضي. كمّلوا بحثكم بهدوء.")}</h3>
               {step?.why ? <p>{step.why}</p> : null}
               {step ? (
@@ -358,16 +400,15 @@ export default function HomeDash(props: {
                 <p className="ox-empty">{tr("ما عليكم تسليم قريب")}</p>
               ) : (
                 due.map((d) => (
-                  <Link key={d.id} to={d.to} className={`ox-due-row${d.left <= 2 ? " hot" : ""}`}>
-                    <b>{d.left < 0 ? "!" : d.left}</b>
-                    <span>
+                  <Link key={d.id} to={d.to} className={`ox-due-row${d.left < 0 ? " late" : d.left <= 2 ? " hot" : ""}`}>
+                    <i aria-hidden>{d.left < 0 ? <AlertTriangle size={17} /> : <Clock size={17} />}</i>
+                    <span className="body">
                       <span className="t" dir="auto">
                         {d.title}
                       </span>
-                      <span className="m">
-                        {d.left < 0 ? tr("متأخرة") : d.left === 0 ? tr("اليوم") : tr("يوم")} · {d.who}
-                      </span>
+                      <span className="m">{d.who}</span>
                     </span>
+                    <span className="left">{d.left < 0 ? tr("متأخرة") : d.left === 0 ? tr("اليوم") : d.left === 1 ? tr("بكرة") : tr("{0} أيام", String(d.left))}</span>
                   </Link>
                 ))
               )}
@@ -381,11 +422,13 @@ export default function HomeDash(props: {
                 {review.slice(0, 2).map((b) =>
                   b.id === "deadline" && canWrite ? (
                     <button key={b.id} type="button" onClick={onSetDeadline}>
-                      {b.text}
+                      <CircleAlert size={16} aria-hidden />
+                      <span>{b.text}</span>
                     </button>
                   ) : (
                     <Link key={b.id} to={b.to}>
-                      {b.text}
+                      <CircleAlert size={16} aria-hidden />
+                      <span>{b.text}</span>
                     </Link>
                   ),
                 )}

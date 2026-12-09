@@ -2,7 +2,7 @@ import WMark from "../brand/WMark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { Check, Heart, Timer, Users, X } from "lucide-react";
+import { Check, Timer, Users, X } from "lucide-react";
 import type { Task } from "../../data/types";
 import { useWesyProfile, useTeamStrengths } from "../../hooks/useWesyProfile";
 import { openAgent } from "../../lib/agentBus";
@@ -184,7 +184,7 @@ export function WesyHomeCard() {
       <section className="wy-home" aria-labelledby="wy-h">
         <h2 id="wy-h">{tr("ويسي يبي يعرفك")}</h2>
         <div className="wy-hc">
-          <WMark size={20} aria-hidden />
+          <img className="wy-face" src="/lux/wesy-face.webp" alt="" aria-hidden />
           <p>{tr("أربع أسئلة بدقيقة: متى تشتغل، وكيف تحب التذكير، ووش يضغطك. ويسي يمشي على أسلوبك.")}</p>
           <button type="button" className="wy-btn white sm" onClick={openStyleCard}>
             {tr("بطاقة أسلوبك")}
@@ -203,6 +203,8 @@ export function WesyHomeCard() {
       <section className="wy-home" aria-labelledby="wy-h">
         <h2 id="wy-h">{tr("كيف حالك مع البحث هالأسبوع؟")}</h2>
         <div className="wy-hc">
+          <img className="wy-face" src="/lux/wesy-face.webp" alt="" aria-hidden />
+          <p className="wy-ask">{tr("جاوب بضغطة، وويسي يمشي على قدّك هالأسبوع.")}</p>
           <div className="wy-moods" role="radiogroup" aria-label={tr("كيف حالك")}>
             {MOODS.map((m) => (
               <button key={m.v} type="button" role="radio" aria-checked={picked === m.v} className="wy-mood" onClick={() => setPicked(m.v)}>
@@ -230,7 +232,7 @@ export function WesyHomeCard() {
     <section className="wy-home" aria-labelledby="wy-h">
       <h2 id="wy-h">{tr("ويسي معك")}</h2>
       <Link to="/wesy/me" className="wy-hc link">
-        <Heart size={18} aria-hidden />
+        <img className="wy-face" src="/lux/wesy-face.webp" alt="" aria-hidden />
         <p>
           {w.moodNow.mood === 1
             ? tr("أسبوع ثقيل. خذ خطوة وحدة صغيرة اليوم، والباقي بكرة.")

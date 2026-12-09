@@ -40,7 +40,7 @@ export default function ShareAchievement({ title, sub, step, onClose }: { title:
   const act = async () => {
     if (!blob) return;
     const r = await shareOrDownload(blob, undefined, refCode);
-    if (r === "downloaded") setNote(tr("نزلت الصورة — حطّوها بالستوري ✨"));
+    if (r === "downloaded") setNote(tr("نزلت الصورة — حطّوها بالستوري"));
     if (r === "shared") onClose();
   };
 
@@ -69,7 +69,7 @@ export default function ShareAchievement({ title, sub, step, onClose }: { title:
             a.href = url;
             a.download = "wesync-achievement.png";
             a.click();
-            setNote(tr("نزلت الصورة — حطّوها بالستوري ✨"));
+            setNote(tr("نزلت الصورة — حطّوها بالستوري"));
           }}
         >
           <Download size={16} aria-hidden />

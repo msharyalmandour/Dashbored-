@@ -1,5 +1,6 @@
+import WMark from "../brand/WMark";
 import { useRef, useState } from "react";
-import { Check, ClipboardPaste, ImagePlus, Sparkles, X } from "lucide-react";
+import { Check, ClipboardPaste, ImagePlus, X } from "lucide-react";
 import { extractRequests, type PastedRequest } from "../../hooks/useProjectAgent";
 import { addSupervisorRequest } from "../../lib/commitments";
 import { tr } from "../../lib/i18n";
@@ -156,7 +157,7 @@ export default function PasteBox({
               </button>
             )}
             <button type="button" className="rq-btn white" disabled={busy || (!image && text.trim().length < 8)} onClick={() => void read()}>
-              <Sparkles size={17} />
+              <WMark size={17} />
               {busy ? tr("ويسي يقرأ…") : tr("طلّعوا الطلبات")}
             </button>
           </div>

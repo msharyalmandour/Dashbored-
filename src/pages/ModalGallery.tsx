@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlarmClock, Crown, GraduationCap, Sparkles, Trash2 } from "lucide-react";
+import { AlarmClock, Crown, DoorOpen, GraduationCap, Trash2, type LucideIcon } from "lucide-react";
 import { DeleteModal, OfferModal, SupervisorAskModal, TrialEndingModal, WelcomeModal } from "../components/modals/WesyModals";
 import { tr } from "../lib/i18n";
 import { TIER_PRICES } from "../lib/plans";
 
 type Kind = "welcome" | "offer" | "warning" | "delete" | "request";
 
-const CARDS: { id: Kind; label: string; sub: string; icon: typeof Sparkles; c: string }[] = [
-  { id: "welcome", label: tr("ترحيب وتسجيل"), sub: tr("أول ما يدخل الزائر"), icon: Sparkles, c: "#1a3d8c" },
+const CARDS: { id: Kind; label: string; sub: string; icon: LucideIcon; c: string }[] = [
+  { id: "welcome", label: tr("ترحيب وتسجيل"), sub: tr("أول ما يدخل الزائر"), icon: DoorOpen, c: "#1a3d8c" },
   { id: "offer", label: tr("عرض"), sub: tr("باقة الفرق المؤسِّسة"), icon: Crown, c: "#1a3d8c" },
   { id: "warning", label: tr("تحذير"), sub: tr("التجربة قرّبت تخلص"), icon: AlarmClock, c: "#1a3d8c" },
   { id: "delete", label: tr("تأكيد حذف"), sub: tr("قرار ما يرجع"), icon: Trash2, c: "#1a3d8c" },

@@ -1,6 +1,7 @@
+import WMark from "../components/brand/WMark";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Camera, Check, ChevronLeft, Download, ExternalLink, FileSearch, Folder, Lock, Paperclip, Sparkles, Undo2, WifiOff, ImageOff, RotateCcw, Wand2 } from "lucide-react";
+import { Camera, Check, ChevronLeft, Download, ExternalLink, FileSearch, Folder, Lock, Paperclip, Undo2, WifiOff, ImageOff, RotateCcw, Wand2 } from "lucide-react";
 import Vessel from "../components/drop/Vessel";
 import { DEST_ICON, DestinationSheet, EditSheet, FileIcon, ResultCard } from "../components/drop/DropParts";
 import { useAuth } from "../context/AuthContext";
@@ -365,7 +366,7 @@ export default function Drop() {
         {waiting.map((r) => (
           <div key={r.id} className="dr-row">
             <span className="dr-ic" aria-hidden>
-              <Sparkles size={15} className="text-ws-accent3" />
+              <WMark size={15} className="text-ws-accent3" />
             </span>
             <span className="min-w-0 flex-1 leading-[1.35]">
               <b className="block truncate text-base" dir="auto">
@@ -523,7 +524,7 @@ export default function Drop() {
           <div className="mt-2.5 flex flex-wrap gap-1.5" aria-live="polite">
             {d.hint && (
               <span className="dr-chip gold">
-                <Sparkles size={12} aria-hidden />
+                <WMark size={12} aria-hidden />
                 {d.hint}
               </span>
             )}

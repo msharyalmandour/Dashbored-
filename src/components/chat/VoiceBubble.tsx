@@ -69,7 +69,7 @@ export default function VoiceBubble({ meta }: { meta: VoiceMeta }) {
       {failed && <p className="m-0 mt-1 text-xs text-ws-muted">{meta.path ? tr("ما قدرنا نشغّله الحين — جرّبوا بعد شوي.") : tr("الفويس لسا يرفع…")}</p>}
       {meta.gist && (
         <div className="mt-2 text-sm leading-[1.6] text-ws-text" dir="auto">
-          <span className="font-bold text-ws-accent3">✦ {tr("الزبدة:")}</span> {meta.gist}
+          <span className="font-bold text-ws-accent3">{tr("الزبدة:")}</span> {meta.gist}
         </div>
       )}
       {meta.transcript && (

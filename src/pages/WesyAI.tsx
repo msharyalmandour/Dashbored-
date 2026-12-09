@@ -1,3 +1,4 @@
+import WMark from "../components/brand/WMark";
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowUp, Mic } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -131,7 +132,7 @@ export default function WesyAI() {
           </h2>
           {can.map((x) => (
             <button key={x.t} type="button" className="wa-sugg" onClick={() => ask(x.t)}>
-              <span className="wa-n">✦</span>
+              <span className="wa-n"><WMark size={14} /></span>
               <span className="min-w-0 flex-1 text-start">
                 <b>{x.t}</b>
                 <small>{x.s}</small>

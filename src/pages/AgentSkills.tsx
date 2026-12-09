@@ -1,5 +1,6 @@
+import WMark from "../components/brand/WMark";
 import { useState } from "react";
-import { Copy, Download, Layers, PenLine, Sparkles } from "lucide-react";
+import { Copy, Download, Layers, PenLine } from "lucide-react";
 import { WSpin } from "../components/brand/WLogo";
 import { useToast } from "../context/ToastContext";
 import { buildThemes, draftDiscussion, type DiscussionDraft, type ThemesResult } from "../hooks/useProjectAgent";
@@ -102,7 +103,7 @@ export default function AgentSkills() {
       {tool === "themes" ? (
         <section className="skl-panel">
           <div className="skl-note">
-            <Sparkles size={18} style={{ flex: "none", marginTop: 4 }} />
+            <WMark size={18} style={{ flex: "none", marginTop: 4 }} />
             <span>{tr("ويسي يقرأ الدراسات اللي في مكتبة الأدلة (العنوان والنتيجة والتصميم). كل ما زادت دراساتكم، صارت الثيمات أدق. يحتاج ٣ دراسات على الأقل.")}</span>
           </div>
           <div className="skl-row">

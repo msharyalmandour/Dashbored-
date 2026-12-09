@@ -188,7 +188,6 @@ export default function BrightLanding() {
             <div className="p2 bl-pop" style={{ animationDelay: "1.1s" }}>
               <div className="bl-fl" style={{ animationDelay: "1.4s" }}><MeetCard /></div>
             </div>
-            <svg className="bl-star" viewBox="0 0 70 70"><path d="M35 4l7 22 22 7-22 7-7 22-7-22-22-7 22-7z" fill="#FF7AA8" /></svg>
             <svg className="bl-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#3ED6A0" strokeWidth="8" strokeDasharray="40 12" /></svg>
           </div>
         </header>

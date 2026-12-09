@@ -1,3 +1,4 @@
+import WMark from "../components/brand/WMark";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
@@ -349,7 +350,7 @@ export default function MinutesLive() {
   const building = (
     <section className="sup-glass">
       <div className="flex items-center gap-2">
-        <span className="text-ws-accent3">✦</span>
+        <WMark size={14} className="text-ws-accent3" />
         <b className="flex-1 text-lg">{tr("المحضر يتكوّن")}</b>
         <span className="text-xs text-ws-muted">{tr("لحاله")}</span>
       </div>

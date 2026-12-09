@@ -1,7 +1,8 @@
+import WMark from "../components/brand/WMark";
 import { useEffect, useMemo, useState } from "react";
 import WLogo from "../components/brand/WLogo";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, PenLine, Sparkles, Users, X } from "lucide-react";
+import { ChevronLeft, PenLine, Users, X } from "lucide-react";
 import Vessel from "../components/drop/Vessel";
 import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
@@ -91,7 +92,7 @@ export default function DropShare() {
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {hint && (
                 <span className="dr-chip gold">
-                  <Sparkles size={12} aria-hidden />
+                  <WMark size={12} aria-hidden />
                   {hint}
                 </span>
               )}

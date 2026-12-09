@@ -5,15 +5,10 @@ import { useEffect, useState } from "react";
    الحالات زي الأصل:
    - idle: ثابت (W وحدة، نفس الملفات الثابتة).
    - loading: الموجتين تبتعد (−22,−10)/(+22,+10) وتقرّب، والثانية تبهت لـ .35 — بديل كل مؤشرات التحميل.
-   - sync: تبدأ متباعدة وتقفل على W، وبعدها ومضة ذهبية (نجمة) مرة وحدة. للنجاحات الكبيرة بس.
+   - sync: تبدأ متباعدة وتقفل على W. للنجاحات الكبيرة بس. (النجمة انشالت 2026-12-09 بطلب المالك: «باين من الـAI».)
    الحركة بـ CSS (brand.css) بدل حلقة requestAnimationFrame، عشان عشرات المؤشرات ما تثقّل الصفحة. */
 
 export const WAVE = "M22 70 C 44 70 42 138 64 138 C 86 138 84 86 100 86 C 116 86 114 138 136 138 C 158 138 156 70 178 70";
-/** النجمة الذهبية عند (100,72) — نفس شكل spark بالأصل بنصف قطر 26 */
-const SPARK = (() => {
-  const cx = 100, cy = 72, r = 26;
-  return `M${cx} ${cy - r}L${cx + r * 0.28} ${cy - r * 0.28}L${cx + r} ${cy}L${cx + r * 0.28} ${cy + r * 0.28}L${cx} ${cy + r}L${cx - r * 0.28} ${cy + r * 0.28}L${cx - r} ${cy}L${cx - r * 0.28} ${cy - r * 0.28}Z`;
-})();
 
 export const W_INK = "#04101F";
 export const W_CREAM = "#FFFFFF";
@@ -63,7 +58,6 @@ export default function WLogo({
     <g fill="none" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round" style={{ ["--wl-gold" as string]: t.gold, ["--wl-fg" as string]: t.fg }}>
       {moving && <path className="wl-b" d={WAVE} stroke={t.fg} />}
       <path className="wl-a" d={WAVE} stroke={t.fg} />
-      {state === "sync" && <path className="wl-spark" d={SPARK} fill={t.gold} stroke="none" />}
     </g>
   );
 

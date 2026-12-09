@@ -1,7 +1,8 @@
+import WMark from "../brand/WMark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { Check, Heart, Sparkles, Timer, Users, X } from "lucide-react";
+import { Check, Heart, Timer, Users, X } from "lucide-react";
 import type { Task } from "../../data/types";
 import { useWesyProfile, useTeamStrengths } from "../../hooks/useWesyProfile";
 import { openAgent } from "../../lib/agentBus";
@@ -183,7 +184,7 @@ export function WesyHomeCard() {
       <section className="wy-home" aria-labelledby="wy-h">
         <h2 id="wy-h">{tr("ويسي يبي يعرفك")}</h2>
         <div className="wy-hc">
-          <Sparkles size={20} aria-hidden />
+          <WMark size={20} aria-hidden />
           <p>{tr("أربع أسئلة بدقيقة: متى تشتغل، وكيف تحب التذكير، ووش يضغطك. ويسي يمشي على أسلوبك.")}</p>
           <button type="button" className="wy-btn white sm" onClick={openStyleCard}>
             {tr("بطاقة أسلوبك")}
@@ -335,7 +336,7 @@ export function TeamHint({ tasks, roster, isLeader }: { tasks: Task[]; roster: {
   if (!hint) return null;
   return (
     <Link to="/team" className="wy-teamhint">
-      <Sparkles size={15} aria-hidden />
+      <WMark size={15} aria-hidden />
       <span>
         {tr("ويسي يقترح:")} {hint}
       </span>

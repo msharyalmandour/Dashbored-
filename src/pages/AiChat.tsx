@@ -1,6 +1,8 @@
+import WMark from "../components/brand/WMark";
+import { WAVE } from "../components/brand/WLogo";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowUp, BookOpen, Layers, MessageSquare, Mic, Paperclip, Plus, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowUp, BookOpen, Layers, MessageSquare, Mic, Paperclip, Plus, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTasksData } from "../hooks/useTasksData";
 import { openAgent } from "../lib/agentBus";
@@ -10,7 +12,7 @@ import { tr } from "../lib/i18n";
 import "../styles/wq.css";
 
 /* ويسي — الصفحة الرئيسية للقسم (2026-12-09، طلب المالك: بمراجع Sora وClay وLovable وما ننزل عنها):
-   · Sora: كرت ترحيب بالنجوم وويسي بالنص وزر أبيض كبير (أول زيارة بس)، والملاحظة الصغيرة تحت.
+   · Sora: كرت ترحيب (بموجة Wesync بدل النجوم) وويسي بالنص وزر أبيض كبير (أول زيارة بس)، والملاحظة الصغيرة تحت.
    · Lovable: خانة كتابة كبيرة فيها «+ ملف» و«الوضع» والمايك وزر إرسال دائري، على توهّج أزرق.
    · Clay: «وش أقدر أسأل ويسي؟» + «أمثلة أكثر» + صفوف اقتراحات، وعلى الجنب «آخر أسئلتك» و«محادثة جديدة +».
    نفس الوظايف القديمة كلها: الكتابة، الصوت، رمي الملفات (التسجيل يتفرّغ)، الدراسات، المهارات، والأوامر الجاهزة. */
@@ -48,19 +50,13 @@ const readList = (k: string): { q: string; at: number }[] => {
   }
 };
 
-/** نجوم ثابتة (مثل كرت Sora) — مواقع محسوبة مرة وحدة */
-function Stars({ n = 70 }: { n?: number }) {
-  const dots = useMemo(() => {
-    let s = 7;
-    const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-    return Array.from({ length: n }, () => ({ x: r() * 100, y: r() * 100, z: r() < 0.12 ? 2 : 1, o: 0.25 + r() * 0.6 }));
-  }, [n]);
+/** موجة Wesync الكبيرة خلف الترحيب (بدل النجوم — طلب المالك: «براندنا الخاص») */
+function Waves() {
   return (
-    <span className="wq-stars" aria-hidden>
-      {dots.map((d, i) => (
-        <i key={i} style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.z, height: d.z, opacity: d.o }} />
-      ))}
-    </span>
+    <svg className="wq-waves" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <path d={WAVE} transform="translate(-40 20) scale(1.4)" />
+      <path d={WAVE} transform="translate(-10 50) scale(1.1)" />
+    </svg>
   );
 }
 
@@ -159,12 +155,11 @@ export default function AiChat() {
     <div className="wq">
       <div className="wq-main">
         <span className="wq-glow" aria-hidden />
-        <Stars />
 
         {welcome ? (
           /* ── Sora: كرت الترحيب (أول زيارة) ── */
           <section className="wq-welcome" aria-labelledby="wq-wt">
-            <Stars n={110} />
+            <Waves />
             <img src="/lux/wesy-face.webp" alt="" className="wq-mascot" />
             <h1 id="wq-wt">{tr("أهلًا بويسي الجديد")}</h1>
             <p>{tr("يقرأ بحثكم، يسمع صوتكم، ويرتّب لكم الشغل. الكلام الأخير دايم لكم.")}</p>
@@ -235,7 +230,7 @@ export default function AiChat() {
             {/* ── Clay: وش أقدر أسأل ويسي؟ ── */}
             <section className="wq-ideas" aria-labelledby="wq-it">
               <div className="wq-ideas-h">
-                <Sparkles size={18} aria-hidden />
+                <WMark size={18} aria-hidden />
                 <h2 id="wq-it">{tr("وش أقدر أسأل ويسي؟")}</h2>
                 <p>{tr("أي شي فعلًا. هذي أفكار:")}</p>
                 <button type="button" className="wq-more" onClick={() => setMore((v) => !v)} aria-expanded={more}>
@@ -313,7 +308,7 @@ export default function AiChat() {
             <Layers size={15} aria-hidden /> {tr("ثيمات ومسودة المناقشة")}
           </button>
           <button type="button" onClick={() => navigate("/wesy/me")}>
-            <Sparkles size={15} aria-hidden /> {tr("وش يعرف ويسي عني")}
+            <WMark size={15} aria-hidden /> {tr("وش يعرف ويسي عني")}
           </button>
         </div>
       </aside>

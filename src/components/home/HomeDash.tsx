@@ -169,26 +169,38 @@ export default function HomeDash(props: {
           <h1>{tr("يومكم واضح")}</h1>
         </div>
         <div className="ox-stats">
-          <div className="ox-stat">
-            <b>{Math.round(pct)}%</b>
-            <span>{tr("{0} من {1} مراحل", String(stagesDone), String(stagesTotal))}</span>
-          </div>
-          {daysLeft !== null ? (
-            <div className={`ox-stat${daysLeft <= 7 ? " on" : ""}`}>
-              <b>{daysLeft < 0 ? "!" : daysLeft}</b>
-              <span>{daysLeft < 0 ? tr("فات التسليم") : tr("يوم للتسليم")}</span>
+          <div className="ox-statw">
+            <small>{tr("تقدّم البحث")}</small>
+            <div className="ox-stat">
+              <b>{Math.round(pct)}%</b>
+              <span>{tr("{0} من {1} مراحل", String(stagesDone), String(stagesTotal))}</span>
             </div>
-          ) : (
-            canWrite && (
+          </div>
+          <div className="ox-statw">
+            <small>{tr("التسليم")}</small>
+            {daysLeft !== null ? (
+              <div className={`ox-stat${daysLeft <= 7 ? " on" : ""}`}>
+                <b>{daysLeft < 0 ? "!" : daysLeft}</b>
+                <span>{daysLeft < 0 ? tr("فات التسليم") : tr("يوم باقي")}</span>
+              </div>
+            ) : canWrite ? (
               <button type="button" className="ox-stat btn" onClick={onSetDeadline}>
                 <b>+</b>
-                <span>{tr("حددوا موعد التسليم")}</span>
+                <span>{tr("حددوا الموعد")}</span>
               </button>
-            )
-          )}
-          <div className="ox-stat">
-            <b>{weeks.weeks}</b>
-            <span>{tr("أسابيع ورا بعض")}</span>
+            ) : (
+              <div className="ox-stat">
+                <b>—</b>
+                <span>{tr("ما تحدد")}</span>
+              </div>
+            )}
+          </div>
+          <div className="ox-statw">
+            <small>{tr("الاستمرار")}</small>
+            <div className="ox-stat">
+              <b>{weeks.weeks}</b>
+              <span>{tr("أسابيع ورا بعض")}</span>
+            </div>
           </div>
           {aside}
         </div>
@@ -386,8 +398,14 @@ export default function HomeDash(props: {
       </div>
 
       {/* ── الفريق ── */}
-      <section className="ox-team" aria-label={tr("الفريق اليوم")}>
-        <span className="lbl">{tr("الفريق اليوم")}</span>
+      <section className="ox-block" aria-labelledby="ox-teamh">
+      <div className="ox-bh">
+        <h2 id="ox-teamh">{tr("الفريق اليوم")}</h2>
+        <Link to="/team" className="ox-link">
+          {tr("الفريق كامل")}
+        </Link>
+      </div>
+      <div className="ox-team">
         <div className="ox-people">
           {team.map((m) => (
             <Link key={m.id} to="/team" className={`ox-person${m.late ? " late" : ""}`}>
@@ -413,6 +431,7 @@ export default function HomeDash(props: {
           {props.streakOk ? tr("خصم الاستمرار شغّال") : tr("كل أسبوع خطوة")}
         </span>
         {props.teamHint}
+      </div>
       </section>
 
       {note &&

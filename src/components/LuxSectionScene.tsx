@@ -46,6 +46,8 @@ const SKIP = ["/", "/proposal", "/methodology", "/ethical-approval", "/desk", "/
 function useScene(): Scene | null {
   const { pathname } = useLocation();
   if (/^\/meeting-minutes\/[^/]+$/.test(pathname)) return null;
+  // صفحة ويسي نفسها (AiChat) فيها ويسي بالوسط — ما نكرره فوق
+  if (pathname === "/research-search") return null;
   if (SKIP.some((p) => (p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`)))) return null;
   return SCENES.find((s) => s.match.some((m) => pathname === m || pathname.startsWith(`${m}/`))) ?? null;
 }

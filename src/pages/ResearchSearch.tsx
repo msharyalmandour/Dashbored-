@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { WSpin } from "../components/brand/WLogo";
 import {
   BadgeCheck,
@@ -300,10 +301,18 @@ export default function ResearchSearch() {
   const st = useResearchAgentState();
   const aiOk = hasAiAccess(team);
 
+  // جاي من صفحة ويسي (?q=…): السؤال يتعبّى بخانة البحث جاهز
+  const [params] = useSearchParams();
+  const fromWesy = params.get("q")?.trim() ?? "";
+  useEffect(() => {
+    if (fromWesy) st.setTopic(fromWesy.slice(0, 300));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromWesy]);
+
   // عنوان البحث يتعبّى تلقائيًا مرة وحدة (لو الطالبة ما كتبت شي بعد)
   useEffect(() => {
     if (project?.title) {
-      if (!st.topic) st.setTopic(project.title);
+      if (!st.topic && !fromWesy) st.setTopic(project.title);
       if (!st.strategyTopic) st.setStrategyTopic(project.title);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -21,6 +21,7 @@ interface TaskRow {
   drop_id?: string | null;
   source?: Task["source"];
   commitment_id?: string | null;
+  template_key?: string | null;
 }
 
 function mapRow(row: TaskRow): Task {
@@ -38,6 +39,7 @@ function mapRow(row: TaskRow): Task {
     dropId: row.drop_id ?? null,
     source: row.source ?? null,
     commitmentId: row.commitment_id ?? null,
+    templateKey: row.template_key ?? null,
   };
 }
 
@@ -76,33 +78,42 @@ export function useTasksData() {
     };
   }, []);
 
-  const addTask = async (input: {
-    title: string;
-    description: string;
-    assigneeId: string;
-    dueDate: string;
-    priority: Task["priority"];
-    /** وين الشغل: قسم من المقترح أو مكان بالموقع (lib/taskLinks) */
-    sectionKey?: string | null;
-  }) => {
-    // كل مهمة تنربط بمكان شغلها: اللي اختاره المستخدم، وإلا نستنتجه من العنوان (من المحادثة وويسي والرئيسية كمان)
-    const sectionKey = input.sectionKey ?? inferPlace(input.title, input.description) ?? null;
+  const addTasks = async (
+    inputs: {
+      title: string;
+      description: string;
+      assigneeId: string;
+      dueDate: string;
+      priority: Task["priority"];
+      /** وين الشغل: قسم من المقترح أو مكان بالموقع (lib/taskLinks) */
+      sectionKey?: string | null;
+      templateKey?: string | null;
+      source?: Task["source"];
+    }[],
+  ) => {
+    if (inputs.length === 0) return { error: undefined as string | undefined, ids: [] as string[] };
+    const rows = inputs.map((input) => {
+      const sectionKey = input.sectionKey ?? inferPlace(input.title, input.description) ?? null;
+      return { input, sectionKey };
+    });
     if (!isSupabaseConfigured) {
-      const newTask: Task = {
+      const created: Task[] = rows.map(({ input, sectionKey }) => ({
         id: `t${mockIdCounter++}`,
         title: input.title,
         description: input.description,
         assigneeId: input.assigneeId,
         dueDate: input.dueDate,
         priority: input.priority,
-        status: "todo",
+        status: "todo" as const,
         sectionKey: (sectionKey ?? undefined) as Task["sectionKey"],
-      };
-      setTasks((prev) => [newTask, ...prev]);
-      return { error: undefined as string | undefined, id: newTask.id as string | undefined };
+        source: input.source ?? null,
+        templateKey: input.templateKey ?? null,
+      }));
+      setTasks((prev) => [...created, ...prev]);
+      return { error: undefined as string | undefined, ids: created.map((t) => t.id) };
     }
 
-    const { data, error } = await supabase!.from("tasks").insert({
+    const payload = rows.map(({ input, sectionKey }) => ({
       title: input.title,
       description: input.description,
       assignee_id: input.assigneeId,
@@ -110,9 +121,40 @@ export function useTasksData() {
       priority: input.priority,
       status: "todo",
       section_key: sectionKey,
-    }).select("id").single();
-    // المعرّف يرجع عشان المحادثة تحط كرت المهمة الجديدة
-    return { error: error?.message, id: (data as { id: string } | null)?.id };
+      ...(input.templateKey ? { template_key: input.templateKey } : {}),
+      ...(input.source ? { source: input.source } : {}),
+    }));
+    let inserted = await supabase!.from("tasks").insert(payload).select("*");
+    // القاعدة القديمة ما فيها template_key لين تشتغل الترقية — نعيد الإدخال بدونها
+    if (inserted.error && /template_key/.test(inserted.error.message)) {
+      const stripped = payload.map(({ template_key: _key, ...rest }) => rest);
+      inserted = await supabase!.from("tasks").insert(stripped).select("*");
+    }
+    if (!inserted.error && inserted.data) {
+      const fresh = (inserted.data as TaskRow[]).map(mapRow);
+      setTasks((prev) => {
+        const ids = new Set(fresh.map((t) => t.id));
+        return [...fresh, ...prev.filter((t) => !ids.has(t.id))];
+      });
+    }
+    return {
+      error: inserted.error?.message,
+      ids: ((inserted.data ?? []) as { id: string }[]).map((r) => r.id),
+    };
+  };
+
+  const addTask = async (input: {
+    title: string;
+    description: string;
+    assigneeId: string;
+    dueDate: string;
+    priority: Task["priority"];
+    sectionKey?: string | null;
+    templateKey?: string | null;
+    source?: Task["source"];
+  }) => {
+    const res = await addTasks([input]);
+    return { error: res.error, id: res.ids[0] };
   };
 
   const updateStatus = async (taskId: string, status: Task["status"]) => {
@@ -164,5 +206,5 @@ export function useTasksData() {
     return { error: error?.message };
   };
 
-  return { tasks, loading, addTask, updateStatus, deleteTask, reassignTask };
+  return { tasks, loading, addTask, addTasks, updateStatus, deleteTask, reassignTask };
 }

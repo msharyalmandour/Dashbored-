@@ -33,6 +33,7 @@ const Planner = lazyPage(() => import("./pages/Planner"));
 const Viva = lazyPage(() => import("./pages/Viva"));
 const Glossary = lazyPage(() => import("./pages/Glossary"));
 const Tasks = lazyPage(() => import("./pages/Tasks"));
+const Journey = lazyPage(() => import("./pages/Journey"));
 const EvidenceLibrary = lazyPage(() => import("./pages/EvidenceLibrary"));
 const Team = lazyPage(() => import("./pages/Team"));
 const TeamChat = lazyPage(() => import("./pages/TeamChat"));
@@ -142,6 +143,7 @@ export default function App() {
         <Route path="/viva" element={<Viva />} />
         <Route path="/glossary" element={<Glossary />} />
         <Route path="/tasks" element={<Tasks />} />
+        <Route path="/journey" element={<Journey />} />
         <Route path="/evidence" element={<EvidenceLibrary />} />
         <Route path="/team" element={<Team />} />
         <Route path="/chat" element={<ChatRoute />} />

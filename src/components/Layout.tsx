@@ -51,6 +51,7 @@ const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
 /** الصفحات اللي لبست ترويسة التصميم الموحّد (PageHeader) — العنوان فيها يظهر بالصفحة نفسها */
 const pageHeaderRoutes = new Set([
   "/tasks",
+  "/journey",
   "/team",
   "/timeline",
   "/calendar",

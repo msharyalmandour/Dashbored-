@@ -83,6 +83,17 @@ export function computeNextSteps(input: {
     });
   }
 
+  if (input.tasks.length === 0) {
+    steps.push({
+      id: "stage-templates",
+      title: tr("ابدأوا بقوالب المرحلة"),
+      why: tr("مهام جاهزة لكل مرحلة من البحث، عشان تعرفون من وين تبدؤون."),
+      to: "/journey",
+      cta: tr("افتحوا القوالب"),
+      tone: "normal",
+    });
+  }
+
   if (!input.hasDeadline) {
     steps.push({
       id: "deadline",

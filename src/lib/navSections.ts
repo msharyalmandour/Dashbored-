@@ -90,6 +90,7 @@ export const workSections: NavSection[] = [
     icon: Users,
     pages: [
       { to: "/tasks", label: tr("مهامي") },
+      { to: "/journey", label: tr("قوالب المراحل") },
       { to: "/team", label: tr("الفريق") },
     ],
   },

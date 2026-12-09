@@ -8,7 +8,7 @@ const MAP: [RegExp, Door][] = [
   [/^\/(evidence|literature-review)/, "more"],
   [/^\/(proposal|methodology|ethical-approval|story|desk)/, "write"],
   [/^\/(fieldwork|collect|study-kit|surveys|stats|tools-library)/, "collect"],
-  [/^\/(team|tasks|chat|planner|timeline)/, "team"],
+  [/^\/(team|tasks|journey|chat|planner|timeline)/, "team"],
   [/^\/(supervisor|meet|meeting-minutes|feedback)/, "sup"],
   [/^\/(calendar|files|viva|receipts|ambassador|admin|guide|learn)/, "more"],
 ];

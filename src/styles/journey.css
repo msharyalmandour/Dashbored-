@@ -1,0 +1,26 @@
+/* سطح ثابت بلون الهوية: أسود وأزرق، بدون برتقالي. */
+:root[data-theme="black"] .lx-card.jr-card:nth-child(n),
+.lx-card.jr-card {
+  background: rgba(8, 12, 22, 0.72) !important;
+  color: #f2ebe3 !important;
+  border: 1px solid rgba(143, 186, 255, 0.22) !important;
+  border-radius: 20px !important;
+}
+.jr-muted {
+  color: #aba095 !important;
+}
+.jr-ok {
+  color: #7fd6a0 !important;
+}
+.jr-late {
+  color: #8fb4ff !important;
+}
+.jr-bar {
+  background: linear-gradient(to left, #8fbaff, #3e73c4) !important;
+}
+:root[data-theme="black"] .jr-go,
+.jr-go {
+  background: linear-gradient(to left, #8fbaff, #3e73c4) !important;
+  color: #04101f !important;
+  box-shadow: none !important;
+}

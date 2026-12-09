@@ -1,5 +1,6 @@
 import { useFitScreen } from "../hooks/useFitScreen";
 import "../styles/tm.css";
+import InviteSlots from "../components/team/InviteSlots";
 import SeasonCard from "../components/team/SeasonCard";
 import { askConfirm } from "../components/modals/ConfirmHost";
 import FounderBadge from "../components/team/FounderBadge";
@@ -651,6 +652,10 @@ export default function Team() {
         </section>
 
         <section className="tm-col" aria-label={tr("الدعوة والمشرف")}>
+          <div className="tm-bh">
+            <h2>{tr("ادعوا فريقكم")}</h2>
+          </div>
+          <InviteSlots source="team" />
           {mode === "supabase" ? (
             <>
               <UniversityField />
@@ -660,8 +665,7 @@ export default function Team() {
             </>
           ) : (
             <div className="tm-note" id="invite">
-              <b>{tr("ادعوا فريقكم")}</b>
-              <p>{tr("بالحساب الحقيقي يطلع هنا رابط الفريق، ورابط الدكتورة، وخانة الجامعة.")}</p>
+              <p>{tr("بالحساب الحقيقي يطلع هنا كمان رابط الدكتورة وخانة الجامعة.")}</p>
             </div>
           )}
         </section>

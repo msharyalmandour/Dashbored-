@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { Check, ChevronRight, Copy, Info, MessageCircle } from "lucide-react";
+import { Check, ChevronRight, Info } from "lucide-react";
+import InviteSlots from "../components/team/InviteSlots";
 import WLogo from "../components/brand/WLogo";
 import AppSplash from "../components/ui/AppSplash";
 import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useTasksData } from "../hooks/useTasksData";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
-import { publicBase } from "../lib/publicUrl";
 import { formatDateShort, toISODate } from "../lib/date";
 import { track } from "../lib/analytics";
 import { readQuest, saveQuest, type Done, type QuestState } from "../lib/quest";
@@ -59,7 +59,7 @@ function Setup({ uid, name, teamId, canWrite }: { uid: string; name: string; tea
 
   return (
     <div className="au2 su photo">
-      <div key={st.level} className="au2-photo" style={{ backgroundImage: `url(/auth/${["community", "study", "together", "community"][st.level] ?? "community"}.webp)` }} aria-hidden />
+      <div key={st.level} className="au2-photo" style={{ backgroundImage: `url(/auth/${["community", "study", "together", "team-line"][st.level] ?? "community"}.webp)` }} aria-hidden />
       <header className="au2-top">
         {st.level > 0 ? (
           <button type="button" className="au2-back" onClick={() => go(st.level - 1)}>
@@ -335,59 +335,20 @@ function FirstStep(props: {
   );
 }
 
-/* ── ٣) فريقكم (اختياري) ── */
-function TeamStep({ teamId, done, projectTitle, onDone }: { teamId: string; done: Done; projectTitle: string; onDone: () => void }) {
-  const [copied, setCopied] = useState(false);
-  const link = teamId ? `${publicBase()}#/login?team=${teamId}` : "";
-  const msg = projectTitle
-    ? T(`انضم لفريق بحثنا «${projectTitle}» على Wesync — كل شغل البحث بمكان واحد:\n${link}`, `Join our research team "${projectTitle}" on Wesync — all our research work in one place:\n${link}`)
-    : T(`انضم لفريق بحثنا على Wesync — كل شغل البحث بمكان واحد:\n${link}`, `Join our research team on Wesync — all our research work in one place:\n${link}`);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopied(true);
-      track("quest_invite", { via: "copy" });
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // المتصفح منع النسخ
-    }
-  };
-  const made = [done.project, done.task?.title, done.resource].filter(Boolean) as string[];
+/* ── ٣) فريقكم (اختياري) — خانات الفريق بتركيب Feeld «Add photos» (طلب المالك 2026-12-09) ── */
+function TeamStep({ projectTitle, onDone }: { teamId: string; done: Done; projectTitle: string; onDone: () => void }) {
   return (
     <>
       <span className="au2-kick">{T(`الخطوة 3 من ${STEPS}`, `STEP 3 OF ${STEPS}`)}</span>
-      <h1 className="su-h">{T("فريقكم", "Your team")}</h1>
+      <h1 className="su-h">{T("ادعوا فريقكم", "Invite your team")}</h1>
       <p className="su-lead strong">{tr("بحثك أصبح جاهزاً. حان وقت العمل مع فريقك.")}</p>
       <div className="au2-box">
-        {made.length > 0 && (
-          <div className="au2-card">
-            {made.map((m, i) => (
-              <div key={i} className="au2-row su-done">
-                <span>{[T("المساحة", "Space"), T("أول مهمة", "First task"), T("أول مصدر", "First source")][[done.project, done.task?.title, done.resource].indexOf(m)]}</span>
-                <b dir="auto">
-                  <Check size={16} aria-hidden /> {m}
-                </b>
-              </div>
-            ))}
-          </div>
-        )}
-        {link && (
-          <>
-            <a className="au2-cta su-wa" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" onClick={() => track("quest_invite", { via: "whatsapp" })}>
-              <MessageCircle size={20} aria-hidden />
-              {T("ادعوهم بالواتساب", "Invite on WhatsApp")}
-            </a>
-            <button type="button" className="su-copy" onClick={copy}>
-              <span dir="ltr">{link.replace(/^https?:\/\//, "")}</span>
-              <b>
-                {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-                {copied ? T("تم النسخ", "Copied") : T("انسخوا", "Copy")}
-              </b>
-            </button>
-          </>
-        )}
-        <button type="button" className={link ? "au2-link" : "au2-cta"} onClick={onDone}>
-          {link ? T("بعدين — ودّوني للرئيسية", "Later — take me to my dashboard") : T("للرئيسية", "Go to dashboard")}
+        <InviteSlots projectTitle={projectTitle} source="setup" />
+        <button type="button" className="au2-cta" onClick={onDone}>
+          {T("التالي", "Next")}
+        </button>
+        <button type="button" className="au2-link" onClick={onDone}>
+          {T("بعدين — أدعوهم من صفحة الفريق", "Later — from the Team page")}
         </button>
       </div>
     </>

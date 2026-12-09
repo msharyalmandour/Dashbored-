@@ -122,7 +122,7 @@ export default function DoctorInbox() {
 
       {pending.length === 0 ? (
         <section className="lx-card jr-card p-8 text-center">
-          <Inbox className="mx-auto text-[#FFB547]" />
+          <Inbox className="mx-auto text-[#8FB4FF]" />
           <p className="m-0 mt-3 text-base font-extrabold">{tr("ما فيه طلبات معلّقة")}</p>
           <p className="jr-muted m-0 mt-1 text-sm">{tr("هنا ينحط أي شي تطلبه الدكتورة، عشان ما يضيع بين الواتساب.")}</p>
         </section>
@@ -148,7 +148,7 @@ export default function DoctorInbox() {
                   )}
                   {item.status === "new" && !isLeader && <p className="jr-muted m-0 text-sm">{tr("القائدة تعتمدها فتصير مهمة.")}</p>}
                   {item.taskId && (
-                    <Link to={`/tasks?task=${item.taskId}`} className="text-sm font-extrabold text-[#FFB547]">
+                    <Link to={`/tasks?task=${item.taskId}`} className="text-sm font-extrabold text-[#8FB4FF]">
                       {tr("افتحوا المهمة")}
                     </Link>
                   )}

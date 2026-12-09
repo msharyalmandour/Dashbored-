@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Check, ChevronRight, Copy, Info, MessageCircle } from "lucide-react";
 import WLogo from "../components/brand/WLogo";
-import Cosmos from "../components/ui/Cosmos";
 import AppSplash from "../components/ui/AppSplash";
 import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
@@ -59,8 +58,8 @@ function Setup({ uid, name, teamId, canWrite }: { uid: string; name: string; tea
   };
 
   return (
-    <div className="au2 su">
-      <Cosmos />
+    <div className="au2 su photo">
+      <div key={st.level} className="au2-photo" style={{ backgroundImage: `url(/auth/${["community", "study", "together", "team"][st.level] ?? "community"}.webp)` }} aria-hidden />
       <header className="au2-top">
         {st.level > 0 ? (
           <button type="button" className="au2-back" onClick={() => go(st.level - 1)}>

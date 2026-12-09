@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { ChevronRight, Gift, Info, Users } from "lucide-react";
-import Cosmos from "../components/ui/Cosmos";
 import WLogo from "../components/brand/WLogo";
 import { useAuth } from "../context/AuthContext";
 import { demoCredentials, teamMembers } from "../data/mockData";
@@ -206,8 +205,9 @@ export default function Login() {
   /* التسجيل والدخول بنفس تركيب شاشة اشتراك TradingView (طلب المالك 2026-12-09): مسرح كوني، عنوان كبير، شريط، تبويبين،
      كرت داكن فيه الحقول كسطور، وزر أبيض واحد. نفس المنطق بالضبط: التسجيل، الدخول، الاسترجاع، رابط الفريق، رمز الدعوة، الإحالة، والتجريبي. */
   return (
-    <div className="au2">
-      <Cosmos />
+    <div className="au2 photo">
+      {/* صورة حقيقية غامقة متدرّجة فوق (الاتجاه A اللي اختاره المالك 2026-12-09) */}
+      <div className="au2-photo" style={{ backgroundImage: `url(/auth/${signUpView ? "community" : "walk"}.webp)` }} aria-hidden />
       <header className="au2-top">
         <Link to="/" className="au2-back" aria-label={tr("Wesync — الصفحة الرئيسية")}>
           <ChevronRight size={22} aria-hidden />

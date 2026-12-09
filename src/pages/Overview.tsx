@@ -12,7 +12,6 @@ import { useToast } from "../context/ToastContext";
 import { daysUntil, formatDateLong, toISODate } from "../lib/date";
 import { useResearchStages } from "../hooks/useResearchStages";
 import LuxHome from "../components/home/LuxHome";
-import HomeOnboarding from "../components/home/HomeOnboarding";
 import { strictReview } from "../lib/taskLinks";
 import { useNavigate } from "react-router-dom";
 import { startSeen } from "./Start";
@@ -192,7 +191,7 @@ export default function Overview() {
           ) : undefined
         }
       />
-      <HomeOnboarding firstName={firstName} />
+      {/* «خلّوا ويسينك جاهز» (SetupGuide بالـLayout) صار بدل HomeOnboarding — نفس خطواتها وأكثر (2026-12-09) */}
 
       {mode !== "supabase" && <p className="v3-mut relative mt-3 text-center text-xs">{tr("عرض تجريبي — التاريخ مثبّت على {0}", formatDateLong(todayIso))}</p>}
 

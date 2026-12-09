@@ -4,6 +4,7 @@ import { Bell, Menu, Search as SearchIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { doorFor } from "../lib/doorFor";
 import Avatar from "./ui/Avatar";
+import { SetupChip } from "./setup/SetupGuide";
 
 /** شريط التنقّل الوحيد: ستة أبواب، مستوى واحد.
     يستبدل الترويسة القديمة ويُغني عن القائمة الجانبية الثابتة.
@@ -77,6 +78,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
           >
             <Menu size={17} />
           </button>
+          <SetupChip />
           {currentUser && <Avatar initials={currentUser.initials} color={currentUser.color} size="sm" />}
         </div>
       </div>

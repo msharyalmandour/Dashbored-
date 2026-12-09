@@ -4,6 +4,12 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
+- ٢٠٢٦-١٢-٠٩ · Claude · الإنتاج · خلص (الواجهة) / معلّق SQL · «طلبات الدكتورة» `src/pages/Requests.tsx` على `/requests`:
+  كل طلب منها بمكان واحد + وين ينسلّم (ملف أو رابط) + «سلّمناه» ← إيصال للدكتورة. يحتاج المالك يشغّل
+  `supabase/PENDING_2026-12-08_supervisor_requests.sql` (عمود proof_url + دالتين). لا تعدّلون جدول commitments بدون ما تشوفونه.
+- ٢٠٢٦-١٢-٠٩ · Claude · الإنتاج · خلص · «مهارات ويسي» `src/pages/AgentSkills.tsx` على `/research-search/skills`: ثيمات الدراسات
+  ومسودة المناقشة. السيرفر دالة لحالها `supabase/functions/agent-skills` (منشورة v1) — ما لمسنا `project-agent`.
+  الاستشهادات من مكتبة الأدلة بس. الجاي: باقي قائمة الـ٢٠ (انظر ROADMAP «٢٠ إضافة»).
 - ٢٠٢٦-١٢-٠٨ · Claude · الإنتاج · خلص · صفحة هبوط جديدة `src/pages/WesyncLanding.tsx` (+ `styles/landing-ws.css`، بأسلوب Luma، قانون اللون)
   على «/» و«/welcome» (القديمة باقية على `/welcome-bright`)، والدخول/التسجيل `Login.tsx` صار داكن ومقسوم مع `StageMedia` (منطق الدخول ما تغيّر).
   عرض البداية ٢٠٪ لأول ٣ شهور: `lib/plans` + `CheckoutModal` + `moyasar-webhook` v32 — تشغّل ملف SQL (`migrations_applied/2026-12-08_intro_offer.sql`، تأكدنا من العمود).

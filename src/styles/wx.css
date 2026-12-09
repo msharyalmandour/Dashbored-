@@ -1,0 +1,286 @@
+/* ═══ قسم «أكتب» الجديد (2026-12-09) — wx- ═══
+   طلب المالك: قسم جديد بالكامل، فخم ومرتب، العنوان فوق الكرت مو داخله، والكروت واضحة.
+   قانون اللون (AGENTS.md §5): أسود #05060c/#0c0e14 · أزرق #102454/#1a3d8c/#4c8df6/#8eb4ff · أبيض · شرح #aeb8c9.
+   العناوين بيضاء وزن 400. زر واحد واضح بكل كرت. */
+
+.wx {
+  --bg: #05060c;
+  --card: #0c0e14;
+  --navy: #102454;
+  --deep: #1a3d8c;
+  --blue: #4c8df6;
+  --sky: #8eb4ff;
+  --ink: #04101f;
+  --mut: #aeb8c9;
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 15px;
+}
+.wx h1, .wx h2, .wx h3 { margin: 0; color: #fff; -webkit-text-fill-color: #fff; background: none; font-weight: 400; letter-spacing: 0; }
+.wx .num { font-variant-numeric: tabular-nums; }
+
+/* ── رأس القسم ── */
+.wx-head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: end; padding: 6px 2px 0; }
+.wx-kick { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--sky); }
+.wx-kick i { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
+.wx-head h1 { margin-top: 10px; font-size: clamp(28px, 4.2vw, 46px); line-height: 1.22; }
+.wx-head .en { margin-top: 6px; font-size: 14px; color: var(--mut); }
+.wx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.wx-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--mut); }
+.wx-chip b { font-weight: 400; color: #fff; }
+.wx-wesy { display: flex; align-items: flex-end; gap: 14px; }
+.wx-wesy img { width: 92px; height: auto; flex: none; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5)); }
+.wx-say { max-width: 230px; padding: 14px 16px; border-radius: 20px 20px 6px 20px; background: var(--navy); font-size: 14px; line-height: 1.7; }
+.wx-say button { display: block; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--sky); font: inherit; font-size: 13.5px; cursor: pointer; }
+.wx-say button:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; border-radius: 6px; }
+
+/* ── تبويبات «أكتب» ── */
+.wx-nav { display: flex; gap: 6px; margin: 26px 0 30px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); overflow-x: auto; scrollbar-width: none; }
+.wx-nav::-webkit-scrollbar { display: none; }
+.wx-nav a, .wx-nav span { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 18px; border-radius: 999px; font-size: 14.5px; color: var(--mut); text-decoration: none; white-space: nowrap; transition: background 0.2s, color 0.2s; }
+.wx-nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
+.wx-nav a[aria-current="page"] { background: #fff; color: var(--ink); }
+.wx-nav a em { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--mut); font-variant-numeric: tabular-nums; }
+.wx-nav a[aria-current="page"] em { background: var(--ink); color: #fff; }
+.wx-nav span[aria-disabled] { opacity: 0.5; cursor: default; }
+.wx-nav span small { font-size: 11.5px; }
+.wx-nav a:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+/* ── التخطيط: عمود رئيسي + عمود جانبي ── */
+.wx-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 34px; align-items: start; }
+.wx-main, .wx-side { display: grid; gap: 30px; min-width: 0; }
+.wx-side { position: sticky; top: 84px; }
+.wx-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+
+/* ── البلوك: العنوان فوق، الكرت تحت ── */
+.wx-block { display: grid; gap: 12px; min-width: 0; }
+.wx-bh { display: flex; align-items: flex-end; gap: 12px; min-height: 30px; padding: 0 4px; }
+.wx-bh > div { flex: 1; min-width: 0; }
+.wx-bh h2 { font-size: 19px; line-height: 1.4; }
+.wx-bh p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--mut); }
+.wx-bh .meta { flex: none; font-size: 13px; color: var(--mut); }
+.wx-bh .meta b { font-weight: 400; color: #fff; }
+
+.wx-card { position: relative; min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); }
+.wx-card.blue { border-color: transparent; background: var(--deep); }
+.wx-card.navy { border-color: rgba(142, 180, 255, 0.18); background: var(--navy); }
+.wx-card.flat { padding: 0; overflow: hidden; }
+.wx-card + .wx-card { margin-top: 0; }
+
+/* ── عنوان القسم المفتوح (فوق المحرر) ── */
+.wx-sec-h { display: flex; align-items: flex-end; gap: 16px; padding: 0 4px; }
+.wx-sec-h > div:first-child { flex: 1; min-width: 0; }
+.wx-step { font-size: 13.5px; color: var(--sky); font-variant-numeric: tabular-nums; }
+.wx-sec-h h2 { margin-top: 6px; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.25; }
+.wx-sec-h .en { margin-top: 4px; font-size: 13.5px; color: var(--mut); }
+
+/* ── شريط الأقسام ── */
+.wx-prog { display: grid; gap: 8px; margin-bottom: 14px; }
+.wx-prog .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--mut); }
+.wx-prog .row b { font-weight: 400; color: #fff; font-variant-numeric: tabular-nums; }
+.wx-bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.wx-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), var(--sky)); transition: width 0.5s ease; }
+.wx-rail { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wx-grp { margin: 12px 4px 4px; font-size: 12px; color: var(--mut); }
+.wx-grp:first-child { margin-top: 0; }
+.wx-ri { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 10px; border: 0; border-radius: 16px; background: transparent; color: #fff; font: inherit; text-align: start; cursor: pointer; transition: background 0.2s; }
+.wx-ri:hover { background: rgba(255, 255, 255, 0.04); }
+.wx-ri[aria-current="step"] { background: var(--deep); }
+.wx-ri:focus-visible { outline: 2px solid var(--sky); outline-offset: 1px; }
+.wx-dot { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line2); border-radius: 50%; font-size: 12.5px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.wx-ri.done .wx-dot { border-color: transparent; background: var(--sky); color: var(--ink); }
+.wx-ri[aria-current="step"] .wx-dot { border-color: transparent; background: #fff; color: var(--ink); }
+.wx-ri .t { flex: 1; min-width: 0; }
+.wx-ri .t b { display: block; font-weight: 400; font-size: 14.5px; line-height: 1.4; }
+.wx-ri .t small { display: block; font-size: 11.5px; color: var(--mut); text-align: right; }
+.wx-ri[aria-current="step"] .t small { color: rgba(255, 255, 255, 0.72); }
+.wx-ri .st { flex: none; font-size: 11.5px; color: var(--sky); }
+.wx-ri[aria-current="step"] .st { color: #fff; }
+/* بالجوال: الأقسام شريط أفقي */
+.wx-chipsbar { display: none; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+.wx-chipsbar::-webkit-scrollbar { display: none; }
+.wx-chipsbar button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: #fff; font: inherit; font-size: 13.5px; white-space: nowrap; cursor: pointer; }
+.wx-chipsbar button .wx-dot { width: 26px; height: 26px; font-size: 11.5px; }
+.wx-chipsbar button.done .wx-dot { border-color: transparent; background: var(--sky); color: var(--ink); }
+.wx-chipsbar button[aria-current="step"] { border-color: transparent; background: var(--deep); }
+.wx-chipsbar button[aria-current="step"] .wx-dot { border-color: transparent; background: #fff; color: var(--ink); }
+
+/* ── أزرار ── */
+.wx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1px solid var(--line2); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 14.5px; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background 0.2s, box-shadow 0.2s, opacity 0.2s; }
+.wx-btn:hover { background: rgba(255, 255, 255, 0.06); }
+.wx-btn:disabled { opacity: 0.45; cursor: default; }
+.wx-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.wx-btn.white { border-color: transparent; background: #fff; color: var(--ink); }
+.wx-btn.white:hover:not(:disabled) { box-shadow: 0 0 0 5px rgba(142, 180, 255, 0.22); }
+.wx-btn.sky { border-color: transparent; background: var(--sky); color: var(--ink); }
+.wx-btn.sm { min-height: 38px; padding: 0 14px; font-size: 13.5px; }
+.wx-btn.full { width: 100%; }
+.wx-link { padding: 0; border: 0; background: none; color: var(--sky); font: inherit; font-size: 13.5px; text-decoration: none; cursor: pointer; }
+.wx-link:hover { color: #fff; }
+.wx-btns { display: grid; gap: 8px; }
+
+/* ── التلميح ── */
+.wx-tip { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.85; }
+.wx-tip svg { flex: none; margin-top: 4px; color: var(--sky); }
+.wx-tip b { font-weight: 400; color: var(--sky); font-variant-numeric: tabular-nums; }
+
+/* ── المحرر ── */
+.wx-ed-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.wx-ed-head .lbl { flex: 1; min-width: 0; font-size: 13.5px; color: var(--mut); }
+.wx-mode { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 999px; }
+.wx-mode button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--mut); font: inherit; font-size: 12.5px; cursor: pointer; }
+.wx-mode button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.wx-mode button:focus-visible { outline: 2px solid var(--sky); outline-offset: 1px; }
+
+.wx-in, .wx-ta, .wx-sel {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  color-scheme: dark;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.3s, color 0.3s;
+}
+.wx-ta { display: block; min-height: 120px; padding: 14px 16px; line-height: 1.95; resize: vertical; }
+.wx-ta.big { min-height: 340px; padding: 22px 24px; font-size: 16.5px; line-height: 2.05; border-radius: 20px; }
+.wx-ta.mid { min-height: 190px; }
+.wx-in:focus, .wx-ta:focus, .wx-sel:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(76, 141, 246, 0.18); }
+.wx-in::placeholder, .wx-ta::placeholder { color: rgba(174, 184, 201, 0.6); }
+/* وضع الورقة: ورقة بيضاء وحبر كحلي */
+/* index.css يفرض خلفية الحقول بـ!important بالوضع الأسود — نغلبها هنا بس داخل وضع الورقة */
+.wx .wx-paper .wx-ta, .wx .wx-paper .wx-in, .wx .wx-paper .wx-sel { border-color: transparent !important; background: #fff !important; color: var(--ink); color-scheme: light; }
+.wx-paper .wx-ta.big, .wx-paper .wx-ta.mid { box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4); }
+.wx-paper .wx-ta::placeholder, .wx-paper .wx-in::placeholder { color: rgba(4, 16, 31, 0.4); }
+.wx-paper .wx-ta:focus, .wx-paper .wx-in:focus, .wx-paper .wx-sel:focus { box-shadow: 0 0 0 4px rgba(142, 180, 255, 0.35); }
+
+.wx-fld { display: grid; gap: 8px; min-width: 0; }
+.wx-fld > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13.5px; color: var(--mut); }
+.wx-fld > span em { font-style: normal; font-size: 12px; color: rgba(174, 184, 201, 0.7); }
+.wx-fld > span .ok { color: var(--sky); font-size: 12.5px; }
+.wx-fields { display: grid; gap: 18px; }
+.wx-cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.wx-cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+.wx-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.wx-foot .info { flex: 1; min-width: 150px; font-size: 13.5px; color: var(--mut); }
+.wx-foot .info b { font-weight: 400; color: #fff; font-variant-numeric: tabular-nums; }
+.wx-foot .info .live { color: var(--sky); }
+
+/* ── خيارات (تصميم، نعم/لا) ── */
+.wx-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wx-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 999px; background: transparent; color: var(--mut); font: inherit; font-size: 14px; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.wx-opt:hover { color: #fff; }
+.wx-opt[aria-pressed="true"], .wx-opt[aria-checked="true"] { border-color: transparent; background: #fff; color: var(--ink); }
+.wx-opt:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+/* ── صفوف المعلومات ── */
+.wx-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.wx-kv:first-child { border-top: 0; padding-top: 0; }
+.wx-kv > span { flex: none; color: var(--mut); }
+.wx-kv > b { min-width: 0; font-weight: 400; text-align: end; overflow-wrap: anywhere; }
+.wx-card.blue .wx-kv { border-color: rgba(255, 255, 255, 0.14); }
+.wx-card.blue .wx-kv > span { color: rgba(255, 255, 255, 0.72); }
+
+/* ── خيط الفجوة ← الهدف ── */
+.wx-thread { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.wx-th { min-width: 0; padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
+.wx-th.gap { border-color: transparent; background: var(--deep); }
+.wx-th.aim { border-style: dashed; border-color: rgba(142, 180, 255, 0.45); }
+.wx-th small { display: block; font-size: 12px; color: var(--mut); }
+.wx-th.gap small { color: rgba(255, 255, 255, 0.72); }
+.wx-th p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.wx-th p.empty { color: var(--mut); }
+.wx-th-arrow { display: none; }
+
+/* ── قائمة أسئلة المبادئ ── */
+.wx-qs { display: grid; margin: 0; padding: 0; list-style: none; }
+.wx-q { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 6px 12px; padding: 18px 0; border-top: 1px solid var(--line); }
+.wx-q:first-child { border-top: 0; padding-top: 0; }
+.wx-q .n { font-size: 13px; color: var(--sky); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.wx-q p { margin: 0; font-size: 15px; line-height: 1.85; }
+.wx-q .wx-opts { grid-column: 2; margin-top: 6px; }
+
+/* ── قائمة المرفقات ── */
+.wx-checks { display: grid; margin: 0; padding: 0; list-style: none; }
+.wx-checks li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.wx-checks li:first-child { border-top: 0; padding-top: 0; }
+.wx-checks label { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 14.5px; cursor: pointer; }
+.wx-checks input { width: 20px; height: 20px; accent-color: var(--blue); }
+
+/* ── ملخص البيانات المنسحبة ── */
+.wx-pulled { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wx-pulled div { min-width: 0; padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
+.wx-pulled small { display: block; font-size: 12px; color: var(--mut); }
+.wx-pulled p { margin: 6px 0 0; font-size: 14px; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wx-pulled p.empty { color: var(--mut); }
+.wx-pulled a { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--sky); text-decoration: none; }
+
+/* ── القوالب (المنهجية) ── */
+.wx-tpl { margin-top: 16px; padding: 18px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); }
+.wx-tpl h3 { font-size: 16px; }
+.wx-tpl ul { margin: 10px 0 0; padding-inline-start: 18px; font-size: 13.5px; line-height: 1.8; color: var(--mut); }
+.wx-tpl .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.wx-tpl .cols small { display: block; margin-top: 12px; font-size: 12px; color: var(--sky); }
+.wx-tpl p { margin: 12px 0 0; font-size: 13.5px; color: var(--mut); }
+.wx-tpl .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* ── ملاحظات / تحذير ── */
+.wx-note { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.wx-note svg { flex: none; color: var(--sky); }
+.wx-note > div { flex: 1; min-width: 200px; }
+.wx-note b { display: block; font-weight: 400; font-size: 15.5px; }
+.wx-note span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.7; color: rgba(255, 255, 255, 0.78); }
+.wx-quote { margin: 0; padding: 10px 14px; border-inline-start: 2px solid var(--sky); font-size: 14px; line-height: 1.8; color: var(--mut); }
+.wx-muted { margin: 0; font-size: 14px; line-height: 1.8; color: var(--mut); }
+.wx-empty { margin: 0; padding: 26px 16px; border: 1px dashed var(--line2); border-radius: 20px; text-align: center; font-size: 14px; line-height: 1.8; color: var(--mut); }
+.wx-file { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 13px; color: var(--mut); }
+.wx-file bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wx details.wx-more summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--mut); cursor: pointer; }
+.wx details.wx-more summary:hover { color: #fff; }
+
+/* ── «ويسي يكتب» ── */
+.wx-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wx-act { display: grid; gap: 6px; align-content: start; min-height: 120px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: #fff; font: inherit; text-align: start; text-decoration: none; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.wx-act:hover { border-color: rgba(142, 180, 255, 0.4); background: rgba(26, 61, 140, 0.25); }
+.wx-act:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.wx-act svg { color: var(--sky); }
+.wx-act b { margin-top: 6px; font-weight: 400; font-size: 15.5px; }
+.wx-act span { font-size: 13px; line-height: 1.7; color: var(--mut); }
+.wx-ol { margin: 14px 0 0; padding-inline-start: 20px; font-size: 14.5px; line-height: 2; }
+
+/* القطع القديمة المستعملة داخل الكروت الجديدة (المسؤول والمهام، المسودات، ختم الأصالة) */
+.wx .st-bar { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.wx .as-seal { margin: 12px 0 0; }
+
+/* ── الجوال ── */
+@media (max-width: 1080px) {
+  .wx-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .wx-side { position: static; }
+  .wx-side .wx-rail-block { display: none; }
+  .wx-chipsbar { display: flex; }
+}
+@media (max-width: 760px) {
+  .wx-head { grid-template-columns: minmax(0, 1fr); }
+  .wx-wesy { display: none; }
+  .wx-pair, .wx-cols2, .wx-cols3, .wx-pulled, .wx-acts, .wx-tpl .cols { grid-template-columns: minmax(0, 1fr); }
+  .wx-thread { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wx-card { padding: 18px; border-radius: 22px; }
+  .wx-ta.big { min-height: 300px; padding: 18px; font-size: 16px; }
+  .wx-nav { margin: 20px 0 24px; }
+  .wx-main, .wx-side { gap: 26px; }
+  .wx-foot .wx-btn.white { flex: 1 1 100%; }
+}
+@media print {
+  .wx-screen { display: none !important; }
+}
+.wx .st-task { max-width: 100%; }
+.wx .st-task .truncate { min-width: 0; }
+.wx .st-task { flex-wrap: wrap; height: auto; padding: 6px 12px; border-radius: 12px; font-weight: 400; color: #fff; background: rgba(255, 255, 255, 0.05); }
+.wx .st-task.done { color: var(--mut); }
+.wx .st-bar .font-bold, .wx .st-bar b { font-weight: 400; }

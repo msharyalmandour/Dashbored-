@@ -25,7 +25,7 @@ const SCENES: Scene[] = [
 const SECTION_OF: [string[], string][] = [
   [["/research-search"], "search"],
   [["/evidence", "/literature-review"], "library"],
-  [["/proposal", "/methodology", "/ethical-approval"], "write"],
+  [["/proposal", "/methodology", "/ethical-approval", "/desk"], "write"],
   [["/collect", "/study-kit", "/surveys", "/stats", "/fieldwork"], "collect"],
   [["/meeting-minutes", "/feedback", "/minutes", "/meet", "/requests"], "supervisor"],
   [["/tasks", "/team"], "team"],
@@ -40,7 +40,8 @@ export function sectionOf(pathname: string): string {
 }
 
 /** صفحات ملء الشاشة أو لها مشهدها الخاص */
-const SKIP = ["/", "/chat", "/meet", "/drop", "/explain", "/start", "/agent", "/wesy", "/meeting-minutes/live", "/meeting-minutes/new"];
+// صفحات «أكتب» لها رأسها الخاص مع ويسي (wx، 2026-12-09)
+const SKIP = ["/", "/proposal", "/methodology", "/ethical-approval", "/desk", "/chat", "/meet", "/drop", "/explain", "/start", "/agent", "/wesy", "/meeting-minutes/live", "/meeting-minutes/new"];
 
 function useScene(): Scene | null {
   const { pathname } = useLocation();

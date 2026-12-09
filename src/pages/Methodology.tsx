@@ -1,27 +1,21 @@
-import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ClipboardList, Copy, Eye, FileDown, FlaskConical, LineChart, MapPin, Ruler, ShieldCheck, Users2, Wand2 } from "lucide-react";
+import { Check, Copy, Eye, FileDown, Lightbulb, ShieldCheck, Wand2 } from "lucide-react";
 import AgentWave from "../components/ui/AgentWave";
-import { EditorCard, SectionRail, WordsSaved } from "../components/v3/WriteKit";
+import { WxBlock, WxChips, WxField, WxHead, WxKV, WxMode, WxRail, WxSecHead, bi, countWords, type RailItem } from "../components/wx/Wx";
 import { useSupervisorFeedback } from "../hooks/useSupervisorFeedback";
 import { openAgent, setAgentContext } from "../lib/agentBus";
 import { useMethodology } from "../hooks/useMethodology";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { methodologyTemplates, type MethodologyTemplate } from "../data/methodologyTemplates";
 import type { Methodology as MethodologyData } from "../data/types";
-import WriteHeader, { V3Glow } from "../components/v3/WriteHeader";
-import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import { usePaperMode } from "../lib/paperMode";
 import { useAuth } from "../context/AuthContext";
-import { SavedTick } from "../components/v3/Motion";
 import { METHOD_READY, type MethodPartKey } from "../lib/writeProgress";
 import { isEn, tr } from "../lib/i18n";
 
-/* المنهجية — ترتيب v3 (لوحة «أكتب — المنهجية»): قوالب فوق، خريطة 7 أجزاء، وكل جزء يفتح لوحة جانبية
-   فيها نفس الحقول السابقة. ترتيب واجهة بس: نفس الحقول، ونفس الحفظ عند الخروج من الحقل. */
-
-const bi = (ar: string, en: string) => (isEn ? en : ar);
+/* المنهجية — قسم «أكتب» الجديد (2026-12-09). نفس ترتيب المقترح: الأجزاء السبعة يمين، الجزء المفتوح بالوسط،
+   والقوالب داخل «التصميم». نفس الحقول ونفس الحفظ عند الخروج من الحقل. */
 
 type PartKey = MethodPartKey;
 
@@ -32,50 +26,15 @@ const TEMPLATE_AR: Record<string, string> = {
   cohort: "دراسة أترابية",
 };
 
-/** حقل بسطر/أسطر يُحفظ عند الخروج منه — نفس سلوك الحقول السابقة */
-function Field({ label, en, value, onSave, rows = 1, placeholder }: { label: string; en?: string; value: string; onSave: (v: string) => void; rows?: number; placeholder?: string }) {
-  const [draft, setDraft] = useState(value);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (document.activeElement !== ref.current) setDraft(value);
-  }, [value]);
-  return (
-    <label className="wf-fld !mt-0 block">
-      <span className="wf-lbl flex flex-wrap items-center gap-x-2">
-        <span>
-          {label} {en && !isEn && <span className="font-normal" dir="ltr">· {en}</span>}
-        </span>
-        <SavedTick at={savedAt} />
-      </span>
-      <textarea
-        ref={ref}
-        dir="auto"
-        rows={rows}
-        value={draft}
-        onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setDraft(e.target.value)}
-        onBlur={() => {
-          if (draft !== value) {
-            onSave(draft);
-            setSavedAt(Date.now());
-          }
-        }}
-        placeholder={placeholder ?? tr("لم يُحدد بعد")}
-        className={rows > 1 ? "wf-ed sm !min-h-0" : "wf-fin resize-none"}
-      />
-    </label>
-  );
-}
-
 /** قائمة (سطر لكل عنصر) تُحفظ عند الخروج */
 function ListField({ label, en, items, onSave }: { label: string; en?: string; items: string[]; onSave: (v: string[]) => void }) {
   const joined = items.join("\n");
   return (
-    <Field
+    <WxField
       label={label}
       en={en}
       value={joined}
-      rows={3}
+      rows={4}
       placeholder={tr("سطر لكل معيار…")}
       onSave={(v) => {
         const next = v.split("\n").filter(Boolean);
@@ -89,36 +48,27 @@ interface Part {
   key: PartKey;
   ar: string;
   en: string;
-  icon: ReactNode;
   summary: (m: MethodologyData) => string;
   ready: (m: MethodologyData) => boolean;
 }
 
 const PARTS: Part[] = [
-  { key: "design", ar: "التصميم", en: "Study design", icon: <FlaskConical size={18} />, summary: (m) => m.studyDesign, ready: METHOD_READY.design },
-  { key: "setting", ar: "مكان الدراسة", en: "Setting", icon: <MapPin size={18} />, summary: (m) => m.studySetting, ready: METHOD_READY.setting },
-  { key: "population", ar: "مجتمع الدراسة", en: "Population", icon: <Users2 size={18} />, summary: (m) => m.population, ready: METHOD_READY.population },
-  {
-    key: "sample",
-    ar: "العينة",
-    en: "Sample",
-    icon: <Ruler size={18} />,
-    summary: (m) => [m.sampling.sampleSize, m.sampling.samplingTechnique].filter((x) => x.trim()).join(" · "),
-    ready: METHOD_READY.sample,
-  },
+  { key: "design", ar: "التصميم", en: "Study design", summary: (m) => m.studyDesign, ready: METHOD_READY.design },
+  { key: "setting", ar: "مكان الدراسة", en: "Setting", summary: (m) => m.studySetting, ready: METHOD_READY.setting },
+  { key: "population", ar: "مجتمع الدراسة", en: "Population", summary: (m) => m.population, ready: METHOD_READY.population },
+  { key: "sample", ar: "العينة", en: "Sample", summary: (m) => [m.sampling.sampleSize, m.sampling.samplingTechnique].filter((x) => x.trim()).join(" · "), ready: METHOD_READY.sample },
   {
     key: "collection",
     ar: "جمع البيانات",
     en: "Data collection",
-    icon: <ClipboardList size={18} />,
     summary: (m) => [m.dataCollectionMethods.join("، "), m.studyTool.name].filter((x) => x.trim()).join(" · "),
     ready: METHOD_READY.collection,
   },
-  { key: "analysis", ar: "التحليل", en: "Data analysis", icon: <LineChart size={18} />, summary: (m) => m.dataAnalysis, ready: METHOD_READY.analysis },
-  { key: "ethics", ar: "الاعتبارات الأخلاقية", en: "Ethical considerations", icon: <ShieldCheck size={18} />, summary: (m) => m.ethicalConsiderations, ready: METHOD_READY.ethics },
+  { key: "analysis", ar: "التحليل", en: "Data analysis", summary: (m) => m.dataAnalysis, ready: METHOD_READY.analysis },
+  { key: "ethics", ar: "الاعتبارات الأخلاقية", en: "Ethical considerations", summary: (m) => m.ethicalConsiderations, ready: METHOD_READY.ethics },
 ];
 
-/** نصيحة ثابتة لكل جزء، تتغيّر حسب نوع البحث */
+/** نصيحة لكل جزء، تتغيّر حسب نوع البحث */
 function tipFor(key: PartKey, type: string): string {
   const qual = type === "qualitative";
   const quant = type === "quantitative";
@@ -138,9 +88,7 @@ function tipFor(key: PartKey, type: string): string {
     case "collection":
       return tr("اكتبوا طريقة الجمع وخطوات تطبيقها: مين يجمع، ومتى، وكم ياخذ — وأداة الدراسة جاهزة ولا مطوّرة.");
     case "analysis":
-      return qual
-        ? tr("التحليل الموضوعي (Braun & Clarke) هو الأشهر للدراسات النوعية.")
-        : tr("حددوا البرنامج (مثل SPSS) والاختبارات حسب نوع المتغيرات. استوديو الإحصاء يساعدكم تختارون.");
+      return qual ? tr("التحليل الموضوعي (Braun & Clarke) هو الأشهر للدراسات النوعية.") : tr("حددوا البرنامج (مثل SPSS) والاختبارات حسب نوع المتغيرات. استوديو الإحصاء يساعدكم تختارون.");
     case "ethics":
       return tr("هذا الجزء مربوط بالموافقة الأخلاقية: الموافقة المستنيرة، والسرية، وحق الانسحاب.");
   }
@@ -157,11 +105,10 @@ export default function Methodology() {
   const [copied, setCopied] = useState(false);
 
   const readyCount = PARTS.filter((p) => p.ready(m)).length;
-  const openIdx = PARTS.findIndex((p) => p.key === open);
-  const openPart = openIdx >= 0 ? PARTS[openIdx] : null;
+  const openPart = PARTS.find((p) => p.key === open) ?? null;
   const currentTemplate = methodologyTemplates.find((t) => t.studyDesign === m.studyDesign)?.id ?? null;
   const previewT = methodologyTemplates.find((t) => t.id === preview) ?? null;
-
+  const sampling = m.sampling;
 
   const applyTemplate = (t: MethodologyTemplate) => {
     updateMethodology({
@@ -186,29 +133,28 @@ export default function Methodology() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // نسخ يدوي لو الحافظة غير متاحة
+      // الحافظة غير متاحة
     }
   };
-
-  const rise = (i: number) => ({ ["--v3-i" as string]: i }) as CSSProperties;
-  const sampling = m.sampling;
 
   const fields = (key: PartKey) => {
     switch (key) {
       case "design":
-        return <Field label={tr("نوع التصميم")} en="Study design" value={m.studyDesign} rows={2} onSave={(v) => updateMethodology({ studyDesign: v })} />;
+        return <WxField label={tr("نوع التصميم")} en="Study design" value={m.studyDesign} rows={3} onSave={(v) => updateMethodology({ studyDesign: v })} />;
       case "setting":
-        return <Field label={tr("المكان")} en="Setting" value={m.studySetting} rows={2} onSave={(v) => updateMethodology({ studySetting: v })} />;
+        return <WxField label={tr("المكان")} en="Setting" value={m.studySetting} rows={3} onSave={(v) => updateMethodology({ studySetting: v })} />;
       case "population":
-        return <Field label={tr("الفئة المستهدفة")} en="Population" value={m.population} rows={2} onSave={(v) => updateMethodology({ population: v })} />;
+        return <WxField label={tr("الفئة المستهدفة")} en="Population" value={m.population} rows={3} onSave={(v) => updateMethodology({ population: v })} />;
       case "sample":
         return (
           <>
-            <ListField label={tr("معايير الإدراج")} en="Inclusion" items={sampling.inclusionCriteria} onSave={(v) => updateMethodology({ sampling: { ...sampling, inclusionCriteria: v } })} />
-            <ListField label={tr("معايير الاستبعاد")} en="Exclusion" items={sampling.exclusionCriteria} onSave={(v) => updateMethodology({ sampling: { ...sampling, exclusionCriteria: v } })} />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label={tr("حجم العينة")} en="Sample size" value={sampling.sampleSize} onSave={(v) => updateMethodology({ sampling: { ...sampling, sampleSize: v } })} />
-              <Field label={tr("طريقة الاختيار")} en="Sampling technique" value={sampling.samplingTechnique} onSave={(v) => updateMethodology({ sampling: { ...sampling, samplingTechnique: v } })} />
+            <div className="wx-cols2">
+              <ListField label={tr("معايير الإدراج")} en="Inclusion" items={sampling.inclusionCriteria} onSave={(v) => updateMethodology({ sampling: { ...sampling, inclusionCriteria: v } })} />
+              <ListField label={tr("معايير الاستبعاد")} en="Exclusion" items={sampling.exclusionCriteria} onSave={(v) => updateMethodology({ sampling: { ...sampling, exclusionCriteria: v } })} />
+            </div>
+            <div className="wx-cols2">
+              <WxField label={tr("حجم العينة")} en="Sample size" value={sampling.sampleSize} onSave={(v) => updateMethodology({ sampling: { ...sampling, sampleSize: v } })} />
+              <WxField label={tr("طريقة الاختيار")} en="Sampling technique" value={sampling.samplingTechnique} onSave={(v) => updateMethodology({ sampling: { ...sampling, samplingTechnique: v } })} />
             </div>
           </>
         );
@@ -216,34 +162,30 @@ export default function Methodology() {
         return (
           <>
             <ListField label={tr("طريقة الجمع")} en="Methods" items={m.dataCollectionMethods} onSave={(v) => updateMethodology({ dataCollectionMethods: v })} />
-            <Field label={tr("إجراء جمع البيانات")} en="Procedure" value={m.dataCollectionProcedure} rows={3} onSave={(v) => updateMethodology({ dataCollectionProcedure: v })} />
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="wf-fld !mt-0 block">
-                <span className="wf-lbl">
-                  {tr("نوع الأداة")} {!isEn && <span className="font-normal">· Tool type</span>}
+            <WxField label={tr("إجراء جمع البيانات")} en="Procedure" value={m.dataCollectionProcedure} rows={4} onSave={(v) => updateMethodology({ dataCollectionProcedure: v })} />
+            <div className="wx-cols2">
+              <label className="wx-fld">
+                <span>
+                  {tr("نوع الأداة")} {!isEn && <em>Tool type</em>}
                 </span>
-                <select
-                  value={m.studyTool.type}
-                  onChange={(e) => updateMethodology({ studyTool: { ...m.studyTool, type: e.target.value as typeof m.studyTool.type } })}
-                  className="wf-fin"
-                >
+                <select value={m.studyTool.type} onChange={(e) => updateMethodology({ studyTool: { ...m.studyTool, type: e.target.value as typeof m.studyTool.type } })} className="wx-sel">
                   <option value="undecided">{tr("لم يُحدد بعد")}</option>
                   <option value="existing">{tr("أداة جاهزة")}</option>
                   <option value="developed">{tr("أداة مطوَّرة")}</option>
                 </select>
               </label>
-              <Field label={tr("اسم الأداة")} en="Tool name" value={m.studyTool.name} onSave={(v) => updateMethodology({ studyTool: { ...m.studyTool, name: v } })} />
+              <WxField label={tr("اسم الأداة")} en="Tool name" value={m.studyTool.name} onSave={(v) => updateMethodology({ studyTool: { ...m.studyTool, name: v } })} />
             </div>
           </>
         );
       case "analysis":
-        return <Field label={tr("طريقة التحليل")} en="Data analysis" value={m.dataAnalysis} rows={3} onSave={(v) => updateMethodology({ dataAnalysis: v })} />;
+        return <WxField label={tr("طريقة التحليل")} en="Data analysis" value={m.dataAnalysis} rows={5} onSave={(v) => updateMethodology({ dataAnalysis: v })} />;
       case "ethics":
         return (
           <>
-            <Field label={tr("الموافقات الأخلاقية والموافقة المستنيرة")} en="Ethical considerations" value={m.ethicalConsiderations} rows={4} onSave={(v) => updateMethodology({ ethicalConsiderations: v })} />
-            <Link to="/ethical-approval" className="wf-gb self-start">
-              <ShieldCheck size={15} />
+            <WxField label={tr("الموافقات الأخلاقية والموافقة المستنيرة")} en="Ethical considerations" value={m.ethicalConsiderations} rows={5} onSave={(v) => updateMethodology({ ethicalConsiderations: v })} />
+            <Link to="/ethical-approval" className="wx-btn sm" style={{ justifySelf: "start" }}>
+              <ShieldCheck size={15} aria-hidden />
               {tr("افتحوا الموافقة الأخلاقية")}
             </Link>
           </>
@@ -251,7 +193,7 @@ export default function Methodology() {
     }
   };
 
-  // القسم المفتوح: أول ما تفتح الصفحة = أول جزء ما جهز
+  // أول ما تفتح الصفحة = أول جزء ما جهز
   const active = openPart ?? PARTS.find((p) => !p.ready(m)) ?? PARTS[0];
   const activeIdx = PARTS.findIndex((p) => p.key === active.key);
   const nextPart = PARTS[activeIdx + 1];
@@ -261,212 +203,205 @@ export default function Methodology() {
     return () => setAgentContext(null);
   }, [activeLabel]);
   const partText = [active.summary(m), active.key === "sample" ? [...sampling.inclusionCriteria, ...sampling.exclusionCriteria].join(" ") : "", active.key === "collection" ? m.dataCollectionProcedure : ""].join(" ");
-  const words = partText.trim() ? partText.trim().split(/\s+/).length : 0;
+  const words = countWords(partText);
   const notes = feedback.filter((f) => f.status === "open" && f.sectionKey === "methodology");
   const type = project?.researchType ?? "";
+  const pick = (k: string) => {
+    setOpen(k as PartKey);
+    document.getElementById("wx-sec-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const items: RailItem[] = PARTS.map((p) => ({ key: p.key, label: bi(p.ar, p.en), en: p.en, done: p.ready(m) }));
 
   return (
-    <div className="v3 relative">
-      <V3Glow />
-      <WriteHeader fallbackTitle={tr("المنهجية")} style={rise(0)} live={{ methodology: readyCount }} />
+    <div className="wx">
+      <WxHead
+        page={tr("المنهجية")}
+        say={tr("سبعة أجزاء، جزء جزء. ابدأوا من قالب لو تبون، وأنا أراجع معكم.")}
+        ask={tr("ساعدني أختار تصميم الدراسة المناسب لأسئلة بحثنا")}
+        live={{ methodology: readyCount }}
+      />
 
-      <div className="mb-6">
-        <PhotoGrid cols={4}>
-          {PARTS.slice(0, 4).map((part, i) => {
-            const done = part.ready(m);
-            const txt = (part.summary(m) ?? "").toString().trim();
-            return (
-              <PhotoCard
-                key={part.key}
-                photo={photoFor("write", i)}
-                pill={txt ? tr("مكتوب") : tr("فاضي")}
-                tag={done ? tr("جاهز") : tr("ناقص")}
-                tagState={done ? "go" : "wait"}
-                title={part.ar}
-                meta={part.en}
-              />
-            );
-          })}
-        </PhotoGrid>
-        <GlassStats
-          items={[
-            { label: tr("الأقسام"), value: `${readyCount} ${tr("من")} ${PARTS.length}`, note: tr("جاهزة") },
-            { label: tr("ناقصة"), value: PARTS.length - readyCount, note: tr("تحتاج إكمال") },
-            { label: tr("الإنجاز"), value: `${Math.round((readyCount / PARTS.length) * 100)}%`, note: tr("من الفصل") },
-            { label: tr("القوالب"), value: methodologyTemplates.length, note: tr("جاهزة للاستخدام") },
-          ]}
-        />
-      </div>
+      <div className="wx-grid">
+        <div className="wx-main">
+          <WxChips items={items} activeKey={active.key} onPick={pick} label={tr("أجزاء المنهجية")} />
 
-      <div className="relative grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[340px_minmax(0,1fr)]">
-        <SectionRail
-          title={tr("أقسام المنهجية")}
-          items={PARTS.map((p) => ({ key: p.key, label: bi(p.ar, p.en), en: p.en, done: p.ready(m) }))}
-          activeKey={active.key}
-          onPick={(k) => setOpen(k as PartKey)}
-          style={rise(1)}
-          footer={
-            <>
-              <Link to="/proposal?section=methodology" className="wf-gb">
-                <Eye size={16} aria-hidden />
-                {tr("بالمقترح")}
-              </Link>
-              <button type="button" className="wf-gb" onClick={() => window.print()}>
-                <FileDown size={16} aria-hidden />
-                {tr("صدّر PDF")}
-              </button>
-            </>
-          }
-        />
+          <section className="wx-block" aria-labelledby="wx-sec-title">
+            <WxSecHead
+              id="wx-sec-title"
+              step={tr("الجزء {0} من {1}", String(activeIdx + 1), String(PARTS.length))}
+              title={activeLabel}
+              en={active.en}
+              side={<WxMode paper={paper} onChange={setPaper} />}
+            />
+            <div className="wx-card navy">
+              <p className="wx-tip m-0">
+                <Lightbulb size={18} aria-hidden />
+                <span>{tipFor(active.key, type)}</span>
+              </p>
+            </div>
+          </section>
 
-        <div className="flex min-w-0 flex-col gap-[18px]">
-          <EditorCard
-            index={activeIdx + 1}
-            total={PARTS.length}
-            title={bi(active.ar, active.en)}
-            en={active.en}
-            paper={paper}
-            onPaper={setPaper}
-            hint={tipFor(active.key, type)}
-            style={rise(2)}
-            titleId="m-sec-title"
-          >
-            {/* التصميم: ابدأوا من قالب */}
-            {active.key === "design" && (
-              <div className="wf-fld !mt-0">
-                <span className="wf-lbl">{tr("ابدأوا من قالب (اختياري)")}</span>
-                <div className="flex flex-wrap gap-2">
+          {active.key === "design" && (
+            <WxBlock title={tr("ابدأوا من قالب")} sub={tr("اختياري — يعبّي التصميم والمعايير والأداة، وتعدّلون بعدها")}>
+              <div className="wx-card">
+                <div className="wx-opts">
                   {methodologyTemplates.map((t) => {
                     const on = preview === t.id || (!preview && currentTemplate === t.id);
                     return (
-                      <button key={t.id} type="button" className="wf-opt" aria-pressed={on} onClick={() => setPreview(preview === t.id ? null : t.id)}>
-                        <span className="wf-rd" aria-hidden />
-                        {isEn ? t.label : TEMPLATE_AR[t.id] ?? t.label}
+                      <button key={t.id} type="button" className="wx-opt" aria-pressed={on} onClick={() => setPreview(preview === t.id ? null : t.id)}>
+                        {isEn ? t.label : (TEMPLATE_AR[t.id] ?? t.label)}
                       </button>
                     );
                   })}
                 </div>
                 {previewT && (
-                  <div className="v3-g2 mt-3 grid gap-3 p-4 text-sm" dir="ltr" lang="en">
-                    <p className="m-0 font-bold">{previewT.studyDesign}</p>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <ul className="m-0 list-disc ps-5 text-[var(--ws-c-text)]">
-                        {previewT.inclusionCriteria.map((c, i) => (
-                          <li key={i}>{c}</li>
-                        ))}
-                      </ul>
-                      <ul className="m-0 list-disc ps-5 text-[var(--ws-c-text)]">
-                        {previewT.exclusionCriteria.map((c, i) => (
-                          <li key={i}>{c}</li>
-                        ))}
-                      </ul>
+                  <div className="wx-tpl">
+                    <h3 dir="ltr" lang="en">
+                      {previewT.studyDesign}
+                    </h3>
+                    <div className="cols" dir="ltr" lang="en">
+                      <div>
+                        <small>Inclusion</small>
+                        <ul>
+                          {previewT.inclusionCriteria.map((c, i) => (
+                            <li key={i}>{c}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <small>Exclusion</small>
+                        <ul>
+                          {previewT.exclusionCriteria.map((c, i) => (
+                            <li key={i}>{c}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
-                    <p className="m-0 text-[var(--ws-c-text)]">
+                    <p dir="ltr" lang="en">
                       {previewT.samplingTechnique} · {previewT.dataCollectionMethods.join(", ")} · {previewT.suggestedTool}
                     </p>
-                    <div className="flex flex-wrap gap-2" dir={isEn ? "ltr" : "rtl"}>
-                      <button type="button" className="wf-gb" onClick={() => applyTemplate(previewT)}>
-                        <Wand2 size={15} />
+                    <div className="acts">
+                      <button type="button" className="wx-btn white sm" onClick={() => applyTemplate(previewT)}>
+                        <Wand2 size={15} aria-hidden />
                         {tr("عبّوا المنهجية بهالقالب")}
                       </button>
-                      <button type="button" className="wf-gb" onClick={() => copyTemplate(previewT)}>
-                        {copied ? <Check size={15} /> : <Copy size={15} />}
+                      <button type="button" className="wx-btn sm" onClick={() => void copyTemplate(previewT)}>
+                        {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
                         {copied ? tr("تم نسخ القالب") : tr("نسخ القالب")}
                       </button>
                     </div>
                   </div>
                 )}
               </div>
-            )}
+            </WxBlock>
+          )}
 
-            <div key={active.key} className="flex flex-col gap-3">
-              {fields(active.key)}
-            </div>
-
-            <div className="ws-write-foot flex flex-wrap items-center gap-2.5">
-              <WordsSaved words={words} />
-              <span className="flex-1" />
-              <button type="button" className="wf-gb" onClick={() => openAgent(tr("ساعدني أكتب جزء «{0}» في منهجية بحثنا", activeLabel))}>
-                <AgentWave size={15} />
-                {tr("اكتب لي مسودة")}
-              </button>
-              <button type="button" className="wf-gb" disabled={activeIdx <= 0} onClick={() => setOpen(PARTS[activeIdx - 1].key)}>
-                {tr("السابق")}
-              </button>
-              {nextPart ? (
-                <button type="button" className="wf-pr" onClick={() => setOpen(nextPart.key)}>
-                  {tr("التالي ←")}
-                </button>
-              ) : (
-                <Link to="/ethical-approval" className="wf-pr">
-                  {tr("للموافقة الأخلاقية ←")}
-                </Link>
-              )}
-            </div>
-          </EditorCard>
-
-          <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
-            <section className="hg-card" style={rise(3)} aria-labelledby="m-link-title">
-              <h3 id="m-link-title" className="m-0 text-lg font-extrabold">
-                {tr("مربوطة بباقي البحث")}
-              </h3>
-              <div className="mt-0.5 text-sm text-ws-muted">{tr("المنهجية تنسحب للموافقة الأخلاقية، وملخصها ينكتب في قسم «المنهجية» بالمقترح.")}</div>
-              <div className="mt-2.5">
-                <div className="wf-kv">
-                  <span>{tr("الأجزاء الجاهزة")}</span>
-                  <b>
-                    <span className="wf-num">
-                      {readyCount}/{PARTS.length}
-                    </span>
-                  </b>
-                </div>
-                <div className="wf-kv">
-                  <span>{tr("قسم المقترح")}</span>
-                  <b>
-                    <Link to="/proposal?section=methodology" className="text-ws-accent3">
-                      {tr("القسم")} <span className="wf-num">7</span> · {tr("المنهجية")}
-                    </Link>
-                  </b>
-                </div>
-                <div className="wf-kv">
-                  <span>{tr("الموافقة الأخلاقية")}</span>
-                  <b>
-                    <Link to="/ethical-approval" className="text-ws-accent3">
-                      {tr("افتحوها")}
-                    </Link>
-                  </b>
-                </div>
+          <WxBlock
+            id="wx-write"
+            title={tr("الكتابة")}
+            meta={
+              <>
+                <b className="num">{words}</b> {tr("كلمة")}
+              </>
+            }
+          >
+            <div className={`wx-card${paper ? " wx-paper" : ""}`}>
+              <div key={active.key} className="wx-fields">
+                {fields(active.key)}
               </div>
-            </section>
-
-            <section className="hg-card" style={rise(4)} aria-labelledby="m-notes-title">
-              <div className="flex items-center gap-2">
-                <h3 id="m-notes-title" className="m-0 text-lg font-extrabold">
-                  {tr("ملاحظات المشرف/ة")}
-                </h3>
-                {notes.length > 0 && (
-                  <span className="wf-st now">
-                    <span className="wf-num">{notes.length}</span> {tr("مفتوحة")}
-                  </span>
+              <div className="wx-foot">
+                <span className="info">{tr("ينحفظ لما تطلعون من الحقل")}</span>
+                <button type="button" className="wx-btn sm" onClick={() => openAgent(tr("ساعدني أكتب جزء «{0}» في منهجية بحثنا", activeLabel))}>
+                  <AgentWave size={15} />
+                  {tr("اكتب لي مسودة")}
+                </button>
+                <button type="button" className="wx-btn sm" disabled={activeIdx <= 0} onClick={() => pick(PARTS[activeIdx - 1].key)}>
+                  {tr("السابق")}
+                </button>
+                {nextPart ? (
+                  <button type="button" className="wx-btn white" onClick={() => pick(nextPart.key)}>
+                    {tr("التالي: {0} ←", bi(nextPart.ar, nextPart.en))}
+                  </button>
+                ) : (
+                  <Link to="/ethical-approval" className="wx-btn white">
+                    {tr("للموافقة الأخلاقية ←")}
+                  </Link>
                 )}
               </div>
-              {notes.length === 0 ? (
-                <p className="m-0 mt-2 text-sm text-ws-muted">{tr("ما فيه ملاحظات مفتوحة على المنهجية.")}</p>
-              ) : (
-                <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
-                  {notes.slice(0, 2).map((n) => (
-                    <li key={n.id} className="wf-tpl block text-sm leading-[1.7]" dir="auto">
-                      «{n.comment}»
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Link to="/feedback" className="wf-gb mt-3 w-full">
-                {tr("افتحوا الملاحظات")}
-              </Link>
-            </section>
+            </div>
+          </WxBlock>
+
+          <div className="wx-pair">
+            <WxBlock
+              title={tr("ملاحظات المشرف/ة")}
+              sub={tr("على المنهجية")}
+              meta={
+                notes.length > 0 ? (
+                  <>
+                    <b className="num">{notes.length}</b> {tr("مفتوحة")}
+                  </>
+                ) : undefined
+              }
+            >
+              <div className="wx-card">
+                {notes.length === 0 ? (
+                  <p className="wx-muted">{tr("ما فيه ملاحظات مفتوحة على المنهجية.")}</p>
+                ) : (
+                  <div className="wx-fields">
+                    {notes.slice(0, 2).map((n) => (
+                      <p key={n.id} className="wx-quote" dir="auto">
+                        «{n.comment}»
+                      </p>
+                    ))}
+                  </div>
+                )}
+                <Link to="/feedback" className="wx-btn full" style={{ marginTop: 16 }}>
+                  {tr("افتحوا الملاحظات")}
+                </Link>
+              </div>
+            </WxBlock>
+
+            <WxBlock title={tr("مربوطة بباقي البحث")} sub={tr("تنسحب للموافقة الأخلاقية وملخص المقترح")}>
+              <div className="wx-card blue">
+                <WxKV k={tr("الأجزاء الجاهزة")}>
+                  <span className="num">
+                    {readyCount}/{PARTS.length}
+                  </span>
+                </WxKV>
+                <WxKV k={tr("قسم المقترح")}>
+                  <Link to="/proposal?section=methodology" className="wx-link" style={{ color: "#fff" }}>
+                    {tr("المنهجية بالمقترح ←")}
+                  </Link>
+                </WxKV>
+                <WxKV k={tr("الموافقة الأخلاقية")}>
+                  <Link to="/ethical-approval" className="wx-link" style={{ color: "#fff" }}>
+                    {tr("افتحوها ←")}
+                  </Link>
+                </WxKV>
+              </div>
+            </WxBlock>
           </div>
         </div>
+
+        <aside className="wx-side">
+          <WxBlock id="wx-rail" className="wx-rail-block" title={tr("أجزاء المنهجية")}>
+            <WxRail items={items} activeKey={active.key} onPick={pick} label={tr("أجزاء المنهجية")} />
+          </WxBlock>
+          <WxBlock id="wx-doc" title={tr("المستند")} sub={tr("المنهجية كاملة جاهزة للطباعة")}>
+            <div className="wx-card">
+              <div className="wx-btns">
+                <Link to="/proposal?section=methodology" className="wx-btn white full">
+                  <Eye size={17} aria-hidden />
+                  {tr("شوفوها بالمقترح")}
+                </Link>
+                <button type="button" className="wx-btn full" onClick={() => window.print()}>
+                  <FileDown size={17} aria-hidden />
+                  {tr("صدّر PDF")}
+                </button>
+              </div>
+            </div>
+          </WxBlock>
+        </aside>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import ConfirmHost from "./components/modals/ConfirmHost";
 import { lazyPage } from "./lib/lazyPage";
 import { Route, Routes, useLocation } from "react-router-dom";
 const Layout = lazyPage(() => import("./components/Layout"));
+const Quest = lazyPage(() => import("./pages/Quest"));
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 // كل الصفحات تتحمّل وقت الحاجة (2026-11-26): صفحة الهبوط كانت تنزّل التطبيق كامل (~650KB) قبل ما تطلع
@@ -128,6 +129,8 @@ export default function App() {
       <Route path="/survey" element={<Survey />} />
       <Route path="/s/:token" element={<SurveyPublic />} />
       <Route path="/celebration" element={<Celebration />} />
+      {/* رحلة البداية كلعبة (2026-12-09) — شاشة كاملة بدون الشريط */}
+      <Route path="/quest" element={<Suspense fallback={<AppSplash />}><Quest /></Suspense>} />
       <Route path="/supervisor" element={<SupervisorDash />} />
       <Route path="/supervisor-email/:action/:token" element={<SupervisorEmailAction />} />
       <Route path="/supervisor/:token" element={<SupervisorLink />} />

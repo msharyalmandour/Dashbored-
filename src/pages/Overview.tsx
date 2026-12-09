@@ -11,9 +11,10 @@ import { useToast } from "../context/ToastContext";
 import { daysUntil, formatDateLong, toISODate } from "../lib/date";
 import { useResearchStages } from "../hooks/useResearchStages";
 import HomeDash from "../components/home/HomeDash";
+import { readQuest } from "../lib/quest";
 import { BreakerRow, TeamHint, WesyHomeCard } from "../components/wesy/WesyKnows";
 import { strictReview } from "../lib/taskLinks";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { startSeen } from "./Start";
 import { useTeamStage } from "../lib/teamStage";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
@@ -89,7 +90,11 @@ export default function Overview() {
     if (!stageLoaded || papersLoading || !sections.length || teamStage || startSeen(team.id)) return;
     const fresh = age < 14 * 86400000;
     const empty = papers.length === 0 && sections.every((x) => !x.content.trim());
-    if (fresh && empty) navigate("/start", { replace: true });
+    if (!(fresh && empty)) return;
+    // رحلة البداية كلعبة أول (2026-12-09)؛ «بدأتوا قبل؟» (/start) صارت رابط من أول مستوى فيها
+    const q = currentUser ? readQuest(currentUser.id) : null;
+    if (!q?.finished && !q?.skipped) navigate("/quest", { replace: true });
+    else navigate("/start", { replace: true });
   }, [mode, team, currentUser, stageLoaded, papersLoading, teamStage, papers.length, sections, navigate]);
   // «قبل لا تشوفها الدكتورة» — نفس المراجعة الصارمة بصفحة المهام
   const review = useMemo(
@@ -189,11 +194,14 @@ export default function Overview() {
           </div>
         }
         top={
-          mode === "supabase" ? (
-            <ErrorBoundary>
-              <HomeAway />
-            </ErrorBoundary>
-          ) : undefined
+          <>
+            <QuestResume uid={currentUser?.id ?? ""} />
+            {mode === "supabase" ? (
+              <ErrorBoundary>
+                <HomeAway />
+              </ErrorBoundary>
+            ) : null}
+          </>
         }
       />
       {/* «خلّوا ويسينك جاهز» (SetupGuide بالـLayout) صار بدل HomeOnboarding — نفس خطواتها وأكثر (2026-12-09) */}
@@ -240,5 +248,18 @@ function MeetLiveStripHome() {
     <div className="mb-2.5 empty:hidden lg:mb-[18px]">
       <MeetLiveStrip />
     </div>
+  );
+}
+
+/** «كمّلوا رحلتكم»: لو بدأ رحلة البداية وما خلّصها ولا تخطاها — شريط صغير يرجّعه لنفس المستوى */
+function QuestResume({ uid }: { uid: string }) {
+  const q = uid ? readQuest(uid) : null;
+  if (!q || q.finished || q.skipped) return null;
+  return (
+    <Link to="/quest" className="ox-quest">
+      <b>{tr("كمّلوا رحلتكم")}</b>
+      <span>{tr("المستوى {0} من 5 · {1} XP", String(q.level), String(q.xp))}</span>
+      <i aria-hidden>←</i>
+    </Link>
   );
 }

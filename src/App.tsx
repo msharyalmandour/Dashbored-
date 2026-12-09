@@ -34,6 +34,7 @@ const Viva = lazyPage(() => import("./pages/Viva"));
 const Glossary = lazyPage(() => import("./pages/Glossary"));
 const Tasks = lazyPage(() => import("./pages/Tasks"));
 const Journey = lazyPage(() => import("./pages/Journey"));
+const DoctorInbox = lazyPage(() => import("./pages/DoctorInbox"));
 const EvidenceLibrary = lazyPage(() => import("./pages/EvidenceLibrary"));
 const Team = lazyPage(() => import("./pages/Team"));
 const TeamChat = lazyPage(() => import("./pages/TeamChat"));
@@ -135,6 +136,7 @@ export default function App() {
         <Route path="/research-search" element={<AiChat />} />
         <Route path="/stats" element={<StatsStudio />} />
         <Route path="/feedback" element={<SupervisorFeedback />} />
+        <Route path="/requests" element={<DoctorInbox />} />
         <Route path="/study-kit" element={<StudyKit />} />
         <Route path="/surveys" element={<Surveys />} />
         <Route path="/surveys/:id" element={<SurveyBuilder />} />

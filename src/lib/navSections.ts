@@ -98,7 +98,10 @@ export const workSections: NavSection[] = [
     id: "supervisor",
     label: tr("الاجتماعات"),
     icon: NotebookPen,
-    pages: [{ to: "/meeting-minutes", label: tr("الاجتماعات") }],
+    pages: [
+      { to: "/meeting-minutes", label: tr("الاجتماعات") },
+      { to: "/requests", label: tr("طلبات الدكتورة") },
+    ],
   },
   {
     id: "calendar",

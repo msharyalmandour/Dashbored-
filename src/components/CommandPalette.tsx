@@ -65,6 +65,7 @@ const baseItems: PaletteItem[] = [
   { to: "/evidence", label: tr("مكتبة الأدلة"), icon: Library, keywords: tr("مراجع references papers") },
   { to: "/stats", label: tr("استوديو الإحصاء"), icon: Calculator, keywords: tr("spss احصاء تحليل statistics t-test") },
   { to: "/feedback", label: tr("ملاحظات المشرف"), icon: MessageSquareText },
+  { to: "/requests", label: tr("طلبات الدكتورة"), icon: MessageSquareText, keywords: tr("طلب الدكتورة صندوق ملاحظات supervisor inbox") },
   { to: "/study-kit", label: tr("الاستبيان والموافقات"), icon: ClipboardList, keywords: tr("consent موافقة استبيان ترجمة") },
   { to: "/surveys", label: tr("منشئ الاستبيان"), icon: ClipboardList, keywords: tr("survey questionnaire استبيان استمارة اسئلة ليكرت عينة") },
   { to: "/tools-library", label: tr("مكتبة أدوات القياس"), icon: Ruler, keywords: tr("scale questionnaire مقياس") },

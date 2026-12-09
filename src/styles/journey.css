@@ -18,6 +18,7 @@
 .jr-bar {
   background: linear-gradient(to left, #8fbaff, #3e73c4) !important;
 }
+.ob.jr-start { z-index: 240; }
 :root[data-theme="black"] .jr-go,
 .jr-go {
   background: linear-gradient(to left, #8fbaff, #3e73c4) !important;

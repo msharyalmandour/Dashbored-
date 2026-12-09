@@ -85,8 +85,8 @@ export default function LuxHome(props: {
 
       <div className="oh-stage">
         <div className="oh-slot">
-          <h2 className="oh-topic">{tr("خطوتكم الحين")}</h2>
-          <section className="oh-hero" aria-label={tr("خطوتكم الحين")}>
+          <h2 className="oh-topic">{tr("خطوتك الجاية")}</h2>
+          <section className="oh-hero" aria-label={tr("خطوتك الجاية")}>
             <span className="oh-heat" aria-hidden />
             <img className="oh-hero-art" src="/lux/wesy-face.webp" alt="" />
             <div className="oh-hero-copy">

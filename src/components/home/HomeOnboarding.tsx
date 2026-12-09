@@ -33,7 +33,16 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
   const { loaded, refresh, next } = useAcademy();
   const startLesson = useStartLesson();
   const [i, setI] = useState(0);
-  const [closed, setClosed] = useState(false);
+  const [closed, setClosed] = useState(() => {
+    try {
+      const start = uid ? localStorage.getItem(`wesync.start.${uid}`) : null;
+      // استقبال ويسي أول. الجولة الثانية ما تزاحمه، وتطلع بعد ما يخلّص أو يتخطى.
+      if (start !== "done" && start !== "skipped") return true;
+      return !uid || localStorage.getItem(DONE(uid)) === "1";
+    } catch {
+      return true;
+    }
+  });
   const [driveOn, setDriveOn] = useState(() => peekDriveStatus(uid)?.connected === true);
   const [cal, setCal] = useState<{ google: string; apple: string } | null>(null);
 

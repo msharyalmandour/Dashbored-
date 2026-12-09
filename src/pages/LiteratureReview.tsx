@@ -6,7 +6,8 @@ import EmptyState from "../components/ui/EmptyState";
 import { ResearchHeader, glassCard, themeLabelAr } from "../components/ui/researchUi";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import type { LiteratureTheme } from "../data/types";
-import { tre } from "../lib/i18n";
+import { tr, tre } from "../lib/i18n";
+import "../styles/journey.css";
 
 const themeOrder: LiteratureTheme[] = [
   "Delirium",
@@ -38,7 +39,8 @@ export default function LiteratureReview() {
           <EmptyState
             icon={BookMarked}
             title={tre("ما فيه دراسات لسا")}
-            desc={tre("أضيفوا أول دراسة من مكتبة الأدلة عشان تبدأ مراجعة الأدبيات تتجمّع هنا.")}
+            desc={tre("هنا تنحط الدراسات بعد ما تجمعونها. ابدأوا من مكتبة الأدلة.")}
+            action={<Link to="/evidence" className="jr-go inline-flex min-h-11 items-center rounded-full px-4 text-sm font-extrabold">{tr("أضيفوا أول دراسة")}</Link>}
           />
         </div>
       </div>

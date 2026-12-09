@@ -1,9 +1,9 @@
 import { applyReduceMotion, getReduceMotion, setReduceMotion } from "../lib/motionPref";
 import { storePaperMode } from "../lib/paperMode";
 import { loadProfilePrefs } from "../lib/profilePrefs";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { lazyPage } from "../lib/lazyPage";
-import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation, useOutlet } from "react-router-dom";
 import { AlertTriangle, CreditCard } from "lucide-react";
 import GiftMotion from "./GiftMotion";
 import Sidebar from "./Sidebar";
@@ -45,11 +45,31 @@ import "../styles/motion.css";
 import InviteSeats from "./growth/InviteSeats";
 import GiftNotice from "./growth/GiftNotice";
 import WesyCall from "./meet/WesyCall";
-import SideHandle, { useSideHidden } from "./SideHandle";
+import LayerHost, { useLayerCache } from "./layers/LayerHost";
+import "../styles/layers.css";
 import { clearDocCode, clearSignupRef, parseRef, storedDocCode, storedSignupRef } from "../lib/signupSource";
 import { supabase } from "../lib/supabaseClient";
 
 const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
+// الرئيسية تبقى «تحت» دايمًا (طبقة الأساس) — الأقسام تنفتح فوقها بـ LayerHost وما تفقد حالتها
+const HomeBase = lazyPage(() => import("../pages/Overview"));
+
+/** إطار كل طبقة: مشهد القسم وتبويباته — يقرأ موقع الطبقة نفسها (LocationContext) */
+function LayerChrome({ children, path }: { children: ReactNode; path: string }) {
+  const hasScene = useHasScene();
+  return (
+    <div data-redesign={pageHeaderRoutes.has(path) ? "" : undefined} data-sec={sectionOf(path)} className="animate-[page-in_0.3s_ease-out]">
+      <div className={hasScene ? "lxp" : undefined}>
+        <div className="min-w-0">
+          <LuxSectionScene />
+          <SectionTabs />
+          {children}
+        </div>
+        {hasScene && <LuxSideScene />}
+      </div>
+    </div>
+  );
+}
 
 /** الصفحات اللي لبست ترويسة التصميم الموحّد (PageHeader) — العنوان فيها يظهر بالصفحة نفسها */
 const pageHeaderRoutes = new Set([
@@ -69,11 +89,12 @@ const pageHeaderRoutes = new Set([
 /** صفحات عنوانها داخل الصفحة نفسها — الشريط العلوي ما يكرره (بدون تفعيل ستايل الترويسة الموحّدة) */
 
 export default function Layout() {
-  const hasScene = useHasScene();
   const motionRoot = useRef<HTMLDivElement>(null);
   const { currentUser, canWrite, loading, mode, subscriptionState, isLeader, team } = useAuth();
   const location = useLocation();
-  useSectionMotion(motionRoot, location.pathname);
+  const outlet = useOutlet();
+  const { layers, current } = useLayerCache(outlet, location);
+  useSectionMotion(motionRoot, "/");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
@@ -81,8 +102,6 @@ export default function Layout() {
   useEffect(() => {
     document.documentElement.dataset.sec = doorFor(location.pathname);
   }, [location.pathname]);
-  // الكمبيوتر: القائمة تنسحب وتختفي والداش ياخذ الشاشة كاملة
-  const [sideHidden, setSideHidden] = useSideHidden();
   // «قلّل الحركة» و«وضع الورقة»: الجهاز فورًا، وبعدها الحساب يغلب لو المستخدم اختار من جهاز ثاني
   const userId = currentUser?.id;
   // بعد التسجيل: نربط الفريق بكود الدكتورة (/j/:code) أو كود السفير (?ref=MSHARY-KAU) — مرة وحدة
@@ -95,9 +114,9 @@ export default function Layout() {
     if (code && code.includes("-")) void supabase.rpc("claim_referral", { p_code: code }).then(() => clearSignupRef(), () => undefined);
   }, [mode, team?.id]);
 
-  // صفحة جديدة تبدأ من فوق (قبل: تنفتح من نص الصفحة لو كنتوا نازلين بالصفحة اللي قبلها)
+  // القائمة تتقفل لما ينفتح قسم (من أي مكان: رابط، إشعار، ويسي)
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    setMobileNavOpen(false);
   }, [location.pathname]);
 
   useEffect(() => {
@@ -150,7 +169,6 @@ export default function Layout() {
       <GlobalDrop />
       <BottomNav />
       <Sidebar open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-      <SideHandle hidden={sideHidden} setHidden={setSideHidden} />
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
         <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
@@ -202,29 +220,18 @@ export default function Layout() {
                 </div>
               </AlertCard>
             )}
-            <div
-              key={location.pathname}
-              ref={motionRoot}
-              data-redesign={pageHeaderRoutes.has(location.pathname) ? "" : undefined}
-              data-sec={sectionOf(location.pathname)}
-              className="animate-[page-in_0.35s_ease-out]"
-            >
-              <div className={hasScene ? "lxp" : undefined}>
-                <div className="min-w-0">
-                  <LuxSectionScene />
-                  <SectionTabs />
-                  <GiftNotice />
-                  <InviteSeats />
-                  <Suspense fallback={<RouteFallback />}>
-                    <Outlet />
-                  </Suspense>
-                </div>
-                {hasScene && <LuxSideScene />}
-              </div>
+            {/* الأساس: الرئيسية دايمًا هنا (حتى لو فيه قسم مفتوح فوقها) */}
+            <div ref={motionRoot} className="animate-[page-in_0.35s_ease-out]" inert={!!current} aria-hidden={!!current}>
+              <GiftNotice />
+              <InviteSeats />
+              <Suspense fallback={<RouteFallback />}>
+                <HomeBase />
+              </Suspense>
             </div>
           </div>
         </main>
       </div>
+      <LayerHost layers={layers} current={current} onMenu={() => setMobileNavOpen(true)} renderChrome={(content, key) => <LayerChrome path={key}>{content}</LayerChrome>} />
       <StudToast />
       <Celebrate />
       <WesyCall />

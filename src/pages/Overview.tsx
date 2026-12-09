@@ -14,7 +14,7 @@ import HomeDash from "../components/home/HomeDash";
 import { readQuest } from "../lib/quest";
 import { BreakerRow, TeamHint, WesyHomeCard } from "../components/wesy/WesyKnows";
 import { strictReview } from "../lib/taskLinks";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { startSeen } from "./Start";
 import { useTeamStage } from "../lib/teamStage";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
@@ -43,6 +43,8 @@ const LAST_SEEN_STAGE_KEY = "nursync.lastSeenStage";
 export default function Overview() {
   const { currentUser, mode, isLeader, canWrite, team } = useAuth();
   const navigate = useNavigate();
+  // الرئيسية صارت «طبقة الأساس» تحت كل الأقسام — التحويل لرحلة البداية بس لما الرئيسية نفسها مفتوحة
+  const onHome = useLocation().pathname === "/";
   const { stage: teamStage, loaded: stageLoaded } = useTeamStage(team?.id);
   const { showToast } = useToast();
   const { stages } = useResearchStages();
@@ -84,7 +86,7 @@ export default function Overview() {
   const deadline = project?.targetSubmissionDate ?? null;
   // «بدأتوا قبل؟»: فريق جديد (أسبوعين) ما حدد وين وصل ومكتبته ومقترحه فاضيين → نفتحها له مرة وحدة
   useEffect(() => {
-    if (mode !== "supabase" || !team || !currentUser) return;
+    if (!onHome || mode !== "supabase" || !team || !currentUser) return;
     // «وش هذا المكان؟» صارت اختيارية: ويسي يعرض الجولة بالرئيسية (WesyTourOffer) بدل ما نحوّلهم غصب
     const age = team.createdAt ? Date.now() - new Date(team.createdAt).getTime() : Infinity;
     if (!stageLoaded || papersLoading || !sections.length || teamStage || startSeen(team.id)) return;
@@ -95,7 +97,7 @@ export default function Overview() {
     const q = currentUser ? readQuest(currentUser.id) : null;
     if (!q?.finished && !q?.skipped) navigate("/quest", { replace: true });
     else navigate("/start", { replace: true });
-  }, [mode, team, currentUser, stageLoaded, papersLoading, teamStage, papers.length, sections, navigate]);
+  }, [onHome, mode, team, currentUser, stageLoaded, papersLoading, teamStage, papers.length, sections, navigate]);
   // «قبل لا تشوفها الدكتورة» — نفس المراجعة الصارمة بصفحة المهام
   const review = useMemo(
     () => strictReview({ tasks, papers, sections, deadline: deadline ?? undefined, today: todayIso, nameOf: (id) => roster.find((m) => m.id === id)?.name.split(" ")[0] ?? "" }),

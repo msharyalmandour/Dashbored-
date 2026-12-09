@@ -1,0 +1,78 @@
+/* الطبقات + القائمة الجانبية (2026-12-09). قانون الألوان: أسود/كحلي/أزرق/أبيض. */
+
+/* ───────── زر «الأقسام» بالزاوية ───────── */
+.am-trigger { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 999px; color: #fff; font-size: 15px; font-weight: 700;
+  background: rgba(26, 61, 140, 0.35); border: 1px solid rgba(142, 180, 255, 0.28); transition: background .2s; flex: none; }
+.am-trigger:hover { background: rgba(26, 61, 140, 0.55); }
+.am-trigger:focus-visible { outline: 2px solid #8eb4ff; outline-offset: 2px; }
+
+/* ───────── القائمة: درج مخفي بكل المقاسات ───────── */
+.am-scrim { position: fixed; inset: 0; z-index: 44; background: rgba(5, 6, 12, 0.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: ly-fade .22s ease-out both; }
+/* index.css يحط .lx-side كدرج بـ !important (الثيم الأسود) — نفس الأولوية + أعلى تحديدًا هنا */
+html:root .lx-side.am-drawer { position: fixed !important; top: 12px !important; bottom: 12px !important; inset-block: 12px !important; inset-inline-start: 12px !important; z-index: 45 !important;
+  width: min(340px, calc(100vw - 24px)) !important; height: calc(100dvh - 24px) !important; max-height: calc(100dvh - 24px); margin: 0 !important; padding: 16px 12px !important;
+  border-radius: 24px !important; background: #0a0c14 !important; box-shadow: inset 0 0 0 1px rgba(142, 180, 255, .14), 0 30px 80px rgba(0, 0, 0, .6) !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 0; visibility: hidden; pointer-events: none; overflow: visible;
+  transform: translateX(calc(100% + 24px)); transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .2s, visibility 0s .32s; }
+html:root[dir="ltr"] .lx-side.am-drawer { transform: translateX(calc(-100% - 24px)); }
+html:root .lx-side.am-drawer.open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .2s, visibility 0s; }
+.am-x { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(142, 180, 255, .08); }
+.am-x:hover { background: rgba(142, 180, 255, .16); }
+.am-search { display: flex; align-items: center; gap: 8px; margin: 0 4px 6px; padding: 0 12px; height: 42px; border-radius: 14px; color: #aeb8c9; background: #05060c; border: 1px solid rgba(142, 180, 255, .16); }
+.am-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: #fff; font-size: 14px; }
+.am-search:focus-within { border-color: #4c8df6; }
+.am-link { min-height: 46px; border-radius: 14px; animation: am-in .28s ease-out both; }
+.am-link .am-hint { font-size: 11.5px; font-weight: 400; color: #aeb8c9; margin-top: 1px; }
+.am-link.on .am-hint { color: #1a3d8c; }
+@keyframes am-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* ───────── الطبقات ───────── */
+.ly-root { position: fixed; inset: 0; z-index: 28; visibility: hidden; pointer-events: none; }
+.ly-root.on { visibility: visible; pointer-events: auto; }
+.ly-scrim { position: absolute; inset: 0; background: rgba(5, 6, 12, 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ly-root.on .ly-scrim { animation: ly-fade .25s ease-out both; }
+.ly-sheet { position: absolute; inset: 14px; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px;
+  background: linear-gradient(180deg, #070a14 0%, #05060c 60%); box-shadow: inset 0 0 0 1px rgba(142, 180, 255, .14), 0 40px 100px rgba(0, 0, 0, .65); }
+.ly-sheet.opening { animation: ly-up .34s cubic-bezier(.2, .8, .2, 1) both; }
+@media (min-width: 1280px) { .ly-sheet { inset: 18px max(18px, calc((100vw - 1400px) / 2)); } }
+.ly-bar { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 12px; border-bottom: 1px solid rgba(142, 180, 255, .1); background: rgba(5, 6, 12, .6); flex: none; }
+.ly-title { font-size: 17px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.ly-ic { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(142, 180, 255, .08); }
+.ly-ic:hover { background: rgba(142, 180, 255, .16); }
+.ly-ic:focus-visible, .ly-tab:focus-visible { outline: 2px solid #8eb4ff; outline-offset: 2px; }
+.ly-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; margin-inline-start: 6px; }
+.ly-tabs::-webkit-scrollbar { display: none; }
+.ly-tab { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; color: #aeb8c9; border: 1px solid rgba(142, 180, 255, .14); white-space: nowrap; }
+.ly-tab:hover { color: #fff; }
+.ly-tab.on { color: #04101f; background: #fff; border-color: #fff; }
+.ly-stack { position: relative; flex: 1; min-height: 0; }
+/* الطبقات المخفية تبقى مركّبة (visibility) عشان مكان النزول وحالة الصفحة ما تضيع */
+.ly-page { position: absolute; inset: 0; overflow-y: auto; overflow-x: clip; visibility: hidden; overscroll-behavior: contain; }
+.ly-page.on { visibility: visible; }
+.ly-main { display: block; padding: 22px 24px 40px; }
+
+@keyframes ly-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ly-up { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 767px) {
+  .ly-sheet { inset: 0; border-radius: 0; }
+  .ly-sheet.opening { animation-name: ly-slide; }
+  .ly-bar { padding-top: max(8px, env(safe-area-inset-top)); }
+  .ly-title { max-width: 46vw; font-size: 16px; }
+  .ly-tabs { display: none; }
+  /* مكان لشريط التنقل السفلي (يبقى فوق الطبقة بالجوال) */
+  .ly-main { padding: 16px 16px calc(120px + env(safe-area-inset-bottom)); }
+}
+@keyframes ly-slide { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ly-sheet.opening, .ly-root.on .ly-scrim, .am-link, .am-scrim { animation: none; }
+  .lx-side.am-drawer { transition: none; }
+}
+@media print {
+  .ly-root { position: static; visibility: visible; }
+  .ly-scrim, .ly-bar { display: none; }
+  .ly-sheet { position: static; box-shadow: none; background: none; }
+  .ly-page:not(.on) { display: none; }
+  .ly-page.on { position: static; overflow: visible; }
+}

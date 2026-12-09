@@ -41,6 +41,7 @@ export const journeySections: NavSection[] = [
     stages: ["topic"],
     pages: [
       { to: "/research-search", label: tr("محادثة") },
+      { to: "/project", label: tr("مساحة المشروع") },
       { to: "/research-search/studies", label: tr("ابحث عن دراسات") },
       { to: "/research-search/skills", label: tr("مهارات ويسي") },
     ],

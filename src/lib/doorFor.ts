@@ -4,8 +4,7 @@ export type Door =
 
 const MAP: [RegExp, Door][] = [
   [/^\/(login|welcome|s\/|survey|celebration|brand|legal)/, "auth"],
-  [/^\/project/, "project"],
-  [/^\/(research-search|glossary)/, "search"],
+  [/^\/(research-search|glossary|project)/, "search"],
   [/^\/(evidence|literature-review)/, "more"],
   [/^\/(proposal|methodology|ethical-approval|story|desk)/, "write"],
   [/^\/(fieldwork|collect|study-kit|surveys|stats|tools-library)/, "collect"],

@@ -15,7 +15,10 @@ export function useFitScreen<T extends HTMLElement>(minWidth = 1100, minHeight =
         return;
       }
       const r = el.getBoundingClientRect();
-      const top = r.top + window.scrollY;
+      // داخل طبقة (2026-12-09): المساحة = أسفل الطبقة، والنزول نزولها هي مو نزول الصفحة تحت
+      const scroller = el.closest<HTMLElement>("[data-ly-scroll]");
+      const bottom = scroller ? scroller.getBoundingClientRect().bottom : window.innerHeight;
+      const top = scroller ? r.top + scroller.scrollTop : r.top + window.scrollY;
       let below = 0;
       let node: HTMLElement | null = el;
       while (node && node.tagName !== "MAIN" && node !== document.body) {
@@ -27,7 +30,7 @@ export function useFitScreen<T extends HTMLElement>(minWidth = 1100, minHeight =
         node = node.parentElement;
       }
       if (node && node.tagName === "MAIN") below += parseFloat(getComputedStyle(node).paddingBottom) || 0;
-      setH(Math.max(0, Math.floor(window.innerHeight - top - below - 2)));
+      setH(Math.max(0, Math.floor(bottom - top - below - 2)));
     };
     fit();
     const t = window.setTimeout(fit, 400); // بعد ما تحمّل البيانات وتطلع الأشرطة فوق

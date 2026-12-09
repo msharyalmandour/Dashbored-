@@ -284,3 +284,4 @@
 .wx .st-task { flex-wrap: wrap; height: auto; padding: 6px 12px; border-radius: 12px; font-weight: 400; color: #fff; background: rgba(255, 255, 255, 0.05); }
 .wx .st-task.done { color: var(--mut); }
 .wx .st-bar .font-bold, .wx .st-bar b { font-weight: 400; }
+.wx-bh .meta .wx-link { display: inline-flex; align-items: center; gap: 5px; }

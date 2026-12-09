@@ -6,12 +6,12 @@ import Dialog from "../components/ui/Dialog";
 import NotificationsBell from "../components/NotificationsBell";
 import HomeToasts from "../components/home/HomeToasts";
 import ErrorBoundary from "../components/ErrorBoundary";
-import { V3Glow } from "../components/v3/WriteHeader";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { daysUntil, formatDateLong, toISODate } from "../lib/date";
 import { useResearchStages } from "../hooks/useResearchStages";
-import LuxHome from "../components/home/LuxHome";
+import HomeDash from "../components/home/HomeDash";
+import { BreakerRow, TeamHint, WesyHomeCard } from "../components/wesy/WesyKnows";
 import { strictReview } from "../lib/taskLinks";
 import { useNavigate } from "react-router-dom";
 import { startSeen } from "./Start";
@@ -153,13 +153,13 @@ export default function Overview() {
 
   return (
     <div className="v3 nx-on relative">
-      <V3Glow />
       <ErrorBoundary>
         <HomeToasts />
       </ErrorBoundary>
 
-      <LuxHome
+      <HomeDash
         firstName={firstName}
+        meId={currentUser?.id ?? ""}
         now={now}
         todayIso={todayIso}
         pct={pct}
@@ -178,6 +178,9 @@ export default function Overview() {
         stagesTotal={stages.length}
         canWrite={canWrite}
         onSetDeadline={openDeadlineEditor}
+        wesy={<WesyHomeCard />}
+        breaker={<BreakerRow tasks={tasks} meId={currentUser?.id ?? ""} todayIso={todayIso} />}
+        teamHint={<TeamHint tasks={tasks} roster={roster} isLeader={isLeader} />}
         aside={
           <div className="hidden self-start lg:block">
             <NotificationsBell />

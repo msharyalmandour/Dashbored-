@@ -1,3 +1,4 @@
+import { styleHint } from "../lib/wesyStyle";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { callStudy } from "./useStudyTools";
 import type { AskColumn, AskPlan } from "../lib/surveyAsk";
@@ -126,7 +127,10 @@ export async function askProjectAgent(
   history: AskTurn[],
 ): Promise<{ data?: { answer: string; actions: AgentAction[] }; message?: string }> {
   if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
-  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "ask", question: isEn ? `${question}\n\n(Reply in English.)` : question, history, lang } });
+  // «ويسي يفهمك»: سطر سياق قصير عن أسلوب السائل (من بطاقته) — يروح مع السؤال بس، ما ينحفظ ولا يطلع بالمحادثة
+  const ctx = styleHint();
+  const q = ctx ? `${ctx}\n${question}` : question;
+  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "ask", question: isEn ? `${q}\n\n(Reply in English.)` : q, history, lang } });
   const reply = data as { answer?: string; actions?: AgentAction[]; error?: string; limitReached?: boolean; message?: string } | null;
   if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
   if (reply?.error) return { message: reply.error };

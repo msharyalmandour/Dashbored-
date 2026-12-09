@@ -58,6 +58,7 @@ const Fieldwork = lazyPage(() => import("./pages/Fieldwork"));
 const Collect = lazyPage(() => import("./pages/Collect"));
 const Files = lazyPage(() => import("./pages/Files"));
 const MeetingMinutes = lazyPage(() => import("./pages/MeetingMinutes"));
+const WesyMe = lazyPage(() => import("./pages/WesyMe"));
 const CalendarPage = lazyPage(() => import("./pages/CalendarPage"));
 const Guide = lazyPage(() => import("./pages/Guide"));
 const Learn = lazyPage(() => import("./pages/Learn"));
@@ -177,6 +178,7 @@ export default function App() {
         <Route path="/start" element={<Start />} />
         <Route path="/explain" element={<Explain />} />
         <Route path="/wesy" element={<WesyAI />} />
+        <Route path="/wesy/me" element={<WesyMe />} />
         <Route path="/drive" element={<Drive />} />
         <Route path="/stickers" element={<Stickers />} />
         <Route path="/drive/join" element={<DriveJoin />} />

@@ -1,0 +1,90 @@
+/* ═══ «ويسي يفهمك» — wy- (WesyKnows.tsx + WesyMe.tsx) ═══
+   قانون اللون (AGENTS.md §5): أسود #05060c/#0c0e14 · أزرق #102454/#1a3d8c/#4c8df6/#8eb4ff · أبيض · شرح #aeb8c9. */
+
+.wy-modal, .wy-home, .wy-breaker, .wy-teamhint, .wy-page { --card: #0c0e14; --navy: #102454; --deep: #1a3d8c; --blue: #4c8df6; --sky: #8eb4ff; --ink: #04101f; --mut: #aeb8c9; --line: rgba(255, 255, 255, 0.08); }
+
+/* ── بطاقة أسلوبك ── */
+.wy-modal { position: fixed; inset: 0; z-index: 125; display: grid; place-items: center; padding: 24px; background: rgba(5, 6, 12, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; animation: wy-fade 0.25s ease-out; }
+@keyframes wy-fade { from { opacity: 0; } }
+@keyframes wy-up { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .wy-modal, .wy-card { animation: none !important; } }
+.wy-modal h2 { margin: 0; color: #fff; -webkit-text-fill-color: #fff; font-weight: 400; background: none; }
+.wy-card { position: relative; width: min(560px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 28px; border: 1px solid var(--line); border-radius: 30px; background: var(--card); box-shadow: 0 50px 120px rgba(0, 0, 0, 0.6); outline: none !important; animation: wy-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.wy-x { position: absolute; top: 16px; inset-inline-end: 16px; display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--mut); cursor: pointer; }
+.wy-x:hover { color: #fff; }
+.wy-x.sm { position: static; width: 30px; height: 30px; flex: none; }
+.wy-head { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 18px; }
+.wy-head img { width: 70px; height: auto; flex: none; }
+.wy-kick { font-size: 13px; color: var(--sky); }
+.wy-dots { display: flex; gap: 6px; margin-top: 8px; }
+.wy-dots i { width: 26px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.wy-dots i.on { background: var(--sky); }
+.wy-card h2 { font-size: clamp(24px, 3vw, 30px); line-height: 1.3; }
+.wy-sub { margin: 8px 0 18px; font-size: 14.5px; line-height: 1.8; color: var(--mut); }
+.wy-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wy-opts.col { display: grid; }
+.wy-opt { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 46px; justify-content: center; padding: 0 18px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 14.5px; cursor: pointer; transition: background 0.2s; }
+.wy-opt:hover { background: rgba(255, 255, 255, 0.05); }
+.wy-opt[aria-pressed="true"] { border-color: transparent; background: #fff; color: var(--ink); }
+.wy-opt.big { padding: 14px 18px; border-radius: 20px; }
+.wy-opt.big b { font-weight: 400; font-size: 15.5px; }
+.wy-opt.big small { font-size: 13px; color: var(--mut); }
+.wy-opt.big[aria-pressed="true"] small { color: rgba(4, 16, 31, 0.6); }
+.wy-private { margin: 20px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--navy); font-size: 12.5px; line-height: 1.8; color: rgba(255, 255, 255, 0.8); }
+.wy-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.wy-link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--mut); font: inherit; font-size: 14px; cursor: pointer; }
+.wy-link:hover { color: #fff; }
+.wy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 14.5px; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.wy-btn:hover { background: rgba(255, 255, 255, 0.06); }
+.wy-btn:disabled { opacity: 0.45; cursor: default; }
+.wy-btn.white { border-color: transparent; background: #fff; color: var(--ink) !important; }
+.wy-btn.sm { min-height: 38px; padding: 0 14px; font-size: 13.5px; }
+.wy-opt:focus-visible, .wy-btn:focus-visible, .wy-link:focus-visible, .wy-x:focus-visible, .wy-mood:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+/* ── كرت ويسي بالرئيسية ── */
+.wy-home { display: flex; flex-direction: column; gap: 10px; color: #fff; }
+.wy-home h2 { margin: 0; padding: 0 4px; font-size: 16.5px; font-weight: 400; color: #fff; -webkit-text-fill-color: #fff; background: none; }
+.wy-hc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid rgba(142, 180, 255, 0.2); border-radius: 22px; background: var(--navy); color: #fff; text-decoration: none; }
+.wy-hc > svg { flex: none; color: var(--sky); }
+.wy-hc p { flex: 1; min-width: 160px; margin: 0; font-size: 13.5px; line-height: 1.75; }
+.wy-hc.link small { flex-basis: 100%; font-size: 12.5px; color: var(--sky); }
+.wy-hc.support { display: block; }
+.wy-hc.support p { min-width: 0; }
+.wy-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.wy-help { font-size: 12.5px !important; color: rgba(255, 255, 255, 0.78); }
+.wy-help a { color: var(--sky); text-decoration: none; }
+.wy-moods { display: flex; gap: 6px; flex-basis: 100%; }
+.wy-mood { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; background: transparent; color: #fff; font: inherit; font-size: 12.5px; cursor: pointer; }
+.wy-mood span { font-size: 22px; }
+.wy-mood[aria-checked="true"] { border-color: transparent; background: #fff; color: var(--ink); }
+.wy-in { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; background: #05060c; color: #fff; font: inherit; font-size: 13.5px; outline: none; }
+.wy-in:focus { border-color: var(--blue); }
+
+/* ── كاسر التأجيل ── */
+.wy-breaker { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: #fff; }
+.wy-breaker > svg { flex: none; color: var(--sky); }
+.wy-breaker p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.6; color: var(--mut); }
+.wy-breaker b { font-weight: 400; color: #fff; }
+
+/* ── اقتراح التوزيع ── */
+.wy-teamhint { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 12px; border-radius: 999px; background: var(--deep); color: #fff; font-size: 12.5px; text-decoration: none; }
+.wy-teamhint svg { flex: none; color: var(--sky); }
+.wy-teamhint span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ── صفحة «وش يعرف ويسي عني» ── */
+.wy-empty { display: grid; place-items: center; gap: 14px; min-height: 160px; text-align: center; }
+.wy-empty p { margin: 0; color: var(--mut); font-size: 14.5px; }
+.wy-seen { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wy-seen li { padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); font-size: 14.5px; line-height: 1.8; }
+.wy-weeks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.wy-weeks li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid var(--line); }
+.wy-weeks li:first-child { border-top: 0; }
+.wy-weeks li > span:first-child { font-size: 22px; }
+.wy-weeks b { display: block; font-weight: 400; font-size: 14px; }
+.wy-weeks small { display: block; font-size: 12.5px; color: var(--mut); }
+.wy-saved { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--sky); }
+
+@media (max-width: 760px) {
+  .wy-modal { place-items: end center; padding: 0; }
+  .wy-card { width: 100%; max-height: 92vh; border-radius: 28px 28px 0 0; padding: 22px 18px; }
+}

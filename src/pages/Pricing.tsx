@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Building2, CalendarClock, Check, HeartHandshake, ShieldCheck, Wand2 } from "lucide-react";
+import { Building2, CalendarClock, Check, ChevronLeft, HeartHandshake, Info, ShieldCheck, Wand2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import Cosmos from "../components/ui/Cosmos";
 import {
   BEST_PLAN,
   GRANT_DONATION,
@@ -15,6 +17,7 @@ import {
   planSaving,
   tierOf,
   type BillingPeriod,
+  type PriceTier,
 } from "../lib/plans";
 import { SUPPORT_WHATSAPP } from "../lib/legal";
 import Avatar from "../components/ui/Avatar";
@@ -31,11 +34,6 @@ const PLAN_NAME: Record<BillingPeriod, () => string> = {
   month: () => tr("شهري"),
   semester: () => tr("فصل دراسي"),
   year: () => tr("السنة الدراسية"),
-};
-const PLAN_SPAN: Record<BillingPeriod, () => string> = {
-  month: () => tr("شهر واحد"),
-  semester: () => tr("4 شهور"),
-  year: () => tr("9 شهور — المشروع كامل"),
 };
 
 export default function Pricing() {
@@ -59,73 +57,101 @@ export default function Pricing() {
   };
 
   const [period, setPeriod] = useState<BillingPeriod>(BEST_PLAN);
-  const TIER_LABEL: Record<string, string> = { solo: tr("لحالك"), team: tr("الفريق"), founding: tr("الفرق المؤسِّسة"), legacy: tr("الفريق") };
+  // التبويبات فوق = نوع الحساب (مثل باقات TradingView): يبدأ على نوعكم، وتقدرون تشوفون الثاني وش يغيّر
+  const tabs: PriceTier[] = tier === "founding" ? ["solo", "founding"] : tier === "legacy" ? ["legacy"] : ["solo", "team"];
+  const [sel, setSel] = useState<PriceTier>(tier);
+  const selPrices = TIER_PRICES[sel];
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const TIER_LABEL: Record<PriceTier, string> = { solo: tr("لحالك"), team: tr("فريق"), founding: tr("المؤسِّسة"), legacy: tr("فريق") };
+  const seats = (t: PriceTier) => (t === "solo" ? "1" : tr("حتى {0}", String(MAX_TEAM_MEMBERS)));
+  const mine = sel === tier;
 
-  /* الاشتراك بأسلوب TradingView وHeadway (طلب المالك 2026-12-09: «خليها فخمة مرا»): اسم الباقة كبير، شريط التجربة، تبويبات المدة،
-     جدول «وش داخل»، كروت المدة مع التوفير، وزر أبيض واحد. نفس المنطق والأسعار والدفع (CheckoutModal) والدفع عن زميل. بدون وردي ولا بنفسجي. */
+  const rows: { id: string; k: string; now: React.ReactNode; plan: React.ReactNode; more: React.ReactNode }[] = [
+    { id: "m", k: tr("بالشهر للطالب"), now: prices.month, plan: selPrices.month, more: tr("تدفعون شهر بشهر، بدون تجديد تلقائي.") },
+    { id: "s", k: tr("الفصل (4 شهور)"), now: prices.semester, plan: selPrices.semester, more: trx("يعني {0} بالشهر — توفّرون {1} ريال عن الشهري.", perMonth("semester", sel), planSaving("semester", sel)) },
+    { id: "y", k: tr("السنة الدراسية (9 شهور)"), now: prices.year, plan: selPrices.year, more: trx("المشروع كامل: يعني {0} بالشهر — توفّرون {1} ريال.", perMonth("year", sel), planSaving("year", sel)) },
+    { id: "p", k: tr("الأعضاء"), now: seats(tier), plan: seats(sel), more: tr("الفريق كل واحد يدفع حصته، أو أحد يدفع عن زميله أو عن الفريق كامل.") },
+    { id: "w", k: tr("ويسي الوكيل"), now: "✓", plan: "✓", more: tr("المساعد يعرف وضع فريقكم ويجهّز المسودات والمحاضر — داخل الاشتراك بدون زيادة.") },
+    { id: "d", k: tr("لوحة الدكتورة"), now: tr("مجانًا"), plan: tr("مجانًا"), more: tr("الدكتورة تتابعكم من لوحتها بدون حساب، وما تنحسب بالسعر.") },
+  ];
+
+  /* الاشتراك بنفس تركيب شاشة TradingView (طلب المالك 2026-12-09): مسرح كوني فوق، اسم كبير، شريط التجربة، تبويبات نوع الحساب،
+     جدول «الحين مقابل» بأسهم تفتح التفاصيل ويختفي تحت كروت المدة، وزر أبيض واحد. نفس الأسعار والمنطق والدفع (CheckoutModal). */
   return (
     <div className="pr">
       <section className="pr-hero" aria-labelledby="pr-h">
-        <span className="pr-glow" aria-hidden />
-        <span className="pr-kick">Wesync</span>
-        <h1 id="pr-h">{TIER_LABEL[tier]}</h1>
-        <span className="pr-pill">
-          {isActive ? trx("{0} · باقي {1} يوم", subscriptionStateLabel[state], Math.max(daysLeft, 0)) : trx("{0} يوم تجربة مجانية", TRIAL_DAYS)}
-        </span>
-        <p className="pr-sub">{trx("كل شي داخل، حتى ويسي الوكيل. والدكتورة مجانًا دايمًا (الفريق حتى {0} أعضاء).", MAX_TEAM_MEMBERS)}</p>
-        <div className="pr-tabs" role="tablist" aria-label={tr("مدة الاشتراك")}>
-          {PLAN_OPTIONS.map((p) => (
-            <button key={p.id} type="button" role="tab" aria-selected={period === p.id} onClick={() => setPeriod(p.id)}>
-              {PLAN_NAME[p.id]()}
-            </button>
-          ))}
+        <Cosmos />
+        <div className="pr-hero-in">
+          <span className="pr-kick">Wesync</span>
+          <h1 id="pr-h" key={sel}>
+            {TIER_LABEL[sel]}
+          </h1>
+          <span className="pr-pill" title={tr("ما نسحب من بطاقتكم تلقائيًا أبدًا")}>
+            {isActive ? trx("{0} · باقي {1} يوم", subscriptionStateLabel[state], Math.max(daysLeft, 0)) : trx("{0} يوم تجربة مجانية", TRIAL_DAYS)}
+            <Info size={16} aria-hidden />
+          </span>
+          {tabs.length > 1 && (
+            <div className="pr-tabs" role="tablist" aria-label={tr("نوع الحساب")}>
+              {tabs.map((t) => (
+                <button key={t} type="button" role="tab" aria-selected={sel === t} onClick={() => setSel(t)}>
+                  {TIER_LABEL[t]}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       <div className="pr-body">
-        <section className="pr-table" aria-label={tr("وش داخل الاشتراك")}>
+        <section className="pr-table" aria-label={tr("الحين مقابل")}>
           <div className="pr-th">
-            <span>{tr("وش داخل")}</span>
-            <span>{tr("التجربة")}</span>
-            <span>{PLAN_NAME[period]()}</span>
+            <span>{tr("المزايا")}</span>
+            <span>{tr("الحين")}</span>
+            <span>{TIER_LABEL[sel]}</span>
+            <span aria-hidden />
           </div>
-          {[
-            [tr("مدة الاستخدام"), trx("{0} يوم", TRIAL_DAYS), PLAN_SPAN[period]()],
-            [tr("ويسي الوكيل والمساعد"), "✓", "✓"],
-            [tr("المقترح والمنهجية والمكتبة"), "✓", "✓"],
-            [tr("استوديو الإحصاء والاستبيانات"), "✓", "✓"],
-            [tr("الاجتماعات والمحضر"), "✓", "✓"],
-            [tr("لوحة الدكتورة"), tr("مجانًا"), tr("مجانًا")],
-            [tr("سعرك ثابت لين تتخرجون"), "—", "✓"],
-          ].map(([k, a, b2]) => (
-            <div key={String(k)} className="pr-tr">
-              <span>{k}</span>
-              <span className="now">{a}</span>
-              <b>{b2}</b>
+          {rows.map((r) => (
+            <div key={r.id} className={`pr-row${openRow === r.id ? " open" : ""}`}>
+              <button type="button" className="pr-tr" aria-expanded={openRow === r.id} onClick={() => setOpenRow(openRow === r.id ? null : r.id)}>
+                <span>{r.k}</span>
+                <span className="now">{r.now}</span>
+                <b className={r.now !== r.plan ? "diff" : undefined}>{r.plan}</b>
+                <ChevronLeft size={18} className="chev" aria-hidden />
+              </button>
+              {openRow === r.id && <p className="pr-more">{r.more}</p>}
             </div>
           ))}
         </section>
 
         <div className="pr-periods">
           {PLAN_OPTIONS.map((p) => {
-            const save = p.id === "month" ? 0 : planSaving(p.id, tier);
+            const save = p.id === "month" ? 0 : planSaving(p.id, sel);
             return (
               <button key={p.id} type="button" className={`pr-period${period === p.id ? " on" : ""}`} onClick={() => setPeriod(p.id)} aria-pressed={period === p.id}>
                 {save > 0 && <em>{trx("وفّر {0} ريال", save)}</em>}
                 <span className="n">{PLAN_NAME[p.id]()}</span>
                 <span className="p">
-                  <b>{prices[p.id]}</b> {tr("ر.س")}
-                  <small>{p.id === "month" ? tr("/ للطالب بالشهر") : trx("/ للطالب · {0} بالشهر", perMonth(p.id, tier))}</small>
+                  <b>{selPrices[p.id]}</b>
+                  <small>{p.id === "month" ? tr("ر.س /شهر") : p.id === "semester" ? tr("ر.س /فصل") : tr("ر.س /سنة")}</small>
                 </span>
-                <span className="t">{trx("فريق من {0}: {1} ريال", memberCount, prices[p.id] * memberCount)}</span>
               </button>
             );
           })}
         </div>
 
-        <button type="button" className="pr-cta" onClick={() => openCheckout()}>
-          {iPaid ? tr("مدّدوا أو ادفعوا عن زميل") : trx("ادفعوا حصتكم — {0} ريال", prices[period])}
-        </button>
+        {mine ? (
+          <button type="button" className="pr-cta" onClick={() => openCheckout()}>
+            {iPaid ? tr("مدّدوا أو ادفعوا عن زميل") : isActive ? trx("ادفعوا حصتكم — {0} ريال", selPrices[period]) : trx("جرّبوا {0} يوم، وبعدها {1} ريال", TRIAL_DAYS, selPrices[period])}
+          </button>
+        ) : sel === "team" ? (
+          <Link to="/team?invite=1" className="pr-cta">
+            {trx("ادعوا فريقكم وتصير {0} ريال بالشهر", selPrices.month)}
+          </Link>
+        ) : (
+          <button type="button" className="pr-cta ghost" onClick={() => setSel(tier)}>
+            {trx("حسابكم الحين: {0} — ارجعوا له", TIER_LABEL[tier])}
+          </button>
+        )}
         <p className="pr-fine">
           <ShieldCheck size={14} aria-hidden /> {tr("بدون تجديد تلقائي · Apple Pay وSTC Pay ومدى عبر Moyasar · ضمان أول شهر")}
         </p>
@@ -268,7 +294,7 @@ export default function Pricing() {
         </section>
       </div>
 
-      {checkoutOpen && <CheckoutModal forProfileId={payFor} onClose={() => setCheckoutOpen(false)} />}
+      {checkoutOpen && <CheckoutModal forProfileId={payFor} initialPeriod={period} onClose={() => setCheckoutOpen(false)} />}
     </div>
   );
 }

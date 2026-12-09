@@ -1,0 +1,38 @@
+/* ═══ الخلفية الكونية (Cosmos.tsx) ═══ دوّامة conic تدور ببطء + عين داكنة بالوسط + حبيبات. ألوان: برتقالي/كحلي/أسود فقط. */
+.cosmos { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #05060c; }
+.cosmos-swirl {
+  position: absolute;
+  inset: -40%;
+  background:
+    conic-gradient(from 0deg at 50% 50%,
+      rgba(5, 6, 12, 0) 0deg,
+      rgba(26, 61, 140, 0.95) 35deg,
+      rgba(5, 6, 12, 0) 75deg,
+      rgba(255, 138, 36, 0.5) 120deg,
+      rgba(5, 6, 12, 0) 165deg,
+      rgba(16, 36, 84, 1) 215deg,
+      rgba(5, 6, 12, 0) 260deg,
+      rgba(76, 141, 246, 0.42) 305deg,
+      rgba(5, 6, 12, 0) 360deg);
+  filter: blur(26px);
+  animation: cosmos-turn 70s linear infinite;
+}
+.cosmos-swirl.b {
+  inset: -30%;
+  opacity: 0.7;
+  background:
+    conic-gradient(from 90deg at 52% 48%,
+      rgba(5, 6, 12, 0) 0deg,
+      rgba(255, 138, 36, 0.22) 60deg,
+      rgba(5, 6, 12, 0) 120deg,
+      rgba(26, 61, 140, 0.6) 200deg,
+      rgba(5, 6, 12, 0) 280deg);
+  filter: blur(70px);
+  animation-duration: 110s;
+  animation-direction: reverse;
+}
+/* العين: مركز داكن يخلّي الدوّامة تحسها ثقب */
+.cosmos-eye { position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 46%, #05060c 0%, rgba(5, 6, 12, 0.85) 16%, rgba(5, 6, 12, 0) 55%), linear-gradient(to bottom, rgba(5, 6, 12, 0) 55%, #05060c 100%); }
+.cosmos-grain { position: absolute; inset: 0; opacity: 0.08; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes cosmos-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cosmos-swirl { animation: none; } }

@@ -1,0 +1,23 @@
+/* ═══ تجهيز البداية (Quest.tsx) — su- ═══ يبني على au2- (التسجيل): نفس المسرح الكوني والكرت والزر. بدون نقاط ولا مستويات. */
+.su .au2-main { animation: su-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes su-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.su-later { justify-self: end; padding: 8px 16px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.75); font-size: 14px; cursor: pointer; }
+.su-later:hover { color: #fff; }
+.su .au2-back { border: 0; background: none; cursor: pointer; }
+.su h1.su-h { font-size: clamp(48px, 10vw, 84px); }
+.su-lead { margin: 0; max-width: 40ch; font-size: 15.5px; line-height: 1.8; color: rgba(255, 255, 255, 0.62); }
+.su-lead.strong { color: #fff; font-size: 18px; }
+.su-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 12px; }
+.su-chips button { padding: 7px 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.65); font-size: 12.5px; cursor: pointer; }
+.su-chips button:hover { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.su-done b { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 16px; }
+.su-done svg { flex: none; color: #3ed6a0; }
+.su-wa { display: flex; align-items: center; justify-content: center; gap: 10px; background: #ff8a24 !important; text-decoration: none; }
+.su-copy { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 10px; border: 0; border-radius: 18px; background: #1b1c21; color: rgba(255, 255, 255, 0.6); cursor: pointer; }
+.su-copy span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-inline: 8px; font-size: 13px; text-align: start; }
+.su-copy b { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); font-weight: 400; font-size: 13.5px; color: #fff; }
+.su-dots { display: flex; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.su-dots li { width: 8px; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.18); transition: width 0.35s, background 0.35s; }
+.su-dots li.done { background: rgba(255, 255, 255, 0.55); }
+.su-dots li.on { width: 28px; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .su .au2-main { animation: none; } }

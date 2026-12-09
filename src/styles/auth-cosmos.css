@@ -1,0 +1,85 @@
+/* ═══ التسجيل والدخول (Login.tsx) — au2- ═══
+   نفس تركيب شاشة اشتراك TradingView (طلب المالك 2026-12-09): مسرح كوني، عنوان كبير، شريط زجاجي، تبويبين أبيض/شفاف،
+   كرت رمادي داكن فيه الحقول كسطور مثل الجدول، وزر أبيض واحد. بدون وردي ولا بنفسجي ولا نجوم. */
+.au2 {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background: #05060c;
+  color: #fff;
+  font-family: var(--font-sans);
+  isolation: isolate;
+}
+.au2 .cosmos { position: fixed; height: 72vh; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.au2 h1 { margin: 0; font-weight: 600; color: #fff; -webkit-text-fill-color: #fff; background: none; }
+.au2 a { color: inherit; text-decoration: none; }
+.au2 button { font: inherit; }
+.au2 :focus-visible { outline: 2px solid #ffc93c; outline-offset: 3px; }
+
+.au2-top { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px clamp(16px, 4vw, 36px); }
+.au2-back { display: inline-flex; align-items: center; gap: 4px; justify-self: start; font-size: 17px; color: rgba(255, 255, 255, 0.85) !important; }
+[dir="ltr"] .au2-back svg { transform: scaleX(-1); }
+.au2-logo { display: grid; place-items: center; }
+.au2-logo svg { border-radius: 10px; }
+.au2-top > :last-child { justify-self: end; }
+
+.au2-main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(520px, 100% - 32px); margin: 0 auto; padding: 8vh 0 40px; text-align: center; }
+.au2-kick { font-size: 13px; letter-spacing: 0.28em; color: rgba(255, 255, 255, 0.55); direction: ltr; }
+.au2 h1 { font-size: clamp(56px, 12vw, 96px); line-height: 1.05; animation: au2-title 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes au2-title { from { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.au2-pill { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: rgba(40, 42, 50, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 16px; font-weight: 500; }
+.au2-pill svg { color: rgba(255, 255, 255, 0.7); }
+.au2-tabs { display: flex; gap: 10px; margin-top: 22px; }
+.au2-tabs button { min-height: 50px; padding: 0 28px; border: 0; border-radius: 16px; background: transparent; color: rgba(255, 255, 255, 0.6); font-size: 18px; font-weight: 500; cursor: pointer; transition: background 0.3s, color 0.3s, transform 0.2s; }
+.au2-tabs button:hover { color: #fff; }
+.au2-tabs button[aria-selected="true"] { background: #fff; color: #04101f; }
+.au2-tabs button:active { transform: scale(0.97); }
+
+.au2-box { width: 100%; display: grid; gap: 14px; margin-top: 8px; text-align: start; }
+.au2-form { display: grid; gap: 14px; }
+.au2-card { padding: 4px 22px; border-radius: 26px; background: #1b1c21; animation: au2-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes au2-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.au2-row { display: grid; gap: 4px; padding: 14px 0; }
+.au2-row + .au2-row { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.au2-row > span { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
+.au2-row > span small { font-size: 12px; }
+.au2 .au2-card .au2-row input { width: 100%; min-height: 34px; padding: 0; border: 0 !important; background: transparent !important; color: #fff; font: inherit; font-size: 17px; outline: none; box-shadow: none !important; color-scheme: dark; }
+.au2 .au2-card .au2-row input::placeholder { color: rgba(174, 184, 201, 0.45); }
+.au2-row:focus-within > span { color: #ffc93c; }
+.au2-row.seg { grid-template-columns: 1fr auto; align-items: center; }
+.au2-seg { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); }
+.au2-seg button { min-height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.6); font-size: 14.5px; cursor: pointer; transition: background 0.25s, color 0.25s; }
+.au2-seg button[aria-checked="true"] { background: #fff; color: #04101f; }
+
+.au2-cta { min-height: 62px; border: 0; border-radius: 18px; background: #fff; color: #04101f; font-size: 18px; font-weight: 500; cursor: pointer; transition: transform 0.2s, box-shadow 0.25s, opacity 0.2s; }
+.au2-cta:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 44px rgba(255, 138, 36, 0.3); }
+.au2-cta:active:not(:disabled) { transform: scale(0.99); }
+.au2-cta:disabled { opacity: 0.6; }
+.au2-link { padding: 4px; border: 0; background: none; color: rgba(255, 255, 255, 0.6); font-size: 14px; text-align: center; cursor: pointer; }
+.au2-link b { font-weight: 400; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.au2-link:hover { color: #fff; }
+.au2-err { margin: 0; padding: 12px 16px; border-radius: 16px; background: rgba(255, 138, 36, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 138, 36, 0.4); font-size: 14px; line-height: 1.7; }
+.au2-ok { margin: 0; padding: 16px 18px; border-radius: 18px; background: rgba(62, 214, 160, 0.12); box-shadow: inset 0 0 0 1px rgba(62, 214, 160, 0.4); font-size: 14.5px; line-height: 1.8; text-align: center; }
+.au2-demo { display: grid; gap: 2px; padding: 8px; }
+.au2-demo button { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: #fff; font-size: 13px; cursor: pointer; }
+.au2-demo button:hover { background: rgba(255, 255, 255, 0.05); }
+.au2-demo small { margin-inline-start: 6px; color: #8eb4ff; }
+.au2-demo span[dir="ltr"] { font-family: ui-monospace, monospace; color: rgba(255, 255, 255, 0.55); }
+.au2-fine,
+.au2-legal { margin: 0; font-size: 12.5px; line-height: 1.7; color: rgba(255, 255, 255, 0.45); text-align: center; }
+.au2-legal a { color: rgba(255, 255, 255, 0.75) !important; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .au2-main { padding-top: 5vh; gap: 12px; }
+  .au2-pill { font-size: 14.5px; padding: 10px 18px; }
+  .au2-tabs { margin-top: 14px; }
+  .au2-tabs button { min-height: 46px; padding: 0 22px; font-size: 16px; }
+  .au2-card { padding: 2px 18px; border-radius: 22px; }
+  .au2 .au2-card .au2-row input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .au2 h1,
+  .au2-card { animation: none; }
+}

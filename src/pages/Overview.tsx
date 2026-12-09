@@ -251,14 +251,14 @@ function MeetLiveStripHome() {
   );
 }
 
-/** «كمّلوا رحلتكم»: لو بدأ رحلة البداية وما خلّصها ولا تخطاها — شريط صغير يرجّعه لنفس المستوى */
+/** «كمّلوا تجهيز مساحتكم»: لو بدأ التجهيز (/quest) وما خلّصه ولا تخطاه — شريط صغير يرجّعه لنفس المستوى */
 function QuestResume({ uid }: { uid: string }) {
   const q = uid ? readQuest(uid) : null;
   if (!q || q.finished || q.skipped) return null;
   return (
     <Link to="/quest" className="ox-quest">
-      <b>{tr("كمّلوا رحلتكم")}</b>
-      <span>{tr("المستوى {0} من 5 · {1} XP", String(q.level), String(q.xp))}</span>
+      <b>{tr("كمّلوا تجهيز مساحتكم")}</b>
+      <span>{q.v === 2 ? tr("الخطوة {0} من 3", String(Math.max(1, q.level))) : tr("باقي خطوات قليلة")}</span>
       <i aria-hidden>←</i>
     </Link>
   );

@@ -56,13 +56,13 @@ function Ok() {
   );
 }
 
-export default function CheckoutModal({ onClose, forProfileId }: { onClose: () => void; forProfileId?: string }) {
+export default function CheckoutModal({ onClose, forProfileId, initialPeriod }: { onClose: () => void; forProfileId?: string; initialPeriod?: BillingPeriod }) {
   const { team, currentUser, canWrite } = useAuth();
   const { roster } = useTeamRoster();
   const memberIds = roster.map((m) => m.id);
   const { paidProfileIds } = useTeamPayments(memberIds);
   const [step, setStep] = useState<Step>("choose");
-  const [period, setPeriod] = useState<BillingPeriod>(BEST_PLAN);
+  const [period, setPeriod] = useState<BillingPeriod>(initialPeriod ?? BEST_PLAN);
   const [who, setWho] = useState<Who>(forProfileId ? "friend" : "me");
   const [friendId, setFriendId] = useState<string>(forProfileId ?? "");
   const [donate, setDonate] = useState(false);

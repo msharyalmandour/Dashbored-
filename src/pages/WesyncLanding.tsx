@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import WLogo, { WAVE } from "../components/brand/WLogo";
 import LangToggle from "../components/ui/LangToggle";
+import { APP_GLYPHS } from "../components/landing/appGlyphs";
 import { LaunchOfferModal, WelcomeModal } from "../components/modals/WesyModals";
 import { useWhatsAppAvoid } from "../hooks/useWhatsAppAvoid";
 import { SUPPORT_WHATSAPP } from "../lib/legal";
@@ -24,13 +25,18 @@ const T = (ar: string, en: string) => (isEn ? en : tr(ar));
 /** سهم «للأمام»: index.css يعكس أسهم lucide بالإنجليزي، فسهم اليسار يصير يمين تلقائيًا */
 const Arrow = () => <ArrowLeft size={18} aria-hidden />;
 
-const FRAGMENTS = [
-  { ar: "رسالة الدكتورة ضايعة بقروب الواتساب", en: "The supervisor's note, lost in a group chat", x: -38, y: -26, m: 0, side: 1 },
-  { ar: "المقترح-نهائي-نهائي-٧.docx", en: "proposal-final-FINAL-v7.docx", x: 34, y: -30, m: 1, side: -1 },
-  { ar: "مين ماسك الفصل الثاني؟", en: "Who's on chapter two?", x: -30, y: 18, m: 3, side: 1 },
-  { ar: "الموعد كان أمس؟", en: "Wasn't that due yesterday?", x: 40, y: 12, m: 4, side: -1 },
-  { ar: "الدراسات بثلاث مجلدات مختلفة", en: "Studies scattered across three folders", x: -6, y: -40, m: 2, side: 1 },
-  { ar: "ملاحظات الاجتماع بجوال واحد بس", en: "Meeting notes on one person's phone", x: 6, y: 36, m: 5, side: -1 },
+/** الأدوات اللي يتوزع عليها شغل البحث اليوم — تتجمع بالتمرير في ويسينك. x/y موقعها على حلقة (‎-1…1) */
+const APPS = [
+  { k: "whatsapp", n: "WhatsApp", x: -0.95, y: -0.31 },
+  { k: "zoom", n: "Zoom", x: -0.51, y: -0.76 },
+  { k: "googledrive", n: "Google Drive", x: 0.56, y: -0.83 },
+  { k: "gmail", n: "Gmail", x: 0.9, y: -0.29 },
+  { k: "googleforms", n: "Google Forms", x: 0.95, y: 0.31 },
+  { k: "telegram", n: "Telegram", x: -0.91, y: 0.3 },
+  { k: "googlemeet", n: "Google Meet", x: -0.5, y: 0.75 },
+  { k: "googlecalendar", n: "Google Calendar", x: 0.52, y: 0.77 },
+  { k: "zotero", n: "Zotero", x: 0, y: -0.98 },
+  { k: "googledocs", n: "Google Docs", x: -0.06, y: 0.88 },
 ];
 
 const STEPS = [
@@ -244,17 +250,28 @@ export default function WesyncLanding() {
               <br />
               <span className="dim">{T("مكان شغلكم ما لازم يكون كذا.", "Your workspace shouldn't be.")}</span>
             </h2>
-            <div className="lc-frags" aria-label={T("شكل الشغل اليوم", "How research work looks today")}>
-              {FRAGMENTS.map((f) => (
-                <span key={f.en} className="lc-frag" style={{ ["--x" as string]: f.x, ["--y" as string]: f.y, ["--m" as string]: f.m, ["--s" as string]: f.side }} dir="auto">
-                  {isEn ? f.en : tr(f.ar)}
+            <div className="lc-frags" role="img" aria-label={T("واتساب وتيليقرام وزوم وقوقل ميت ودرايف وجيميل والتقويم وقوقل فورم وقوقل دوكس وزوتيرو، تتجمع كلها في ويسينك", "WhatsApp, Telegram, Zoom, Meet, Drive, Gmail, Calendar, Forms, Docs, and Zotero, all coming together in Wesync")}>
+              {APPS.map((a) => (
+                <span key={a.k} className={a.k === "zoom" ? "lc-app wide" : "lc-app"} style={{ ["--x" as string]: a.x, ["--y" as string]: a.y }} aria-hidden>
+                  <i>
+                    <svg viewBox="0 0 24 24">
+                      <path d={APP_GLYPHS[a.k]} />
+                    </svg>
+                  </i>
+                  <small dir="ltr">{a.n}</small>
                 </span>
               ))}
               <span className="lc-core" aria-hidden>
                 <WLogo size={84} />
+                <b>{T("كلها صارت هنا.", "It's all here now.")}</b>
               </span>
             </div>
-            <p className="lc-sub lc-r">{T("رسايل بالواتساب، ملفات بالدرايف، ملاحظات الدكتورة بالإيميل، والمواعيد بجوال واحد منكم. ويسينك يجمعها.", "Messages in group chats, files in drives, supervisor notes in email, deadlines on one person's phone. Wesync brings them together.")}</p>
+            <p className="lc-sub lc-r">
+              {T(
+                "قروب الواتساب، اجتماع الزوم، ملفات الدرايف، ملاحظات الدكتورة بالإيميل، الاستبيان بقوقل فورم، والمراجع بزوتيرو. بويسينك: دردشة الفريق، غرفة الاجتماع والمحضر، المكتبة، طلبات الدكتورة، منشئ الاستبيان، والتقويم — بمكان واحد.",
+                "The group chat, the Zoom call, files in Drive, supervisor notes in email, the survey in Forms, references in Zotero. In Wesync: team chat, meeting room and minutes, library, supervisor requests, survey builder, and calendar — in one place.",
+              )}
+            </p>
           </div>
         </section>
 

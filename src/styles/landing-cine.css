@@ -216,38 +216,57 @@
   text-align: center;
   padding: 80px 0 40px;
 }
-.lc-pin .lc-h2 { max-width: 18ch; font-size: clamp(34px, 4.6vw, 64px); }
-.lc-pin .lc-sub { text-align: center; }
-.lc-frags { --k: 1; position: relative; width: 100%; height: min(40vh, 380px); margin-top: 6px; }
-.lc-frag {
+.lc-pin .lc-h2 { max-width: 24ch; font-size: clamp(32px, 4.2vw, 60px); }
+.lc-pin .lc-sub { text-align: center; max-width: 62ch; font-size: clamp(15px, 1.35vw, 18px); }
+/* حلقة التطبيقات: كل المسافات بوحدات الحاوية (cqw/cqh) عشان ما تطلع برا ولا تركب على العنوان */
+.lc-frags {
+  --rx: 44cqw;
+  --ry: 36cqh;
+  position: relative;
+  width: 100%;
+  height: clamp(300px, 46vh, 440px);
+  margin-top: 18px;
+  container-type: size;
+}
+.lc-app {
   position: absolute;
   top: 50%;
   left: 50%;
-  white-space: nowrap;
-  padding: 11px 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: rgba(12, 14, 20, 0.82);
-  font-size: 15px;
-  color: var(--mut);
-  box-shadow: 0 18px 50px -20px rgba(5, 6, 12, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
   transform:
     translate(-50%, -50%)
-    translate(calc(var(--x) * var(--k) * 1vw * (1 - var(--q))), calc(var(--y) * 4.4px * (1 - var(--q))))
-    scale(calc(1 - var(--q) * 0.45));
-  opacity: calc(1 - var(--q) * 1.1);
+    translate(calc(var(--x) * var(--rx) * (1 - var(--q))), calc(var(--y) * var(--ry) * (1 - var(--q))))
+    scale(calc(1 - var(--q) * 0.55));
+  opacity: calc(1 - var(--q) * 1.15);
 }
+.lc-app i {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(160deg, rgba(26, 61, 140, 0.55), rgba(12, 14, 20, 0.92) 70%);
+  box-shadow: 0 20px 50px -18px rgba(5, 6, 12, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.lc-app svg { width: 30px; height: 30px; fill: #fff; }
+.lc-app small { font-size: 12px; color: var(--mut); white-space: nowrap; }
 .lc-core {
   position: absolute;
   top: 50%;
   left: 50%;
-  display: grid;
-  place-items: center;
-  transform: translate(-50%, -50%) scale(calc(0.6 + var(--q) * 0.6));
-  opacity: calc(0.15 + var(--q) * 0.85);
-  filter: drop-shadow(0 0 calc(var(--q) * 50px) rgba(76, 141, 246, 0.75));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transform: translate(-50%, -50%) scale(calc(0.6 + var(--q) * 0.5));
+  opacity: calc(0.12 + var(--q) * 0.88);
 }
-.lc-core svg { border-radius: 22px; }
+.lc-core svg { border-radius: 22px; filter: drop-shadow(0 0 calc(var(--q) * 50px) rgba(76, 141, 246, 0.75)); }
+.lc-core b { font-weight: 400; font-size: 20px; white-space: nowrap; opacity: clamp(0, calc(var(--q) * 4 - 3), 1); }
 
 /* ٢) كل شي يجتمع — الخطوات يمين والصورة ثابتة */
 .lc-together .lc-h2 { max-width: 14ch; }
@@ -448,7 +467,6 @@
   .lc-line { display: none; }
   .lc-split { grid-template-columns: 1fr; gap: 56px; }
   .lc-prices { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
-  .lc-frags { --k: 0.7; }
 }
 @media (max-width: 800px) {
   /* الخطوات: الصورة تحت كل خطوة بدل الصورة الثابتة */
@@ -477,18 +495,13 @@
   .lc-product .lc-phone img { border-radius: 16px; }
   .lc-sec { padding-top: 112px; }
   .lc-problem { margin-top: 64px; height: 200vh; }
-  /* بالجوال: القطع صفوف متعاقبة يمين ويسار بدل التوزيع الحر عشان ما تتراكب */
-  .lc-frags { height: min(48vh, 400px); }
-  .lc-frag {
-    font-size: 13px;
-    padding: 9px 13px;
-    transform:
-      translate(-50%, -50%)
-      translate(calc(var(--s) * 13vw * (1 - var(--q))), calc((var(--m) - 2.5) * 54px * (1 - var(--q))))
-      scale(calc(1 - var(--q) * 0.45));
-  }
+  .lc-frags { --rx: 40cqw; --ry: 40cqh; height: clamp(300px, 44vh, 380px); }
+  .lc-app i { width: 50px; height: 50px; border-radius: 15px; }
+  .lc-app svg { width: 23px; height: 23px; }
+  .lc-app small { display: none; }
   .lc-core svg { width: 64px; height: 64px; }
   .lc-core { opacity: var(--q); }
+  .lc-core b { font-size: 17px; }
   .lc-navy { padding-top: 110px; }
   .lc-wide { margin-top: 48px; }
   .lc-bars li { grid-template-columns: 8.5em minmax(0, 1fr); font-size: 13.5px; }
@@ -507,8 +520,23 @@
   .lc-aurora i { animation: none; }
   .lc-problem { height: auto; }
   .lc-pin { --q: 0; position: relative; height: auto; padding: 40px 0; }
-  .lc-frags { --k: 0.5; }
+  .lc-frags { --rx: 40cqw; }
+  .lc-core b { opacity: 0; }
   .lc-core { opacity: 1; transform: translate(-50%, -50%); }
   .lc.js .lc-r { opacity: 1; transform: none; transition: none; }
   .lc-frame img { transition: none; }
 }
+
+/* شاشات قصيرة (لابتوب بمتصفح فيه أشرطة كثيرة): نصغّر قسم المشكلة المثبّت عشان ما يتراكب شي */
+@media (max-height: 760px) {
+  .lc-pin { padding: 64px 0 16px; }
+  .lc-pin .lc-h2 { font-size: clamp(26px, 6.4vh, 46px); }
+  .lc-frags { height: clamp(200px, 42vh, 320px); margin-top: 8px; }
+  .lc-app i { width: 50px; height: 50px; border-radius: 15px; }
+  .lc-app svg { width: 23px; height: 23px; }
+  .lc-app small { display: none; }
+  .lc-core svg { width: 60px; height: 60px; }
+  .lc-pin .lc-sub { margin-top: 12px; font-size: 14px; line-height: 1.6; }
+}
+/* شعار زوم كلمة مو رمز، فنكبّره بعرض المربع */
+.lc .lc-app.wide svg { width: 76%; height: 76%; }

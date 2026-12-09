@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Check, FileUp, Link2, Plus, Undo2, X } from "lucide-react";
+import { Check, ClipboardPaste, FileUp, Link2, Plus, Undo2, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useCommitments } from "../hooks/useCommitments";
@@ -15,6 +15,7 @@ import {
 } from "../lib/commitments";
 import { daysUntil, formatDateShort } from "../lib/date";
 import { tr } from "../lib/i18n";
+import PasteBox from "../components/requests/PasteBox";
 import "../styles/requests.css";
 
 /* «طلبات الدكتورة» (2026-12-08): كل شي طلبته الدكتورة بمكان واحد، ووين تسلّمونه.
@@ -128,6 +129,7 @@ export default function Requests() {
   const { roster } = useTeamRoster();
   const [filter, setFilter] = useState<Filter>("all");
   const [adding, setAdding] = useState(false);
+  const [pasting, setPasting] = useState(false);
   const [form, setForm] = useState({ title: "", quote: "", assignee: "", due: "", important: false });
   const [saving, setSaving] = useState(false);
   const [formErr, setFormErr] = useState<string | null>(null);
@@ -184,12 +186,45 @@ export default function Requests() {
           <p>{tr("كل شي طلبته منكم بمكان واحد: مين ماسكه، متى موعده، ووين تسلّمونه. لما تسلّمون يوصلها إيصال لحاله.")}</p>
         </div>
         {canWrite && (
-          <button type="button" className="rq-btn white" onClick={() => setAdding((v) => !v)}>
-            {adding ? <X size={17} /> : <Plus size={17} />}
-            {adding ? tr("إلغاء") : tr("أضيفوا طلب")}
-          </button>
+          <div className="rq-actions" style={{ marginTop: 0 }}>
+            <button
+              type="button"
+              className="rq-btn white"
+              onClick={() => {
+                setPasting((v) => !v);
+                setAdding(false);
+              }}
+            >
+              <ClipboardPaste size={17} />
+              {tr("الصقوا رسالتها")}
+            </button>
+            <button
+              type="button"
+              className="rq-btn"
+              onClick={() => {
+                setAdding((v) => !v);
+                setPasting(false);
+              }}
+            >
+              {adding ? <X size={17} /> : <Plus size={17} />}
+              {adding ? tr("إلغاء") : tr("أضيفوا طلب")}
+            </button>
+          </div>
         )}
       </div>
+
+      {pasting && (
+        <PasteBox
+          roster={roster.map((m) => ({ id: m.id, name: m.name }))}
+          meId={currentUser?.id ?? null}
+          onClose={() => setPasting(false)}
+          onAdded={(n) => {
+            setPasting(false);
+            void reload();
+            showToast({ title: tr("انضاف {0} طلب ✓", String(n)), desc: tr("وصارت مهام «من الدكتورة» بالمهام"), icon: Check, tone: "brand" });
+          }}
+        />
+      )}
 
       {adding && (
         <div className="rq-form">

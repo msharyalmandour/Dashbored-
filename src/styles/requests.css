@@ -83,3 +83,32 @@
   .rq-form .row { grid-template-columns: 1fr; }
   .rq-card { padding: 16px; }
 }
+
+/* «الصق أي شي» (PasteBox.tsx) */
+.rq-paste { border: 1px solid rgba(142, 180, 255, 0.3); background: var(--navy); }
+.rq-paste-head { display: flex; align-items: flex-start; gap: 12px; }
+.rq-paste-head > div { flex: 1; min-width: 0; }
+.rq-paste-head h3 { font-size: 18px; }
+.rq-paste-head p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.7; color: var(--mut); }
+.rq-paste-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #fff; color: var(--ink); }
+.rq-x { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.06); color: #fff; cursor: pointer; }
+.rq-x.sm { width: 24px; height: 24px; }
+.rq-paste-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.rq-thumb { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+.rq-paste-count { margin: 0; font-size: 14px; color: var(--mut); }
+.rq-paste-list { display: grid; gap: 10px; }
+.rq-prow { display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: var(--card); transition: opacity 0.2s; }
+.rq-prow.off { opacity: 0.45; }
+.rq-pchk input { width: 20px; height: 20px; min-height: 0; margin-top: 12px; accent-color: var(--blue); }
+.rq-pbody { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.rq-pbody .rq-quote { margin: 0; }
+.rq-pmeta { display: flex; flex-wrap: wrap; gap: 8px; }
+.rq-pmeta select, .rq-pmeta input { flex: 1 1 140px; width: auto; min-height: 40px; font-size: 13.5px; }
+.rq-tag { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--mut); font: inherit; font-size: 13.5px; cursor: pointer; }
+.rq-tag.on { border-color: transparent; background: #fff; color: var(--ink); }
+.rq-hint { font-size: 12.5px; color: var(--sky); }
+@media (max-width: 640px) {
+  .rq-head .rq-actions { width: 100%; }
+  .rq-head .rq-actions .rq-btn { flex: 1; }
+  .rq-paste-tools .rq-btn.white { width: 100%; }
+}

@@ -278,3 +278,28 @@ export async function draftDiscussion(results: string, lang: "en" | "ar"): Promi
   if (reply?.discussion) return { data: reply.discussion };
   return { message: error ? tr("الميزة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
 }
+
+export interface PastedRequest {
+  title: string;
+  quote: string;
+  due: string | null;
+  dueLabel: string;
+  important: boolean;
+  assigneeId: string | null;
+}
+
+/** «الصق أي شي»: رسالة الدكتورة (نص أو صورة شاشة) ← طلبات يراجعها الفريق قبل ما تنضاف */
+export async function extractRequests(input: {
+  text: string;
+  image?: { data: string; type: string } | null;
+}): Promise<{ data?: { items: PastedRequest[]; note: string }; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("agent-skills", {
+    body: { action: "paste", text: input.text, image: input.image?.data, imageType: input.image?.type },
+  });
+  const reply = data as { paste?: { items: PastedRequest[]; note: string }; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.paste) return { data: reply.paste };
+  return { message: error ? tr("الميزة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}

@@ -1,3 +1,4 @@
+import { useFitScreen } from "../hooks/useFitScreen";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BookOpenCheck, ClipboardPaste, FileDown, Layers, ListChecks, Mic, PenLine, Check } from "lucide-react";
@@ -12,6 +13,8 @@ import { tr } from "../lib/i18n";
    زدنا طرق مختصرة لمهارات ويسي وطلبات الدكتورة. */
 
 export default function ResearchDesk() {
+  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): الرأس ثابت، والعمودين ينزلون من داخل
+  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const { currentUser } = useAuth();
   const { addTask } = useTasksData();
   const [text, setText] = useState("");
@@ -55,7 +58,7 @@ export default function ResearchDesk() {
   ];
 
   return (
-    <div className="wx">
+    <div className={fitH ? "wx fit" : "wx"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
       <WxHead page={tr("ويسي يكتب")} say={tr("قولوا لي وش تبون، وأنا أجهّز المسودة. أنتم تراجعون وتقررون.")} ask={tr("وش الناقص في بحثنا؟")} />
 
       <div className="wx-grid">

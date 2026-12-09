@@ -1,3 +1,4 @@
+import { useFitScreen } from "../hooks/useFitScreen";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Copy, Eye, FileDown, Lightbulb, ShieldCheck, Wand2 } from "lucide-react";
@@ -95,6 +96,8 @@ function tipFor(key: PartKey, type: string): string {
 }
 
 export default function Methodology() {
+  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): الرأس ثابت، والعمودين ينزلون من داخل
+  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const { methodology: m, updateMethodology } = useMethodology();
   const { items: feedback } = useSupervisorFeedback();
   const { project } = useResearchProject();
@@ -213,7 +216,7 @@ export default function Methodology() {
   const items: RailItem[] = PARTS.map((p) => ({ key: p.key, label: bi(p.ar, p.en), en: p.en, done: p.ready(m) }));
 
   return (
-    <div className="wx">
+    <div className={fitH ? "wx fit" : "wx"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
       <WxHead
         page={tr("المنهجية")}
         say={tr("سبعة أجزاء، جزء جزء. ابدأوا من قالب لو تبون، وأنا أراجع معكم.")}

@@ -1,3 +1,4 @@
+import { useFitScreen } from "../hooks/useFitScreen";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, Check, Eye, FileDown, Lightbulb, Paperclip } from "lucide-react";
@@ -72,6 +73,8 @@ const SECTION_HINT: Partial<Record<ProposalSectionKey, () => ReactNode>> = {
 };
 
 export default function Proposal() {
+  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): الرأس ثابت، والعمودين ينزلون من داخل
+  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const { sections, gap, aim, questions, updateSection, setSectionOwner, updateGap, updateAimStatement, setResearchQuestions } = useProposal();
   const { project, updateProject } = useResearchProject();
   const { canWrite, currentUser } = useAuth();
@@ -213,7 +216,7 @@ export default function Proposal() {
         ))}
       </div>
 
-      <div className="wx-screen print:hidden">
+      <div className={fitH ? "wx-screen print:hidden fit" : "wx-screen print:hidden"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
         <WxHead
           page={tr("المقترح البحثي")}
           say={tr("قسم قسم، وأنا جنبكم. أعطيكم مسودة تعدّلونها، والكلام الأخير كلامكم.")}

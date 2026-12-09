@@ -1,3 +1,4 @@
+import { useFitScreen } from "../hooks/useFitScreen";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ExternalLink, Eye, FileCheck2, FileText, Lightbulb, Wand2 } from "lucide-react";
@@ -83,6 +84,8 @@ const STEP1: (keyof EthicalApproval)[] = ["applicationDate", "expectedStartDate"
 const STEP2: (keyof EthicalApproval)[] = ["piName", "piAffiliation", "piEmail", "piType", "otherResearchers", "supervisorNames", "registrationNo", "personsInvolved"];
 
 export default function EthicalApprovalPage() {
+  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): الرأس ثابت، والعمودين ينزلون من داخل
+  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const { ethicalApproval: ea, updateEthicalApproval } = useEthicalApproval();
   const { project } = useResearchProject();
   const { currentUser } = useAuth();
@@ -167,7 +170,7 @@ export default function EthicalApprovalPage() {
     stop.step === 1 ? tr("التواريخ والبيانات") : stop.step === 2 ? tr("الباحثين") : stop.step === 3 ? tr("الأسئلة") : tr("المرفقات المطلوبة");
 
   return (
-    <div className="wx">
+    <div className={fitH ? "wx fit" : "wx"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
       <WxHead
         page={tr("الموافقة الأخلاقية")}
         say={tr("أغلب النموذج يتعبّى من مقترحكم ومنهجيتكم. أنتم بس تكمّلون الناقص.")}

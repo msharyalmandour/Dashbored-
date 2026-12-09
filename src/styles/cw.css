@@ -1,0 +1,100 @@
+/* ═══ «أجمع» لوحة بشاشة وحدة (Fieldwork.tsx) — cw- ═══
+   نفس لغة الرئيسية (ox): أسود، وكروت معبّاة بألوان الأقسام (2026-11-28) بنص داكن، بدون صور زينة. */
+.cw {
+  --card: #0c0e14;
+  --ink: #04101f;
+  --mut: #aeb8c9;
+  --line: rgba(255, 255, 255, 0.08);
+  --yellow: #ffc93c;
+  --pink: #ff7aa8;
+  --lilac: #a08cff;
+  --sky: #8eb4ff;
+  --mint: #3ed6a0;
+  --teal: #5ee0c0;
+  --orange: #ff8a24;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #fff;
+}
+.cw h1,
+.cw h2 { margin: 0; font-weight: 400; color: #fff; -webkit-text-fill-color: #fff; background: none; }
+.cw a { color: inherit; text-decoration: none; }
+.cw :focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
+.cw-head { padding: 0 2px; }
+.cw-kick { font-size: 13px; color: var(--mint); }
+.cw-head h1 { margin-top: 2px; font-size: 26px; }
+
+.cw-top { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 14px; }
+.cw-hero { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 190px; padding: 20px 22px; border-radius: 24px; background: var(--mint); color: var(--ink); }
+.cw-hero .k { font-size: 13px; color: rgba(4, 16, 31, 0.68); }
+.cw-hero .n { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.cw-hero .n b { font-weight: 500; font-size: 56px; line-height: 1; }
+.cw-hero .n span { font-size: 20px; color: rgba(4, 16, 31, 0.6); }
+.cw-hero .bar { position: relative; height: 10px; margin-top: 8px; border-radius: 5px; background: rgba(255, 255, 255, 0.45); overflow: hidden; }
+.cw-hero .bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: inherit; background: repeating-linear-gradient(-55deg, var(--ink) 0 3px, transparent 3px 6px); }
+[dir="rtl"] .cw-hero .bar i { left: auto; right: 0; }
+.cw-hero .m { font-size: 12.5px; color: rgba(4, 16, 31, 0.72); }
+
+.cw-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cw-door { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 16px; border-radius: 22px; color: var(--ink); transition: transform 0.2s; }
+.cw-door:hover { transform: translateY(-2px); }
+.cw-door i { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: auto; border-radius: 14px; background: rgba(4, 16, 31, 0.12); }
+.cw-door b { margin-top: 14px; font-weight: 500; font-size: 15.5px; }
+.cw-door small { font-size: 12px; line-height: 1.5; color: rgba(4, 16, 31, 0.7); }
+.cw-door.yellow { background: var(--yellow); }
+.cw-door.blue { background: var(--sky); }
+.cw-door.lilac { background: var(--lilac); }
+.cw-door.pink { background: var(--pink); }
+
+.cw-bottom { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr); gap: 14px; }
+.cw-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.cw-bh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px; }
+.cw-bh h2 { font-size: 16px; }
+.cw-bh > span { font-size: 12px; color: var(--mut); }
+.cw-link { color: var(--lilac) !important; }
+.cw-card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+.cw-rows { display: grid; align-content: start; gap: 4px; padding: 8px; }
+.cw-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto auto; align-items: center; gap: 12px; padding: 10px; border-radius: 15px; transition: background 0.2s; }
+.cw-row:hover { background: rgba(255, 255, 255, 0.04); }
+.cw-row .ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: var(--mut); }
+.cw-row.open .ic { background: color-mix(in srgb, var(--mint) 18%, transparent); color: var(--mint); }
+.cw-row .body { min-width: 0; display: grid; gap: 7px; }
+.cw-row .t { font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cw-row .t em { margin-inline-start: 8px; padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-style: normal; font-size: 11px; color: var(--mut); }
+.cw-row .pb { position: relative; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.cw-row .pb i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: inherit; background: var(--mint); }
+[dir="rtl"] .cw-row .pb i { left: auto; right: 0; }
+.cw-row .num { font-size: 15px; font-variant-numeric: tabular-nums; }
+.cw-row .num small { font-size: 12px; color: var(--mut); }
+.cw-row .st { padding: 3px 10px; border-radius: 999px; font-size: 11.5px; color: var(--mut); box-shadow: inset 0 0 0 1px var(--line); }
+.cw-row.open .st { background: var(--mint); color: var(--ink); box-shadow: none; }
+.cw-row.closed .st { background: var(--lilac); color: var(--ink); box-shadow: none; }
+.cw-row .who { font-size: 12px; color: var(--mut); }
+.cw-empty { display: grid; justify-items: center; gap: 12px; padding: 36px 20px; text-align: center; color: var(--mut); }
+.cw-empty p { margin: 0; max-width: 44ch; font-size: 14px; line-height: 1.8; }
+
+.cw-next { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
+.cw-next > b { font-weight: 400; font-size: 18px; line-height: 1.4; }
+.cw-next > p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--mut); }
+.cw-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 40px; margin-top: 6px; padding: 0 16px; border-radius: 999px; background: #fff; color: var(--ink) !important; font-size: 13.5px; }
+.cw-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: auto 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--mut); }
+.cw-facts b { display: block; font-weight: 400; font-size: 20px; color: #fff; font-variant-numeric: tabular-nums; }
+
+/* شاشة وحدة (الكمبيوتر) */
+.cw.fit { height: var(--fit-h); overflow: hidden; }
+.cw.fit .cw-bottom { flex: 1; min-height: 0; }
+.cw.fit .cw-block > .cw-card { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+
+@media (max-width: 1099px) {
+  .cw-top,
+  .cw-bottom { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .cw-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cw-hero { min-height: 0; }
+  .cw-hero .n b { font-size: 46px; }
+  .cw-row { grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .cw-row .st,
+  .cw-row .who { display: none; }
+}

@@ -8,7 +8,8 @@
 - **HOME exception (owner 2026-12-09, «لا تخلي كل شي أزرق، اكسر الألوان»):** the home dashboard (`HomeDash`/`ox.css`) uses filled colour cards
   with dark text from the 2026-11-28 section palette (yellow #FFC93C, pink #FF7AA8, light blue #8eb4ff, lilac #A08CFF, mint #3ED6A0, teal #5EE0C0,
   orange #ff8a24 for overdue). Same day the owner BANNED glossy 3D / AI decorative images: no 3D objects, no neon, no image in every card —
-  only real product UI, functional flat illustrations, or real photos with meaning. Home must fit one screen (no page scroll) on desktop.
+  only real product UI, functional flat illustrations, or real photos with meaning. Home AND each section landing (ويسي، أكتب، أجمع، الاجتماعات)
+  must fit one screen on desktop (no page scroll; `useFitScreen` hook, columns scroll inside). Phones scroll normally.
 - **2026-12-08 owner chose BLUE over orange for the site** («لا ما نظل» على البرتقالي) and shipped Grok's blue look
   (`src/styles/opal.css`) to production. This overrides the orange/section-colour notes below for the SITE; leftover orange is cleanup debt.
 - Reply to the owner in Saudi-dialect Arabic; use they/them for unknown pronouns.

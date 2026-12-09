@@ -1,3 +1,4 @@
+import { useFitScreen } from "../hooks/useFitScreen";
 import WMark from "../components/brand/WMark";
 import { WAVE } from "../components/brand/WLogo";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -61,6 +62,8 @@ function Waves() {
 }
 
 export default function AiChat() {
+  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09)
+  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const { team, currentUser } = useAuth();
   const { tasks } = useTasksData();
   const navigate = useNavigate();
@@ -152,7 +155,7 @@ export default function AiChat() {
   const cur = MODES.find((m) => m.id === mode)!;
 
   return (
-    <div className="wq">
+    <div className={fitH ? "wq fit" : "wq"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
       <div className="wq-main">
         <span className="wq-glow" aria-hidden />
 

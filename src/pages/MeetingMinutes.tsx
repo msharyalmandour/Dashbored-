@@ -1,3 +1,4 @@
+import { useFitScreen } from "../hooks/useFitScreen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CalendarPlus, Check, CheckCircle2, Circle, CloudUpload, Copy, Download, ExternalLink, HardDrive, MessageCircle, NotebookPen, Send, Trash2, Upload, Video, X } from "lucide-react";
@@ -191,11 +192,13 @@ export default function MeetingMinutes() {
     });
   };
 
+  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): اللوحة بارتفاع الشاشة، والقوائم تنزل من داخل
+  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const live = !!room?.live;
   const minutesTo = liveDraft ? "/meeting-minutes/live" : "/meeting-minutes/new";
 
   return (
-    <div className="wx mx">
+    <div className={fitH ? "wx mx fit" : "wx mx"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
       <header className="mx-head">
         <span className="wx-kick">
           {tr("الاجتماعات")} <i aria-hidden /> {team?.name ?? tr("الفريق")}

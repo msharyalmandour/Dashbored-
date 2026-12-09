@@ -285,3 +285,25 @@
 .wx .st-task.done { color: var(--mut); }
 .wx .st-bar .font-bold, .wx .st-bar b { font-weight: 400; }
 .wx-bh .meta .wx-link { display: inline-flex; align-items: center; gap: 5px; }
+
+/* ═══ شاشة وحدة (الكمبيوتر) — طلب المالك 2026-12-09: «ما نبغا نزول، زي الداشبورد» ═══
+   الرأس مضغوط وثابت، والعمودين (الكتابة + الجنب) كل واحد ينزل من داخله. نفس الأقسام والمحتوى. */
+.wx.fit,
+.wx-screen.fit { height: var(--fit-h); display: flex; flex-direction: column; overflow: hidden; }
+.wx-screen.fit { min-height: 0; }
+.fit > .wx-head { flex: none; gap: 10px 20px; padding-top: 0; }
+.fit > .wx-head h1 { margin-top: 2px; font-size: 24px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.fit > .wx-head .en { margin-top: 2px; font-size: 12.5px; }
+.fit > .wx-head .wx-chips { margin-top: 8px; gap: 6px; }
+.fit > .wx-head .wx-chip { min-height: 28px; padding: 0 11px; font-size: 12px; }
+.fit > .wx-head .wx-wesy img { width: 54px; }
+.fit > .wx-head .wx-say { max-width: 280px; padding: 10px 14px; border-radius: 16px 16px 6px 16px; background: #a08cff; color: #04101f; font-size: 13px; line-height: 1.6; }
+.fit > .wx-head .wx-say button { margin-top: 4px; color: #04101f; text-decoration: underline; }
+.fit > .wx-nav { flex: none; margin: 12px 0 14px; padding: 4px; }
+.fit > .wx-nav a,
+.fit > .wx-nav span { min-height: 38px; font-size: 13.5px; }
+.fit > .wx-nav a[aria-current="page"] { background: #ffc93c; color: #04101f; }
+.fit > .wx-grid { flex: 1; min-height: 0; align-items: stretch; gap: 22px; }
+.fit > .wx-grid > .wx-main,
+.fit > .wx-grid > .wx-side { min-height: 0; overflow-y: auto; align-content: start; gap: 22px; padding-inline-end: 4px; padding-bottom: 8px; scrollbar-width: thin; }
+.fit > .wx-grid > .wx-side { position: static; }

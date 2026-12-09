@@ -102,3 +102,21 @@
   .wq-modes .wq-chip { flex: none; }
   .wq-tools > .wq-chip { display: none; }
 }
+
+/* ═══ شاشة وحدة (الكمبيوتر) — طلب المالك 2026-12-09 ═══ الصفحة بارتفاع الشاشة، والوسط والجنب ينزلون من داخل لو زادوا */
+.wq.fit { height: var(--fit-h); min-height: 0; }
+.wq.fit .wq-main { min-height: 0; overflow-y: auto; gap: 18px; padding: 28px 28px 20px; justify-content: safe center; scrollbar-width: thin; }
+.wq.fit .wq-side { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.wq.fit .wq-hero h1 { font-size: clamp(26px, 3vw, 36px); }
+.wq.fit .wq-ideas-h { margin-bottom: 10px; }
+.wq.fit .wq-ideas ul { gap: 8px; }
+.wq.fit .wq-idea { padding: 11px 16px; font-size: 14px; }
+/* ألوان مختلطة للأفكار (مثل الرئيسية): نقطة لون بكل فكرة */
+.wq-idea { position: relative; padding-inline-start: 34px !important; }
+.wq-idea::before { content: ""; position: absolute; top: 50%; inset-inline-start: 15px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #ffc93c; }
+.wq-ideas li:nth-child(4n + 2) .wq-idea::before { background: #ff7aa8; }
+.wq-ideas li:nth-child(4n + 3) .wq-idea::before { background: #a08cff; }
+.wq-ideas li:nth-child(4n + 4) .wq-idea::before { background: #3ed6a0; }
+.wq.fit .wq-mascot.sm { width: 48px; height: 48px; border-radius: 16px; }
+.wq.fit .wq-ideas-h p { display: none; }
+.wq.fit .wq-hero { gap: 6px; }

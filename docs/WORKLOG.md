@@ -26,7 +26,7 @@
     (`supabase/functions/workspace-agent/verify.ts`، مختبر). الكتابة: كل استشهاد لازم يطابق دراسة بالمكتبة وإلا «يحتاج مصدر»، والمراجع من المكتبة بس.
   - المخرجات حقيقية (`src/lib/outputs.ts`): Word (docx) · PDF (طباعة) · PowerPoint (pptxgenjs) · Excel (exceljs) — مكتبات تنحمّل وقت الحاجة.
   - ويسي: المحادثات تنحفظ للفريق (`useWesyThreads` + زر «المحادثات» باللوحة)، وإجراءين جدد `add_requirements` و`make_output` (تنفّذ بعد الموافقة).
-    الإجراءات الجديدة بالسيرفر تطلع بس لو الواجهة أرسلت `caps:["ws1"]` (النسخة القديمة ما تتأثر). **project-agent المحدّث لسا ما انتشر.**
+    الإجراءات الجديدة بالسيرفر تطلع بس لو الواجهة أرسلت `caps:["ws1"]` (النسخة القديمة ما تتأثر). ٢٠٢٦-١٢-١٠ (المالك: «انشره»): project-agent انتشر v27 — الملفات المنشورة مطابقة للريبو حرفيًا، وفحص التشغيل رجّع 401 «غير مصرح» للمجهول.
   - الحفظ: `src/lib/wsStore.ts` — Supabase، ولو الجدول ما انشأ يحفظ بالجهاز مؤقتًا ويطلع تنبيه. يحتاج `supabase/PENDING_2026-12-09_research_workspace.sql`
     (٨ جداول جديدة: wesy_threads/messages، project_requirements، research_themes، paper_themes، paper_screening، research_writing، project_outputs).
   - المدخل: «المشروع» بالشريط العلوي + «مساحة المشروع» بالقائمة الجانبية. ما انحذف ولا تغيّر شي موجود.

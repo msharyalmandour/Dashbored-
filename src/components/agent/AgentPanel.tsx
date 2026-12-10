@@ -57,6 +57,8 @@ function placeFor(pathname: string): string {
 /** الكرة العائمة + Ctrl K. اللوحة نفسها (وبياناتها) ما تنحمّل إلا لما تنفتح */
 export default function AgentPanel() {
   const { mode, currentUser } = useAuth();
+  // بصفحة ويسي نفسها (مساحة المحادثة) ما نحتاج الكرة العائمة
+  const onWesyPage = /^\/(wesy|research-search)\/?$/.test(useLocation().pathname);
   const [open, setOpen] = useState(false);
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null);
   const [boot, setBoot] = useState<{ n: number; voice?: boolean; files?: File[]; send?: boolean; text?: string; thread?: string } | null>(null);
@@ -93,7 +95,7 @@ export default function AgentPanel() {
         aria-label={tr("ويسي (Ctrl K)")}
         title={tr("ويسي · Ctrl K")}
         data-learn="agent"
-        className={clsx("fixed bottom-6 start-6 z-40 hidden rounded-full transition-transform hover:scale-[1.03] print:hidden md:start-[320px]", !open && "md:flex")}
+        className={clsx("fixed bottom-6 start-6 z-40 hidden rounded-full transition-transform hover:scale-[1.03] print:hidden md:start-[320px]", !open && !onWesyPage && "md:flex")}
       >
         <AgentOrb size={56} />
       </button>

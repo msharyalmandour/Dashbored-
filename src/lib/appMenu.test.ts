@@ -10,7 +10,7 @@ describe("القائمة الموحّدة والطبقات", () => {
   });
   it("أطول تطابق يفوز (الدراسات مو محادثة ويسي)", () => {
     expect(menuItemFor("/research-search/studies")?.to).toBe("/research-search/studies");
-    expect(menuItemFor("/research-search")?.to).toBe("/research-search");
+    expect(menuItemFor("/research-search")?.to).toBe("/wesy");
     expect(menuItemFor("/meeting-minutes/abc")?.to).toBe("/meeting-minutes");
     expect(layerTitle("/project/files")).toBe("مساحة المشروع");
   });

@@ -15,7 +15,6 @@ import {
   Inbox,
   Library,
   MessageCircle,
-  MessagesSquare,
   NotebookPen,
   PenLine,
   Scale,
@@ -55,8 +54,7 @@ export const MENU_GROUPS: MenuGroup[] = [
     id: "wesy",
     label: tr("ويسي"),
     items: [
-      { to: "/wesy", label: tr("ويسي الذكي"), icon: Sparkles, hint: tr("اسألوه أو خلّوه ينفّذ") },
-      { to: "/research-search", label: tr("محادثة ويسي"), icon: MessagesSquare, section: "search" },
+      { to: "/wesy", label: tr("محادثة ويسي"), icon: Sparkles, match: ["/research-search"], hint: tr("البحث والتحليل والكتابة والملفات — كله من المحادثة") },
       { to: "/project", label: tr("مساحة المشروع"), icon: FolderKanban, section: "search", hint: tr("المتطلبات · الخطة · الكتابة · المخرجات") },
       { to: "/research-search/studies", label: tr("البحث عن الدراسات"), icon: Search, section: "search" },
       { to: "/research-search/skills", label: tr("مهارات ويسي والمناقشة"), icon: Scale, section: "search" },

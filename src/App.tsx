@@ -28,7 +28,6 @@ const FullDocumentExport = lazyPage(() => import("./pages/FullDocumentExport"));
 const LiteratureReview = lazyPage(() => import("./pages/LiteratureReview"));
 const Methodology = lazyPage(() => import("./pages/Methodology"));
 const EthicalApprovalPage = lazyPage(() => import("./pages/EthicalApproval"));
-const AiChat = lazyPage(() => import("./pages/AiChat"));
 const ResearchSearch = lazyPage(() => import("./pages/ResearchSearch"));
 const AgentSkills = lazyPage(() => import("./pages/AgentSkills"));
 const StatsStudio = lazyPage(() => import("./pages/StatsStudio"));
@@ -66,7 +65,7 @@ const Learn = lazyPage(() => import("./pages/Learn"));
 const Drop = lazyPage(() => import("./pages/Drop"));
 const Start = lazyPage(() => import("./pages/Start"));
 const Explain = lazyPage(() => import("./pages/Explain"));
-const WesyAI = lazyPage(() => import("./pages/WesyAI"));
+const WesyChat = lazyPage(() => import("./pages/WesyChat"));
 const Project = lazyPage(() => import("./pages/Project"));
 const Drive = lazyPage(() => import("./pages/Drive"));
 const DriveJoin = lazyPage(() => import("./pages/DriveJoin"));
@@ -145,7 +144,7 @@ export default function App() {
         <Route path="/literature-review" element={<LiteratureReview />} />
         <Route path="/methodology" element={<Methodology />} />
         <Route path="/ethical-approval" element={<EthicalApprovalPage />} />
-        <Route path="/research-search" element={<AiChat />} />
+        <Route path="/research-search" element={<WesyChat />} />
         <Route path="/research-search/studies" element={<ResearchSearch />} />
         <Route path="/research-search/skills" element={<AgentSkills />} />
         <Route path="/stats" element={<StatsStudio />} />
@@ -181,7 +180,7 @@ export default function App() {
         <Route path="/drop" element={<Drop />} />
         <Route path="/start" element={<Start />} />
         <Route path="/explain" element={<Explain />} />
-        <Route path="/wesy" element={<WesyAI />} />
+        <Route path="/wesy" element={<WesyChat />} />
         <Route path="/project" element={<Project />} />
         <Route path="/project/:tab" element={<Project />} />
         <Route path="/wesy/me" element={<WesyMe />} />

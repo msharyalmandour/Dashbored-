@@ -14,7 +14,7 @@ import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import { useAuth } from "../context/AuthContext";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import type { EvidencePaper, EvidenceSection, LiteratureTheme } from "../data/types";
-import { buildReferenceList, toCitation, type CitationStyle } from "../lib/citation";
+import { CITATION_STYLES, buildReferenceList, toCitation, type CitationStyle } from "../lib/citation";
 import { LITERATURE_COLUMNS, authorCell, buildLiteratureTableDoc, literatureTsv } from "../lib/literatureTable";
 import { downloadWordDoc } from "../lib/wordExport";
 import { tr } from "../lib/i18n";
@@ -357,9 +357,9 @@ export default function EvidenceLibrary() {
       {papers.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1 rounded-full border border-white/10 p-1">
-            {(["apa", "vancouver"] as CitationStyle[]).map((s) => (
-              <button key={s} onClick={() => setCitationStyle(s)} className={segBtn(citationStyle === s)}>
-                {s === "apa" ? "APA" : "Vancouver"}
+            {CITATION_STYLES.map((s) => (
+              <button key={s.id} onClick={() => setCitationStyle(s.id)} className={segBtn(citationStyle === s.id)}>
+                {s.label}
               </button>
             ))}
           </div>

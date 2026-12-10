@@ -1,4 +1,5 @@
 import type { EvidencePaper } from "../data/types";
+import type { CitationStyle } from "./citation";
 import type { DocBlock, DocSpec } from "./outputs";
 import { referencesFor } from "./workspaceTools";
 
@@ -39,7 +40,7 @@ export function sectionBlocks(title: string, content: string): DocBlock[] {
   return out.filter((b) => b.heading || b.paragraphs?.length);
 }
 
-export function buildReportSpec(input: { title: string; sections: Map<string, { content: string; citations: string[] }>; papers: EvidencePaper[] }): DocSpec {
+export function buildReportSpec(input: { title: string; sections: Map<string, { content: string; citations: string[] }>; papers: EvidencePaper[]; style?: CitationStyle }): DocSpec {
   const blocks: DocBlock[] = [];
   const cited = new Set<string>();
   for (const s of WRITING_SECTIONS) {
@@ -49,5 +50,5 @@ export function buildReportSpec(input: { title: string; sections: Map<string, { 
     blocks.push(...sectionBlocks(s.en, row.content));
   }
   const rtl = /[؀-ۿ]/.test(blocks.map((b) => b.paragraphs?.join(" ") ?? "").join(" ").slice(0, 400));
-  return { type: "document", title: input.title || "Research Report", rtl, blocks, references: referencesFor(input.papers, cited) };
+  return { type: "document", title: input.title || "Research Report", rtl, blocks, references: referencesFor(input.papers, cited, input.style ?? "apa") };
 }

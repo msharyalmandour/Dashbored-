@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { BookA, CalendarCheck, FileStack, FileUp, LayoutGrid, MessagesSquare, PenLine, Tags, Users } from "lucide-react";
+import { BookA, CalendarCheck, FileStack, FileUp, LayoutGrid, ListChecks, MessagesSquare, PenLine, Tags, Users } from "lucide-react";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -11,6 +11,7 @@ import StudiesTab from "../components/workspace/StudiesTab";
 import ThemesTab from "../components/workspace/ThemesTab";
 import WritingTab from "../components/workspace/WritingTab";
 import OutputsTab from "../components/workspace/OutputsTab";
+import QualityTab from "../components/workspace/QualityTab";
 import { MembersTab, OverviewTab, WesyTab, type TabKey } from "../components/workspace/OverviewTabs";
 import { fmtDate } from "../components/workspace/shared";
 import { tr } from "../lib/i18n";
@@ -24,6 +25,7 @@ const TABS: { key: TabKey; label: string; icon: typeof LayoutGrid }[] = [
   { key: "studies", label: "الدراسات", icon: BookA },
   { key: "themes", label: "الثيمات", icon: Tags },
   { key: "writing", label: "الكتابة", icon: PenLine },
+  { key: "quality", label: "الجودة والإرشادات", icon: ListChecks },
   { key: "outputs", label: "المخرجات", icon: FileStack },
   { key: "members", label: "الفريق", icon: Users },
 ];
@@ -83,6 +85,7 @@ export default function Project() {
         {active === "studies" && <StudiesTab />}
         {active === "themes" && <ThemesTab />}
         {active === "writing" && <WritingTab />}
+        {active === "quality" && <QualityTab />}
         {active === "outputs" && <OutputsTab />}
         {active === "members" && <MembersTab />}
       </div>

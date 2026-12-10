@@ -4,6 +4,10 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
+- ٢٠٢٦-١٢-١٠ · Claude · claude/nursync-nursing-research-app-doh9az · خلص · خريطة قدرات ويسي الشاملة `docs/WESY_CAPABILITIES.md` (كل بند من الـ٢٢ ← الحالة، الصفحة، مباشر/تكامل، الجاي).
+  جديد: تبويب «الجودة والإرشادات» (`QualityTab` + `lib/researchProfile.ts`: ٢٠ تصميم ← إرشاد إبلاغ + أدواته، وتقرير جودة من البيانات)،
+  مخطط PRISMA من الأرقام الحقيقية (`lib/prisma.ts`)، أنماط Harvard/IEEE/Chicago/MLA (`lib/citation.ts`) + فحص الاستشهادات بالكتابة.
+  مسار البحث ينحفظ بـ `research_writing` بالمفتاح `meta:profile` (ما يحتاج جدول جديد؛ `useWriting` يخفي مفاتيح meta: من الأقسام).
 - ٢٠٢٦-١٢-٠٩ · Claude · claude/nursync-nursing-research-app-doh9az · خلص · **التنقل صار طبقات** (طلب المالك «تطبيق واحد»):
   الرئيسية = طبقة الأساس دايمًا (`Layout` يركّب `Overview` مباشرة)، وأي قسم ينفتح فوقها كطبقة (`src/components/layers/LayerHost.tsx` + `src/styles/layers.css`).
   الروابط نفسها ما تغيّرت (HashRouter)؛ آخر 5 أقسام تبقى «حيّة» مخفية (حالة الصفحة والمكتوب يبقى)، وكل طبقة تشوف موقعها هي (`UNSAFE_LocationContext`).

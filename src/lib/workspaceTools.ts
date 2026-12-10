@@ -1,5 +1,5 @@
 import type { EvidencePaper } from "../data/types";
-import { toAPA } from "./citation";
+import { buildReferenceList, type CitationStyle } from "./citation";
 import { LITERATURE_COLUMNS, literatureRows } from "./literatureTable";
 import type { DocSpec, SheetSpec } from "./outputs";
 
@@ -62,12 +62,12 @@ export function existingMatch(papers: EvidencePaper[], cand: { title: string; ye
 }
 
 /** مراجع APA للدراسات المستشهد فيها فقط — من المكتبة، مرتبة أبجديًا */
-export function referencesFor(papers: EvidencePaper[], ids: Iterable<string>): string[] {
-  const want = new Set(ids);
-  return papers
-    .filter((p) => want.has(p.id))
-    .sort((a, b) => a.authors.localeCompare(b.authors, "en"))
-    .map((p) => toAPA(p));
+export function referencesFor(papers: EvidencePaper[], ids: Iterable<string>, style: CitationStyle = "apa"): string[] {
+  const want = [...new Set(ids)];
+  // المرقّمة (Vancouver/IEEE) بترتيب أول استشهاد، والباقي أبجدي
+  const picked = want.map((id) => papers.find((p) => p.id === id)).filter((p): p is EvidencePaper => !!p);
+  const list = buildReferenceList(style === "vancouver" || style === "ieee" ? picked : [...picked].sort((a, b) => a.authors.localeCompare(b.authors, "en")), style);
+  return list ? list.split("\n\n") : [];
 }
 
 export function comparisonSheet(input: {

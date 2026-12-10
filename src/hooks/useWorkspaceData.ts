@@ -145,8 +145,10 @@ export function useWriting() {
     t.setRows((list) => [...list.filter((r) => r.section_key !== key), row as WritingSection & Row]);
     return wsUpsert("research_writing", row, "research_project_id,section_key");
   };
-  const byKey = new Map(t.rows.map((r) => [r.section_key, r]));
-  return { sections: byKey, local: t.local, loading: t.loading, save };
+  // مفاتيح «meta:…» إعدادات المشروع (مثل مسار البحث) — مو أقسام كتابة
+  const byKey = new Map(t.rows.filter((r) => !r.section_key.startsWith("meta:")).map((r) => [r.section_key, r]));
+  const meta = (key: string) => t.rows.find((r) => r.section_key === key)?.content;
+  return { sections: byKey, meta, local: t.local, loading: t.loading, save };
 }
 
 // ───────── المخرجات ─────────

@@ -10,7 +10,9 @@ import { useResearchProject } from "../../hooks/useResearchProject";
 import { draftSection, type SectionDraft } from "../../hooks/useWorkspaceAgent";
 import { useRequirements, useScreening, useThemes, useWriting } from "../../hooks/useWorkspaceData";
 import { exportOutput } from "../../lib/outputs";
-import { buildReportSpec, WRITING_SECTIONS } from "../../lib/workspaceReport";
+import { buildReportSpec, NEEDS_RE, WRITING_SECTIONS } from "../../lib/workspaceReport";
+import { CITATION_STYLES, type CitationStyle } from "../../lib/citation";
+import { checkCitations } from "../../lib/referenceIO";
 import { tr } from "../../lib/i18n";
 import { Busy, LocalNotice, PaperChip } from "./shared";
 
@@ -34,6 +36,7 @@ export default function WritingTab() {
   const [instr, setInstr] = useState("");
   const [draft, setDraft] = useState<SectionDraft | null>(null);
   const [busy, setBusy] = useState(false);
+  const [style, setStyle] = useState<CitationStyle>("apa");
   const cur = sections.get(key);
   const meta = WRITING_SECTIONS.find((s) => s.key === key)!;
   const byId = useMemo(() => new Map(papers.map((p) => [p.id, p])), [papers]);
@@ -90,7 +93,13 @@ export default function WritingTab() {
       title: project?.title ?? "",
       sections,
       papers,
+      style,
     });
+
+  // فحص المراجع على كل الأقسام: استشهاد بدون دراسة بالمكتبة، ودراسات انربطت بالأقسام بس ما انذكرت بالنص
+  const allText = [...sections.values()].map((s) => s.content.replace(NEEDS_RE, ""));
+  const citedIds = new Set([...sections.values()].flatMap((s) => s.citations));
+  const check = checkCitations(allText, papers.filter((p) => citedIds.has(p.id)));
 
   const flagged = (text.match(/\[يحتاج مصدر\]/g) ?? []).length;
 
@@ -133,6 +142,13 @@ export default function WritingTab() {
               <Check size={16} aria-hidden /> {tr("احفظوا")}
             </button>
             <span className="pw-spacer" />
+            <select className="pw-sel !w-auto !min-h-[32px] !py-0 text-xs" value={style} onChange={(e) => setStyle(e.target.value as CitationStyle)} aria-label={tr("أسلوب التوثيق")}>
+              {CITATION_STYLES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
             <button type="button" className="pw-btn sm" onClick={() => void exportOutput(fullReport(), "docx")}>
               <Download size={14} aria-hidden /> {tr("التقرير Word")}
             </button>
@@ -140,6 +156,21 @@ export default function WritingTab() {
               <FileText size={14} aria-hidden /> PDF
             </button>
           </div>
+          {(check.missing.length > 0 || check.uncited.length > 0) && (
+            <div className="pw-note flex-col !items-stretch">
+              <b className="text-white">{tr("فحص المراجع بكل الأقسام")}</b>
+              {check.missing.length > 0 && (
+                <span>
+                  {tr("استشهادات بالنص ما لها دراسة بالمكتبة:")} <span dir="ltr">{check.missing.map((c) => c.raw).join(" · ")}</span>
+                </span>
+              )}
+              {check.uncited.length > 0 && (
+                <span>
+                  {tr("مصادر مربوطة بالأقسام بس ما انذكرت بالنص:")} <span dir="ltr">{check.uncited.map((p) => `${p.authors.split(/,|;/)[0]} (${p.year})`).join(" · ")}</span>
+                </span>
+              )}
+            </div>
+          )}
           {!!cur?.citations.length && (
             <div className="flex flex-col gap-1.5">
               <small className="text-[#aeb8c9]">{tr("مصادر القسم (من مكتبتكم):")}</small>

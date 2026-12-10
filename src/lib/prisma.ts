@@ -1,0 +1,117 @@
+/* مخطط PRISMA 2020 (التدفق) من أرقام المشروع الحقيقية — بدون أي رقم مخترع:
+   - المعرّفة: مجموع نتائج سجل البحث (لكل قاعدة) — لو ما فيه سجل نقول «غير مسجّل».
+   - المكرر: من كشف التكرار بالمكتبة.
+   - الفحص والاستبعاد والأسباب: من قرارات الفحص المحفوظة. */
+
+export interface PrismaInput {
+  /** نتائج البحث المسجّلة لكل قاعدة */
+  byDatabase: { database: string; results: number }[];
+  /** عدد الدراسات بالمكتبة (اللي انحفظت فعلًا) */
+  library: number;
+  duplicates: number;
+  decisions: { decision: "include" | "exclude" | "maybe"; reason: string }[];
+}
+
+export interface PrismaCounts {
+  identified: number | null;
+  byDatabase: { database: string; results: number }[];
+  notSaved: number | null;
+  duplicates: number;
+  screened: number;
+  excluded: number;
+  assessed: number;
+  pending: number;
+  included: number;
+  reasons: { reason: string; n: number }[];
+  unscreened: number;
+}
+
+export function prismaCounts(input: PrismaInput): PrismaCounts {
+  const identified = input.byDatabase.length ? input.byDatabase.reduce((a, d) => a + d.results, 0) : null;
+  const screened = Math.max(0, input.library - input.duplicates);
+  const excluded = input.decisions.filter((d) => d.decision === "exclude");
+  const included = input.decisions.filter((d) => d.decision === "include").length;
+  const pending = input.decisions.filter((d) => d.decision === "maybe").length;
+  const reasons = new Map<string, number>();
+  for (const d of excluded) {
+    const r = (d.reason || "بدون سبب مكتوب").trim().slice(0, 80);
+    reasons.set(r, (reasons.get(r) ?? 0) + 1);
+  }
+  return {
+    identified,
+    byDatabase: input.byDatabase,
+    // الفرق بين المعرّفة واللي انحفظت بالمكتبة = اللي انشالت من العنوان مباشرة وقت البحث (ما انحفظت)
+    notSaved: identified !== null ? Math.max(0, identified - input.library) : null,
+    duplicates: input.duplicates,
+    screened,
+    excluded: excluded.length,
+    assessed: included + pending,
+    pending,
+    included,
+    reasons: [...reasons].map(([reason, n]) => ({ reason, n })).sort((a, b) => b.n - a.n).slice(0, 6),
+    unscreened: Math.max(0, screened - input.decisions.length),
+  };
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/** SVG أبيض جاهز للتقرير (يتنزّل SVG أو PNG) — النص بالإنجليزي مثل النموذج الرسمي */
+export function prismaSvg(c: PrismaCounts): string {
+  const W = 900;
+  const box = (x: number, y: number, w: number, h: number, lines: string[], bold = false) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#102454" stroke-width="1.5"/>` +
+    lines.map((l, i) => `<text x="${x + 12}" y="${y + 24 + i * 19}" font-size="14" font-family="Arial, sans-serif" fill="#05060c"${bold && i === 0 ? ' font-weight="700"' : ""}>${esc(l)}</text>`).join("");
+  const arrow = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#102454" stroke-width="1.5" marker-end="url(#a)"/>`;
+  const n = (v: number | null) => (v === null ? "not logged" : String(v));
+  const dbLines = c.byDatabase.slice(0, 4).map((d) => `  ${d.database}: ${d.results}`);
+  const idH = 60 + dbLines.length * 19;
+  const reasonLines = c.reasons.map((r) => `  ${r.reason.slice(0, 44)}: ${r.n}`);
+  const exH = 44 + Math.max(1, reasonLines.length) * 19;
+  const y1 = 50;
+  const y2 = y1 + idH + 40;
+  const y3 = y2 + 80;
+  const y4 = y3 + Math.max(80, exH) + 30;
+  const y5 = y4 + 100;
+  const H = y5 + 90;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#102454"/></marker></defs>
+<rect width="${W}" height="${H}" fill="#fff"/>
+<text x="20" y="30" font-size="16" font-weight="700" font-family="Arial, sans-serif" fill="#102454">PRISMA 2020 flow diagram</text>
+${box(20, y1, 400, idH, [`Records identified (databases): ${n(c.identified)}`, ...dbLines], true)}
+${box(480, y1, 400, 80, [`Records removed before screening:`, `  Duplicates: ${c.duplicates}`, `  Not saved after title check: ${n(c.notSaved)}`])}
+${arrow(420, y1 + 40, 480, y1 + 40)}
+${arrow(220, y1 + idH, 220, y2)}
+${box(20, y2, 400, 60, [`Records screened: ${c.screened}`, c.unscreened ? `  Not yet screened: ${c.unscreened}` : ""])}
+${box(480, y2, 400, 60, [`Records excluded: ${c.excluded}`])}
+${arrow(420, y2 + 30, 480, y2 + 30)}
+${arrow(220, y2 + 60, 220, y3)}
+${box(20, y3, 400, 80, [`Reports assessed for eligibility: ${c.assessed}`, `  Full text pending: ${c.pending}`])}
+${box(480, y3, 400, exH, [`Exclusion reasons:`, ...(reasonLines.length ? reasonLines : ["  —"])])}
+${arrow(220, y3 + 80, 220, y4)}
+${box(20, y4, 400, 60, [`Studies included in review: ${c.included}`], true)}
+<text x="20" y="${y5}" font-size="12" font-family="Arial, sans-serif" fill="#555">Generated by Wesync from the team's logged searches, library and screening decisions.</text>
+<text x="20" y="${y5 + 18}" font-size="12" font-family="Arial, sans-serif" fill="#555">Check every number against your records before submitting (PRISMA 2020, Page et al., 2021).</text>
+</svg>`;
+}
+
+/** SVG ← PNG (للوورد والعروض) */
+export async function svgToPng(svg: string, scale = 2): Promise<Blob> {
+  const img = new Image();
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  try {
+    await new Promise<void>((res, rej) => {
+      img.onload = () => res();
+      img.onerror = () => rej(new Error("svg"));
+      img.src = url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width * scale;
+    canvas.height = img.height * scale;
+    const ctx = canvas.getContext("2d")!;
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0);
+    return await new Promise<Blob>((res) => canvas.toBlob((b) => res(b!), "image/png"));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

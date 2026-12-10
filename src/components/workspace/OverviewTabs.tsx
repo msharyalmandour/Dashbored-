@@ -12,7 +12,7 @@ import { WRITING_SECTIONS } from "../../lib/workspaceReport";
 import { tr } from "../../lib/i18n";
 import { Empty, fmtDate } from "./shared";
 
-export type TabKey = "overview" | "wesy" | "files" | "plan" | "studies" | "themes" | "writing" | "outputs" | "members";
+export type TabKey = "overview" | "wesy" | "files" | "plan" | "studies" | "themes" | "writing" | "quality" | "outputs" | "members";
 
 /** الرحلة: من تعليمات الدكتورة لين الملف النهائي — كل خطوة تفتح تبويبها */
 export function OverviewTab({ go }: { go: (t: TabKey) => void }) {

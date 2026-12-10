@@ -147,3 +147,57 @@ describe("التحقق من المصادر (دالة workspace-agent)", () => {
     ]);
   });
 });
+
+import { prismaCounts, prismaSvg } from "./prisma";
+
+describe("PRISMA من أرقام حقيقية", () => {
+  it("يحسب المراحل والأسباب بدون اختراع", () => {
+    const c = prismaCounts({
+      byDatabase: [{ database: "PubMed", results: 120 }, { database: "CINAHL", results: 40 }],
+      library: 20,
+      duplicates: 2,
+      decisions: [
+        { decision: "include", reason: "" },
+        { decision: "include", reason: "" },
+        { decision: "maybe", reason: "" },
+        { decision: "exclude", reason: "Published before 2019" },
+        { decision: "exclude", reason: "Published before 2019" },
+        { decision: "exclude", reason: "Not ICU" },
+      ],
+    });
+    expect(c.identified).toBe(160);
+    expect(c.notSaved).toBe(140);
+    expect(c.screened).toBe(18);
+    expect(c.excluded).toBe(3);
+    expect(c.assessed).toBe(3);
+    expect(c.included).toBe(2);
+    expect(c.unscreened).toBe(12);
+    expect(c.reasons[0]).toEqual({ reason: "Published before 2019", n: 2 });
+    expect(prismaSvg(c)).toContain("Records identified (databases): 160");
+  });
+  it("بدون سجل بحث: «not logged» مو صفر", () => {
+    const c = prismaCounts({ byDatabase: [], library: 5, duplicates: 0, decisions: [] });
+    expect(c.identified).toBeNull();
+    expect(prismaSvg(c)).toContain("not logged");
+  });
+});
+
+import { DESIGNS, GUIDELINES, parseProfile, suggestDesign } from "./researchProfile";
+
+describe("مسار البحث حسب النوع", () => {
+  it("كل تصميم له إرشاد موجود وأدوات", () => {
+    for (const d of DESIGNS) {
+      expect(GUIDELINES[d.guideline], d.id).toBeTruthy();
+      expect(d.tools.length, d.id).toBeGreaterThan(0);
+    }
+    expect(GUIDELINES.prisma.items).toHaveLength(27);
+    expect(GUIDELINES.coreq.items).toHaveLength(32);
+    expect(GUIDELINES.strobe.items).toHaveLength(22);
+  });
+  it("الاقتراح من نوع المشروع، والملف التالف ما يكسر", () => {
+    expect(suggestDesign("qualitative")).toBe("qual_interviews");
+    expect(suggestDesign("")).toBeUndefined();
+    expect(parseProfile("{bad")).toEqual({});
+    expect(parseProfile('{"design":"rct"}').design).toBe("rct");
+  });
+});

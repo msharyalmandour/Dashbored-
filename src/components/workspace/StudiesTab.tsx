@@ -12,6 +12,9 @@ import { comparisonSheet, findDuplicates, referencesFor } from "../../lib/worksp
 import { literatureRows, LITERATURE_COLUMNS } from "../../lib/literatureTable";
 import { exportOutput, type DocSpec } from "../../lib/outputs";
 import { tr } from "../../lib/i18n";
+import { useSearchLog } from "../../hooks/useSearchLog";
+import { prismaCounts, prismaSvg, svgToPng } from "../../lib/prisma";
+import { download } from "../../lib/outputs";
 import { Busy, Clamp, Empty, LocalNotice, PaperChip } from "./shared";
 
 const DECISION: Record<string, { label: string; cls: string }> = {
@@ -20,7 +23,7 @@ const DECISION: Record<string, { label: string; cls: string }> = {
   maybe: { label: "تحتاج قراءة كاملة", cls: "warn" },
 };
 
-type View = "list" | "screen" | "compare" | "gaps";
+type View = "list" | "screen" | "compare" | "gaps" | "prisma";
 
 /** المكتبة الذكية: كشف التكرار، فحص على الشروط، جدول مقارنة، اتفاق/تعارض/فجوات — كله من دراسات المكتبة الحقيقية */
 export default function StudiesTab() {
@@ -33,6 +36,7 @@ export default function StudiesTab() {
   const { screening, save, local } = useScreening();
   const { themes, themesOf, papersOf } = useThemes();
   const outputs = useOutputs();
+  const { rows: searchRows } = useSearchLog();
   const [view, setView] = useState<View>("list");
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "include" | "exclude" | "maybe" | "none">("all");
@@ -170,6 +174,7 @@ export default function StudiesTab() {
             ["screen", tr("الفحص على الشروط")],
             ["compare", tr("جدول المقارنة")],
             ["gaps", tr("الاتفاق والفجوات")],
+            ["prisma", tr("مخطط PRISMA")],
           ] as [View, string][]
         ).map(([k, label]) => (
           <button key={k} type="button" className="pw-sect" aria-pressed={view === k} onClick={() => setView(k)}>
@@ -346,6 +351,54 @@ export default function StudiesTab() {
           </div>
         </section>
       )}
+
+      {view === "prisma" && (() => {
+        // سبب الاستبعاد = أول شرط ما انطبق (أوضح من جملة طويلة)، وإلا سبب القرار
+        const reasonOf = (sc: { reason: string; checks: { criterion: string; type: string; met: string }[] }) =>
+          sc.checks.find((c) => (c.type === "exclusion" && c.met === "yes") || (c.type === "inclusion" && c.met === "no"))?.criterion ?? sc.reason;
+        const byDb = new Map<string, number>();
+        for (const r of searchRows) {
+          const n = Number(r.results ?? 0) || 0;
+          byDb.set(r.database, (byDb.get(r.database) ?? 0) + n);
+        }
+        const counts = prismaCounts({
+          byDatabase: [...byDb].map(([database, results]) => ({ database, results })),
+          library: papers.length,
+          duplicates: dups.reduce((a, g) => a + g.length - 1, 0),
+          decisions: papers.flatMap((p) => {
+            const sc = screening.get(p.id);
+            return sc ? [{ decision: sc.decision, reason: reasonOf(sc) }] : [];
+          }),
+        });
+        const svg = prismaSvg(counts);
+        return (
+          <section className="pw-card">
+            <div className="pw-row between">
+              <h2>{tr("مخطط PRISMA 2020")}</h2>
+              <div className="pw-row">
+                <button type="button" className="pw-btn sm" onClick={() => download(new Blob([svg], { type: "image/svg+xml" }), "prisma-flow.svg")}>
+                  <Download size={14} aria-hidden /> SVG
+                </button>
+                <button type="button" className="pw-btn sm" onClick={() => void svgToPng(svg).then((b) => download(b, "prisma-flow.png"))}>
+                  <Download size={14} aria-hidden /> PNG
+                </button>
+              </div>
+            </div>
+            <p className="pw-sub">{tr("الأرقام من سجل البحث بالقواعد، ومكتبتكم، وكشف التكرار، وقرارات الفحص — مو تقدير. لو قاعدة ما انسجلت نتائجها يطلع «not logged». راجعوا كل رقم قبل التسليم.")}</p>
+            {counts.identified === null && (
+              <p className="pw-note">
+                <span>
+                  {tr("ما فيه بحث مسجّل بالقواعد بعد.")}{" "}
+                  <Link to="/research-search/studies" className="text-[#8eb4ff] underline">
+                    {tr("سجّلوا بحثكم بخطة البحث")}
+                  </Link>
+                </span>
+              </p>
+            )}
+            <div className="overflow-x-auto rounded-xl bg-white p-2" dangerouslySetInnerHTML={{ __html: svg }} />
+          </section>
+        );
+      })()}
 
       {view === "gaps" && (
         <section className="pw-card">

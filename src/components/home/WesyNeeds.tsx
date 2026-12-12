@@ -22,7 +22,7 @@ export default function WesyNeeds({ style }: { style?: CSSProperties }) {
 
   return (
     <section className="hg-card v3-rise mb-2.5 flex flex-wrap items-center gap-3 !py-3 lg:mb-[18px]" style={style} aria-label={tr("ويسي يحتاجكم")}>
-      <span className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#2A160B]" aria-hidden>
+      <span className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#0D131B]" aria-hidden>
         <Wesy head state="wink" size={48} />
       </span>
       <div className="min-w-0 flex-1">

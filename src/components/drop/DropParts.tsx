@@ -53,7 +53,7 @@ export function ConfidencePill({ value }: { value: number }) {
   );
 }
 
-const AV_BG = ["#D8E7FC", "#4C8DF6", "#8FBAFF", "#7AA8FF", "#E9C9A0"];
+const AV_BG = ["#F4F4F5", "#5488BF", "#9DB4FF", "#9DB4FF", "#9DB4FF"];
 function Owner({ id, roster }: { id: string | null; roster: TeamMember[] }) {
   const i = roster.findIndex((m) => m.id === id);
   if (i < 0) return null;
@@ -303,8 +303,8 @@ export function DestinationSheet({ r, onClose, onPick }: { r: DropResult | null;
             const ok = !!retarget(r, d);
             const cur = d === r.destination;
             return (
-              <button key={d} type="button" className="dr-menu-i disabled:opacity-40" disabled={!ok} aria-current={cur || undefined} onClick={() => onPick(d)} style={cur ? { background: "rgba(255,154,60,.12)" } : undefined}>
-                <span className="dr-ic" style={cur ? { background: "rgba(255,199,119,.14)", color: "#8FBAFF" } : undefined} aria-hidden>
+              <button key={d} type="button" className="dr-menu-i disabled:opacity-40" disabled={!ok} aria-current={cur || undefined} onClick={() => onPick(d)} style={cur ? { background: "rgba(157, 180, 255,.12)" } : undefined}>
+                <span className="dr-ic" style={cur ? { background: "rgba(157, 180, 255,.14)", color: "#9DB4FF" } : undefined} aria-hidden>
                   <Icon size={16} />
                 </span>
                 <span className="flex-1">{DEST_LABEL[d]}</span>

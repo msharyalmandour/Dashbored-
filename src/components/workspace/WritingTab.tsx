@@ -118,7 +118,7 @@ export default function WritingTab() {
         <section className="pw-card s7">
           <div className="pw-row between">
             <h2>
-              {tr(meta.ar)} <span className="text-sm text-[#aeb8c9]">{meta.en}</span>
+              {tr(meta.ar)} <span className="text-sm text-[#A1A1AA]">{meta.en}</span>
             </h2>
             <div className="pw-row">
               {flagged > 0 && <span className="pw-chip warn">{tr("{0} فقرات تحتاج مصدر", flagged)}</span>}
@@ -132,7 +132,7 @@ export default function WritingTab() {
           {meta.proposal && (
             <p className="pw-note">
               <span>
-                {tr("هذا القسم موجود بالمقترح.")} <Link to="/proposal" className="text-[#8eb4ff] underline">{tr("افتحوه بالمقترح")}</Link> {tr("أو اكتبوا نسخة التقرير النهائي هنا.")}
+                {tr("هذا القسم موجود بالمقترح.")} <Link to="/proposal" className="text-[#9DB4FF] underline">{tr("افتحوه بالمقترح")}</Link> {tr("أو اكتبوا نسخة التقرير النهائي هنا.")}
               </span>
             </p>
           )}
@@ -173,7 +173,7 @@ export default function WritingTab() {
           )}
           {!!cur?.citations.length && (
             <div className="flex flex-col gap-1.5">
-              <small className="text-[#aeb8c9]">{tr("مصادر القسم (من مكتبتكم):")}</small>
+              <small className="text-[#A1A1AA]">{tr("مصادر القسم (من مكتبتكم):")}</small>
               <div className="pw-row">
                 {cur.citations.map((id) => (
                   <PaperChip key={id} paper={byId.get(id)} />
@@ -187,7 +187,7 @@ export default function WritingTab() {
           <h2>{tr("مسودة من مكتبتكم")}</h2>
           <p className="pw-sub">{tr("ويسي يكتب من دراساتكم ({0} دراسة) وبيانات مشروعكم بس. أي استشهاد مو من المكتبة يتعلّم «يحتاج مصدر»، وما يخترع مراجع.", pool.length)}</p>
           <div className="pw-row">
-            <span className="text-sm text-[#aeb8c9]">{tr("اللغة")}</span>
+            <span className="text-sm text-[#A1A1AA]">{tr("اللغة")}</span>
             <button type="button" className="pw-sect" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
               English
             </button>

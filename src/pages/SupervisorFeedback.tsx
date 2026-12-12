@@ -237,7 +237,7 @@ export default function SupervisorFeedback() {
                   <li key={m.id} className={`flex ${fromSup ? "justify-start" : "justify-end"}`}>
                     <div
                       className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 ${
-                        fromSup ? "bg-[rgba(255,199,119,.10)] text-brand-950 ring-1 ring-[rgba(255,199,119,.22)]" : "border border-brand-100 bg-surface-muted text-brand-950"
+                        fromSup ? "bg-[rgba(157, 180, 255,.10)] text-brand-950 ring-1 ring-[rgba(157, 180, 255,.22)]" : "border border-brand-100 bg-surface-muted text-brand-950"
                       }`}
                     >
                       <p className="text-xs font-bold text-brand-950/45">

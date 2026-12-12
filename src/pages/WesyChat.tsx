@@ -215,7 +215,7 @@ export default function WesyChat() {
           )}
           <div className="min-w-0 flex-1">
             <b className="wc-top-t" dir="auto">
-              {threadTitle ?? (started ? tr("محادثة جديدة") : "WESY")}
+              {threadTitle ?? (started ? tr("محادثة جديدة") : tr("ويسي"))}
             </b>
             <button type="button" className="wc-proj-chip" onClick={() => (chat.currentProject ? setDlg("edit") : setSideOpen(true))} title={chat.currentProject ? tr("تعديل موجز المشروع") : tr("المشروع")}>
               <FolderOpen size={12} aria-hidden /> <span dir="auto">{projName}</span>
@@ -238,7 +238,7 @@ export default function WesyChat() {
             <span className="wc-hello-mark" aria-hidden>
               <WMark size={34} />
             </span>
-            <h1>{tr("مرحبًا، أنا WESY. ماذا تريد أن تنجز في بحثك اليوم؟")}</h1>
+            <h1>{tr("مرحبًا، أنا ويسي. ماذا تريد أن تنجز في بحثك اليوم؟")}</h1>
             <p>{tr("أستطيع مساعدتك في البحث العلمي، تحليل الدراسات، الكتابة الأكاديمية، تحليل البيانات وتجهيز بحثك للتسليم.")}</p>
             {chat.currentProject && (
               <div className="wc-brief">

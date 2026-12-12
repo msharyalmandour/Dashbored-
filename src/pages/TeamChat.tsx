@@ -910,7 +910,7 @@ export default function TeamChat() {
                   )}
                   {mentionList.map((m) => (
                     <button key={m.id} type="button" role="option" aria-selected={false} onMouseDown={(e) => e.preventDefault()} onClick={() => pickMention(m)}>
-                      <Avatar initials="" name={m.name} avatar={m.avatar} px={28} online={onlineIds.has(m.id)} ring="#22160F" />
+                      <Avatar initials="" name={m.name} avatar={m.avatar} px={28} online={onlineIds.has(m.id)} ring="#0D131B" />
                       {m.name}
                     </button>
                   ))}

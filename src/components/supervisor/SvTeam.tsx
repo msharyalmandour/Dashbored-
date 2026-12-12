@@ -96,8 +96,8 @@ function Ring({ pct }: { pct: number }) {
       <svg viewBox="0 0 96 96" aria-hidden>
         <defs>
           <linearGradient id="svRingG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#8FBAFF" />
-            <stop offset="1" stopColor="#3E73C4" />
+            <stop offset="0" stopColor="#9DB4FF" />
+            <stop offset="1" stopColor="#3250A9" />
           </linearGradient>
         </defs>
         <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="9" />
@@ -390,7 +390,7 @@ export default function SvTeam({
       <div style={{ display: "grid", gap: 18 }}>
         {backBtn}
         <section className="sd-glass" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(255,138,122,.12)] text-[#7AA8FF]">
+          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(157, 180, 255,.12)] text-[#9DB4FF]">
             <AlertTriangle size={22} />
           </span>
           <p className="m-0 text-base font-bold text-ws-text-accent">{error}</p>
@@ -514,7 +514,7 @@ export default function SvTeam({
               <div className="mt-3 flex flex-wrap gap-2">
                 {typeLabel && <span className="sv-chip">{trx("بحث {0}", typeLabel)}</span>}
                 {daysLeft !== null && (
-                  <span className="sv-chip" style={{ color: daysLeft < 0 ? "#7AA8FF" : "#8FBAFF" }}>
+                  <span className="sv-chip" style={{ color: daysLeft < 0 ? "#9DB4FF" : "#9DB4FF" }}>
                     {daysLeft < 0 ? tr("فات موعد التسليم") : trx("التسليم بعد {0} يوم", <span key="d" className="sv-num">{daysLeft}</span>)}
                   </span>
                 )}
@@ -547,7 +547,7 @@ export default function SvTeam({
         {digest && digest.length > 0 && (
           <section className="sd-glass">
             <p className="sv-kind m-0">{trx("من زيارتكم الأخيرة ({0})", formatDateShort(seenBefore!.at))}</p>
-            <ul className="m-0 mt-2 list-none space-y-1 p-0 text-sm text-[#D9D0C6]">
+            <ul className="m-0 mt-2 list-none space-y-1 p-0 text-sm text-[#D4D4D8]">
               {digest.slice(0, 5).map((line, k) => (
                 <li key={k}>• {line}</li>
               ))}
@@ -785,7 +785,7 @@ function SvMeetCard({ token }: { token: string }) {
       </span>
       <div style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}>
         <b style={{ display: "block", fontSize: 16 }}>{live ? tr("الفريق في اجتماع الحين") : tr("اجتماع فيديو مع الفريق")}</b>
-        <span style={{ fontSize: 12, color: "#E9D3B8" }}>{live ? tr("{0} داخلين", s!.names.filter(Boolean).slice(0, 3).join(tr("، ")) || s!.count) : tr("تدخلون برابطكم بدون حساب، وما ينسجل فيديو.")}</span>
+        <span style={{ fontSize: 12, color: "#9DB4FF" }}>{live ? tr("{0} داخلين", s!.names.filter(Boolean).slice(0, 3).join(tr("، ")) || s!.count) : tr("تدخلون برابطكم بدون حساب، وما ينسجل فيديو.")}</span>
       </div>
       <Link to={`/supervisor/${token}/meet`} className="sup-btn-cream" style={{ display: "flex", alignItems: "center", padding: "0 16px", minHeight: 44, flex: "none" }}>
         {tr("ادخلوا")}

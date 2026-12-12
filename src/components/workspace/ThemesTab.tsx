@@ -117,7 +117,7 @@ export default function ThemesTab() {
                   <span className="pw-chip mut">{tr("{0} دراسة", papersOf(t.id).length)}</span>
                 </header>
                 <ul>
-                  {t.description && <li className="d px-2 text-[13px] text-[#aeb8c9]">{t.description}</li>}
+                  {t.description && <li className="d px-2 text-[13px] text-[#A1A1AA]">{t.description}</li>}
                   <li className="pw-row px-2">
                     {papersOf(t.id).map((id) => (
                       <span key={id} className="pw-chip">

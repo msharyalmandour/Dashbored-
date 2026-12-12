@@ -16,7 +16,7 @@ export default function PeakBar({
         style={{ width: `${clamped}%` }}
       >
         {clamped > 3 && (
-          <span className="absolute -end-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-brand-600 shadow-[0_0_10px_2px_rgba(255,138,36,0.65)]" />
+          <span className="absolute -end-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-brand-600 shadow-[0_0_10px_2px_rgba(157, 180, 255,0.65)]" />
         )}
       </div>
     </div>

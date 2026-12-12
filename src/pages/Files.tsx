@@ -35,7 +35,7 @@ const kindIcon: Record<Kind, typeof FileText> = {
 };
 
 const kindColor: Record<Kind, string> = {
-  pdf: "bg-[#7AA8FF]/15 text-[#7AA8FF]",
+  pdf: "bg-[#9DB4FF]/15 text-[#9DB4FF]",
   doc: "bg-brand-500/15 text-amber-accent-400",
   sheet: "bg-ws-accent3/15 text-ws-accent3",
   image: "bg-amber-accent-400/15 text-amber-accent-400",
@@ -186,7 +186,7 @@ export default function Files() {
                         className={clsx(
                           "flex w-full items-center justify-between rounded-full px-4 py-2 text-sm font-semibold transition-colors",
                           folder === f
-                            ? "bg-gradient-to-l from-amber-accent-400 to-brand-500 text-[#1a0f00]"
+                            ? "bg-gradient-to-l from-amber-accent-400 to-brand-500 text-[#0D131B]"
                             : "text-brand-950/60 hover:bg-brand-500/10",
                         )}
                       >

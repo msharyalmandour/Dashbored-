@@ -9,10 +9,10 @@ export interface ThemeOption {
   swatch: string;
 }
 
-/** هوية ثابتة: بدون أخضر ولا أزرق (قرار المالك) — اللي كان مختار أخضر/كحلي يرجع للأسود العنبري */
+/** هوية ثابتة: أسود + أزرق ويسينك (ألوان البرومبت ٢٠٢٦-١٢-١٢). اللي كان مختار أخضر/كحلي يرجع للأسود */
 export const themes: ThemeOption[] = [
-  { id: "white", label: tr("الأساسي"), swatch: "#c93f64" },
-  { id: "black", label: tr("أسود عنبري"), swatch: "#3E73C4" },
+  { id: "white", label: tr("فاتح"), swatch: "#EFEDE6" },
+  { id: "black", label: tr("أسود"), swatch: "#000000" },
 ];
 
 interface ThemeContextValue {

@@ -21,7 +21,7 @@ export default function PaperToggle({ on, onChange }: { on: boolean; onChange: (
         role="radio"
         aria-checked={on}
         onClick={() => onChange(true)}
-        className={clsx("v3-tap flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors", on ? "bg-[#EADBBE] font-bold text-[#3B2A1E]" : "text-[var(--ws-c-muted)]")}
+        className={clsx("v3-tap flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors", on ? "bg-[#9DB4FF] font-bold text-[#52525B]" : "text-[var(--ws-c-muted)]")}
       >
         <Sun size={15} aria-hidden />
         {tr("وضع الورقة")}

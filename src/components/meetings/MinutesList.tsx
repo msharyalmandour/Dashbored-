@@ -86,7 +86,7 @@ export default function MinutesList(props: MinutesListProps) {
                     {x.attendees.length > 0 && (
                       <span className="mt-avs" aria-label={tr("{0} حضروا", x.attendees.length)}>
                         {x.attendees.slice(0, 4).map((a, k) => (
-                          <i key={k} style={{ background: ["#8FBAFF", "#4C8DF6", "#D8E7FC", "#7AA8FF"][k % 4] }} title={a}>
+                          <i key={k} style={{ background: ["#9DB4FF", "#5488BF", "#F4F4F5", "#9DB4FF"][k % 4] }} title={a}>
                             {a.trim().charAt(0)}
                           </i>
                         ))}
@@ -227,7 +227,7 @@ export default function MinutesList(props: MinutesListProps) {
                     setSending(null);
                   }}
                   disabled={sending === m.id}
-                  className="flex items-center gap-1.5 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-bold text-[#1A0F00] disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-bold text-[#0D131B] disabled:opacity-50"
                 >
                   {sending === m.id ? <WSpin size={12} /> : <Send size={12} />}
                   {status === "none" ? tr("أرسلوه للاعتماد") : tr("أعيدوا الإرسال")}

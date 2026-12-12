@@ -11,8 +11,8 @@
 .su-chips button { padding: 7px 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.65); font-size: 12.5px; cursor: pointer; }
 .su-chips button:hover { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
 .su-done b { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 16px; }
-.su-done svg { flex: none; color: #3ed6a0; }
-.su-wa { display: flex; align-items: center; justify-content: center; gap: 10px; background: #ff8a24 !important; text-decoration: none; }
+.su-done svg { flex: none; color: #9DB4FF; }
+.su-wa { display: flex; align-items: center; justify-content: center; gap: 10px; background: #EFEDE6 !important; text-decoration: none; }
 .su-copy { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 0 10px; border: 0; border-radius: 18px; background: #1b1c21; color: rgba(255, 255, 255, 0.6); cursor: pointer; }
 .su-copy span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-inline: 8px; font-size: 13px; text-align: start; }
 .su-copy b { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); font-weight: 400; font-size: 13.5px; color: #fff; }

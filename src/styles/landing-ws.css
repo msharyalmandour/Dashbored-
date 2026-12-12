@@ -1,16 +1,16 @@
 /* ═══ صفحة الهبوط الجديدة (WesyncLanding) — wsl- ═══
-   قانون اللون (AGENTS.md §5): أسود #05060c/#0c0e14 · أزرق #102454/#1a3d8c/#4c8df6/#8eb4ff · أبيض · شرح #aeb8c9.
+   قانون اللون (AGENTS.md §5): أسود #000000/#0D131B · أزرق #192E79/#3250A9/#5488BF/#9DB4FF · أبيض · شرح #A1A1AA.
    العناوين بيضاء وزن 400، الزوايا كبيرة، الفراغ واسع. الصور اللي فيها ناس بألوانها الطبيعية. */
 
 .wsl {
-  --black: #05060c;
-  --card: #0c0e14;
-  --navy: #102454;
-  --deep: #1a3d8c;
-  --blue: #4c8df6;
-  --sky: #8eb4ff;
-  --ink: #04101f;
-  --mut: #aeb8c9;
+  --black: #000000;
+  --card: #0D131B;
+  --navy: #192E79;
+  --deep: #3250A9;
+  --blue: #5488BF;
+  --sky: #9DB4FF;
+  --ink: #0D131B;
+  --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.09);
   min-height: 100dvh;
   background: var(--black);
@@ -63,8 +63,8 @@
 .wsl-btn:hover { background: rgba(255, 255, 255, 0.06); }
 .wsl-btn:active { transform: scale(0.98); }
 .wsl-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
-.wsl-btn.white { border-color: transparent; background: #fff; color: var(--ink); font-weight: 600; }
-.wsl-btn.white:hover { box-shadow: 0 0 0 5px rgba(142, 180, 255, 0.22); }
+.wsl-btn.white { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); font-weight: 600; }
+.wsl-btn.white:hover { box-shadow: 0 0 0 5px rgba(157, 180, 255, 0.22); }
 .wsl-btn.lg { min-height: 56px; padding: 0 30px; font-size: 16.5px; }
 
 /* ── الهيرو ── */
@@ -85,8 +85,8 @@
   inset: -10%;
   z-index: -2;
   background:
-    radial-gradient(70% 55% at 50% 115%, rgba(26, 61, 140, 0.95), transparent 70%),
-    linear-gradient(180deg, #05060c 0%, #070d22 45%, #102454 80%, #1a3d8c 100%);
+    radial-gradient(70% 55% at 50% 115%, rgba(50, 80, 169, 0.95), transparent 70%),
+    linear-gradient(180deg, #000000 0%, #0D131B 45%, #192E79 80%, #3250A9 100%);
   background-size: 140% 160%;
   animation: wsl-drift 26s ease-in-out infinite;
 }
@@ -98,7 +98,7 @@
 .wsl-bokeh i {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(142, 180, 255, 0.55), rgba(76, 141, 246, 0) 70%);
+  background: radial-gradient(circle, rgba(157, 180, 255, 0.55), rgba(84, 136, 191, 0) 70%);
   filter: blur(2px);
   animation: wsl-float 14s ease-in-out infinite;
 }
@@ -111,9 +111,9 @@
   align-items: center;
   gap: 10px;
   padding: 7px 8px 7px 16px;
-  border: 1px solid rgba(142, 180, 255, 0.35);
+  border: 1px solid rgba(157, 180, 255, 0.35);
   border-radius: 999px;
-  background: rgba(16, 36, 84, 0.55);
+  background: rgba(25, 46, 121, 0.55);
   color: #fff;
   font: inherit;
   font-size: 14px;
@@ -121,8 +121,8 @@
   transition: background 0.2s;
 }
 [dir="rtl"] .wsl-offer { padding: 7px 16px 7px 8px; }
-.wsl-offer:hover { background: rgba(26, 61, 140, 0.75); }
-.wsl-offer b { padding: 4px 10px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 600; font-size: 12.5px; }
+.wsl-offer:hover { background: rgba(50, 80, 169, 0.75); }
+.wsl-offer b { padding: 4px 10px; border-radius: 999px; background: var(--ws-btn-bg); color: var(--ws-btn-ink); font-weight: 600; font-size: 12.5px; }
 .wsl-h1 {
   margin-top: 26px !important;
   max-width: 15ch;
@@ -156,15 +156,15 @@
   padding: 0 10px 0 18px;
   border: 0;
   border-radius: 18px;
-  background: #fff;
-  color: var(--ink);
+  background: var(--ws-btn-bg);
+  color: var(--ws-btn-ink);
   font: inherit;
   font-size: 15.5px;
   text-align: start;
   cursor: text;
 }
 [dir="rtl"] .wsl-ask button.box { padding: 0 18px 0 10px; }
-.wsl-ask .typed { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #04101f; opacity: 0.6; }
+.wsl-ask .typed { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #0D131B; opacity: 0.6; }
 .wsl-ask .typed::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-inline-start: 2px; vertical-align: -0.2em; background: var(--blue); animation: wsl-caret 1s steps(1) infinite; }
 @keyframes wsl-caret { 50% { opacity: 0; } }
 .wsl-ask .go { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: #fff; }
@@ -190,7 +190,7 @@
   overflow: hidden;
   transition: transform 0.3s, border-color 0.3s;
 }
-.wsl-svc:hover { transform: translateY(-4px); border-color: rgba(142, 180, 255, 0.3); }
+.wsl-svc:hover { transform: translateY(-4px); border-color: rgba(157, 180, 255, 0.3); }
 .wsl-svc.blue { background: var(--deep); border-color: transparent; }
 .wsl-svc .pic { position: relative; aspect-ratio: 16 / 11; overflow: hidden; }
 .wsl-svc .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s; }
@@ -231,7 +231,7 @@
 .wsl-price .u { font-size: 13.5px; color: var(--mut); }
 .wsl-price.on .u,
 .wsl-price.on s { color: #fff; opacity: 0.75; }
-.wsl-price .tag { align-self: flex-start; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: #fff; color: var(--ink); font-size: 12.5px; font-weight: 600; }
+.wsl-price .tag { align-self: flex-start; margin-top: 10px; padding: 5px 12px; border-radius: 999px; background: var(--ws-btn-bg); color: var(--ws-btn-ink); font-size: 12.5px; font-weight: 600; }
 .wsl-price .more { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.8; color: var(--mut); }
 .wsl-price.on .more { color: #fff; opacity: 0.8; border-top-color: rgba(255, 255, 255, 0.18); }
 .wsl-facts { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: center; margin-top: 26px; font-size: 14px; color: var(--mut); }
@@ -269,8 +269,8 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #fff;
-  color: var(--ink);
+  background: var(--ws-btn-bg);
+  color: var(--ws-btn-ink);
   box-shadow: 0 14px 34px rgba(5, 6, 12, 0.5);
   transition: opacity 0.2s, transform 0.2s;
 }

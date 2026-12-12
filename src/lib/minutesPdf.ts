@@ -1,6 +1,6 @@
 import { isSupabaseConfigured, supabase } from "./supabaseClient";
 
-/* المحضر الرسمي (MinPDF): A4 على ورق كريمي #F7F0E4→#EFE4D2 ولون #934106. مكان شعار الجامعة فاضي لين الفريق يرفع شعاره
+/* المحضر الرسمي (MinPDF): A4 على ورق كريمي #9DB4FF→#9DB4FF ولون #192E79. مكان شعار الجامعة فاضي لين الفريق يرفع شعاره
    (ما نخترع شعار). نفس الـHTML يتحول PDF بالسيرفر (Chromium) — وإذا السيرفر ما رد، المتصفح يطبعه. */
 
 export interface PdfData {
@@ -41,34 +41,34 @@ export function minutesPdfHtml(d: PdfData, opts: { pageFooter?: boolean } = {}):
 <style>
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: #EFE4D2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; color: #2A1A10; }
-.page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 56px 64px 90px; position: relative; background: linear-gradient(180deg, #F7F0E4, #EFE4D2); display: flex; flex-direction: column; }
-.head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid #934106; }
-.logo { width: 64px; height: 64px; flex: none; border-radius: 12px; border: 1.5px dashed #B9A68F; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #5E4A3A; text-align: center; line-height: 1.3; overflow: hidden; }
+html, body { margin: 0; background: #9DB4FF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif; color: #0D131B; }
+.page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 56px 64px 90px; position: relative; background: linear-gradient(180deg, #9DB4FF, #9DB4FF); display: flex; flex-direction: column; }
+.head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid #192E79; }
+.logo { width: 64px; height: 64px; flex: none; border-radius: 12px; border: 1.5px dashed #A1A1AA; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #52525B; text-align: center; line-height: 1.3; overflow: hidden; }
 .logo img { width: 100%; height: 100%; object-fit: contain; }
 .logo.has { border: 0; }
 .ttl { flex: 1; line-height: 1.5; }
-.ttl small { display: block; font-size: 13px; color: #5E4A3A; }
+.ttl small { display: block; font-size: 13px; color: #52525B; }
 .ttl b { font-size: 26px; font-weight: 800; }
-.meta-r { font-size: 12px; color: #5E4A3A; line-height: 1.7; text-align: left; }
+.meta-r { font-size: 12px; color: #52525B; line-height: 1.7; text-align: left; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin: 18px 0; font-size: 13px; }
-.grid span { color: #5E4A3A; }
-h3 { margin: 18px 0 6px; font-size: 16px; color: #934106; break-after: avoid; }
+.grid span { color: #52525B; }
+h3 { margin: 18px 0 6px; font-size: 16px; color: #192E79; break-after: avoid; }
 .disc { margin: 0; padding: 0 18px 0 0; font-size: 13px; line-height: 1.9; }
-.dec { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #E3D6C4; font-size: 13px; line-height: 1.7; break-inside: avoid; }
-.dec b { color: #934106; font-size: 16px; width: 18px; flex: none; }
+.dec { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #9DB4FF; font-size: 13px; line-height: 1.7; break-inside: avoid; }
+.dec b { color: #192E79; font-size: 16px; width: 18px; flex: none; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: start; padding: 6px; border-bottom: 1.5px solid #2A1A10; color: #5E4A3A; font-weight: 700; }
-td { padding: 8px 6px; border-bottom: 1px solid #E3D6C4; }
+th { text-align: start; padding: 6px; border-bottom: 1.5px solid #0D131B; color: #52525B; font-weight: 700; }
+td { padding: 8px 6px; border-bottom: 1px solid #9DB4FF; }
 tr { break-inside: avoid; }
-.muted { margin: 0; font-size: 13px; color: #5E4A3A; }
+.muted { margin: 0; font-size: 13px; color: #52525B; }
 .sign { margin-top: auto; padding-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; font-size: 13px; break-inside: avoid; }
-.sign span { color: #5E4A3A; }
+.sign span { color: #52525B; }
 .sign b { display: block; font-weight: 800; margin-top: 4px; }
-.sign i { display: block; border-bottom: 1px solid #2A1A10; height: 34px; }
-.stamp { position: absolute; top: -26px; left: 0; width: 86px; height: 86px; border-radius: 50%; border: 2px solid #934106; color: #934106; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; font-weight: 800; line-height: 1.3; transform: rotate(-12deg); opacity: .85; }
-.foot { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 12px; color: #5E4A3A; }
+.sign i { display: block; border-bottom: 1px solid #0D131B; height: 34px; }
+.stamp { position: absolute; top: -26px; left: 0; width: 86px; height: 86px; border-radius: 50%; border: 2px solid #192E79; color: #192E79; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; font-weight: 800; line-height: 1.3; transform: rotate(-12deg); opacity: .85; }
+.foot { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 12px; color: #52525B; }
 @media print { .page { margin: 0; } }
 </style></head><body><div class="page">
 <div class="head">

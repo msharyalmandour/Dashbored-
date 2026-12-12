@@ -1,15 +1,15 @@
 /* ═══ «أجمع» لوحة بشاشة وحدة (Fieldwork.tsx) — cw- ═══
    نفس لغة الرئيسية (ox): أسود، وكروت معبّاة بألوان الأقسام (2026-11-28) بنص داكن، بدون صور زينة. */
 .cw {
-  --card: #0c0e14;
-  --ink: #04101f;
-  --mut: #aeb8c9;
+  --card: #0D131B;
+  --ink: #0D131B;
+  --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.08);
-  --yellow: #ffc93c;
-  --sky: #8eb4ff;
-  --mint: #3ed6a0;
-  --teal: #5ee0c0;
-  --orange: #ff8a24;
+  --yellow: #D4D4D8;
+  --sky: #9DB4FF;
+  --mint: #9DB4FF;
+  --teal: #5488BF;
+  --orange: #EFEDE6;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -75,7 +75,7 @@
 .cw-next { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
 .cw-next > b { font-weight: 400; font-size: 18px; line-height: 1.4; }
 .cw-next > p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--mut); }
-.cw-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 40px; margin-top: 6px; padding: 0 16px; border-radius: 999px; background: #fff; color: var(--ink) !important; font-size: 13.5px; }
+.cw-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 40px; margin-top: 6px; padding: 0 16px; border-radius: 999px; background: var(--ws-btn-bg); color: var(--ws-btn-ink) !important; font-size: 13.5px; }
 .cw-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: auto 0 0; padding: 14px 0 0; list-style: none; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--mut); }
 .cw-facts b { display: block; font-weight: 400; font-size: 20px; color: #fff; font-variant-numeric: tabular-nums; }
 

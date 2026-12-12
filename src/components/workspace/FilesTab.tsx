@@ -228,7 +228,7 @@ export default function FilesTab() {
           <>
             {KIND_ORDER.filter((k) => visible.some((r) => r.kind === k)).map((k) => (
               <div key={k} className="flex flex-col gap-2">
-                <h3 className="text-sm !text-[#aeb8c9]">{REQ_KIND_LABEL[k]}</h3>
+                <h3 className="text-sm !text-[#A1A1AA]">{REQ_KIND_LABEL[k]}</h3>
                 <ul className="pw-list">
                   {visible
                     .filter((r) => r.kind === k)

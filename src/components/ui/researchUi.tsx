@@ -17,7 +17,7 @@ export const ghostPill = "ws-btn-secondary";
 
 /** حقل بكبسولة زجاجية */
 export const pillField =
-  "w-full rounded-full border border-[rgba(255,200,130,.4)] bg-white/[0.07] px-5 py-2.5 text-sm text-ws-text outline-none transition placeholder:text-[#8F8378] focus:border-ws-accent2 focus:shadow-[0_0_0_4px_rgba(255,138,36,.14)]";
+  "w-full rounded-full border border-[rgba(157, 180, 255,.4)] bg-white/[0.07] px-5 py-2.5 text-sm text-ws-text outline-none transition placeholder:text-[#8F8378] focus:border-ws-accent2 focus:shadow-[0_0_0_4px_rgba(157, 180, 255,.14)]";
 
 /** عنوان الصفحة مرة وحدة: كبير بخط كوفي، وتحته سطر شرح، والزر الرئيسي بالطرف الثاني */
 export function ResearchHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
@@ -54,7 +54,7 @@ export function FilterPill({ active, count, children, onClick }: { active: boole
 
 /** شارة المصدر — كلها بلون الهوية (الذهبي)، والتفريق بالاسم */
 export function SourceBadge({ children }: { children: ReactNode }) {
-  return <span className="rounded-full bg-ws-accent3 px-2.5 py-0.5 text-xs font-bold text-[#1A0F00]">{children}</span>;
+  return <span className="rounded-full bg-ws-accent3 px-2.5 py-0.5 text-xs font-bold text-[#0D131B]">{children}</span>;
 }
 
 /** نص المصدر من رابط الدراسة (ما عندنا حقل مصدر محفوظ بالمكتبة) */
@@ -104,7 +104,7 @@ export function SourceLogo({ name, size = 22 }: { name: SourceName; size?: numbe
       <span className={tile} style={{ width: size, height: size }} aria-hidden>
         <svg viewBox="0 0 24 24" width={size * 0.82} height={size * 0.82}>
           <path d="M4 8.5 11 4.5l7 4" fill="none" stroke="#3EB1C8" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M20 15.5 13 19.5l-7-4" fill="none" stroke="#EF3340" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M20 15.5 13 19.5l-7-4" fill="none" stroke="#EFEDE6" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M4 12.5 11 8.5l7 4" fill="none" stroke="#3EB1C8" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" opacity=".55" />
         </svg>
       </span>
@@ -114,7 +114,7 @@ export function SourceLogo({ name, size = 22 }: { name: SourceName; size?: numbe
       <span className={tile} style={{ width: size, height: size }} aria-hidden>
         <svg viewBox="0 0 24 24" width={size * 0.82} height={size * 0.82}>
           <path d="M3 9.5 12 17l9-12" fill="none" stroke="#1857B6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M7 8.5 12 13l6.5-8.5" fill="none" stroke="#F8C51C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M7 8.5 12 13l6.5-8.5" fill="none" stroke="#EFEDE6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
     );
@@ -122,7 +122,7 @@ export function SourceLogo({ name, size = 22 }: { name: SourceName; size?: numbe
     return (
       <span className={tile} style={{ width: size, height: size }} aria-hidden>
         <svg viewBox="0 0 24 24" width={size * 0.82} height={size * 0.82}>
-          <circle cx="12" cy="12" r="9.2" fill="#C2185B" />
+          <circle cx="12" cy="12" r="9.2" fill="#EFEDE6" />
           <path d="M7.6 16.6 12 6.8l4.4 9.8" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M9.4 13.6h5.2" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
         </svg>

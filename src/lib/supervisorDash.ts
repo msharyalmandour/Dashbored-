@@ -298,9 +298,9 @@ export function waitingItems(teams: TeamData[], now = Date.now()): WaitItem[] {
 // ───────── حالة الفريق (DocHome2) ─────────
 export type TeamTone = "ok" | "push" | "late";
 export const TEAM_TONE: Record<TeamTone, { label: string; color: string }> = {
-  ok: { label: "ماشين تمام", color: "#FFB547" },
-  push: { label: "يحتاجون دفعة", color: "#FFB547" },
-  late: { label: "متأخرين شوي", color: "#FF9A7A" },
+  ok: { label: "ماشين تمام", color: "#9DB4FF" },
+  push: { label: "يحتاجون دفعة", color: "#9DB4FF" },
+  late: { label: "متأخرين شوي", color: "#9DB4FF" },
 };
 
 /** حالة الفريق من التقدّم مقابل الموعد + كم صار من آخر رد، وجملة سبب وحدة */

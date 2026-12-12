@@ -1,7 +1,7 @@
 /* ═══ «ويسي يفهمك» — wy- (WesyKnows.tsx + WesyMe.tsx) ═══
-   قانون اللون (AGENTS.md §5): أسود #05060c/#0c0e14 · أزرق #102454/#1a3d8c/#4c8df6/#8eb4ff · أبيض · شرح #aeb8c9. */
+   قانون اللون (AGENTS.md §5): أسود #000000/#0D131B · أزرق #192E79/#3250A9/#5488BF/#9DB4FF · أبيض · شرح #A1A1AA. */
 
-.wy-modal, .wy-home, .wy-breaker, .wy-teamhint, .wy-page { --card: #0c0e14; --navy: #102454; --deep: #1a3d8c; --blue: #4c8df6; --sky: #8eb4ff; --ink: #04101f; --mut: #aeb8c9; --line: rgba(255, 255, 255, 0.08); }
+.wy-modal, .wy-home, .wy-breaker, .wy-teamhint, .wy-page { --card: #0D131B; --navy: #192E79; --deep: #3250A9; --blue: #5488BF; --sky: #9DB4FF; --ink: #0D131B; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.08); }
 
 /* ── بطاقة أسلوبك ── */
 .wy-modal { position: fixed; inset: 0; z-index: 125; display: grid; place-items: center; padding: 24px; background: rgba(5, 6, 12, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #fff; animation: wy-fade 0.25s ease-out; }
@@ -25,7 +25,7 @@
 .wy-opts.col { display: grid; }
 .wy-opt { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 46px; justify-content: center; padding: 0 18px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 14.5px; cursor: pointer; transition: background 0.2s; }
 .wy-opt:hover { background: rgba(255, 255, 255, 0.05); }
-.wy-opt[aria-pressed="true"] { border-color: transparent; background: #fff; color: var(--ink); }
+.wy-opt[aria-pressed="true"] { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
 .wy-opt.big { padding: 14px 18px; border-radius: 20px; }
 .wy-opt.big b { font-weight: 400; font-size: 15.5px; }
 .wy-opt.big small { font-size: 13px; color: var(--mut); }
@@ -37,14 +37,14 @@
 .wy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 14.5px; text-decoration: none; cursor: pointer; white-space: nowrap; }
 .wy-btn:hover { background: rgba(255, 255, 255, 0.06); }
 .wy-btn:disabled { opacity: 0.45; cursor: default; }
-.wy-btn.white { border-color: transparent; background: #fff; color: var(--ink) !important; }
+.wy-btn.white { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink) !important; }
 .wy-btn.sm { min-height: 38px; padding: 0 14px; font-size: 13.5px; }
 .wy-opt:focus-visible, .wy-btn:focus-visible, .wy-link:focus-visible, .wy-x:focus-visible, .wy-mood:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 
 /* ── كرت ويسي بالرئيسية ── */
 .wy-home { display: flex; flex-direction: column; gap: 10px; color: #fff; }
 .wy-home h2 { margin: 0; padding: 0 4px; font-size: 16.5px; font-weight: 400; color: #fff; -webkit-text-fill-color: #fff; background: none; }
-.wy-hc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid rgba(142, 180, 255, 0.2); border-radius: 22px; background: var(--navy); color: #fff; text-decoration: none; }
+.wy-hc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid rgba(157, 180, 255, 0.2); border-radius: 22px; background: var(--navy); color: #fff; text-decoration: none; }
 .wy-hc > svg { flex: none; color: var(--sky); }
 .wy-hc p { flex: 1; min-width: 160px; margin: 0; font-size: 13.5px; line-height: 1.75; }
 .wy-hc.link small { flex-basis: 100%; font-size: 12.5px; color: var(--sky); }
@@ -56,8 +56,8 @@
 .wy-moods { display: flex; gap: 6px; flex-basis: 100%; }
 .wy-mood { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; background: transparent; color: #fff; font: inherit; font-size: 12.5px; cursor: pointer; }
 .wy-mood span { font-size: 22px; }
-.wy-mood[aria-checked="true"] { border-color: transparent; background: #fff; color: var(--ink); }
-.wy-in { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; background: #05060c; color: #fff; font: inherit; font-size: 13.5px; outline: none; }
+.wy-mood[aria-checked="true"] { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
+.wy-in { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; background: #000000; color: #fff; font: inherit; font-size: 13.5px; outline: none; }
 .wy-in:focus { border-color: var(--blue); }
 
 /* ── كاسر التأجيل ── */
@@ -89,5 +89,5 @@
   .wy-card { width: 100%; max-height: 92vh; border-radius: 28px 28px 0 0; padding: 22px 18px; }
 }
 /* رسمة ويسي — بصرية المساعد الوحيدة بالرئيسية (اتجاه المالك 2026-12-09) */
-.wy-hc > .wy-face { flex: none; width: 54px; height: 54px; border-radius: 18px; object-fit: cover; box-shadow: 0 10px 26px -10px rgba(5, 6, 12, 0.9), 0 0 0 1px rgba(142, 180, 255, 0.25); }
+.wy-hc > .wy-face { flex: none; width: 54px; height: 54px; border-radius: 18px; object-fit: cover; box-shadow: 0 10px 26px -10px rgba(5, 6, 12, 0.9), 0 0 0 1px rgba(157, 180, 255, 0.25); }
 .wy-hc .wy-ask { min-width: 0; font-size: 13px; color: rgba(255, 255, 255, 0.78); }

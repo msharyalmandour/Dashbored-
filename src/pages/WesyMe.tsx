@@ -67,7 +67,7 @@ export default function WesyMe() {
           {tr("ويسي")} <i aria-hidden /> {tr("خاص فيك")}
         </span>
         <h1 style={{ marginTop: 10, fontSize: "clamp(30px,4.4vw,46px)", lineHeight: 1.2 }}>{tr("وش يعرف ويسي عني")}</h1>
-        <p style={{ margin: "8px 0 0", maxWidth: "60ch", fontSize: 15, lineHeight: 1.8, color: "#aeb8c9" }}>
+        <p style={{ margin: "8px 0 0", maxWidth: "60ch", fontSize: 15, lineHeight: 1.8, color: "#A1A1AA" }}>
           {tr("كل اللي يعرفه ويسي عنك هنا. ما يشوفه القائد ولا الدكتورة — إلا نقاط قوتك، تطلع لفريقك عشان توزيع الشغل.")}
         </p>
       </header>
@@ -154,7 +154,7 @@ export default function WesyMe() {
             <div className="wx-card navy">
               <p className="wx-muted" style={{ color: "#fff" }}>
                 {tr("ويسي يساعد بالبحث، بس مو بديل عن مختص. الإرشاد الطلابي بجامعتك موجود، وخط الاستشارات النفسية المجاني:")}{" "}
-                <a href={`tel:${SUPPORT_LINE}`} dir="ltr" style={{ color: "#8eb4ff" }}>
+                <a href={`tel:${SUPPORT_LINE}`} dir="ltr" style={{ color: "#9DB4FF" }}>
                   {SUPPORT_LINE}
                 </a>
               </p>

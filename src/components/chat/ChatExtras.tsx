@@ -20,11 +20,11 @@ export function UpdateCard({ body, time }: { body: string; time: string }) {
   const tail = rest.filter((l) => !l.startsWith("- "));
   return (
     <div className="my-3 flex justify-center px-2">
-      <div className="w-full max-w-[520px] rounded-[20px] border border-[rgba(255,138,36,0.28)] bg-[#100906] p-4 shadow-[0_0_40px_-18px_rgba(255,106,0,0.5)]">
+      <div className="w-full max-w-[520px] rounded-[20px] border border-[rgba(157, 180, 255,0.28)] bg-[#0D131B] p-4 shadow-[0_0_40px_-18px_rgba(157, 180, 255,0.5)]">
         <div className="flex items-center gap-2.5">
           <WesyAvatar size={34} state="greet" />
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-[11px] font-bold text-[#8FBAFF]">{tr("ويسي")} · {time}</p>
+            <p className="m-0 text-[11px] font-bold text-[#9DB4FF]">{tr("ويسي")} · {time}</p>
             <p className="m-0 text-sm font-extrabold text-ws-text">{title}</p>
           </div>
         </div>
@@ -32,7 +32,7 @@ export function UpdateCard({ body, time }: { body: string; time: string }) {
           <ul className="m-0 mt-2.5 flex list-none flex-col gap-1.5 p-0">
             {points.map((p, i) => (
               <li key={i} className="flex gap-2 text-sm leading-relaxed text-ws-text-2">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#4C8DF6]" aria-hidden />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#5488BF]" aria-hidden />
                 {p}
               </li>
             ))}

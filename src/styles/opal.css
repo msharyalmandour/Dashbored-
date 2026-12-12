@@ -1,28 +1,28 @@
-/* ألوان جيميني فقط: أسود فوق، أزرق غامق تحت. التخطيط نفسه. */
+/* ألوان البرومبت (٢٠٢٦-١٢-١٢): الأساس أسود صافي، والتدرّج الأزرق لمسة خفيفة تحت بس. التخطيط نفسه. */
 :root[data-theme="black"] {
-  --ws-bg: #05060c;
+  --ws-bg: #000000;
   --ws-surface: rgba(8, 12, 24, 0.62);
-  --ws-orange: #8eb4ff;
-  --ws-ember: #c5d8ff;
-  --ws-amber: #8eb4ff;
+  --ws-orange: #9DB4FF;
+  --ws-ember: #9DB4FF;
+  --ws-amber: #9DB4FF;
   --ws-text: #ffffff;
-  --ws-muted: #aeb8c9;
-  --sec: #1a3d8c;
-  --lh-gold: #8eb4ff;
-  --lh-o: #1a3d8c;
-  --lh-o2: #8eb4ff;
+  --ws-muted: #A1A1AA;
+  --sec: #3250A9;
+  --lh-gold: #9DB4FF;
+  --lh-o: #3250A9;
+  --lh-o2: #9DB4FF;
   --color-surface: transparent;
   --color-paper: rgba(255, 255, 255, 0.06);
   --color-surface-muted: rgba(255, 255, 255, 0.04);
-  --color-brand-400: #8eb4ff;
-  --color-brand-500: #1a3d8c;
-  --color-brand-600: #4c6fff;
+  --color-brand-400: #9DB4FF;
+  --color-brand-500: #3250A9;
+  --color-brand-600: #5488BF;
   --color-brand-950: #ffffff;
   --color-ink: #ffffff;
 }
 
 :root[data-theme="black"] body {
-  background: #05060c !important;
+  background: #000000 !important;
   color: #fff;
 }
 
@@ -33,8 +33,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(80% 50% at 50% 115%, rgba(26, 61, 140, 0.95), transparent 70%),
-    linear-gradient(180deg, #05060c 0%, #070d22 40%, #102454 74%, #1a3d8c 100%) !important;
+    radial-gradient(80% 45% at 50% 120%, rgba(50, 80, 169, 0.55), transparent 70%),
+    linear-gradient(180deg, #000000 0%, #000000 45%, #0D131B 78%, #192E79 100%) !important;
   background-size: 140% 160% !important;
   animation: ws-blue-drift 28s ease-in-out infinite;
 }
@@ -62,7 +62,7 @@
 }
 
 :root[data-theme="black"] .lx-link.on {
-  background: rgba(26, 61, 140, 0.45) !important;
+  background: rgba(50, 80, 169, 0.45) !important;
   color: #fff !important;
 }
 
@@ -81,7 +81,7 @@
 :root[data-theme="black"] .lh-act {
   background: rgba(8, 12, 22, 0.55) !important;
   color: #fff !important;
-  border: 1px solid rgba(142, 180, 255, 0.16) !important;
+  border: 1px solid rgba(157, 180, 255, 0.16) !important;
   box-shadow: none !important;
   --c: transparent !important;
 }
@@ -94,18 +94,18 @@
 :root[data-theme="black"] .lh-act .lh-mut,
 :root[data-theme="black"] .lh-mut,
 :root[data-theme="black"] .lh-sub {
-  color: #aeb8c9 !important;
+  color: #A1A1AA !important;
 }
 
 :root[data-theme="black"] .lh-gold,
 :root[data-theme="black"] .lh-eyebrow {
-  color: #8eb4ff !important;
+  color: #9DB4FF !important;
 }
 
 :root[data-theme="black"] .lh-btn,
 :root[data-theme="black"] .lux-join {
-  background: #fff !important;
-  color: #05060c !important;
+  background: var(--ws-btn-bg) !important;
+  color: var(--ws-btn-ink) !important;
   border: 0 !important;
   border-radius: 999px !important;
   box-shadow: none !important;
@@ -135,7 +135,7 @@
 :root[data-theme="black"] .lx-kick,
 :root[data-theme="black"] .lh-eyebrow,
 :root[data-theme="black"] .lh-gold {
-  color: #8eb4ff !important;
+  color: #9DB4FF !important;
   font-weight: 500 !important;
   letter-spacing: 0;
 }
@@ -143,7 +143,7 @@
 :root[data-theme="black"] .lx-sub,
 :root[data-theme="black"] .lh-sub,
 :root[data-theme="black"] .lh-mut {
-  color: #aeb8c9 !important;
+  color: #A1A1AA !important;
 }
 
 /* الشاشة الأولى: Opal هدوء + Headspace بطاقة واحدة، بألوان جيميني */
@@ -170,7 +170,7 @@
   padding: 28px !important;
   border: 0 !important;
   border-radius: 28px !important;
-  background: linear-gradient(160deg, #3d6fe0 0%, #1a3d8c 48%, #102454 100%) !important;
+  background: linear-gradient(160deg, #3d6fe0 0%, #3250A9 48%, #192E79 100%) !important;
   box-shadow: none !important;
 }
 
@@ -187,8 +187,8 @@
 }
 
 :root[data-theme="black"] .lh-act .lh-btn {
-  background: #fff !important;
-  color: #0b1224 !important;
+  background: var(--ws-btn-bg) !important;
+  color: var(--ws-btn-ink) !important;
   height: 48px;
   padding: 0 22px;
   border-radius: 999px !important;
@@ -244,15 +244,15 @@
 :root[data-theme="black"] .nx-go,
 :root[data-theme="black"] .lh-btn,
 :root[data-theme="black"] .lux-join {
-  background: #fff !important;
-  color: #05060c !important;
+  background: var(--ws-btn-bg) !important;
+  color: var(--ws-btn-ink) !important;
   box-shadow: none !important;
   border-radius: 999px !important;
 }
 
 :root[data-theme="black"] [data-sec] .lx-seg-b.on,
 :root[data-theme="black"] .lx-seg-b.on {
-  background: #1a3d8c !important;
+  background: #3250A9 !important;
   color: #fff !important;
 }
 

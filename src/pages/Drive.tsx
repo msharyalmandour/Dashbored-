@@ -21,7 +21,7 @@ import { tr } from "../lib/i18n";
 /* الدرايف ومين مربوط (DriveD) — مجلد واحد للفريق والمشرف/ة، فيه 6 مجلدات فرعية.
    كل شخص بسطر: الحالة وإجراء واحد (ذكّروه بالواتساب / أضيفوا إيميله / غيّروا الصلاحية). */
 
-const AV = ["#8FBAFF", "#4C8DF6", "#D8E7FC", "#8FBAFF", "#F2EBE3"];
+const AV = ["#9DB4FF", "#5488BF", "#F4F4F5", "#9DB4FF", "#F4F4F5"];
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 export const inviteLink = () => `${window.location.origin}/#/drive/join`;
 
@@ -105,7 +105,7 @@ export default function Drive() {
       row: srow,
       profileId: null,
       supervisor: true,
-      color: "#F2EBE3",
+      color: "#F4F4F5",
       blocked: supBlocked,
     });
     return out;
@@ -258,8 +258,8 @@ export default function Drive() {
             <circle cx="70" cy="70" r="62" fill="none" stroke="url(#dv-ring)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${pct * 389.6} 389.6`} className="dv-ring" />
             <defs>
               <linearGradient id="dv-ring" x1="0" x2="1">
-                <stop offset="0" stopColor="#8FBAFF" />
-                <stop offset="1" stopColor="#4C8DF6" />
+                <stop offset="0" stopColor="#9DB4FF" />
+                <stop offset="1" stopColor="#5488BF" />
               </linearGradient>
             </defs>
           </svg>
@@ -332,7 +332,7 @@ export default function Drive() {
             ))}
           </ul>
           {anyBlocked && (
-            <p className="m-0 mt-3 rounded-xl border border-[rgba(255,199,119,.22)] bg-[rgba(255,199,119,.06)] p-3 text-sm leading-[1.8] text-ws-text-accent">
+            <p className="m-0 mt-3 rounded-xl border border-[rgba(157, 180, 255,.22)] bg-[rgba(157, 180, 255,.06)] p-3 text-sm leading-[1.8] text-ws-text-accent">
               {tr("ليش؟ فيه ملفات انرفعت للمجلد من درايف مباشرة، وGoogle ما يخلّي Wesync يشارك مجلد فيه ملفات ما رفعها هو. أضيفوهم مرة وحدة من درايف، وارفعوا ملفاتكم من Wesync عشان ما تتكرر.")}
             </p>
           )}

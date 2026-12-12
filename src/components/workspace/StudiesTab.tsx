@@ -160,7 +160,7 @@ export default function StudiesTab() {
           <AlertCircle size={16} aria-hidden className="mt-0.5 flex-none" />
           <span>
             <b className="text-white">{tr("دراسات مكررة:")}</b> {dups.map((g) => `«${g[0].title.slice(0, 60)}» ×${g.length}`).join(" · ")}.{" "}
-            <Link to="/evidence" className="text-[#8eb4ff] underline">
+            <Link to="/evidence" className="text-[#9DB4FF] underline">
               {tr("رتّبوها بالمكتبة")}
             </Link>
           </span>
@@ -188,7 +188,7 @@ export default function StudiesTab() {
         <section className="pw-card">
           <div className="pw-row">
             <input className="pw-in !w-auto flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("ابحثوا بالعنوان أو المؤلف")} aria-label={tr("بحث")} />
-            <Filter size={16} aria-hidden className="text-[#aeb8c9]" />
+            <Filter size={16} aria-hidden className="text-[#A1A1AA]" />
             <select className="pw-sel !w-auto" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} aria-label={tr("فلتر")}>
               <option value="all">{tr("الكل")}</option>
               <option value="include">{tr("مقبولة")}</option>
@@ -286,7 +286,7 @@ export default function StudiesTab() {
                         {s.checks.map((c, i) => (
                           <li key={i} className="flex gap-2">
                             <span className={`pw-chip ${c.met === "yes" ? "ok" : c.met === "no" ? "mut" : "warn"}`}>{c.met === "yes" ? tr("ينطبق") : c.met === "no" ? tr("ما ينطبق") : tr("غير واضح")}</span>
-                            <span className="text-[#aeb8c9]" dir="auto">
+                            <span className="text-[#A1A1AA]" dir="auto">
                               {c.criterion} — <i>{c.evidence}</i>
                             </span>
                           </li>
@@ -389,7 +389,7 @@ export default function StudiesTab() {
               <p className="pw-note">
                 <span>
                   {tr("ما فيه بحث مسجّل بالقواعد بعد.")}{" "}
-                  <Link to="/research-search/studies" className="text-[#8eb4ff] underline">
+                  <Link to="/research-search/studies" className="text-[#9DB4FF] underline">
                     {tr("سجّلوا بحثكم بخطة البحث")}
                   </Link>
                 </span>
@@ -441,7 +441,7 @@ export default function StudiesTab() {
                 ))}
               {gaps.gapStatement && (
                 <div className="pw-para">
-                  <b className="mb-1 block text-sm text-[#8eb4ff]">{tr("مسودة عبارة الفجوة")}</b>
+                  <b className="mb-1 block text-sm text-[#9DB4FF]">{tr("مسودة عبارة الفجوة")}</b>
                   {gaps.gapStatement}
                 </div>
               )}

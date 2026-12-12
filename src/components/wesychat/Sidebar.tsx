@@ -70,7 +70,7 @@ export default function Sidebar({ threads, projects, projectsLocal, project, mai
       <div className="wc-side-top">
         <span className="wc-brand">
           <WMark size={22} />
-          <b>WESY</b>
+          <b>{tr("ويسي")}</b>
         </span>
         {onCollapse && (
           <button type="button" className="wc-ic-btn" onClick={onCollapse} aria-label={tr("صغّر القائمة")} title={tr("صغّر القائمة")}>

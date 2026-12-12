@@ -1,31 +1,51 @@
-/* ───────────── Wesync — tokens الراحة البصرية (مصدر واحد للألوان والخط والحركة) ─────────────
-   مبنية على دراسات الراحة البصرية للشاشات الداكنة:
-   - نص أساسي مو أبيض صافي، ونص ثانوي ما ينزل تحت #ABA095 (تباين مريح بدون وهج).
-   - البرتقالي لثلاث أشياء بس: الزر الأساسي، والعنصر الحالي، والموعد. الأحمر الهادي للمتأخر بس، والأخضر للخلصان.
-   - توهّج الخلفية خفيف (≤ .22).
-   - الحركة عند الدخول (مرة وحدة) وعند التفاعل بس — ولا حركة تشتغل للأبد.
-   الهوية ثابتة: Obsidian × Ember + Tajawal. */
+/* ───────────── Wesync — tokens (مصدر واحد للألوان والخط والحركة) ─────────────
+   ألوان البرومبت النهائي (اختيار المالك ٢٠٢٦-١٢-١٢) — بدون برتقالي بأي مكان:
+   - الأساس أسود صافي.
+   - تدرّج ويسينك الأزرق: #0D131B ← #192E79 ← #3250A9 ← #5488BF، بقلّة (الهيرو، التقدّم، لمسات مهمة).
+   - لمسة: #9DB4FF.
+   - الزر الأساسي كريمي #EFEDE6 ونصّه غامق #0D131B.
+   - رمادي محايد للأسطح والحدود والنص الثانوي.
+   أي لون جديد يمر من هنا (--wx-*) — لا تكتبون hex جديد بالصفحات. */
 
 :root {
+  /* لوحة الهوية */
+  --wx-black: #000000;
+  --wx-navy-0: #0D131B;
+  --wx-navy-1: #192E79;
+  --wx-blue-2: #3250A9;
+  --wx-blue-3: #5488BF;
+  --wx-accent: #9DB4FF;
+  --wx-cream: #EFEDE6;
+  --wx-on-cream: #0D131B;
+  --wx-grey-100: #F4F4F5;
+  --wx-grey-300: #D4D4D8;
+  --wx-grey-400: #A1A1AA;
+  --wx-grey-600: #52525B;
+  --wx-grad: linear-gradient(135deg, #0D131B 0%, #192E79 38%, #3250A9 70%, #5488BF 100%);
+
+  /* الزر الأساسي */
+  --ws-btn-bg: var(--wx-cream);
+  --ws-btn-ink: var(--wx-on-cream);
+
   /* الألوان */
-  --ws-c-bg: #06090F;
+  --ws-c-bg: #000000;
   --ws-c-surface: rgba(255, 255, 255, 0.06);
   --ws-c-surface-2: rgba(255, 255, 255, 0.025);
   --ws-c-border: rgba(255, 255, 255, 0.09);
   --ws-c-border-hover: rgba(255, 255, 255, 0.16);
-  --ws-c-text: #F2EBE3;
-  --ws-c-text-accent: #E9D3B8;
-  --ws-c-muted: #ABA095;
-  --ws-c-en: #9C9187;
-  --ws-c-accent: #3E73C4;
-  --ws-c-accent-2: #4C8DF6;
-  --ws-c-accent-3: #8FBAFF;
-  --ws-c-on-accent: #060B16;
-  --ws-c-late: #7AA8FF;
-  --ws-c-danger: #7AA8FF;
-  --ws-c-ok: #7FD6A0;
-  --ws-c-done: #8FBAFF;
-  --ws-c-warn: #8FBAFF;
+  --ws-c-text: #F4F4F5;
+  --ws-c-text-accent: #9DB4FF;
+  --ws-c-muted: #A1A1AA;
+  --ws-c-en: #A1A1AA;
+  --ws-c-accent: #3250A9;
+  --ws-c-accent-2: #5488BF;
+  --ws-c-accent-3: #9DB4FF;
+  --ws-c-on-accent: #0D131B;
+  --ws-c-late: #9DB4FF;
+  --ws-c-danger: #9DB4FF;
+  --ws-c-ok: #9DB4FF;
+  --ws-c-done: #9DB4FF;
+  --ws-c-warn: #9DB4FF;
   --ws-glow-opacity: 0.22;
 
   /* الحواف: ثلاث قيم بس */
@@ -33,14 +53,14 @@
   --ws-r-m: 20px;
   --ws-r-l: 28px;
 
-  /* الحدود: اثنتين بس (عادي وبارز) + حدّ الكرت البرتقالي */
+  /* الحدود: اثنتين بس (عادي وبارز) + حدّ الكرت */
   --ws-line: rgba(255, 255, 255, 0.10);
   --ws-line-strong: rgba(255, 255, 255, 0.20);
-  --ws-card-line: rgba(76,141,246,0.3);
-  --ws-card-bg: rgba(8,14,28,0.72);
+  --ws-card-line: rgba(84, 136, 191,0.3);
+  --ws-card-bg: rgba(13, 19, 27, 0.72);
 
-  /* الزر الأساسي: تدرّج واحد */
-  --ws-grad-primary: linear-gradient(to left, #8FBAFF, #3E73C4);
+  /* تدرّج اللمسات (التقدّم والهيرو) */
+  --ws-grad-primary: linear-gradient(to left, #9DB4FF, #3250A9);
 
   /* الخط */
   --ws-font: "Tajawal", ui-sans-serif, system-ui, sans-serif;
@@ -59,31 +79,38 @@
   --ws-hover-lift: -2px;
 
   /* وضع الورقة (أكتب) */
-  --ws-paper-bg: radial-gradient(120% 90% at 50% 40%, #F1E6CF 0, #EADBBE 70%, #DCC7A2 100%);
-  --ws-paper-ink: #3B2A1E;
-  --ws-paper-head: #2C1E14;
-  --ws-paper-caret: #B04A1E;
-  --ws-paper-en: #8A6E50;
-  --ws-paper-margin: rgba(170, 70, 50, 0.28);
+  --ws-paper-bg: radial-gradient(120% 90% at 50% 40%, #F4F4F5 0, #EFEDE6 70%, #D4D4D8 100%);
+  --ws-paper-ink: #0D131B;
+  --ws-paper-head: #0D131B;
+  --ws-paper-caret: #3250A9;
+  --ws-paper-en: #52525B;
+  --ws-paper-margin: rgba(50, 80, 169, 0.28);
 }
 
 /* نفس القيم كـ Tailwind theme: bg-ws-bg، text-ws-muted، border-ws-line … */
 @theme {
-  --color-ws-bg: #06090F;
+  --color-wx-black: #000000;
+  --color-wx-navy-0: #0D131B;
+  --color-wx-navy-1: #192E79;
+  --color-wx-blue-2: #3250A9;
+  --color-wx-blue-3: #5488BF;
+  --color-wx-accent: #9DB4FF;
+  --color-wx-cream: #EFEDE6;
+  --color-ws-bg: #000000;
   --color-ws-glass: rgba(255, 255, 255, 0.06);
   --color-ws-line: rgba(255, 255, 255, 0.09);
-  --color-ws-text: #F2EBE3;
-  --color-ws-text-accent: #E9D3B8;
-  --color-ws-muted: #ABA095;
-  --color-ws-en: #9C9187;
-  --color-ws-accent: #3E73C4;
-  --color-ws-accent2: #4C8DF6;
-  --color-ws-accent3: #8FBAFF;
-  --color-ws-late: #7AA8FF;
-  --color-ws-danger: #7AA8FF;
-  --color-ws-ok: #7FD6A0;
-  --color-ws-done: #8FBAFF;
-  --color-ws-warn: #8FBAFF;
+  --color-ws-text: #F4F4F5;
+  --color-ws-text-accent: #9DB4FF;
+  --color-ws-muted: #A1A1AA;
+  --color-ws-en: #A1A1AA;
+  --color-ws-accent: #3250A9;
+  --color-ws-accent2: #5488BF;
+  --color-ws-accent3: #9DB4FF;
+  --color-ws-late: #9DB4FF;
+  --color-ws-danger: #9DB4FF;
+  --color-ws-ok: #9DB4FF;
+  --color-ws-done: #9DB4FF;
+  --color-ws-warn: #9DB4FF;
   --ease-ws: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* الحواف: rounded-xl صغير، rounded-2xl وسط، rounded-3xl كبير */
@@ -92,27 +119,27 @@
   --radius-3xl: 28px;
 
   /* أحمر وأصفر تحذيري: درجتين بس لكل واحد (فاتح للنص، غامق للخلفية الصلبة) — دلالة مو هوية */
-  --color-rose-50: #3A1714;
-  --color-rose-100: #4A1C18;
-  --color-rose-200: #7AA8FF;
-  --color-rose-300: #7AA8FF;
-  --color-rose-400: #7AA8FF;
-  --color-rose-500: #E5534B;
-  --color-rose-600: #E5534B;
-  --color-rose-700: #E5534B;
-  --color-rose-800: #E5534B;
-  --color-amber-50: #33240F;
-  --color-amber-100: #3D2B12;
-  --color-amber-200: #8FBAFF;
-  --color-amber-300: #8FBAFF;
-  --color-amber-400: #8FBAFF;
-  --color-amber-500: #4C8DF6;
-  --color-amber-600: #4C8DF6;
-  --color-amber-700: #4C8DF6;
-  --color-amber-800: #4C8DF6;
-  --color-emerald-300: #7FD6A0;
-  --color-emerald-400: #7FD6A0;
-  --color-emerald-500: #7FD6A0;
+  --color-rose-50: #0D131B;
+  --color-rose-100: #0D131B;
+  --color-rose-200: #9DB4FF;
+  --color-rose-300: #9DB4FF;
+  --color-rose-400: #9DB4FF;
+  --color-rose-500: #9DB4FF;
+  --color-rose-600: #9DB4FF;
+  --color-rose-700: #9DB4FF;
+  --color-rose-800: #9DB4FF;
+  --color-amber-50: #0D131B;
+  --color-amber-100: #0D131B;
+  --color-amber-200: #9DB4FF;
+  --color-amber-300: #9DB4FF;
+  --color-amber-400: #9DB4FF;
+  --color-amber-500: #5488BF;
+  --color-amber-600: #5488BF;
+  --color-amber-700: #5488BF;
+  --color-amber-800: #5488BF;
+  --color-emerald-300: #9DB4FF;
+  --color-emerald-400: #9DB4FF;
+  --color-emerald-500: #9DB4FF;
 }
 
 /* «قلّل الحركة»: مفتاح بالإعدادات (data-reduce-motion على <html>) أو إعداد الجهاز — يوقف كل حركة وانتقال بالموقع */

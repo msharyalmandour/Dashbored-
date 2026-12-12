@@ -410,7 +410,7 @@ export function SetupChip() {
     <button type="button" className="sg-chip" onClick={() => window.dispatchEvent(new Event(OPEN_SETUP))} aria-label={tr("جاهزيتكم {0}%", String(s.pct))} title={tr("خلّوا ويسينك جاهز")}>
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden>
         <circle cx="16" cy="16" r={r} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="3" />
-        <circle cx="16" cy="16" r={r} fill="none" stroke="#8eb4ff" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(s.pct / 100) * c} ${c}`} transform="rotate(-90 16 16)" />
+        <circle cx="16" cy="16" r={r} fill="none" stroke="#9DB4FF" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(s.pct / 100) * c} ${c}`} transform="rotate(-90 16 16)" />
       </svg>
       <span>{tr("جاهزيتكم {0}%", String(s.pct))}</span>
     </button>

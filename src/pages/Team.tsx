@@ -44,7 +44,7 @@ import { isEn, tr, trx } from "../lib/i18n";
 import { publicBase } from "../lib/publicUrl";
 
 /** ألوان الأعضاء — بدون وردي ولا بنفسجي (2026-12-09) */
-const TM_TONES = ["#ff8a24", "#3ed6a0", "#ffc93c", "#8eb4ff", "#5ee0c0", "#ffffff"];
+const TM_TONES = ["#EFEDE6", "#9DB4FF", "#D4D4D8", "#9DB4FF", "#5488BF", "#ffffff"];
 
 function daysAgo(iso: string): number {
   const diff = Date.now() - new Date(iso).getTime();

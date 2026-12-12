@@ -3,15 +3,15 @@
    اسم الباقة كبير على ضوء ناعم، شريط التجربة، تبويبات المدة، جدول «وش داخل»، كروت المدة مع التوفير، وزر أبيض واحد.
    أسود + برتقالي (الكاسر) + أبيض، ولمسات أزرق فاتح. بدون وردي ولا بنفسجي. */
 .pr {
-  --card: #0c0e14;
+  --card: #0D131B;
   --card2: #12151d;
-  --ink: #04101f;
-  --mut: #aeb8c9;
+  --ink: #0D131B;
+  --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.08);
-  --orange: #ff8a24;
-  --yellow: #ffc93c;
-  --mint: #3ed6a0;
-  --sky: #8eb4ff;
+  --orange: #EFEDE6;
+  --yellow: #D4D4D8;
+  --mint: #9DB4FF;
+  --sky: #9DB4FF;
   max-width: 920px;
   margin-inline: auto;
   color: #fff;
@@ -32,7 +32,7 @@
 .pr-tabs { display: flex; gap: 10px; margin-top: 40px; }
 .pr-tabs button { min-height: 50px; padding: 0 28px; border: 0; border-radius: 16px; background: transparent; color: rgba(255, 255, 255, 0.6); font-size: 19px; font-weight: 500; cursor: pointer; transition: background 0.3s, color 0.3s, transform 0.2s; }
 .pr-tabs button:hover { color: #fff; }
-.pr-tabs button[aria-selected="true"] { background: #fff; color: var(--ink); }
+.pr-tabs button[aria-selected="true"] { background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
 .pr-tabs button:active { transform: scale(0.97); }
 
 /* ── الجسم ── */
@@ -56,19 +56,19 @@
 .pr-more { margin: -6px 0 16px; font-size: 13.5px; line-height: 1.8; color: var(--mut); animation: pr-fade 0.3s ease; }
 @keyframes pr-fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
-.pr-periods { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: -58px; padding-top: 28px; background: linear-gradient(to bottom, rgba(5, 6, 12, 0), #05060c 34px); }
+.pr-periods { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: -58px; padding-top: 28px; background: linear-gradient(to bottom, rgba(5, 6, 12, 0), #000000 34px); }
 .pr-period { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 18px; border: 2px solid rgba(255, 255, 255, 0.1); border-radius: 22px; background: #1b1c21; color: #fff; text-align: start; cursor: pointer; transition: border-color 0.25s, transform 0.2s, background 0.25s; }
 .pr-period:hover { transform: translateY(-1px); }
 .pr-period:active { transform: scale(0.99); }
 .pr-period.on { border-color: #fff; background: #1f2027; }
-.pr-period em { position: absolute; top: -15px; inset-inline-end: 12px; padding: 5px 12px; border-radius: 999px; border: 2px solid #05060c; background: #34353c; color: rgba(255, 255, 255, 0.85); font-style: normal; font-size: 12.5px; }
+.pr-period em { position: absolute; top: -15px; inset-inline-end: 12px; padding: 5px 12px; border-radius: 999px; border: 2px solid #000000; background: #34353c; color: rgba(255, 255, 255, 0.85); font-style: normal; font-size: 12.5px; }
 .pr-period.on em { background: var(--orange); color: var(--ink); }
 .pr-period .n { font-size: 17px; font-weight: 500; }
 .pr-period .p { display: flex; align-items: baseline; gap: 6px; }
 .pr-period .p b { font-weight: 500; font-size: 32px; font-variant-numeric: tabular-nums; }
 .pr-period .p small { font-size: 16px; color: rgba(255, 255, 255, 0.5); }
 
-.pr-cta { display: flex; align-items: center; justify-content: center; min-height: 62px; border: 0; border-radius: 18px; background: #fff; color: var(--ink) !important; font-size: 18px; font-weight: 500; text-decoration: none; cursor: pointer; transition: transform 0.2s, box-shadow 0.25s; }
+.pr-cta { display: flex; align-items: center; justify-content: center; min-height: 62px; border: 0; border-radius: 18px; background: var(--ws-btn-bg); color: var(--ws-btn-ink) !important; font-size: 18px; font-weight: 500; text-decoration: none; cursor: pointer; transition: transform 0.2s, box-shadow 0.25s; }
 .pr-cta:hover { transform: translateY(-1px); box-shadow: 0 14px 44px color-mix(in srgb, var(--orange) 30%, transparent); }
 .pr-cta:active { transform: scale(0.99); }
 .pr-cta.ghost { background: transparent; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff !important; }

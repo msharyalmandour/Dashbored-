@@ -11,7 +11,7 @@ h1.v3-k,
 main h1.font-display {
   font-family: "Amiri", serif !important;
   font-weight: 700 !important;
-  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  background: linear-gradient(180deg, #F4F4F5 35%, #9DB4FF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent !important;
@@ -29,7 +29,7 @@ main h1.font-display {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(160deg, rgba(196,218,251,0.34), rgba(255, 255, 255, 0.03) 45%, rgba(143,186,255,0.16));
+  background: linear-gradient(160deg, rgba(196,218,251,0.34), rgba(255, 255, 255, 0.03) 45%, rgba(157, 180, 255,0.16));
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -42,11 +42,11 @@ main h1.font-display {
 .lx-go,
 .v3-bw,
 .dr-primary {
-  background: linear-gradient(180deg, #4C8DF6, #2B57A8) !important;
+  background: linear-gradient(180deg, #5488BF, #3250A9) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(120, 30, 0, 0.25),
-    0 12px 30px -12px rgba(76,141,246,0.85) !important;
+    inset 0 -2px 0 rgba(82, 82, 91, 0.25),
+    0 12px 30px -12px rgba(84, 136, 191,0.85) !important;
 }
 
 /* ── مشهد ويسي بكل قسم ── */
@@ -63,8 +63,8 @@ main h1.font-display {
   border-radius: 26px;
   border: 1px solid transparent;
   background:
-    radial-gradient(90% 140% at 12% 100%, #2b1408 0%, #060B16 55%, #03070E 100%) padding-box,
-    linear-gradient(170deg, rgba(255, 200, 130, 0.45), rgba(76,141,246,0.06) 40%, rgba(143,186,255,0.25)) border-box;
+    radial-gradient(90% 140% at 12% 100%, #0D131B 0%, #0D131B 55%, #000000 100%) padding-box,
+    linear-gradient(170deg, rgba(157, 180, 255, 0.45), rgba(84, 136, 191,0.06) 40%, rgba(157, 180, 255,0.25)) border-box;
   animation: lxs-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .lxs-sun {
@@ -74,7 +74,7 @@ main h1.font-display {
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(76,141,246,0.55), rgba(76,141,246,0) 70%);
+  background: radial-gradient(circle, rgba(84, 136, 191,0.55), rgba(84, 136, 191,0) 70%);
   animation: lxs-pulse 4s ease-in-out infinite;
 }
 .lxs-wesy {
@@ -101,7 +101,7 @@ main h1.font-display {
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
-  color: #f4ece4;
+  color: #F4F4F5;
   background: rgba(244, 236, 228, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -111,7 +111,7 @@ main h1.font-display {
   font-weight: 700;
   font-size: 22px;
   line-height: 1.35;
-  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  background: linear-gradient(180deg, #F4F4F5 35%, #9DB4FF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -125,13 +125,13 @@ main h1.font-display {
   font: inherit;
   font-size: 14px;
   font-weight: 800;
-  color: #8FBAFF;
-  background: rgba(76,141,246,0.1);
+  color: #9DB4FF;
+  background: rgba(84, 136, 191,0.1);
   border: 1px solid rgba(95,154,248,0.5);
   cursor: pointer;
 }
 .lxs-ask:hover {
-  background: rgba(76,141,246,0.18);
+  background: rgba(84, 136, 191,0.18);
 }
 @media (max-width: 640px) {
   .lxs {
@@ -212,19 +212,19 @@ html[data-reduce-motion="true"] .lxs-sun {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(76,141,246,0.12);
+  background: rgba(84, 136, 191,0.12);
   border: 1px solid rgba(95,154,248,0.38);
-  color: #cdbfaf;
+  color: #D4D4D8;
   font-size: 12px;
 }
 .mt-date b {
   font-family: "Amiri", serif;
   font-size: 54px;
   line-height: 1.05;
-  color: #edf4fe;
+  color: #F4F4F5;
 }
 .mt-date span:first-child {
-  color: #8FBAFF;
+  color: #9DB4FF;
   font-weight: 700;
 }
 .mt-agenda {
@@ -235,11 +235,11 @@ html[data-reduce-motion="true"] .lxs-sun {
   padding-inline-start: 22px;
   font-size: 15px;
   line-height: 1.9;
-  color: #f2ebe3;
+  color: #F4F4F5;
 }
 .mt-agenda li::marker {
   font-family: "Amiri", serif;
-  color: #8FBAFF;
+  color: #9DB4FF;
   font-weight: 700;
 }
 .mt-count b {
@@ -249,8 +249,8 @@ html[data-reduce-motion="true"] .lxs-sun {
 /* ── المحضر: ويسي الكرتوني بدل الصورة ── */
 .md-hero {
   background:
-    radial-gradient(70% 140% at 8% 100%, rgba(76,141,246,0.28), transparent 60%),
-    linear-gradient(180deg, #050A14, #03070E) !important;
+    radial-gradient(70% 140% at 8% 100%, rgba(84, 136, 191,0.28), transparent 60%),
+    linear-gradient(180deg, #0D131B, #000000) !important;
 }
 .md-hero-wesy {
   position: absolute;
@@ -277,7 +277,7 @@ html[data-reduce-motion="true"] .lxs-sun {
   justify-content: center;
   flex: none;
   border-radius: 20px;
-  background: linear-gradient(160deg, #ffffff, #f1e7dc);
+  background: linear-gradient(160deg, #ffffff, #9DB4FF);
   box-shadow:
     inset 0 1px 0 #fff,
     0 12px 28px -12px rgba(0, 0, 0, 0.85),
@@ -289,7 +289,7 @@ html[data-reduce-motion="true"] .lxs-sun {
   gap: 14px;
   padding: 14px 16px;
   border-radius: 22px;
-  color: #f2ebe3;
+  color: #F4F4F5;
   font-size: 15px;
   border: 1px solid transparent;
   background:
@@ -302,15 +302,15 @@ html[data-reduce-motion="true"] .lxs-sun {
 }
 .ltile { color: #111; }
 .lx-wesy-link:not(.on) {
-  color: #8FBAFF !important;
+  color: #9DB4FF !important;
 }
 
 /* ══ كسر الألوان (قرار المالك 2026-11-28): لون لكل قسم، والبرتقالي يظل للأزرار والهوية ══ */
 :root {
-  --c-orange: #4C8DF6;
-  --c-purple: #4C8DF6;
+  --c-orange: #5488BF;
+  --c-purple: #5488BF;
   --c-mint: #5F9AF8;
-  --c-yellow: #8FBAFF;
+  --c-yellow: #9DB4FF;
   --c-pink: #6C9EF2;
 }
 /* لون موحّد: كل الأقسام أزرق. كان لكل قسم لونه (برتقالي، بنفسجي،
@@ -322,11 +322,11 @@ html[data-reduce-motion="true"] .lxs-sun {
 [data-sec="supervisor"],
 [data-sec="chat"],
 [data-sec="calendar"] {
-  --sec: #4C8DF6;
+  --sec: #5488BF;
 }
 [data-sec] .lxs {
   background:
-    radial-gradient(90% 140% at 12% 100%, color-mix(in srgb, var(--sec) 30%, #060B16) 0%, #050A14 55%, #03070E 100%) padding-box,
+    radial-gradient(90% 140% at 12% 100%, color-mix(in srgb, var(--sec) 30%, #0D131B) 0%, #0D131B 55%, #000000 100%) padding-box,
     linear-gradient(170deg, color-mix(in srgb, var(--sec) 80%, transparent), rgba(255, 255, 255, 0.04) 45%, color-mix(in srgb, var(--sec) 40%, transparent)) border-box;
 }
 [data-sec] .lxs-sun {
@@ -344,7 +344,7 @@ html[data-reduce-motion="true"] .lxs-sun {
 [data-sec] .lxs-say,
 [data-sec] .lx-h1,
 [data-sec] .md-title {
-  background: linear-gradient(180deg, #eff5fe 35%, color-mix(in srgb, var(--sec) 70%, #ebc79a) 100%);
+  background: linear-gradient(180deg, #F4F4F5 35%, color-mix(in srgb, var(--sec) 70%, #9DB4FF) 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -377,10 +377,10 @@ html[data-reduce-motion="true"] .lxs-sun {
   color: var(--c-pink);
 }
 .lx-side [data-nav-id="chat"] svg {
-  color: #5ee0c0;
+  color: #5488BF;
 }
 .lx-side [data-nav-id="calendar"] svg {
-  color: #5ee0c0;
+  color: #5488BF;
 }
 .lx-side [data-nav-id="team"] svg {
   color: var(--c-orange);
@@ -411,8 +411,8 @@ html[data-reduce-motion="true"] .lxs-sun {
     border-radius: 32px;
     border: 1px solid transparent;
     background:
-      radial-gradient(120% 80% at 50% 78%, color-mix(in srgb, var(--sec, #4C8DF6) 26%, #060B16) 0%, #060B16 55%, #03070E 100%) padding-box,
-      linear-gradient(170deg, color-mix(in srgb, var(--sec, #ffc882) 70%, transparent), rgba(255, 255, 255, 0.04) 40%, color-mix(in srgb, var(--sec, #8FBAFF) 30%, transparent)) border-box;
+      radial-gradient(120% 80% at 50% 78%, color-mix(in srgb, var(--sec, #5488BF) 26%, #0D131B) 0%, #0D131B 55%, #000000 100%) padding-box,
+      linear-gradient(170deg, color-mix(in srgb, var(--sec, #9DB4FF) 70%, transparent), rgba(255, 255, 255, 0.04) 40%, color-mix(in srgb, var(--sec, #9DB4FF) 30%, transparent)) border-box;
   }
 }
 .lxp-props {
@@ -439,7 +439,7 @@ html[data-reduce-motion="true"] .lxs-sun {
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 12px;
-  color: var(--sec, #f4ece4);
+  color: var(--sec, #F4F4F5);
   background: rgba(8, 8, 8, 0.45);
   border: 1px solid color-mix(in srgb, var(--sec, #ffffff) 50%, transparent);
   z-index: 2;
@@ -454,7 +454,7 @@ html[data-reduce-motion="true"] .lxs-sun {
   margin: 0;
   font-size: 14px;
   font-weight: 700;
-  color: var(--sec, #8FBAFF);
+  color: var(--sec, #9DB4FF);
 }
 .lxp-big {
   margin: 4px 0 0;
@@ -462,7 +462,7 @@ html[data-reduce-motion="true"] .lxs-sun {
   font-weight: 700;
   font-size: 30px;
   line-height: 1.25;
-  background: linear-gradient(180deg, #eff5fe 35%, color-mix(in srgb, var(--sec, #ebc79a) 65%, #ebc79a) 100%);
+  background: linear-gradient(180deg, #F4F4F5 35%, color-mix(in srgb, var(--sec, #9DB4FF) 65%, #9DB4FF) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -479,8 +479,8 @@ html[data-reduce-motion="true"] .lxs-sun {
   padding-inline: 16px 6px;
   background: rgba(244, 236, 228, 0.07);
   backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, var(--sec, #8FBAFF) 45%, transparent);
-  color: #cdbfaf;
+  border: 1px solid color-mix(in srgb, var(--sec, #9DB4FF) 45%, transparent);
+  color: #D4D4D8;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -490,8 +490,8 @@ html[data-reduce-motion="true"] .lxs-sun {
   height: 38px;
   padding: 0 14px;
   border-radius: 999px;
-  background: #f4ece4;
-  color: #060B16;
+  background: #F4F4F5;
+  color: #0D131B;
   display: flex;
   align-items: center;
 }
@@ -502,16 +502,16 @@ html[data-reduce-motion="true"] .lxs-sun {
   width: 50.5%;
   z-index: 4;
   pointer-events: none;
-  background: linear-gradient(90deg, #03070E, #070C18);
+  background: linear-gradient(90deg, #000000, #0D131B);
 }
 .lxp-door.r {
   right: 0;
-  border-left: 1px solid color-mix(in srgb, var(--sec, #8FBAFF) 50%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--sec, #9DB4FF) 50%, transparent);
   animation: lxp-door-r 1.3s cubic-bezier(0.7, 0, 0.2, 1) 0.1s forwards;
 }
 .lxp-door.l {
   left: 0;
-  border-right: 1px solid color-mix(in srgb, var(--sec, #8FBAFF) 50%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--sec, #9DB4FF) 50%, transparent);
   animation: lxp-door-l 1.3s cubic-bezier(0.7, 0, 0.2, 1) 0.1s forwards;
 }
 @keyframes lxp-door-r {

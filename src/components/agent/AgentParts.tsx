@@ -149,7 +149,7 @@ export function PlanCard({
           <b>{tr("ليش كذا؟")}</b> {why}
         </p>
       )}
-      {blocked.length > 0 && blocked.length === rows.length && <p className="m-0 mt-2 text-sm text-[#7AA8FF]">{tr("ما تقدرون توافقون على هالخطة: {0}. اطلبوها من القائد.", blocked[0].blockedWhy)}</p>}
+      {blocked.length > 0 && blocked.length === rows.length && <p className="m-0 mt-2 text-sm text-[#9DB4FF]">{tr("ما تقدرون توافقون على هالخطة: {0}. اطلبوها من القائد.", blocked[0].blockedWhy)}</p>}
       <div className="mt-3 flex items-stretch gap-2">
         <button type="button" className="ag-btn glass" disabled={running || !rows.some((r) => r.allowed)} aria-pressed={edit} onClick={() => setEdit((e) => !e)}>
           {edit ? tr("خلاص") : tr("عدّلوا")}
@@ -214,7 +214,7 @@ export function ReceiptCard({ r, failed, onUndo, undoing }: { r: Receipt; failed
             )}
           </li>
         ))}
-        {failed > 0 && <li className="ag-drow text-sm text-[#7AA8FF]">{tr("{0} ما انسوت. جرّبوها مرة ثانية من الخطة.", failed)}</li>}
+        {failed > 0 && <li className="ag-drow text-sm text-[#9DB4FF]">{tr("{0} ما انسوت. جرّبوها مرة ثانية من الخطة.", failed)}</li>}
       </ul>
     </section>
   );
@@ -364,7 +364,7 @@ export function ListenView({ onClose, onSend, teamId }: { onClose: () => void; o
           disabled={!!err || working}
           aria-label={paused ? tr("كمّلوا الكلام") : tr("وقّفوا المايك")}
           aria-pressed={!paused}
-          style={{ boxShadow: `0 0 0 ${Math.round(8 + lv * 16)}px rgba(255,140,40,${(0.14 + lv * 0.16).toFixed(2)}), 0 20px 50px rgba(255,90,10,.45)` }}
+          style={{ boxShadow: `0 0 0 ${Math.round(8 + lv * 16)}px rgba(157, 180, 255,${(0.14 + lv * 0.16).toFixed(2)}), 0 20px 50px rgba(157, 180, 255,.45)` }}
         >
           <Mic size={26} aria-hidden />
         </button>

@@ -59,9 +59,9 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export function prismaSvg(c: PrismaCounts): string {
   const W = 900;
   const box = (x: number, y: number, w: number, h: number, lines: string[], bold = false) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#102454" stroke-width="1.5"/>` +
-    lines.map((l, i) => `<text x="${x + 12}" y="${y + 24 + i * 19}" font-size="14" font-family="Arial, sans-serif" fill="#05060c"${bold && i === 0 ? ' font-weight="700"' : ""}>${esc(l)}</text>`).join("");
-  const arrow = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#102454" stroke-width="1.5" marker-end="url(#a)"/>`;
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fff" stroke="#192E79" stroke-width="1.5"/>` +
+    lines.map((l, i) => `<text x="${x + 12}" y="${y + 24 + i * 19}" font-size="14" font-family="Arial, sans-serif" fill="#000000"${bold && i === 0 ? ' font-weight="700"' : ""}>${esc(l)}</text>`).join("");
+  const arrow = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#192E79" stroke-width="1.5" marker-end="url(#a)"/>`;
   const n = (v: number | null) => (v === null ? "not logged" : String(v));
   const dbLines = c.byDatabase.slice(0, 4).map((d) => `  ${d.database}: ${d.results}`);
   const idH = 60 + dbLines.length * 19;
@@ -74,9 +74,9 @@ export function prismaSvg(c: PrismaCounts): string {
   const y5 = y4 + 100;
   const H = y5 + 90;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#102454"/></marker></defs>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#192E79"/></marker></defs>
 <rect width="${W}" height="${H}" fill="#fff"/>
-<text x="20" y="30" font-size="16" font-weight="700" font-family="Arial, sans-serif" fill="#102454">PRISMA 2020 flow diagram</text>
+<text x="20" y="30" font-size="16" font-weight="700" font-family="Arial, sans-serif" fill="#192E79">PRISMA 2020 flow diagram</text>
 ${box(20, y1, 400, idH, [`Records identified (databases): ${n(c.identified)}`, ...dbLines], true)}
 ${box(480, y1, 400, 80, [`Records removed before screening:`, `  Duplicates: ${c.duplicates}`, `  Not saved after title check: ${n(c.notSaved)}`])}
 ${arrow(420, y1 + 40, 480, y1 + 40)}

@@ -16,7 +16,7 @@ import "../../styles/invite-slots.css";
    شبكة خانات — كل عضو بشخصيته الكرتونية البسيطة (MINIMALIST CARTOON) على لونه، والخانات الفاضية «+» تفتح ورقة الدعوة.
    الخانة الأخيرة للدكتورة (مجانًا). نفس رابط الدعوة اللي بصفحة الفريق (#/login?team=). بدون وردي ولا بنفسجي. */
 
-const TONES = ["#ff8a24", "#3ed6a0", "#ffc93c", "#8eb4ff", "#5ee0c0"];
+const TONES = ["#EFEDE6", "#9DB4FF", "#D4D4D8", "#9DB4FF", "#5488BF"];
 
 /** شخصية العضو: اللي اختارها بنفسه، وإلا الافتراضية — والبنت بدون اختيار تطلع بحجاب */
 function characterOf(m: TeamMember): AvatarCharacter {

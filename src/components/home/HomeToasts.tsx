@@ -228,7 +228,7 @@ export default function HomeToasts() {
   if (current.kind === "supervisor" && latest) {
     body = (
       <>
-        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#1A0A02]" aria-hidden>
+        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#0D131B]" aria-hidden>
           {initial(supName)}
         </div>
         <div className="min-w-0 flex-1">
@@ -236,7 +236,7 @@ export default function HomeToasts() {
             <b className="truncate text-base">{tr("رسالة من {0}", supName)}</b>
             <span className="shrink-0 text-xs text-[var(--ws-c-muted)]">· {tr("جديدة")}</span>
           </div>
-          <p className="m-0 line-clamp-2 text-sm leading-[1.6] text-[#E6DDD3]" dir="auto">
+          <p className="m-0 line-clamp-2 text-sm leading-[1.6] text-[#F4F4F5]" dir="auto">
             «{latest.body}»
           </p>
         </div>
@@ -260,7 +260,7 @@ export default function HomeToasts() {
         </span>
         <div className="min-w-0 flex-1">
           <b className="text-base">{driveState === "done" ? tr("انربط Google Drive") : tr("نربط Google Drive")}</b>
-          <p className="m-0 text-sm text-[#E6DDD3]">{driveMsg ?? tr("مجلد واحد للفريق، وينشارك مع المشرف/ة")}</p>
+          <p className="m-0 text-sm text-[#F4F4F5]">{driveMsg ?? tr("مجلد واحد للفريق، وينشارك مع المشرف/ة")}</p>
         </div>
         <div className="flex min-w-[120px] shrink-0 items-center justify-end gap-2" aria-live="polite">
           {driveState === "idle" || driveState === "error" ? (
@@ -293,7 +293,7 @@ export default function HomeToasts() {
         </span>
         <div className="min-w-0 flex-1">
           <b className="text-base">{tr("تذكيرات الإيميل")}</b>
-          <p className="m-0 text-sm text-[#E6DDD3]">
+          <p className="m-0 text-sm text-[#F4F4F5]">
             {emailState === "error" ? tr("ما انحفظ. جرّبوا مرة ثانية.") : tr("المتأخر + تقرير الفريق كل أسبوع")}
           </p>
         </div>

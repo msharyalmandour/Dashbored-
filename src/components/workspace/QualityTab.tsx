@@ -145,7 +145,7 @@ export default function QualityTab() {
             <p className="pw-sub">{tr(design.why)}</p>
             {!profile.design && <p className="pw-note"><span>{tr("هذا اقتراح من نوع مشروعكم ({0}). اختاروا التصميم الدقيق عشان يتحفظ.", project?.researchType ?? "")}</span></p>}
             <div className="flex flex-col gap-1.5">
-              <small className="text-[#aeb8c9]">{tr("أدوات هذا التصميم:")}</small>
+              <small className="text-[#A1A1AA]">{tr("أدوات هذا التصميم:")}</small>
               <div className="pw-row">
                 {design.tools.map((t) => (
                   <Link key={t.to} to={t.to} className="pw-chip">
@@ -172,7 +172,7 @@ export default function QualityTab() {
               </a>
             </header>
             <ul>
-              <li className="px-2 text-[12px] text-[#aeb8c9]">
+              <li className="px-2 text-[12px] text-[#A1A1AA]">
                 {guide.full}
                 {guide.note ? ` — ${tr(guide.note)}` : ""}
               </li>
@@ -212,7 +212,7 @@ export default function QualityTab() {
                   const I = Icon[lv];
                   return (
                     <li key={`${lv}-${i}`} className={`pw-item${lv === "ok" ? " dim" : ""}`}>
-                      <I size={18} aria-hidden className={`mt-0.5 flex-none ${lv === "fix" ? "text-white" : "text-[#8eb4ff]"}`} />
+                      <I size={18} aria-hidden className={`mt-0.5 flex-none ${lv === "fix" ? "text-white" : "text-[#9DB4FF]"}`} />
                       <div className="min-w-0 flex-1">
                         <div className="t">{c.text}</div>
                         <div className="d">{c.area}</div>

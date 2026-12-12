@@ -8,11 +8,11 @@ import { TIER_PRICES } from "../lib/plans";
 type Kind = "welcome" | "offer" | "warning" | "delete" | "request";
 
 const CARDS: { id: Kind; label: string; sub: string; icon: LucideIcon; c: string }[] = [
-  { id: "welcome", label: tr("ترحيب وتسجيل"), sub: tr("أول ما يدخل الزائر"), icon: DoorOpen, c: "#1a3d8c" },
-  { id: "offer", label: tr("عرض"), sub: tr("باقة الفرق المؤسِّسة"), icon: Crown, c: "#1a3d8c" },
-  { id: "warning", label: tr("تحذير"), sub: tr("التجربة قرّبت تخلص"), icon: AlarmClock, c: "#1a3d8c" },
-  { id: "delete", label: tr("تأكيد حذف"), sub: tr("قرار ما يرجع"), icon: Trash2, c: "#1a3d8c" },
-  { id: "request", label: tr("طلبات الدكتورة"), sub: tr("من الاجتماع إلى مهام"), icon: GraduationCap, c: "#1a3d8c" },
+  { id: "welcome", label: tr("ترحيب وتسجيل"), sub: tr("أول ما يدخل الزائر"), icon: DoorOpen, c: "#3250A9" },
+  { id: "offer", label: tr("عرض"), sub: tr("باقة الفرق المؤسِّسة"), icon: Crown, c: "#3250A9" },
+  { id: "warning", label: tr("تحذير"), sub: tr("التجربة قرّبت تخلص"), icon: AlarmClock, c: "#3250A9" },
+  { id: "delete", label: tr("تأكيد حذف"), sub: tr("قرار ما يرجع"), icon: Trash2, c: "#3250A9" },
+  { id: "request", label: tr("طلبات الدكتورة"), sub: tr("من الاجتماع إلى مهام"), icon: GraduationCap, c: "#3250A9" },
 ];
 
 /** معرض نوافذ «المسرح» — للمراجعة قبل ما نربطها بالموقع. ‎#/modals?open=offer يفتح وحدة مباشرة. */
@@ -25,11 +25,11 @@ export default function ModalGallery() {
   };
 
   return (
-    <main dir="rtl" style={{ minHeight: "100dvh", background: "radial-gradient(80% 50% at 50% 110%, #1a3d8c, transparent 70%), #05060c", color: "#fff", padding: "48px 16px" }}>
+    <main dir="rtl" style={{ minHeight: "100dvh", background: "radial-gradient(80% 50% at 50% 110%, #3250A9, transparent 70%), #000000", color: "#fff", padding: "48px 16px" }}>
       <div style={{ maxWidth: 880, margin: "0 auto" }}>
-        <p style={{ color: "#8eb4ff", fontSize: 13, fontWeight: 500, margin: 0 }}>{tr("نظام النوافذ")}</p>
+        <p style={{ color: "#9DB4FF", fontSize: 13, fontWeight: 500, margin: 0 }}>{tr("نظام النوافذ")}</p>
         <h1 style={{ fontSize: 34, fontWeight: 400, margin: "6px 0 8px", color: "#fff", WebkitTextFillColor: "#fff" }}>{tr("نوافذ Wesync")}</h1>
-        <p style={{ color: "#aeb8c9", margin: "0 0 28px", fontSize: 15 }}>{tr("اضغطوا أي وحدة تشوفونها. على الجوال تطلع ورقة من تحت.")}</p>
+        <p style={{ color: "#A1A1AA", margin: "0 0 28px", fontSize: 15 }}>{tr("اضغطوا أي وحدة تشوفونها. على الجوال تطلع ورقة من تحت.")}</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
           {CARDS.map((k) => (
             <button
@@ -43,7 +43,7 @@ export default function ModalGallery() {
               </span>
               <span>
                 <b style={{ display: "block", fontSize: 15, fontWeight: 500 }}>{k.label}</b>
-                <small style={{ color: "#aeb8c9", fontSize: 12.5 }}>{k.sub}</small>
+                <small style={{ color: "#A1A1AA", fontSize: 12.5 }}>{k.sub}</small>
               </span>
             </button>
           ))}

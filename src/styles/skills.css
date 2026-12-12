@@ -1,5 +1,5 @@
 /* ═══ مهارات ويسي (AgentSkills.tsx) — skl- ═══ قانون اللون (AGENTS.md §5) */
-.skl { --card: #0c0e14; --deep: #1a3d8c; --navy: #102454; --sky: #8eb4ff; --blue: #4c8df6; --ink: #04101f; --mut: #aeb8c9; --line: rgba(255, 255, 255, 0.08); color: #fff; }
+.skl { --card: #0D131B; --deep: #3250A9; --navy: #192E79; --sky: #9DB4FF; --blue: #5488BF; --ink: #0D131B; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.08); color: #fff; }
 .skl h1, .skl h2, .skl h3 { color: #fff; -webkit-text-fill-color: #fff; background: none; font-weight: 400; margin: 0; }
 .skl-kick { font-size: 13.5px; color: var(--sky); }
 .skl-head h1 { margin-top: 6px; font-size: clamp(30px, 5vw, 44px); line-height: 1.2; }
@@ -15,15 +15,15 @@
 .skl-note { display: flex; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--navy); font-size: 13.5px; line-height: 1.8; }
 .skl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 15px; cursor: pointer; white-space: nowrap; }
 .skl-btn:disabled { opacity: 0.55; cursor: default; }
-.skl-btn.white { border-color: transparent; background: #fff; color: var(--ink); font-weight: 500; }
+.skl-btn.white { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); font-weight: 500; }
 .skl-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .skl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .skl-err { margin-top: 12px; font-size: 14px; color: var(--sky); }
-.skl-ta { width: 100%; min-height: 180px; margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: #05060c; color: #fff; font: inherit; font-size: 14.5px; line-height: 1.8; resize: vertical; outline: none; }
-.skl-ta:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(76, 141, 246, 0.18); }
-.skl-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #05060c; }
+.skl-ta { width: 100%; min-height: 180px; margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: #000000; color: #fff; font: inherit; font-size: 14.5px; line-height: 1.8; resize: vertical; outline: none; }
+.skl-ta:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(84, 136, 191, 0.18); }
+.skl-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #000000; }
 .skl-seg button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--mut); font: inherit; font-size: 13.5px; cursor: pointer; }
-.skl-seg button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+.skl-seg button[aria-pressed="true"] { background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
 
 .skl-themes { display: grid; gap: 12px; margin-top: 18px; }
 .skl-theme { padding: 18px; border: 1px solid var(--line); border-radius: 20px; }
@@ -36,7 +36,7 @@
 .skl-studies li { direction: ltr; text-align: start; unicode-bidi: plaintext; }
 .skl-gap { margin-top: 14px; padding: 14px 16px; border-radius: 18px; background: var(--deep); font-size: 14.5px; line-height: 1.85; }
 
-.skl-doc { margin-top: 18px; padding: 24px; border-radius: 20px; background: #fff; color: var(--ink); line-height: 1.9; font-size: 15px; }
+.skl-doc { margin-top: 18px; padding: 24px; border-radius: 20px; background: var(--ws-btn-bg); color: var(--ws-btn-ink); line-height: 1.9; font-size: 15px; }
 .skl-doc h2, .skl-doc h3 { color: var(--ink); -webkit-text-fill-color: var(--ink); }
 .skl-doc h2 { font-size: 22px; margin-bottom: 10px; }
 .skl-doc h3 { font-size: 17px; margin: 18px 0 6px; font-weight: 600; }

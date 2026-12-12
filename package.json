@@ -9,7 +9,8 @@
     "build:artifact": "tsc -b && vite build --mode artifact",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "i18n:check": "node scripts/i18n-coverage.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

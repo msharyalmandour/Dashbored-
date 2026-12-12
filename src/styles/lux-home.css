@@ -1,13 +1,13 @@
 /* الرئيسية الفخمة — التصميم الموحّد (مركز إعادة التصميم: «كل الأقسام»).
-   Obsidian × Ember: أسود #080808، برتقالي #3E73C4/#4C8DF6/#8FBAFF، Tajawal للنص، Amiri للعناوين والأرقام الكبيرة.
+   Obsidian × Ember: أسود #000000، برتقالي #3250A9/#5488BF/#9DB4FF، Tajawal للنص، Amiri للعناوين والأرقام الكبيرة.
    الحركة: القوس يعبّي ويتنفس، باب المشهد ينفتح، ويسي يتنفس. كلها تطفى مع prefers-reduced-motion. */
 
 .lh-home {
-  --lh-gold: #8FBAFF;
-  --lh-o: #3E73C4;
-  --lh-o2: #4C8DF6;
-  --lh-cream: #f4ece4;
-  --lh-mut: #a89a8c;
+  --lh-gold: #9DB4FF;
+  --lh-o: #3250A9;
+  --lh-o2: #5488BF;
+  --lh-cream: #F4F4F5;
+  --lh-mut: #A1A1AA;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 22px;
@@ -59,7 +59,7 @@
   margin: 4px 0 0;
   font-size: clamp(38px, 5vw, 58px);
   line-height: 1.1;
-  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  background: linear-gradient(180deg, #F4F4F5 35%, #9DB4FF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -76,7 +76,7 @@
   font-weight: 700;
 }
 .lh-warn {
-  color: #ff8a5c;
+  color: #9DB4FF;
   font-size: 14px;
   font-weight: 800;
 }
@@ -86,7 +86,7 @@
 }
 .lh-link {
   font-size: 12px;
-  color: #8e8276;
+  color: #A1A1AA;
 }
 .lh-link:hover {
   color: var(--lh-gold);
@@ -121,7 +121,7 @@
   text-align: center;
   font-size: 54px;
   line-height: 1;
-  color: #edf4fe;
+  color: #F4F4F5;
 }
 .lh-arc-n small {
   font-size: 0.55em;
@@ -135,7 +135,7 @@
 @keyframes lh-breathe {
   0%,
   100% {
-    filter: drop-shadow(0 0 6px rgba(76,141,246,0.3));
+    filter: drop-shadow(0 0 6px rgba(84, 136, 191,0.3));
   }
   50% {
     filter: drop-shadow(0 0 22px rgba(95,154,248,0.8));
@@ -157,11 +157,11 @@
   padding: 20px 24px;
   background:
     linear-gradient(180deg, #160c07, #0d0705) padding-box,
-    linear-gradient(135deg, rgba(255, 200, 130, 0.6), rgba(76,141,246,0.12) 38%, rgba(76,141,246,0.05) 62%, rgba(143,186,255,0.4)) border-box;
+    linear-gradient(135deg, rgba(157, 180, 255, 0.6), rgba(84, 136, 191,0.12) 38%, rgba(84, 136, 191,0.05) 62%, rgba(157, 180, 255,0.4)) border-box;
   box-shadow:
     inset 0 1px 0 rgba(255, 240, 220, 0.07),
     0 40px 90px -40px #000,
-    0 0 90px -40px rgba(76,141,246,0.65);
+    0 0 90px -40px rgba(84, 136, 191,0.65);
 }
 .lh-step {
   margin: 4px 0 2px;
@@ -189,17 +189,17 @@ a.lh-card:hover {
   transform: translateY(-2px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 20px 40px -24px rgba(76,141,246,0.6);
+    0 20px 40px -24px rgba(84, 136, 191,0.6);
 }
 .lh-card.hot {
   background:
-    linear-gradient(160deg, rgba(76,141,246,0.14), rgba(20, 11, 7, 0.92)) padding-box,
-    linear-gradient(140deg, rgba(255, 200, 130, 0.65), rgba(76,141,246,0.1) 50%, rgba(143,186,255,0.35)) border-box;
+    linear-gradient(160deg, rgba(84, 136, 191,0.14), rgba(20, 11, 7, 0.92)) padding-box,
+    linear-gradient(140deg, rgba(157, 180, 255, 0.65), rgba(84, 136, 191,0.1) 50%, rgba(157, 180, 255,0.35)) border-box;
 }
 .lh-card.warn {
   background:
-    linear-gradient(180deg, rgba(255, 90, 50, 0.06), rgba(255, 255, 255, 0.01)) padding-box,
-    linear-gradient(160deg, rgba(255, 120, 80, 0.45), rgba(255, 255, 255, 0.04) 50%, rgba(255, 120, 80, 0.2)) border-box;
+    linear-gradient(180deg, rgba(157, 180, 255, 0.06), rgba(255, 255, 255, 0.01)) padding-box,
+    linear-gradient(160deg, rgba(157, 180, 255, 0.45), rgba(255, 255, 255, 0.04) 50%, rgba(157, 180, 255, 0.2)) border-box;
 }
 .lh-slim {
   padding: 14px 18px;
@@ -245,13 +245,13 @@ a.lh-card:hover {
   border-radius: 999px;
   font-weight: 800;
   font-size: 16px;
-  color: #060B16 !important;
+  color: #0D131B !important;
   white-space: nowrap;
-  background: linear-gradient(180deg, #5F9AF8, #3E73C4);
+  background: linear-gradient(180deg, #5F9AF8, #3250A9);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(120, 30, 0, 0.25),
-    0 12px 30px -12px rgba(76,141,246,0.85);
+    inset 0 -2px 0 rgba(82, 82, 91, 0.25),
+    0 12px 30px -12px rgba(84, 136, 191,0.85);
   transition: transform 0.2s ease-out;
 }
 .lh-btn:hover {
@@ -271,7 +271,7 @@ a.lh-card:hover {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .lh-ghost:hover {
-  border-color: rgba(143,186,255,0.5);
+  border-color: rgba(157, 180, 255,0.5);
 }
 .lh-chip {
   display: inline-flex;
@@ -280,18 +280,18 @@ a.lh-card:hover {
   padding: 4px 10px;
   font-size: 12px;
   border: 1px solid rgba(196,218,251,0.14);
-  color: #cdbfaf;
+  color: #D4D4D8;
   white-space: nowrap;
 }
 .lh-chip.hot {
-  border-color: rgba(76,141,246,0.5);
+  border-color: rgba(84, 136, 191,0.5);
   color: var(--lh-gold);
-  background: rgba(76,141,246,0.12);
+  background: rgba(84, 136, 191,0.12);
 }
 .lh-chip.solid {
   background: var(--lh-o);
   border-color: var(--lh-o);
-  color: #060B16;
+  color: #0D131B;
   font-weight: 800;
 }
 .lh-live {
@@ -301,15 +301,15 @@ a.lh-card:hover {
   font-size: 12px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 60, 30, 0.14);
-  border: 1px solid rgba(255, 90, 50, 0.4);
+  background: rgba(157, 180, 255, 0.14);
+  border: 1px solid rgba(157, 180, 255, 0.4);
   white-space: nowrap;
 }
 .lh-live i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ff4a2a;
+  background: #EFEDE6;
   animation: lh-pulse 1.2s ease-in-out infinite;
 }
 
@@ -368,14 +368,14 @@ a.lh-card:hover {
 .lh-tl-t {
   width: 48px;
   font-size: 13px;
-  color: #8e8276;
+  color: #A1A1AA;
   padding-top: 8px;
 }
 .lh-tl-ev {
   flex: 1;
   min-width: 0;
   border-radius: 14px;
-  background: rgba(76,141,246,0.16);
+  background: rgba(84, 136, 191,0.16);
   border-inline-start: 4px solid var(--lh-o);
   padding: 10px 12px;
 }
@@ -413,7 +413,7 @@ a.lh-card:hover {
 .lh-num {
   font-size: 40px;
   line-height: 1;
-  color: #edf4fe;
+  color: #F4F4F5;
 }
 .lh-vr {
   width: 1px;
@@ -472,8 +472,8 @@ a.lh-card:hover {
   border: 1px solid transparent;
   min-height: 300px;
   background:
-    radial-gradient(120% 80% at 50% 78%, #2b1408 0%, #060B16 55%, #03070E 100%) padding-box,
-    linear-gradient(170deg, rgba(255, 200, 130, 0.45), rgba(76,141,246,0.06) 40%, rgba(143,186,255,0.25)) border-box;
+    radial-gradient(120% 80% at 50% 78%, #0D131B 0%, #0D131B 55%, #000000 100%) padding-box,
+    linear-gradient(170deg, rgba(157, 180, 255, 0.45), rgba(84, 136, 191,0.06) 40%, rgba(157, 180, 255,0.25)) border-box;
 }
 @media (max-width: 1599px) {
   .lh-scene {
@@ -528,7 +528,7 @@ a.lh-card:hover {
   margin: 4px 0 0;
   font-size: 32px;
   line-height: 1.25;
-  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  background: linear-gradient(180deg, #F4F4F5 35%, #9DB4FF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -545,8 +545,8 @@ a.lh-card:hover {
   padding-inline: 18px 6px;
   background: rgba(244, 236, 228, 0.07);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(143,186,255,0.3);
-  color: #cdbfaf;
+  border: 1px solid rgba(157, 180, 255,0.3);
+  color: #D4D4D8;
   font: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -561,12 +561,12 @@ a.lh-card:hover {
   padding: 0 16px;
   border-radius: 999px;
   background: var(--lh-cream);
-  color: #060B16;
+  color: #0D131B;
   display: flex;
   align-items: center;
 }
 .lh-ask:hover {
-  border-color: rgba(143,186,255,0.6);
+  border-color: rgba(157, 180, 255,0.6);
 }
 .lh-door {
   position: absolute;
@@ -575,16 +575,16 @@ a.lh-card:hover {
   width: 50.5%;
   z-index: 3;
   pointer-events: none;
-  background: linear-gradient(90deg, #03070E, #070C18);
+  background: linear-gradient(90deg, #000000, #0D131B);
 }
 .lh-door.r {
   right: 0;
-  border-left: 1px solid rgba(143,186,255,0.4);
+  border-left: 1px solid rgba(157, 180, 255,0.4);
   animation: lh-door-r 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.15s forwards;
 }
 .lh-door.l {
   left: 0;
-  border-right: 1px solid rgba(143,186,255,0.4);
+  border-right: 1px solid rgba(157, 180, 255,0.4);
   animation: lh-door-l 1.4s cubic-bezier(0.7, 0, 0.2, 1) 0.15s forwards;
 }
 @keyframes lh-door-r {
@@ -726,19 +726,19 @@ a.lh-card:hover {
 /* ══ كسر الألوان: كل بطاقة بلون موضوعها (--c)، والبرتقالي يظل للزر الأساسي ══ */
 .lh-card {
   background:
-    linear-gradient(180deg, color-mix(in srgb, var(--c, #8FBAFF) 7%, rgba(255, 255, 255, 0.03)), rgba(255, 255, 255, 0.012)) padding-box,
-    linear-gradient(160deg, color-mix(in srgb, var(--c, #ffdcb4) 55%, transparent), rgba(255, 255, 255, 0.04) 45%, color-mix(in srgb, var(--c, #ffffff) 20%, transparent)) border-box;
+    linear-gradient(180deg, color-mix(in srgb, var(--c, #9DB4FF) 7%, rgba(255, 255, 255, 0.03)), rgba(255, 255, 255, 0.012)) padding-box,
+    linear-gradient(160deg, color-mix(in srgb, var(--c, #9DB4FF) 55%, transparent), rgba(255, 255, 255, 0.04) 45%, color-mix(in srgb, var(--c, #ffffff) 20%, transparent)) border-box;
 }
 .lh-card.hot {
   background:
-    linear-gradient(160deg, color-mix(in srgb, var(--c, #3E73C4) 18%, transparent), rgba(20, 11, 7, 0.92)) padding-box,
-    linear-gradient(140deg, color-mix(in srgb, var(--c, #ffc882) 75%, transparent), rgba(255, 255, 255, 0.05) 50%, color-mix(in srgb, var(--c, #8FBAFF) 35%, transparent)) border-box;
+    linear-gradient(160deg, color-mix(in srgb, var(--c, #3250A9) 18%, transparent), rgba(20, 11, 7, 0.92)) padding-box,
+    linear-gradient(140deg, color-mix(in srgb, var(--c, #9DB4FF) 75%, transparent), rgba(255, 255, 255, 0.05) 50%, color-mix(in srgb, var(--c, #9DB4FF) 35%, transparent)) border-box;
 }
 .lh-card .lh-gold {
   color: var(--c, var(--lh-gold));
 }
 .lh-card .lh-num {
-  color: color-mix(in srgb, var(--c, #edf4fe) 55%, #edf4fe);
+  color: color-mix(in srgb, var(--c, #F4F4F5) 55%, #F4F4F5);
 }
 .lh-card .lh-dots span.on {
   background: var(--c, var(--lh-o));
@@ -747,7 +747,7 @@ a.lh-card:hover {
   border-color: var(--c, var(--lh-o2));
 }
 .lh-card .lh-tl-ev {
-  background: color-mix(in srgb, var(--c, #3E73C4) 16%, transparent);
+  background: color-mix(in srgb, var(--c, #3250A9) 16%, transparent);
   border-inline-start-color: var(--c, var(--lh-o));
 }
 .lh-card .lh-days.hot b {

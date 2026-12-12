@@ -9,8 +9,8 @@ export type CardState = "go" | "wait" | "late" | "plain";
 
 const stateBg: Record<CardState, string> = {
   go: "bg-[rgba(20,120,70,.92)]",
-  wait: "bg-[rgba(170,90,20,.92)]",
-  late: "bg-[rgba(170,40,30,.92)]",
+  wait: "bg-[rgba(157, 180, 255,.92)]",
+  late: "bg-[rgba(157, 180, 255,.92)]",
   plain: "bg-[rgba(8,6,5,.88)]",
 };
 

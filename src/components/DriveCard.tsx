@@ -180,7 +180,7 @@ export default function DriveCard({ status, onChanged }: DriveCardProps) {
             <button
               onClick={connect}
               disabled={busy === "connect"}
-              className="flex w-full items-center justify-center gap-2.5 rounded-full bg-ws-text px-6 py-3.5 text-sm font-bold text-[#1A0F00] shadow-[0_12px_32px_rgba(0,0,0,.35)] transition hover:brightness-95 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2.5 rounded-full bg-ws-text px-6 py-3.5 text-sm font-bold text-[#0D131B] shadow-[0_12px_32px_rgba(0,0,0,.35)] transition hover:brightness-95 disabled:opacity-60"
             >
               {busy === "connect" ? <WSpin size={16} /> : <GoogleDriveLogo size={20} />}
               {waiting ? tr("ننتظر موافقتكم بقوقل…") : tr("اربطوا Google Drive")}
@@ -202,7 +202,7 @@ export default function DriveCard({ status, onChanged }: DriveCardProps) {
                 href={status.folderLink}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-5 py-2.5 text-sm font-bold text-[#1A0F00] shadow-[0_8px_28px_-8px_#3E73C4] transition hover:brightness-110"
+                className="flex items-center gap-2 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-5 py-2.5 text-sm font-bold text-[#0D131B] shadow-[0_8px_28px_-8px_#3250A9] transition hover:brightness-110"
               >
                 <ExternalLink size={15} />{tr("افتحوا المجلد")}</a>
             )}

@@ -1,17 +1,17 @@
 /* ═══ قسم «أكتب» الجديد (2026-12-09) — wx- ═══
    طلب المالك: قسم جديد بالكامل، فخم ومرتب، العنوان فوق الكرت مو داخله، والكروت واضحة.
-   قانون اللون (AGENTS.md §5): أسود #05060c/#0c0e14 · أزرق #102454/#1a3d8c/#4c8df6/#8eb4ff · أبيض · شرح #aeb8c9.
+   قانون اللون (AGENTS.md §5): أسود #000000/#0D131B · أزرق #192E79/#3250A9/#5488BF/#9DB4FF · أبيض · شرح #A1A1AA.
    العناوين بيضاء وزن 400. زر واحد واضح بكل كرت. */
 
 .wx {
-  --bg: #05060c;
-  --card: #0c0e14;
-  --navy: #102454;
-  --deep: #1a3d8c;
-  --blue: #4c8df6;
-  --sky: #8eb4ff;
-  --ink: #04101f;
-  --mut: #aeb8c9;
+  --bg: #000000;
+  --card: #0D131B;
+  --navy: #192E79;
+  --deep: #3250A9;
+  --blue: #5488BF;
+  --sky: #9DB4FF;
+  --ink: #0D131B;
+  --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.08);
   --line2: rgba(255, 255, 255, 0.14);
   color: #fff;
@@ -40,7 +40,7 @@
 .wx-nav::-webkit-scrollbar { display: none; }
 .wx-nav a, .wx-nav span { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 18px; border-radius: 999px; font-size: 14.5px; color: var(--mut); text-decoration: none; white-space: nowrap; transition: background 0.2s, color 0.2s; }
 .wx-nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.04); }
-.wx-nav a[aria-current="page"] { background: #fff; color: var(--ink); }
+.wx-nav a[aria-current="page"] { background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
 .wx-nav a em { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--mut); font-variant-numeric: tabular-nums; }
 .wx-nav a[aria-current="page"] em { background: var(--ink); color: #fff; }
 .wx-nav span[aria-disabled] { opacity: 0.5; cursor: default; }
@@ -64,7 +64,7 @@
 
 .wx-card { position: relative; min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); }
 .wx-card.blue { border-color: transparent; background: var(--deep); }
-.wx-card.navy { border-color: rgba(142, 180, 255, 0.18); background: var(--navy); }
+.wx-card.navy { border-color: rgba(157, 180, 255, 0.18); background: var(--navy); }
 .wx-card.flat { padding: 0; overflow: hidden; }
 .wx-card + .wx-card { margin-top: 0; }
 
@@ -90,7 +90,7 @@
 .wx-ri:focus-visible { outline: 2px solid var(--sky); outline-offset: 1px; }
 .wx-dot { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--line2); border-radius: 50%; font-size: 12.5px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .wx-ri.done .wx-dot { border-color: transparent; background: var(--sky); color: var(--ink); }
-.wx-ri[aria-current="step"] .wx-dot { border-color: transparent; background: #fff; color: var(--ink); }
+.wx-ri[aria-current="step"] .wx-dot { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
 .wx-ri .t { flex: 1; min-width: 0; }
 .wx-ri .t b { display: block; font-weight: 400; font-size: 14.5px; line-height: 1.4; }
 .wx-ri .t small { display: block; font-size: 11.5px; color: var(--mut); text-align: right; }
@@ -104,15 +104,15 @@
 .wx-chipsbar button .wx-dot { width: 26px; height: 26px; font-size: 11.5px; }
 .wx-chipsbar button.done .wx-dot { border-color: transparent; background: var(--sky); color: var(--ink); }
 .wx-chipsbar button[aria-current="step"] { border-color: transparent; background: var(--deep); }
-.wx-chipsbar button[aria-current="step"] .wx-dot { border-color: transparent; background: #fff; color: var(--ink); }
+.wx-chipsbar button[aria-current="step"] .wx-dot { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
 
 /* ── أزرار ── */
 .wx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1px solid var(--line2); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 14.5px; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background 0.2s, box-shadow 0.2s, opacity 0.2s; }
 .wx-btn:hover { background: rgba(255, 255, 255, 0.06); }
 .wx-btn:disabled { opacity: 0.45; cursor: default; }
 .wx-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
-.wx-btn.white { border-color: transparent; background: #fff; color: var(--ink); }
-.wx-btn.white:hover:not(:disabled) { box-shadow: 0 0 0 5px rgba(142, 180, 255, 0.22); }
+.wx-btn.white { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
+.wx-btn.white:hover:not(:disabled) { box-shadow: 0 0 0 5px rgba(157, 180, 255, 0.22); }
 .wx-btn.sky { border-color: transparent; background: var(--sky); color: var(--ink); }
 .wx-btn.sm { min-height: 38px; padding: 0 14px; font-size: 13.5px; }
 .wx-btn.full { width: 100%; }
@@ -150,14 +150,14 @@
 .wx-ta { display: block; min-height: 120px; padding: 14px 16px; line-height: 1.95; resize: vertical; }
 .wx-ta.big { min-height: 340px; padding: 22px 24px; font-size: 16.5px; line-height: 2.05; border-radius: 20px; }
 .wx-ta.mid { min-height: 190px; }
-.wx-in:focus, .wx-ta:focus, .wx-sel:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(76, 141, 246, 0.18); }
+.wx-in:focus, .wx-ta:focus, .wx-sel:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(84, 136, 191, 0.18); }
 .wx-in::placeholder, .wx-ta::placeholder { color: rgba(174, 184, 201, 0.6); }
 /* وضع الورقة: ورقة بيضاء وحبر كحلي */
 /* index.css يفرض خلفية الحقول بـ!important بالوضع الأسود — نغلبها هنا بس داخل وضع الورقة */
-.wx .wx-paper .wx-ta, .wx .wx-paper .wx-in, .wx .wx-paper .wx-sel { border-color: transparent !important; background: #fff !important; color: var(--ink); color-scheme: light; }
+.wx .wx-paper .wx-ta, .wx .wx-paper .wx-in, .wx .wx-paper .wx-sel { border-color: transparent !important; background: var(--ws-btn-bg) !important; color: var(--ws-btn-ink); color-scheme: light; }
 .wx-paper .wx-ta.big, .wx-paper .wx-ta.mid { box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4); }
 .wx-paper .wx-ta::placeholder, .wx-paper .wx-in::placeholder { color: rgba(4, 16, 31, 0.4); }
-.wx-paper .wx-ta:focus, .wx-paper .wx-in:focus, .wx-paper .wx-sel:focus { box-shadow: 0 0 0 4px rgba(142, 180, 255, 0.35); }
+.wx-paper .wx-ta:focus, .wx-paper .wx-in:focus, .wx-paper .wx-sel:focus { box-shadow: 0 0 0 4px rgba(157, 180, 255, 0.35); }
 
 .wx-fld { display: grid; gap: 8px; min-width: 0; }
 .wx-fld > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13.5px; color: var(--mut); }
@@ -176,7 +176,7 @@
 .wx-opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .wx-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 999px; background: transparent; color: var(--mut); font: inherit; font-size: 14px; cursor: pointer; transition: background 0.2s, color 0.2s; }
 .wx-opt:hover { color: #fff; }
-.wx-opt[aria-pressed="true"], .wx-opt[aria-checked="true"] { border-color: transparent; background: #fff; color: var(--ink); }
+.wx-opt[aria-pressed="true"], .wx-opt[aria-checked="true"] { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
 .wx-opt:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 
 /* ── صفوف المعلومات ── */
@@ -191,7 +191,7 @@
 .wx-thread { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .wx-th { min-width: 0; padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
 .wx-th.gap { border-color: transparent; background: var(--deep); }
-.wx-th.aim { border-style: dashed; border-color: rgba(142, 180, 255, 0.45); }
+.wx-th.aim { border-style: dashed; border-color: rgba(157, 180, 255, 0.45); }
 .wx-th small { display: block; font-size: 12px; color: var(--mut); }
 .wx-th.gap small { color: rgba(255, 255, 255, 0.72); }
 .wx-th p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -247,7 +247,7 @@
 /* ── «ويسي يكتب» ── */
 .wx-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .wx-act { display: grid; gap: 6px; align-content: start; min-height: 120px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: #fff; font: inherit; text-align: start; text-decoration: none; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-.wx-act:hover { border-color: rgba(142, 180, 255, 0.4); background: rgba(26, 61, 140, 0.25); }
+.wx-act:hover { border-color: rgba(157, 180, 255, 0.4); background: rgba(50, 80, 169, 0.25); }
 .wx-act:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .wx-act svg { color: var(--sky); }
 .wx-act b { margin-top: 6px; font-weight: 400; font-size: 15.5px; }
@@ -297,12 +297,12 @@
 .fit > .wx-head .wx-chips { margin-top: 8px; gap: 6px; }
 .fit > .wx-head .wx-chip { min-height: 28px; padding: 0 11px; font-size: 12px; }
 .fit > .wx-head .wx-wesy img { width: 54px; }
-.fit > .wx-head .wx-say { max-width: 280px; padding: 10px 14px; border-radius: 16px 16px 6px 16px; background: #ff8a24; color: #04101f; font-size: 13px; line-height: 1.6; }
-.fit > .wx-head .wx-say button { margin-top: 4px; color: #04101f; text-decoration: underline; }
+.fit > .wx-head .wx-say { max-width: 280px; padding: 10px 14px; border-radius: 16px 16px 6px 16px; background: #EFEDE6; color: #0D131B; font-size: 13px; line-height: 1.6; }
+.fit > .wx-head .wx-say button { margin-top: 4px; color: #0D131B; text-decoration: underline; }
 .fit > .wx-nav { flex: none; margin: 12px 0 14px; padding: 4px; }
 .fit > .wx-nav a,
 .fit > .wx-nav span { min-height: 38px; font-size: 13.5px; }
-.fit > .wx-nav a[aria-current="page"] { background: #ffc93c; color: #04101f; }
+.fit > .wx-nav a[aria-current="page"] { background: #D4D4D8; color: #0D131B; }
 .fit > .wx-grid { flex: 1; min-height: 0; align-items: stretch; gap: 22px; }
 .fit > .wx-grid > .wx-main,
 .fit > .wx-grid > .wx-side { min-height: 0; overflow-y: auto; align-content: start; gap: 22px; padding-inline-end: 4px; padding-bottom: 8px; scrollbar-width: thin; }

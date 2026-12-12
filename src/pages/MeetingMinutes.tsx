@@ -359,7 +359,7 @@ export default function MeetingMinutes() {
           <div className={`wx-card${upcoming.length ? " mx-split" : ""}`}>
             {upcoming.length === 0 ? (
               <div className="mx-empty">
-                <CalendarPlus size={30} color="#8eb4ff" aria-hidden />
+                <CalendarPlus size={30} color="#9DB4FF" aria-hidden />
                 <p>{tr("ما فيه مواعيد جاية. احجزوا من أوقات الدكتورة المتاحة، أو اقترحوا وقت ويوصلها تأكده.")}</p>
                 {canWrite && (
                   <button type="button" className="wx-btn white" onClick={() => setBooking(true)}>
@@ -463,7 +463,7 @@ export default function MeetingMinutes() {
               </div>
             ) : !m ? (
               <div className="mx-empty">
-                <NotebookPen size={30} color="#8eb4ff" aria-hidden />
+                <NotebookPen size={30} color="#9DB4FF" aria-hidden />
                 <p>{tr("أول محضر تحفظونه يطلع هنا: ملخص سريع، والخطوات الجاية بأسمائها، والقرارات — ويوصل للدكتورة وللدرايف.")}</p>
                 {canWrite && (
                   <Link to={minutesTo} className="wx-btn white">
@@ -523,7 +523,7 @@ export default function MeetingMinutes() {
                     <section>
                       <h4>
                         {tr("الخطوات الجاية")}
-                        {prog.total > 0 && <span style={{ color: "#aeb8c9" }}> · {tr("{0} من {1} خلصت", String(prog.done), String(prog.total))}</span>}
+                        {prog.total > 0 && <span style={{ color: "#A1A1AA" }}> · {tr("{0} من {1} خلصت", String(prog.done), String(prog.total))}</span>}
                       </h4>
                       {mActions.length > 0 ? (
                         <ul className="mx-steps">
@@ -548,7 +548,7 @@ export default function MeetingMinutes() {
                       ) : m.actionItems.trim() ? (
                         <p dir="auto">{m.actionItems}</p>
                       ) : (
-                        <p style={{ color: "#aeb8c9" }}>{tr("ما فيه خطوات بهالمحضر.")}</p>
+                        <p style={{ color: "#A1A1AA" }}>{tr("ما فيه خطوات بهالمحضر.")}</p>
                       )}
                     </section>
 

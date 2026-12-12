@@ -116,7 +116,7 @@ export default function PlanTab() {
         {approved.length === 0 ? (
           <p className="pw-note">
             <span>
-              {tr("ما فيه متطلبات معتمدة.")} <Link to="/project/files" className="text-[#8eb4ff] underline">{tr("ارفعوا ملفات الدكتورة واعتمدوا المطلوب")}</Link>
+              {tr("ما فيه متطلبات معتمدة.")} <Link to="/project/files" className="text-[#9DB4FF] underline">{tr("ارفعوا ملفات الدكتورة واعتمدوا المطلوب")}</Link>
             </span>
           </p>
         ) : (
@@ -149,7 +149,7 @@ export default function PlanTab() {
                         <input className="pw-in" dir="auto" value={t.title} onChange={(e) => editTask(i, j, { title: e.target.value })} aria-label={tr("المهمة")} />
                         {t.description && <div className="d">{t.description}</div>}
                         {t.subtasks.length > 0 && (
-                          <ul className="m-0 list-disc ps-5 text-[13px] text-[#aeb8c9]">
+                          <ul className="m-0 list-disc ps-5 text-[13px] text-[#A1A1AA]">
                             {t.subtasks.map((s) => (
                               <li key={s}>{s}</li>
                             ))}

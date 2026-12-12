@@ -2,14 +2,14 @@
 
 - **Other agents (Grok, other Claude sessions) work on this repo too** — owner asked 2026-12-08 that we work together.
   Shared rules: `AGENTS.md`; who-does-what log: `docs/WORKLOG.md`. Read both first, log your work, review the other agent's PRs.
-- **COLOUR LAW (owner, 2026-12-08) — overrides every colour note below:** only black `#05060c` `#0c0e14`, blue `#102454`
-  `#1a3d8c` `#4c8df6` `#8eb4ff`, white `#ffffff` (text on white button `#04101f`), muted `#aeb8c9`. Headings white weight 400.
-  No orange/gold/green/brown/rainbow, never invent a colour. Full text: `AGENTS.md` §5.
-- **HOME exception (owner 2026-12-09, «لا تخلي كل شي أزرق، اكسر الألوان»):** the home dashboard (`HomeDash`/`ox.css`) uses filled colour cards
-  with dark text: orange #ff8a24 (the colour breaker), yellow #FFC93C, mint #3ED6A0, teal #5EE0C0, light blue #8eb4ff.
-  **PINK AND PURPLE/LILAC/VIOLET ARE BANNED** (owner 2026-12-09 «لا تستخدم بينك ولا بنفسجي… ممنوع في القاعدة»). Same day the owner BANNED glossy 3D / AI decorative images: no 3D objects, no neon, no image in every card —
-  only real product UI, functional flat illustrations, or real photos with meaning. Home AND each section landing (ويسي، أكتب، أجمع، الاجتماعات)
-  must fit one screen on desktop (no page scroll; `useFitScreen` hook, columns scroll inside). Phones scroll normally.
+- **COLOUR LAW (owner, 2026-12-12) — overrides every colour note below:** the owner chose the master-prompt palette:
+  pure black `#000000`, Wesync blue gradient `#0D131B → #192E79 → #3250A9 → #5488BF` (sparingly), accent `#9DB4FF`,
+  cream primary buttons `#EFEDE6` with dark text `#0D131B`, neutral greys. **No orange anywhere** (the home exception is over).
+  Source of truth: `src/styles/tokens.css` (`--wx-*`). Full text: `AGENTS.md` §5.
+- **HOME exception (2026-12-09) ended 2026-12-12:** the owner's palette choice removed the orange/yellow/mint home cards;
+  home cards now use cream, accent and the blue scale with dark text. PINK AND PURPLE stay BANNED. Glossy 3D / AI decorative images
+  stay banned (only real product UI, functional flat illustrations, or real photos with meaning). Home and each section landing
+  must fit one screen on desktop (`useFitScreen`); phones scroll normally.
 - **2026-12-08 owner chose BLUE over orange for the site** («لا ما نظل» على البرتقالي) and shipped Grok's blue look
   (`src/styles/opal.css`) to production. This overrides the orange/section-colour notes below for the SITE; leftover orange is cleanup debt.
 - Reply to the owner in Saudi-dialect Arabic; use they/them for unknown pronouns.

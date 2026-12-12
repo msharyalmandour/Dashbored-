@@ -1,5 +1,5 @@
 /* الهوية الفاتحة الملوّنة: صفحة الهبوط + الدخول/التسجيل (bl-*) — البرتقالي يظل للهوية والزر */
-.bl{--or:#FF6A00;--pu:#7B61FF;--mi:#3ED6A0;--ye:#FFC93C;--pi:#FF7AA8;--tq:#5EE0C0;--ink:#141414;--cream:#FFF8F0;--mut:#6b625c;
+.bl{--or:#3250A9;--pu:#7B61FF;--mi:#9DB4FF;--ye:#D4D4D8;--pi:#9DB4FF;--tq:#5488BF;--ink:#141414;--cream:#FFF8F0;--mut:#6b625c;
   background:var(--cream);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 .bl *{box-sizing:border-box}
 .bl a{color:inherit;text-decoration:none}
@@ -9,13 +9,13 @@
 .bl-nav .lk{display:none}
 @media (min-width:900px){.bl-nav .lk{display:inline}}
 .bl-brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
-.bl-logo{width:38px;height:38px;border-radius:12px;background:#fff;color:#04101f;box-shadow:inset 0 0 0 1px rgba(4,16,31,.12);display:grid;place-items:center;font-weight:900;font-size:20px;flex:none}
+.bl-logo{width:38px;height:38px;border-radius:12px;background:#fff;color:#0D131B;box-shadow:inset 0 0 0 1px rgba(4,16,31,.12);display:grid;place-items:center;font-weight:900;font-size:20px;flex:none}
 .bl-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;font-size:16px;border:0;font-family:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s}
 .bl-pill:hover{transform:translateY(-2px)}
 .bl-pill:active{transform:translateY(0) scale(.98)}
 .bl-pill.ink{background:var(--ink);color:#fff}
-.bl-pill.or{background:var(--or);color:#fff;box-shadow:0 12px 26px -12px rgba(255,106,0,.8)}
-.bl-pill.or:hover{box-shadow:0 18px 34px -12px rgba(255,106,0,.9)}
+.bl-pill.or{background:var(--or);color:#fff;box-shadow:0 12px 26px -12px rgba(157, 180, 255,.8)}
+.bl-pill.or:hover{box-shadow:0 18px 34px -12px rgba(157, 180, 255,.9)}
 .bl-pill.line{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .bl-pill.wh{background:#fff;color:var(--ink)}
 .bl-pill.lg{min-height:58px;font-size:17px;padding:0 30px}
@@ -74,7 +74,7 @@ html:not([data-reduce-motion="true"]) [data-rise]:not(.in){opacity:0;transform:t
 @media (max-width:640px){.bl-col .p1,.bl-col .p2{zoom:.72}.bl-nav .cta{display:none}.bl-nav{gap:12px}}
 .bl-prog{width:220px;padding:18px 20px}
 .bl-prog .n{font-weight:900;font-size:54px;line-height:1.05}
-.bl-bar{height:10px;border-radius:9px;background:#F1E9E1;overflow:hidden;margin:6px 0 8px}
+.bl-bar{height:10px;border-radius:9px;background:#9DB4FF;overflow:hidden;margin:6px 0 8px}
 .bl-bar i{display:block;height:100%;background:var(--or);width:0;transition:width 1.6s cubic-bezier(.2,.8,.2,1) .6s}
 .bl-meet{width:310px;padding:14px 16px;display:flex;gap:12px;align-items:center}
 
@@ -108,11 +108,11 @@ html:not([data-reduce-motion="true"]) [data-rise]:not(.in){opacity:0;transform:t
 .bl-price{background:#fff;border-radius:28px;padding:30px;border:2px solid var(--ink);text-align:start;transition:transform .4s}
 .bl-price:hover{transform:translateY(-6px)}
 .bl-price.on{background:var(--or);color:#fff;border-color:var(--or)}
-.bl-price.on .bl-mut{color:#FFE3CF}
+.bl-price.on .bl-mut{color:#9DB4FF}
 .bl-big{font-weight:900;font-size:64px;line-height:1}
 
 /* ---------- الأسئلة ---------- */
-.bl-faq details{background:#fff;border-radius:20px;border:1.5px solid #E8DFD6;padding:18px 22px;margin-bottom:12px;transition:border-color .2s}
+.bl-faq details{background:#fff;border-radius:20px;border:1.5px solid #D4D4D8;padding:18px 22px;margin-bottom:12px;transition:border-color .2s}
 .bl-faq details[open]{border-color:var(--ink)}
 .bl-faq summary{font-weight:800;font-size:17px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
 .bl-faq summary::-webkit-details-marker{display:none}
@@ -141,6 +141,6 @@ html:not([data-reduce-motion="true"]) [data-rise]:not(.in){opacity:0;transform:t
 .bl-mosaic .bl-tile:nth-child(5){border-radius:28px 140px 28px 28px}
 .bl-sbtn{flex:1;height:52px;border-radius:14px;border:1.5px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:15px;opacity:.5;cursor:not-allowed}
 .bl-orl{display:flex;align-items:center;gap:12px;color:#8a8079;font-size:13px;margin:4px 0}
-.bl-orl::before,.bl-orl::after{content:"";flex:1;height:1px;background:#E2D9D0}
+.bl-orl::before,.bl-orl::after{content:"";flex:1;height:1px;background:#D4D4D8}
 /* أمان: بعد ثانيتين ونص كل شي ظاهر حتى لو المتصفح ما شغّل الحركة (وضع توفير البطارية، تبويب بالخلفية…) */
 .bl.done .bl-pop{animation:none!important;opacity:1!important}

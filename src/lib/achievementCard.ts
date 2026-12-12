@@ -65,11 +65,11 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   }
 
   // Obsidian × Ember: أسود مع توهّج برتقالي من فوق
-  ctx.fillStyle = "#080808";
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W * 0.5, H * 0.3, 30, W * 0.5, H * 0.3, W * 0.95);
-  glow.addColorStop(0, "rgba(255,138,36,0.50)");
-  glow.addColorStop(0.4, "rgba(255,106,0,0.16)");
+  glow.addColorStop(0, "rgba(157, 180, 255,0.50)");
+  glow.addColorStop(0.4, "rgba(157, 180, 255,0.16)");
   glow.addColorStop(1, "rgba(8,8,8,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
@@ -87,14 +87,14 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
     ctx.font = "800 34px Tajawal, sans-serif";
     const t = tr("فريق مؤسس #{0}", founder);
     const tw = ctx.measureText(t).width + 56;
-    ctx.fillStyle = "rgba(255,199,119,0.12)";
-    ctx.strokeStyle = "rgba(255,199,119,0.55)";
+    ctx.fillStyle = "rgba(157, 180, 255,0.12)";
+    ctx.strokeStyle = "rgba(157, 180, 255,0.55)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(W / 2 - tw / 2, 246, tw, 62, 31);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#FFB547";
+    ctx.fillStyle = "#9DB4FF";
     ctx.fillText(t, W / 2, 289);
   }
 
@@ -102,19 +102,19 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   const cx = W / 2;
   const cy = 600;
   const seal = ctx.createRadialGradient(cx - 50, cy - 60, 20, cx, cy, 190);
-  seal.addColorStop(0, "#FFF0C2");
-  seal.addColorStop(0.45, "#FFB547");
-  seal.addColorStop(1, "#C9822A");
+  seal.addColorStop(0, "#9DB4FF");
+  seal.addColorStop(0.45, "#9DB4FF");
+  seal.addColorStop(1, "#EFEDE6");
   ctx.fillStyle = seal;
   ctx.beginPath();
   ctx.arc(cx, cy, 170, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255,199,119,0.35)";
+  ctx.strokeStyle = "rgba(157, 180, 255,0.35)";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(cx, cy, 205, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeStyle = "#1A0802";
+  ctx.strokeStyle = "#0D131B";
   ctx.lineWidth = 26;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -125,18 +125,18 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   ctx.stroke();
 
   // الكيكر
-  ctx.fillStyle = "#FFB547";
+  ctx.fillStyle = "#9DB4FF";
   ctx.font = "800 44px Tajawal, sans-serif";
   ctx.fillText(tr("إنجاز جديد"), W / 2, 930);
 
   // العنوان (سطرين بالكثير)
-  ctx.fillStyle = "#F2EBE3";
+  ctx.fillStyle = "#F4F4F5";
   ctx.font = "800 96px Tajawal, sans-serif";
   const lines = wrap(ctx, title, W - 180).slice(0, 2);
   lines.forEach((l, i) => ctx.fillText(l, W / 2, 1060 + i * 120));
   const afterTitle = 1060 + (lines.length - 1) * 120;
 
-  ctx.fillStyle = "#E9D3B8";
+  ctx.fillStyle = "#9DB4FF";
   ctx.font = "500 50px Tajawal, sans-serif";
   ctx.fillText(sub, W / 2, afterTitle + 100);
 
@@ -149,12 +149,12 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
     for (let i = 0; i < 10; i++) {
       // RTL: أول خطوة على اليمين
       const x = W / 2 + total / 2 - (i + 1) * segW - i * gap;
-      ctx.fillStyle = i < step ? "#FFB547" : "rgba(255,255,255,0.10)";
+      ctx.fillStyle = i < step ? "#9DB4FF" : "rgba(255,255,255,0.10)";
       ctx.beginPath();
       ctx.roundRect(x, y, segW, 10, 5);
       ctx.fill();
     }
-    ctx.fillStyle = "#ABA095";
+    ctx.fillStyle = "#A1A1AA";
     ctx.font = "500 40px Tajawal, sans-serif";
     ctx.fillText(tr("الخطوة {0} من {1}", step, 10), W / 2, y + 80);
   }
@@ -167,11 +167,11 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   const lw = ctx.measureText(label).width;
   const total = 120 + 24 + lw;
   const right = W / 2 + total / 2;
-  ctx.fillStyle = "#F3E9DC";
+  ctx.fillStyle = "#9DB4FF";
   ctx.beginPath();
   ctx.roundRect(right - 120, by - 60, 120, 120, 34);
   ctx.fill();
-  ctx.strokeStyle = "#FFB547";
+  ctx.strokeStyle = "#9DB4FF";
   ctx.lineWidth = 3;
   ctx.stroke();
   if (head) {
@@ -182,15 +182,15 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
     ctx.drawImage(head, right - 120, by - 60, 120, 120);
     ctx.restore();
   }
-  ctx.fillStyle = "#F2EBE3";
+  ctx.fillStyle = "#F4F4F5";
   ctx.textAlign = "right";
   ctx.fillText(label, right - 144, by + 14);
   ctx.textAlign = "center";
 
-  ctx.fillStyle = "#FFB547";
+  ctx.fillStyle = "#9DB4FF";
   ctx.font = "700 42px Tajawal, sans-serif";
   ctx.fillText(tr(CATCHPHRASE), W / 2, H - 190);
-  ctx.fillStyle = "#FF8A24";
+  ctx.fillStyle = "#EFEDE6";
   ctx.font = "700 40px Tajawal, sans-serif";
   ctx.direction = "ltr";
   ctx.fillText(shareLink(refCode), W / 2, H - 120);

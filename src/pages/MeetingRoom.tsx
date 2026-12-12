@@ -72,7 +72,7 @@ export default function MeetingRoom() {
               </span>
             </div>
             <span className="absolute bottom-3 start-3 inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1 text-[11px] text-white backdrop-blur-md">
-              <i className="inline-block h-1.5 w-1.5 rounded-full bg-[#e0564e]" />
+              <i className="inline-block h-1.5 w-1.5 rounded-full bg-[#EFEDE6]" />
               د. منى الغامدي · تتحدّث
             </span>
           </div>
@@ -97,7 +97,7 @@ export default function MeetingRoom() {
               aria-label="الميكروفون"
               className={clsx(
                 "grid h-11 w-11 place-items-center rounded-full border transition",
-                mic ? "border-brand-950/22 text-brand-950 hover:bg-brand-950/[0.07]" : "border-transparent bg-[#e0564e] text-white",
+                mic ? "border-brand-950/22 text-brand-950 hover:bg-brand-950/[0.07]" : "border-transparent bg-[#EFEDE6] text-white",
               )}
             >
               <Mic size={17} />
@@ -107,7 +107,7 @@ export default function MeetingRoom() {
               aria-label="الكاميرا"
               className={clsx(
                 "grid h-11 w-11 place-items-center rounded-full border transition",
-                cam ? "border-brand-950/22 text-brand-950 hover:bg-brand-950/[0.07]" : "border-transparent bg-[#e0564e] text-white",
+                cam ? "border-brand-950/22 text-brand-950 hover:bg-brand-950/[0.07]" : "border-transparent bg-[#EFEDE6] text-white",
               )}
             >
               <Video size={17} />
@@ -115,7 +115,7 @@ export default function MeetingRoom() {
             <button aria-label="مشاركة الشاشة" className="grid h-11 w-11 place-items-center rounded-full border border-brand-950/22 text-brand-950 transition hover:bg-brand-950/[0.07]">
               <MonitorUp size={17} />
             </button>
-            <button aria-label="إنهاء" className="grid h-11 w-11 place-items-center rounded-full bg-[#e0564e] text-white transition hover:opacity-90">
+            <button aria-label="إنهاء" className="grid h-11 w-11 place-items-center rounded-full bg-[#EFEDE6] text-white transition hover:opacity-90">
               <X size={17} />
             </button>
           </div>

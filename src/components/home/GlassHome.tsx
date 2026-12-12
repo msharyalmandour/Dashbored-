@@ -117,14 +117,14 @@ export function TodoCard({
   };
 
   const dueLabel = (t: Task, kind: TodoKind) => {
-    if (kind === "done") return { text: tr("خلصت ✓"), color: "#8FBAFF" };
+    if (kind === "done") return { text: tr("خلصت ✓"), color: "#9DB4FF" };
     if (kind === "late") {
       const n = -daysUntil(t.dueDate, new Date(`${today}T12:00:00`));
-      return { text: n <= 1 ? tr("متأخرة يوم") : n === 2 ? tr("متأخرة يومين") : n <= 10 ? tr("متأخرة {0} أيام", num(n)) : tr("متأخرة {0} يوم", num(n)), color: "#7AA8FF" };
+      return { text: n <= 1 ? tr("متأخرة يوم") : n === 2 ? tr("متأخرة يومين") : n <= 10 ? tr("متأخرة {0} أيام", num(n)) : tr("متأخرة {0} يوم", num(n)), color: "#9DB4FF" };
     }
-    if (kind === "today") return { text: tr("اليوم"), color: "#8FBAFF" };
+    if (kind === "today") return { text: tr("اليوم"), color: "#9DB4FF" };
     const d = daysUntil(t.dueDate, new Date(`${today}T12:00:00`));
-    return { text: d === 1 ? tr("بكرة") : d <= 6 ? weekdayAr(new Date(`${t.dueDate}T00:00:00`)) : dayMonth(t.dueDate), color: "#ABA095" };
+    return { text: d === 1 ? tr("بكرة") : d <= 6 ? weekdayAr(new Date(`${t.dueDate}T00:00:00`)) : dayMonth(t.dueDate), color: "#A1A1AA" };
   };
 
   return (
@@ -215,7 +215,7 @@ export function TodoCard({
             <span className="text-base leading-none">+</span>
           </span>
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={tr("أضف مهمة لليوم…")} aria-label={tr("أضف مهمة لليوم")} disabled={adding} maxLength={200} />
-          <span className="text-xs text-[#8F857C]" aria-hidden>
+          <span className="text-xs text-[#A1A1AA]" aria-hidden>
             Enter
           </span>
         </form>
@@ -241,7 +241,7 @@ export function GaugeSvg({ pct }: { pct: number }) {
     const long = i % 5 === 0;
     const a = polar(long ? 130 : 132, d);
     const b = polar(long ? 144 : 140, d);
-    return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={long ? "rgba(255,245,235,.75)" : "rgba(255,245,235,.4)"} strokeWidth={long ? 2 : 1.2} />;
+    return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={long ? "rgba(255, 255, 255,.75)" : "rgba(255, 255, 255,.4)"} strokeWidth={long ? 2 : 1.2} />;
   });
   const n1 = polar(92, deg);
   const n2 = polar(150, deg);
@@ -253,27 +253,27 @@ export function GaugeSvg({ pct }: { pct: number }) {
     <svg viewBox="0 0 320 190" className="mt-1.5 block w-full" role="img" aria-label={tr("تقدّم البحث {0}٪", String(p))}>
       <defs>
         <linearGradient id="hg-gw" x1="1" x2="0">
-          <stop offset="0" stopColor="#FFE7CF" />
+          <stop offset="0" stopColor="#9DB4FF" />
           <stop offset="1" stopColor="#FFFFFF" />
         </linearGradient>
         <radialGradient id="hg-gi" cx=".5" cy=".9" r=".9">
-          <stop offset="0" stopColor="#FF5A00" />
-          <stop offset=".7" stopColor="#4C8DF6" />
-          <stop offset="1" stopColor="#FF9A45" />
+          <stop offset="0" stopColor="#EFEDE6" />
+          <stop offset=".7" stopColor="#5488BF" />
+          <stop offset="1" stopColor="#9DB4FF" />
         </radialGradient>
       </defs>
       {ticks}
       <path d={arc} fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="36" />
       {p > 0 && <path className="hg-gfill" d={arc} fill="none" stroke="url(#hg-gw)" strokeWidth="36" pathLength={100} strokeDasharray={`${p} 100`} />}
       <path d="M74 168 A86 86 0 0 1 246 168 Z" fill="url(#hg-gi)" stroke="rgba(255,240,225,.6)" strokeWidth="1.5" />
-      <line x1={n1.x} y1={n1.y} x2={n2.x} y2={n2.y} stroke="#FFF7EE" strokeWidth="3" strokeLinecap="round" />
+      <line x1={n1.x} y1={n1.y} x2={n2.x} y2={n2.y} stroke="#9DB4FF" strokeWidth="3" strokeLinecap="round" />
       <g transform={`translate(${px - 18},${py - 11})`}>
         <rect width="36" height="22" rx="11" fill="rgba(255,255,255,.28)" />
-        <text x="18" y="15.5" textAnchor="middle" fontFamily="Tajawal" fontWeight="800" fontSize="12" fill="#2A0E02">
+        <text x="18" y="15.5" textAnchor="middle" fontFamily="Tajawal" fontWeight="800" fontSize="12" fill="#0D131B">
           {p}%
         </text>
       </g>
-      <text x="160" y="156" textAnchor="middle" fontFamily="Tajawal" fontWeight="800" fontSize="52" fill="#FFF7EE">
+      <text x="160" y="156" textAnchor="middle" fontFamily="Tajawal" fontWeight="800" fontSize="52" fill="#9DB4FF">
         {p}
         <tspan fontSize="26">%</tspan>
       </text>
@@ -296,13 +296,13 @@ export function ProgressCard({ pct, stagesDone, stagesTotal, note, streak, style
           {isEn ? "↗" : "↖"}
         </span>
       </div>
-      <div className="mt-1.5 text-xs font-bold text-[#3A1504]">
+      <div className="mt-1.5 text-xs font-bold text-[#0D131B]">
         ● {tr("فريقكم")} · {tr("{0} من {1} مراحل خلصت", num(stagesDone), num(stagesTotal))}
       </div>
       <div className="mx-1.5 my-auto lg:mx-0">
         <GaugeSvg pct={pct} />
       </div>
-      <div className="-mt-0.5 text-center text-sm font-bold text-[#2A0E02] lg:text-sm">{note}</div>
+      <div className="-mt-0.5 text-center text-sm font-bold text-[#0D131B] lg:text-sm">{note}</div>
       {streak && <StreakRow streak={streak} />}
     </Link>
   );
@@ -316,17 +316,17 @@ function StreakRow({ streak }: { streak: TeamStreak }) {
       ? countAr(weeks, tr("أسبوع شغل"), tr("أسبوعين شغل ورا بعض"), "{0} أسابيع شغل ورا بعض", "{0} أسبوع شغل ورا بعض")
       : tr("خلّصوا مهمة هالأسبوع وتبدأ سلسلتكم");
   return (
-    <div className="hg-streak mt-2.5 flex flex-col items-center gap-1 border-t border-[#3A1504]/15 pt-2 text-[#3A1504]">
+    <div className="hg-streak mt-2.5 flex flex-col items-center gap-1 border-t border-[#0D131B]/15 pt-2 text-[#0D131B]">
       <div className="flex items-center gap-1.5 text-xs font-bold">
         <Flame size={14} strokeWidth={2} aria-hidden />
         {line}
         <span className="ms-1 flex items-center gap-1" aria-hidden>
           {dots.map((on, i) => (
-            <i key={i} className={clsx("h-1.5 w-1.5 rounded-full", on ? "bg-[#3A1504]" : "bg-[#3A1504]/20", i === dots.length - 1 && on && "hg-streak-now")} />
+            <i key={i} className={clsx("h-1.5 w-1.5 rounded-full", on ? "bg-[#0D131B]" : "bg-[#0D131B]/20", i === dots.length - 1 && on && "hg-streak-now")} />
           ))}
         </span>
       </div>
-      <div className="text-[11px] font-medium text-[#3A1504]/75">
+      <div className="text-[11px] font-medium text-[#0D131B]/75">
         {discount ? tr("خصم الاستمرار شغّال: ٣ ريال أقل بالشهر") : tr("٤ أسابيع ورا بعض = ٣ ريال أقل بالشهر")}
       </div>
     </div>
@@ -385,7 +385,7 @@ export function DeadlineCard({
       ) : (
         <div className="mt-3 flex flex-col gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(255,140,40,.14)] text-ws-accent2" aria-hidden>
+            <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(157, 180, 255,.14)] text-ws-accent2" aria-hidden>
               <Flag size={22} />
             </span>
             <div className="min-w-0 flex-1">
@@ -407,13 +407,13 @@ export function DeadlineCard({
           const latePct = b.total ? (b.late / b.total) * 100 : 0;
           return (
             <Link key={b.key} to={b.to} className="mt-[13px] flex items-center gap-3" aria-label={tr("{0}: {1} من {2}", b.label, num(b.done), num(b.total))}>
-              <span className="flex w-24 items-center gap-2 text-sm text-[#D9D0C6]">
+              <span className="flex w-24 items-center gap-2 text-sm text-[#D4D4D8]">
                 <Icon size={15} strokeWidth={1.7} aria-hidden />
                 {b.label}
               </span>
               <span className="hg-bar" aria-hidden>
-                {latePct > 0 && <i style={{ width: `${Math.max(4, latePct)}%`, background: "#FF5A4A", animationDelay: `${0.4 + i * 0.06}s` }} />}
-                {donePct > 0 && <i style={{ width: `${donePct}%`, background: "linear-gradient(90deg,#4C8DF6,#8FBAFF)", animationDelay: `${0.52 + i * 0.06}s` }} />}
+                {latePct > 0 && <i style={{ width: `${Math.max(4, latePct)}%`, background: "#9DB4FF", animationDelay: `${0.4 + i * 0.06}s` }} />}
+                {donePct > 0 && <i style={{ width: `${donePct}%`, background: "linear-gradient(90deg,#5488BF,#9DB4FF)", animationDelay: `${0.52 + i * 0.06}s` }} />}
               </span>
               <span className="hg-num w-10 text-sm text-ws-text" aria-hidden>
                 {b.total ? `${b.done}/${b.total}` : "—"}
@@ -424,7 +424,7 @@ export function DeadlineCard({
         {bars.length > 0 && (
           <div className="mt-4 flex gap-3.5 text-xs text-ws-muted">
             <span>
-              <i className="inline-block h-2 w-2 rounded-full bg-[#FF5A4A]" aria-hidden /> {tr("متأخر")}
+              <i className="inline-block h-2 w-2 rounded-full bg-[#9DB4FF]" aria-hidden /> {tr("متأخر")}
             </span>
             <span>
               <i className="inline-block h-2 w-2 rounded-full bg-ws-accent2" aria-hidden /> {tr("خلص")}
@@ -484,7 +484,7 @@ export function MobileTiles({
           <span className="hg-num text-[46px] leading-[1.05] text-ws-text">{weekDone}</span>
           <b className="text-base">{weekDone === 1 ? tr("مهمة") : weekDone === 2 ? tr("مهمتين") : weekDone <= 10 ? tr("مهام") : tr("مهمة")}</b>
         </div>
-        <div className="text-xs" style={{ color: weekDiff > 0 ? "#8FBAFF" : "#ABA095" }}>
+        <div className="text-xs" style={{ color: weekDiff > 0 ? "#9DB4FF" : "#A1A1AA" }}>
           {weekDiff > 0 ? tr("+{0} عن اللي قبله", num(weekDiff)) : weekDiff < 0 ? tr("{0} أقل من اللي قبله", num(-weekDiff)) : tr("نفس الأسبوع اللي قبله")}
         </div>
       </Link>
@@ -496,7 +496,7 @@ export function MobileTiles({
 
 export type JourneyStep = { key: string; label: string; state: "done" | "now" | "todo" | "deliver"; long: string; short: string; to: string };
 
-const STATE_COLOR = { done: "#8FBAFF", now: "#8FBAFF", todo: "#ABA095", deliver: "#4C8DF6" } as const;
+const STATE_COLOR = { done: "#9DB4FF", now: "#9DB4FF", todo: "#A1A1AA", deliver: "#5488BF" } as const;
 const XS = [750, 570, 390, 210, 30];
 
 export function JourneyCard({ steps, headerNote, style, className }: { steps: JourneyStep[]; headerNote: string; style?: CSSProperties; className?: string }) {
@@ -538,19 +538,19 @@ export function JourneyCard({ steps, headerNote, style, className }: { steps: Jo
               <feGaussianBlur stdDeviation="2" />
             </filter>
             <linearGradient id="hg-fb" x1={isEn ? 0 : 1} x2={isEn ? 1 : 0}>
-              <stop offset="0" stopColor="#FFB15C" />
-              <stop offset={curOff * 0.6} stopColor="#4C8DF6" />
-              <stop offset={curOff} stopColor="#C2400A" stopOpacity=".55" />
-              <stop offset="1" stopColor="#5A1A05" stopOpacity=".2" />
+              <stop offset="0" stopColor="#9DB4FF" />
+              <stop offset={curOff * 0.6} stopColor="#5488BF" />
+              <stop offset={curOff} stopColor="#192E79" stopOpacity=".55" />
+              <stop offset="1" stopColor="#0D131B" stopOpacity=".2" />
             </linearGradient>
           </defs>
           {xs.map((x, i) => (
             <g key={i}>
               <line x1={x} y1="18" x2={x} y2="190" stroke="rgba(255,255,255,.14)" strokeDasharray="3 4" />
-              <circle cx={x} cy="18" r="3.5" fill={i <= curIdx ? "#4C8DF6" : "#6E645C"} />
+              <circle cx={x} cy="18" r="3.5" fill={i <= curIdx ? "#5488BF" : "#6E645C"} />
             </g>
           ))}
-          <path d={band([5, 12, 28, 38, 45])} fill="#3E73C4" opacity=".25" filter="url(#hg-bl8)" />
+          <path d={band([5, 12, 28, 38, 45])} fill="#3250A9" opacity=".25" filter="url(#hg-bl8)" />
           <path d={band([23, 29, 40, 46, 50])} fill="url(#hg-fb)" opacity=".55" filter="url(#hg-bl2)" />
           <path d={band([42, 45, 51, 54, 56])} fill="url(#hg-fb)" />
         </svg>
@@ -594,20 +594,20 @@ export function JourneyMini({ steps, long = false }: { steps: JourneyStep[]; lon
             <feGaussianBlur stdDeviation="1.2" />
           </filter>
           <linearGradient id={`${uid}mfb`} x1={isEn ? 0 : 1} x2={isEn ? 1 : 0}>
-            <stop offset="0" stopColor="#FFB15C" />
-            <stop offset={curOff * 0.6} stopColor="#4C8DF6" />
-            <stop offset={curOff} stopColor="#C2400A" stopOpacity=".5" />
-            <stop offset="1" stopColor="#5A1A05" stopOpacity=".2" />
+            <stop offset="0" stopColor="#9DB4FF" />
+            <stop offset={curOff * 0.6} stopColor="#5488BF" />
+            <stop offset={curOff} stopColor="#192E79" stopOpacity=".5" />
+            <stop offset="1" stopColor="#0D131B" stopOpacity=".2" />
           </linearGradient>
         </defs>
-        <path d={isEn ? "M0 7 L6 7 L88 12 L170 20 L252 26 L334 30 L340 30 L340 44 L334 44 L252 48 L170 54 L88 62 L6 67 L0 67 Z" : "M340 7 L334 7 L252 12 L170 20 L88 26 L6 30 L0 30 L0 44 L6 44 L88 48 L170 54 L252 62 L334 67 L340 67 Z"} fill="#3E73C4" opacity=".25" filter={`url(#${uid}m6)`} />
+        <path d={isEn ? "M0 7 L6 7 L88 12 L170 20 L252 26 L334 30 L340 30 L340 44 L334 44 L252 48 L170 54 L88 62 L6 67 L0 67 Z" : "M340 7 L334 7 L252 12 L170 20 L88 26 L6 30 L0 30 L0 44 L6 44 L88 48 L170 54 L252 62 L334 67 L340 67 Z"} fill="#3250A9" opacity=".25" filter={`url(#${uid}m6)`} />
         <path d={isEn ? "M0 18 L6 18 L88 21 L170 27 L252 30 L334 32 L340 32 L340 42 L334 42 L252 44 L170 47 L88 53 L6 56 L0 56 Z" : "M340 18 L334 18 L252 21 L170 27 L88 30 L6 32 L0 32 L0 42 L6 42 L88 44 L170 47 L252 53 L334 56 L340 56 Z"} fill={`url(#${uid}mfb)`} opacity=".55" filter={`url(#${uid}m1)`} />
         <path d={isEn ? "M0 28 L6 28 L88 30 L170 32.5 L252 34 L334 35 L340 35 L340 39 L334 39 L252 40 L170 41.5 L88 44 L6 46 L0 46 Z" : "M340 28 L334 28 L252 30 L170 32.5 L88 34 L6 35 L0 35 L0 39 L6 39 L88 40 L170 41.5 L252 44 L334 46 L340 46 Z"} fill={`url(#${uid}mfb)`} />
         {[334, 252, 170, 88, 6].map((x0, i) => {
           const x = isEn ? 340 - x0 : x0;
           const s = steps[i];
           const cur = s && (s.state === "now" || (s.state === "deliver" && i === curIdx));
-          return <circle key={i} cx={x} cy="37" r={cur ? 5 : 3.5} fill={s && (s.state === "done" || cur) ? "#FFF3E8" : "#6E645C"} stroke={cur ? "#4C8DF6" : "none"} strokeWidth="3" />;
+          return <circle key={i} cx={x} cy="37" r={cur ? 5 : 3.5} fill={s && (s.state === "done" || cur) ? "#EFEDE6" : "#6E645C"} stroke={cur ? "#5488BF" : "none"} strokeWidth="3" />;
         })}
       </svg>
     </div>
@@ -616,7 +616,7 @@ export function JourneyMini({ steps, long = false }: { steps: JourneyStep[]; lon
         <li key={s.key} className={clsx("text-center", long ? "min-w-0 flex-1" : "w-[62px]")} aria-current={s.state === "now" ? "step" : undefined}>
           {long ? (
             <>
-              <div className="text-sm font-extrabold" style={{ color: s.state === "now" ? "#4C8DF6" : "#F2EBE3" }}>
+              <div className="text-sm font-extrabold" style={{ color: s.state === "now" ? "#5488BF" : "#F4F4F5" }}>
                 {s.label}
               </div>
               <div className="text-xs font-bold" style={{ color: STATE_COLOR[s.state] }}>
@@ -625,10 +625,10 @@ export function JourneyMini({ steps, long = false }: { steps: JourneyStep[]; lon
             </>
           ) : (
             <>
-              <div className="text-sm font-extrabold" style={{ color: s.state === "done" ? "#8FBAFF" : s.state === "deliver" ? "#4C8DF6" : s.state === "now" ? "#F2EBE3" : "#ABA095" }}>
+              <div className="text-sm font-extrabold" style={{ color: s.state === "done" ? "#9DB4FF" : s.state === "deliver" ? "#5488BF" : s.state === "now" ? "#F4F4F5" : "#A1A1AA" }}>
                 {s.short}
               </div>
-              <div className="text-xs" style={{ color: s.state === "now" ? "#4C8DF6" : "#ABA095", fontWeight: s.state === "now" ? 800 : 500 }}>
+              <div className="text-xs" style={{ color: s.state === "now" ? "#5488BF" : "#A1A1AA", fontWeight: s.state === "now" ? 800 : 500 }}>
                 {s.label}
               </div>
             </>
@@ -691,25 +691,25 @@ export function TeamChartCard({ tasks, today, style, className }: { tasks: Task[
       <svg viewBox={`0 0 ${W} 174`} className="mt-2.5 block w-full" role="img" aria-label={tr("مهام خلصت بآخر {0} أسابيع، هالأسبوع {1}", num(weeks), num(last?.done ?? 0))}>
         <defs>
           <linearGradient id="hg-ar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#4C8DF6" stopOpacity=".55" />
-            <stop offset="1" stopColor="#4C8DF6" stopOpacity="0" />
+            <stop offset="0" stopColor="#5488BF" stopOpacity=".55" />
+            <stop offset="1" stopColor="#5488BF" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0, top / 2, top].map((v) => (
           <g key={v}>
             <line x1="0" x2={W} y1={y(v)} y2={y(v)} stroke="rgba(255,255,255,.06)" />
-            <text x={isEn ? 0 : W} y={y(v) - 4} textAnchor={isEn ? "start" : "end"} fontSize="10" fill="#8F857C" fontFamily="Tajawal">
+            <text x={isEn ? 0 : W} y={y(v) - 4} textAnchor={isEn ? "start" : "end"} fontSize="10" fill="#A1A1AA" fontFamily="Tajawal">
               {v}
             </text>
           </g>
         ))}
         <polygon points={`${x(0).toFixed(1)},150 ${donePts} ${x(weeks - 1).toFixed(1)},150`} fill="url(#hg-ar)" />
-        <polyline points={planPts} fill="none" stroke="#E9C9A0" strokeWidth="1.5" strokeDasharray="4 5" opacity=".7" />
-        <polyline key={weeks} className="hg-draw" points={donePts} fill="none" stroke="#4C8DF6" strokeWidth="2.5" strokeLinejoin="round" pathLength={1} />
-        {last && <circle cx={x(weeks - 1)} cy={y(last.done)} r="9" fill="#4C8DF6" stroke="#FFE7CF" strokeWidth="2.5" />}
+        <polyline points={planPts} fill="none" stroke="#9DB4FF" strokeWidth="1.5" strokeDasharray="4 5" opacity=".7" />
+        <polyline key={weeks} className="hg-draw" points={donePts} fill="none" stroke="#5488BF" strokeWidth="2.5" strokeLinejoin="round" pathLength={1} />
+        {last && <circle cx={x(weeks - 1)} cy={y(last.done)} r="9" fill="#5488BF" stroke="#9DB4FF" strokeWidth="2.5" />}
         {series.map((_, i) =>
           i % labelEvery === 0 || i === weeks - 1 ? (
-            <text key={i} x={x(i)} y="170" textAnchor="middle" fontSize="10" fill="#8F857C" fontFamily="Tajawal">
+            <text key={i} x={x(i)} y="170" textAnchor="middle" fontSize="10" fill="#A1A1AA" fontFamily="Tajawal">
               {i + 1}
             </text>
           ) : null,
@@ -769,7 +769,7 @@ export function AgentScene({ cards, style }: { cards: { title: string; sub: stri
       ))}
       <div className={clsx("relative z-[2] lg:absolute lg:top-10 lg:w-[330px]", isEn ? "lg:right-[34px]" : "lg:left-[34px]")}>
         <div className="text-xs font-extrabold tracking-[.12em] text-[rgba(255,235,220,.75)] lg:text-sm">{tr("ويسي")}</div>
-        <h2 id="hg-ai-title" className="m-0 mt-1 text-[22px] font-extrabold leading-[1.3] text-[#FFF3E8] lg:mt-1.5 lg:text-[34px] lg:leading-[1.25]">
+        <h2 id="hg-ai-title" className="m-0 mt-1 text-[22px] font-extrabold leading-[1.3] text-[#EFEDE6] lg:mt-1.5 lg:text-[34px] lg:leading-[1.25]">
           <span className="lg:hidden">{tr("اسألوه، يعرف بحثكم كامل")}</span>
           <span className="hidden lg:inline">
             {tr("اسألوه عن بحثكم،")}

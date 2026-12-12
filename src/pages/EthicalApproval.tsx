@@ -423,7 +423,7 @@ export default function EthicalApprovalPage() {
                       <FileText size={20} aria-hidden />
                       <div>
                         <b style={{ fontSize: 14.5 }}>{x.t}</b>
-                        <span style={{ color: "#aeb8c9" }}>{x.d}</span>
+                        <span style={{ color: "#A1A1AA" }}>{x.d}</span>
                       </div>
                       <Link to="/study-kit" className="wx-btn sm">
                         {tr("افتح")}

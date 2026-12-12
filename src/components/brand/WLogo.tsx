@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 
 export const WAVE = "M22 70 C 44 70 42 138 64 138 C 86 138 84 86 100 86 C 116 86 114 138 136 138 C 158 138 156 70 178 70";
 
-export const W_INK = "#04101F";
+export const W_INK = "#0D131B";
 export const W_CREAM = "#FFFFFF";
 
 export type WLogoTone = "cream" | "ink" | "ember" | "bare";
@@ -18,10 +18,10 @@ export type WLogoState = "idle" | "loading" | "sync";
 
 /** قانون اللون (AGENTS.md §5، المالك ٢٠٢٦-١٢-٠٨): الشعار أبيض دايمًا.
     cream = مربع أبيض وW كحلي (على الداكن) · ink = مربع أسود وW أبيض (على الفاتح) · ember = نفس cream (كان برتقالي) */
-const LOGO_WHITE = { bg: "#FFFFFF", fg: "#04101F", gold: "#8EB4FF" };
+const LOGO_WHITE = { bg: "#FFFFFF", fg: "#0D131B", gold: "#9DB4FF" };
 const TONES: Record<Exclude<WLogoTone, "bare">, { bg: string; fg: string; gold: string }> = {
   cream: LOGO_WHITE,
-  ink: { bg: "#05060C", fg: "#FFFFFF", gold: "#8EB4FF" },
+  ink: { bg: "#000000", fg: "#FFFFFF", gold: "#9DB4FF" },
   ember: LOGO_WHITE,
 };
 
@@ -49,7 +49,7 @@ export default function WLogo({
   }, [state, playKey]);
 
   const tile = tone !== "bare";
-  const t = tile ? TONES[tone] : { bg: "none", fg: "currentColor", gold: "#FFB547" };
+  const t = tile ? TONES[tone] : { bg: "none", fg: "currentColor", gold: "#9DB4FF" };
   const cls = ["wl", state === "loading" && "wl-loading", state === "sync" && "wl-sync", className].filter(Boolean).join(" ");
   const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": true as const };
   const moving = state !== "idle";

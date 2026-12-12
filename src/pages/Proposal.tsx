@@ -401,12 +401,12 @@ export default function Proposal() {
                 id="wx-abs"
                 title={
                   <>
-                    {tr("الملخص")} {!isEn && <span className="text-sm text-[#aeb8c9]">Abstract</span>}
+                    {tr("الملخص")} {!isEn && <span className="text-sm text-[#A1A1AA]">Abstract</span>}
                   </>
                 }
                 sub={tr("تكتبونه آخر شي، بعد ما تخلص الأقسام")}
                 meta={
-                  <span style={{ color: absOk ? "#8eb4ff" : undefined }}>
+                  <span style={{ color: absOk ? "#9DB4FF" : undefined }}>
                     <b className="num">{abstractWords}</b> / <span className="num">150–250</span>
                   </span>
                 }

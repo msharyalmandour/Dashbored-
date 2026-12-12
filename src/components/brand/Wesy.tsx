@@ -9,7 +9,7 @@ import wesyHand from "../../assets/wesy/wesy-wave-hand.webp";
    الحركة تصير مرة وحدة: أول ما يظهر، ولما تتغيّر حالته، ولما تمرّون عليه أو تضغطون. ما فيه حركة لا نهائية.
    خلّينا نفس الـprops عشان كل الأماكن اللي تستخدمه تشتغل بدون تعديل؛ الحالة والزي يروحون data-attributes بس. */
 
-export const WESY_APP = { shemagh: "#FF6A00", confetti: false, settleAfter: 8000 } as const;
+export const WESY_APP = { shemagh: "#EFEDE6", confetti: false, settleAfter: 8000 } as const;
 
 export interface WesyProps {
   state?: WesyState;

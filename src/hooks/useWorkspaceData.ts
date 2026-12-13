@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { wsInsert, wsList, wsUnlink, wsUpdate, wsUpsert, type ListOpts, type Row } from "../lib/wsStore";
 import type { ReqKind, ScreenCheck } from "./useWorkspaceAgent";
+import type { ConfirmationStatus, RequirementRubricFields } from "../data/rubric";
 
 /* بيانات «مساحة البحث»: متطلبات، ثيمات، فحص، كتابة، مخرجات — كلها لمشروع الفريق.
    «local» = الجدول لسا ما انشأ (SQL ما تشغّل) فالحفظ مؤقت بهذا الجهاز. */
@@ -24,7 +25,8 @@ function useWsTable<T extends Row>(table: string, opts: ListOpts) {
 }
 
 // ───────── المتطلبات ─────────
-export interface Requirement {
+/** الحقول الجديدة (المرحلة ٣) اختيارية: الصفوف القديمة وقبل تشغيل الـSQL ما فيها هالأعمدة */
+export interface Requirement extends RequirementRubricFields {
   id: string;
   kind: ReqKind;
   title: string;
@@ -35,7 +37,7 @@ export interface Requirement {
   source_page: number | null;
   source_quote: string;
   verified: boolean;
-  status: "suggested" | "approved" | "dismissed";
+  status: ConfirmationStatus;
   order_index: number;
   created_at: string;
 }

@@ -36,7 +36,7 @@ describe("setup flow (Phase 7)", () => {
   });
 
   it("the SQL file is additive only", () => {
-    const sql = readFileSync("supabase/PENDING_2026-12-16_setup_flow.sql", "utf8").replace(/--.*$/gm, "");
+    const sql = readFileSync("supabase/migrations_applied/2026-12-16_setup_flow.sql", "utf8").replace(/--.*$/gm, "");
     expect(sql).not.toMatch(/\bdrop\s+(table|column)\b/i);
     expect(sql).not.toMatch(/\bdelete\s+from\b/i);
     expect(sql).toMatch(/add column if not exists college/);

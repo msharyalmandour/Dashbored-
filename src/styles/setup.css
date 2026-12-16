@@ -38,6 +38,8 @@
 .su-opt:focus-visible, .su-sum__edit:focus-visible { outline: 2px solid var(--wx-blue-text); outline-offset: 2px; }
 
 .su-drop, .su-links { display: grid; gap: var(--ds-3); justify-items: start; }
+.su-docs { display: grid; gap: var(--ds-3); min-block-size: 0; }
+.su-docs .rdoc-list { max-block-size: 220px; overflow-y: auto; }
 .su-link { display: grid; gap: var(--ds-2); }
 .su-link b { font-size: var(--ds-fs-s); font-weight: 600; }
 .su-link__row { display: flex; flex-wrap: wrap; gap: var(--ds-2); }

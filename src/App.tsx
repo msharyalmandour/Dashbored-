@@ -74,6 +74,10 @@ const Story = lazyPage(() => import("./pages/Story"));
 const Celebration = lazyPage(() => import("./pages/Celebration"));
 const AdminSubscriptions = lazyPage(() => import("./pages/AdminSubscriptions"));
 const DesignSystem = lazyPage(() => import("./pages/DesignSystem"));
+// الأماكن الأربعة (المرحلة ٦، ui_v2): الرحلة والفريق والملفات — الرئيسية هي «/»
+const JourneyPage = lazyPage(() => import("./pages/places/Places").then((m) => ({ default: m.JourneyPage })));
+const TeamPlacePage = lazyPage(() => import("./pages/places/Places").then((m) => ({ default: m.TeamPlacePage })));
+const FilesPlacePage = lazyPage(() => import("./pages/places/Places").then((m) => ({ default: m.FilesPlacePage })));
 const Pricing = lazyPage(() => import("./pages/Pricing"));
 import ResetPassword from "./pages/ResetPassword";
 const SupervisorLink = lazyPage(() => import("./pages/SupervisorLink"));
@@ -139,6 +143,9 @@ export default function App() {
       <Route path="/supervisor/:token/meet" element={<SupervisorMeet />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Overview />} />
+        <Route path="/journey" element={<JourneyPage />} />
+        <Route path="/team-hub" element={<TeamPlacePage />} />
+        <Route path="/files-hub" element={<FilesPlacePage />} />
         <Route path="/proposal" element={<Proposal />} />
         <Route path="/desk" element={<ResearchDesk />} />
         <Route path="/proposal/export" element={<FullDocumentExport />} />

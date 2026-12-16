@@ -1,0 +1,93 @@
+/* ───────────── إطار الواجهة الجديدة (ui_v2، المرحلة ٦) — البادئة sh- ─────────────
+   توكنز بس (--ds-* / --wx-*)، بدون hex ولا !important ولا CSS على عناصر مجردة. RTL أول بخصائص منطقية. */
+
+.sh { display: flex; min-block-size: 100dvh; overflow-x: clip; background: var(--ds-bg); color: var(--ds-text); font-family: var(--ds-font); }
+
+/* الشريط الجانبي (كمبيوتر) */
+.sh-rail { display: none; }
+@media (min-width: 900px) {
+  .sh-rail {
+    position: sticky; inset-block-start: 0; block-size: 100dvh; flex: none; inline-size: 88px;
+    display: flex; flex-direction: column; align-items: center; gap: var(--ds-2); padding: var(--ds-4) var(--ds-2);
+    border-inline-end: 1px solid var(--ds-line); background: var(--ds-bg);
+  }
+}
+.sh-rail__logo { display: grid; place-items: center; inline-size: 56px; block-size: 56px; margin-block-end: var(--ds-4); color: var(--ds-text); }
+.sh-rail__item, .sh-tab {
+  display: grid; justify-items: center; gap: var(--ds-1); text-decoration: none; color: var(--ds-text-2);
+  font-size: var(--ds-fs-xs); font-weight: 500; border-radius: var(--ds-r-m);
+  transition: background-color var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease);
+}
+.sh-rail__item { inline-size: 72px; padding-block: var(--ds-3); }
+.sh-rail__item:hover, .sh-tab:hover { color: var(--ds-text); background: var(--ds-surface); }
+.sh-rail__item.is-on, .sh-tab.is-on { color: var(--wx-black); background: var(--wx-cream); font-weight: 600; }
+.sh-rail__item:focus-visible, .sh-tab:focus-visible, .sh-we:focus-visible, .sh-acct__btn:focus-visible, .sh-acct__item:focus-visible {
+  outline: 2px solid var(--wx-blue-text); outline-offset: 2px;
+}
+
+/* العمود الأوسط */
+.sh-main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; overflow-x: clip; }
+.sh-top {
+  position: sticky; inset-block-start: 0; z-index: 30; display: flex; align-items: center; gap: var(--ds-3);
+  padding: var(--ds-3) var(--ds-4); background: var(--ds-bg); border-block-end: 1px solid var(--ds-line);
+}
+.sh-top__logo { display: grid; place-items: center; color: var(--ds-text); min-block-size: var(--ds-hit); }
+@media (min-width: 900px) { .sh-top__logo { visibility: hidden; } }
+.sh-top__spacer { flex: 1; }
+.sh-content { flex: 1; min-inline-size: 0; padding: var(--ds-4) var(--ds-4) calc(var(--ds-7) + 72px); }
+@media (min-width: 900px) { .sh-content { padding: var(--ds-5) var(--ds-6) var(--ds-7); } }
+
+/* قائمة الحساب */
+.sh-acct { position: relative; }
+.sh-acct__btn { display: grid; place-items: center; inline-size: var(--ds-hit); block-size: var(--ds-hit); border: 0; padding: 0; border-radius: var(--ds-r-pill); background: transparent; cursor: pointer; }
+.sh-acct__menu {
+  position: absolute; inset-block-start: calc(100% + var(--ds-2)); inset-inline-end: 0; z-index: 50; min-inline-size: 230px;
+  display: grid; padding: var(--ds-2); border-radius: var(--ds-r-m); background: var(--ds-surface); border: 1px solid var(--ds-line);
+  box-shadow: var(--ds-shadow); animation: ds-fade var(--ds-fast) var(--ds-ease) both;
+}
+.sh-acct__name { margin: 0; padding: var(--ds-2) var(--ds-3) var(--ds-3); font-weight: 600; color: var(--ds-text); border-block-end: 1px solid var(--ds-line); margin-block-end: var(--ds-1); }
+.sh-acct__item {
+  display: flex; align-items: center; gap: var(--ds-2); min-block-size: var(--ds-hit); padding-inline: var(--ds-3); border: 0; border-radius: var(--ds-r-s);
+  background: transparent; color: var(--ds-text); font: 500 var(--ds-fs-s) var(--ds-font); text-align: start; text-decoration: none; cursor: pointer;
+}
+.sh-acct__item:hover { background: var(--ds-surface-2); }
+.sh-acct__out { color: var(--ds-text-2); border-block-start: 1px solid var(--ds-line); border-radius: 0 0 var(--ds-r-s) var(--ds-r-s); margin-block-start: var(--ds-1); }
+
+/* لوحة ويسي (كمبيوتر) */
+.sh-wesy { display: none; }
+@media (min-width: 1200px) {
+  .sh-wesy { display: flex; position: sticky; inset-block-start: 0; block-size: 100dvh; flex: none; align-items: flex-start; }
+  .sh-wesy > .ds-wesy-tab { margin: var(--ds-4); }
+}
+.sh-wesy__actions { display: grid; gap: var(--ds-2); }
+.sh-sheet__hint { margin: 0 0 var(--ds-4); color: var(--ds-text-2); font-size: var(--ds-fs-s); }
+
+/* الجوال: شريط عائم + زر WE جنبه */
+.sh-bottom {
+  position: fixed; inset-inline: var(--ds-3); inset-block-end: max(var(--ds-3), env(safe-area-inset-bottom)); z-index: 40;
+  display: flex; align-items: center; gap: var(--ds-2);
+}
+@media (min-width: 900px) { .sh-bottom { display: none; } }
+.sh-tabs {
+  flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--ds-1); padding: var(--ds-1);
+  border-radius: var(--ds-r-l); background: var(--ds-surface); border: 1px solid var(--ds-line); box-shadow: var(--ds-shadow);
+}
+.sh-tab { min-block-size: 56px; align-content: center; padding-inline: var(--ds-1); white-space: nowrap; }
+.sh-we {
+  flex: none; display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: var(--ds-r-pill);
+  border: 0; background: var(--wx-grad); color: var(--wx-black); box-shadow: var(--ds-shadow); cursor: pointer;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  transition: transform var(--ds-fast) var(--ds-ease);
+}
+.sh-we:active { transform: scale(0.95); }
+
+/* بالواجهة الجديدة: زر ويسي القديم العائم مخفي (لوحة ويسي وزر WE مكانه). اللوحة نفسها تظل تفتح من openAgent. */
+html[data-ui="v2"] [data-agent-launcher] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-rail__item, .sh-tab, .sh-we { transition: none; }
+  .sh-acct__menu { animation: none; }
+}
+html[data-reduce-motion="true"] .sh-acct__menu { animation: none; }
+.sh-banners { display: grid; gap: var(--ds-3); padding: var(--ds-3) var(--ds-4) 0; }
+@media (min-width: 900px) { .sh-banners { padding-inline: var(--ds-6); } }

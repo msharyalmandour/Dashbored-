@@ -232,9 +232,9 @@
 :root[data-theme="black"] [data-sec] .lxs-say,
 :root[data-theme="black"] .lx-h1,
 /* داخل صفحات التطبيق بس (div[data-sec] من Layout) — صفحة الهبوط فاتحة وعناوينها غامقة */
-/* عناوين نظام التصميم (ds-) لها ألوانها (مثلاً أسود على التدرّج)، فما نغصبها بالأبيض */
-:root[data-theme="black"] div[data-sec] h1:not([class*="ds-"]),
-:root[data-theme="black"] div[data-sec] h2:not([class*="ds-"]) {
+/* عناوين نظام التصميم (ds-) وأي عنوان عليه data-own-color لها ألوانها (مثلاً أسود على التدرّج)، فما نغصبها بالأبيض */
+:root[data-theme="black"] div[data-sec] h1:not([class*="ds-"]):not([data-own-color]),
+:root[data-theme="black"] div[data-sec] h2:not([class*="ds-"]):not([data-own-color]) {
   background: none !important;
   -webkit-text-fill-color: #fff !important;
   color: #fff !important;

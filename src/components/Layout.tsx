@@ -49,6 +49,8 @@ import LayerHost, { useLayerCache } from "./layers/LayerHost";
 import "../styles/layers.css";
 import { clearDocCode, clearSignupRef, parseRef, storedDocCode, storedSignupRef } from "../lib/signupSource";
 import { supabase } from "../lib/supabaseClient";
+import { useUiV2 } from "../lib/uiFlag";
+import ShellV2 from "./shell/ShellV2";
 
 const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
 // الرئيسية تبقى «تحت» دايمًا (طبقة الأساس) — الأقسام تنفتح فوقها بـ LayerHost وما تفقد حالتها
@@ -97,6 +99,7 @@ export default function Layout() {
   useSectionMotion(motionRoot, "/");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const uiV2 = useUiV2();
 
   // هوية لون الباب: تُكتب على <html> فيقرأها الـCSS ويلوّن الصفحة كلها.
   useEffect(() => {
@@ -146,35 +149,8 @@ export default function Layout() {
     mode === "supabase" && canWrite && team?.isOnTrial && subscriptionState === "expiring-soon";
   const trialDaysLeft = team?.subscriptionEndDate ? daysUntil(team.subscriptionEndDate) : 0;
 
-  return (
-    <ResearchAgentProvider>
-    <div className="relative flex min-h-screen overflow-x-clip bg-surface">
-      {/* فقاعات ضوء موزّعة على طول الصفحة كاملة (absolute على الحاوية
-          الخارجية اللي طولها = طول المحتوى الفعلي، مو fixed على الشاشة
-          فقط) — عشان تأثير الزجاج (backdrop-blur) بالبطاقات يبين بأي
-          سكرول موضع، مو بس أعلى الصفحة. النسب المئوية تتكيف تلقائيًا
-          مع طول أي صفحة كانت */}
-      <div className="pointer-events-none absolute -right-24 top-0 h-[30rem] w-[30rem] rounded-full bg-[#EFEDE6] opacity-[.22] blur-3xl" />
-      <div className="pointer-events-none absolute -left-20 top-[40%] h-96 w-96 rounded-full bg-ws-accent2 opacity-[.1] blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 top-[80%] h-96 w-96 rounded-full bg-[#EFEDE6] opacity-[.12] blur-3xl" />
-      <DriveNotice />
-      <StageCelebration />
-      <CommandPalette />
-      <AgentPanel />
-      <TourGuide />
-      <WesyHint />
-      <AcademyCoach />
-      <WesyNudges />
-      <PendingTaskRedirect />
-      <GlobalDrop />
-      <BottomNav />
-      <Sidebar open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
-        <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
-        <TopNav onMenuClick={() => setMobileNavOpen(true)} />
-        <main className="flex-1 px-4 py-6 pb-32 sm:px-8 md:px-6 md:pb-6">
-          <div className="space-y-6">
+  const bannersEl = (
+    <>
             {showTrialBanner && (
               <AlertCard
                 tone="info"
@@ -220,6 +196,65 @@ export default function Layout() {
                 </div>
               </AlertCard>
             )}
+    </>
+  );
+
+  // الواجهة الجديدة (ui_v2): الأماكن الأربعة وزر WE ولوحة ويسي. الصفحات نفسها تنعرض داخلها بدون طبقات.
+  if (uiV2) {
+    const isHome = location.pathname === "/";
+    return (
+      <ResearchAgentProvider>
+        <ShellV2 banners={showTrialBanner || showReadOnlyBanner ? <div className="sh-banners">{bannersEl}</div> : null}>
+          <div data-sec={sectionOf(location.pathname)} key={location.pathname} className="animate-[page-in_0.3s_ease-out]">
+            <Suspense fallback={<RouteFallback />}>{isHome ? <HomeBase /> : outlet}</Suspense>
+          </div>
+        </ShellV2>
+        <DriveNotice />
+        <StageCelebration />
+        <CommandPalette />
+        <AgentPanel />
+        <PendingTaskRedirect />
+        <GlobalDrop />
+        <StudToast />
+        <Celebrate />
+        <WesyCall />
+        {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
+        <StyleCardHost />
+        <StageWatchers trialDaysLeft={trialDaysLeft} showTrial={!!showTrialBanner} onCheckout={() => setCheckoutOpen(true)} />
+      </ResearchAgentProvider>
+    );
+  }
+
+  return (
+    <ResearchAgentProvider>
+    <div className="relative flex min-h-screen overflow-x-clip bg-surface">
+      {/* فقاعات ضوء موزّعة على طول الصفحة كاملة (absolute على الحاوية
+          الخارجية اللي طولها = طول المحتوى الفعلي، مو fixed على الشاشة
+          فقط) — عشان تأثير الزجاج (backdrop-blur) بالبطاقات يبين بأي
+          سكرول موضع، مو بس أعلى الصفحة. النسب المئوية تتكيف تلقائيًا
+          مع طول أي صفحة كانت */}
+      <div className="pointer-events-none absolute -right-24 top-0 h-[30rem] w-[30rem] rounded-full bg-[#EFEDE6] opacity-[.22] blur-3xl" />
+      <div className="pointer-events-none absolute -left-20 top-[40%] h-96 w-96 rounded-full bg-ws-accent2 opacity-[.1] blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 top-[80%] h-96 w-96 rounded-full bg-[#EFEDE6] opacity-[.12] blur-3xl" />
+      <DriveNotice />
+      <StageCelebration />
+      <CommandPalette />
+      <AgentPanel />
+      <TourGuide />
+      <WesyHint />
+      <AcademyCoach />
+      <WesyNudges />
+      <PendingTaskRedirect />
+      <GlobalDrop />
+      <BottomNav />
+      <Sidebar open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
+        <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
+        <TopNav onMenuClick={() => setMobileNavOpen(true)} />
+        <main className="flex-1 px-4 py-6 pb-32 sm:px-8 md:px-6 md:pb-6">
+          <div className="space-y-6">
+            {bannersEl}
             {/* الأساس: الرئيسية دايمًا هنا (حتى لو فيه قسم مفتوح فوقها) */}
             <div ref={motionRoot} className="animate-[page-in_0.35s_ease-out]" inert={!!current} aria-hidden={!!current}>
               <GiftNotice />

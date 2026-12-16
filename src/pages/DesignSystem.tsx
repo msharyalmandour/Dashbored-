@@ -3,6 +3,7 @@ import { BookOpen, CheckCircle2, FileText, Lock, Upload } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { isEn, tr } from "../lib/i18n";
 import LangToggle from "../components/ui/LangToggle";
+import { setUiV2, useUiV2 } from "../lib/uiFlag";
 import WLogo from "../components/brand/WLogo";
 import BrandLoader from "../components/brand/BrandLoader";
 import {
@@ -54,6 +55,7 @@ export default function DesignSystem() {
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
   const [wesyOpen, setWesyOpen] = useState(true);
+  const uiV2 = useUiV2();
   const [items, setItems] = useState<ChecklistItem[]>([
     { id: "a", label: tr("صياغة مشكلة البحث"), done: true, owner: "سارة" },
     { id: "b", label: tr("أهداف البحث وأسئلته"), done: false, owner: "فهد", hint: tr("المصدر: الروبرك، صفحة ٤") },
@@ -98,6 +100,15 @@ export default function DesignSystem() {
           <LangToggle />
         </div>
       </header>
+
+      <Section title={tr("الواجهة الجديدة (ui_v2)")} note={tr("الأماكن الأربعة وزر WE ولوحة ويسي. تشتغل على هالجهاز بس، والموقع للطلاب يظل نفسه لين تشغّلونها للكل.")}>
+        <div className="dsg-row">
+          <Button variant={uiV2 ? "secondary" : "primary"} onClick={() => setUiV2(!uiV2)}>
+            {uiV2 ? tr("رجّع الواجهة الحالية") : tr("جرّب الواجهة الجديدة")}
+          </Button>
+          <Badge solid={uiV2}>{uiV2 ? tr("الجديدة شغّالة") : tr("الحالية")}</Badge>
+        </div>
+      </Section>
 
       <Section title={tr("الألوان")} note={tr("المسموح: أسود على التدرّج، أسود على الأزرق، أزرق على الأسود، أسود على الكريمي، أبيض على الأسود. ممنوع أزرق على كريمي.")}>
         <div className="dsg-swatches">

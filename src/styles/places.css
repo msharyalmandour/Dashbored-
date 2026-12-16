@@ -1,0 +1,44 @@
+/* صفحات الأماكن (ui_v2، المرحلة ٦) — البادئة pl-. توكنز بس. */
+.pl { display: grid; gap: var(--ds-5); max-inline-size: 760px; margin-inline: auto; color: var(--ds-text); }
+.pl-head { display: grid; gap: var(--ds-2); justify-items: start; }
+.pl-what { margin: 0; color: var(--ds-text-2); font-size: var(--ds-fs-m); line-height: 1.7; }
+
+/* الرحلة: خط عمودي بنقاط مرقّمة */
+.pl-path { list-style: none; margin: 0; padding: 0; display: grid; }
+.pl-stage { position: relative; display: flex; gap: var(--ds-4); padding-block-end: var(--ds-5); }
+.pl-stage::before {
+  content: ""; position: absolute; inset-block: 36px 0; inset-inline-start: 17px; inline-size: 2px;
+  background: repeating-linear-gradient(to bottom, var(--ds-line-strong) 0 4px, transparent 4px 10px);
+}
+.pl-stage:last-child::before { display: none; }
+.pl-stage__dot {
+  flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: var(--ds-r-pill);
+  background: var(--ds-surface-2); border: 1px solid var(--ds-line-strong); font-size: var(--ds-fs-s); font-weight: 600;
+}
+.pl-stage__body { flex: 1; min-inline-size: 0; display: grid; gap: var(--ds-2); padding: var(--ds-3) var(--ds-4); border-radius: var(--ds-r-m); background: var(--ds-surface); border: 1px solid var(--ds-line); }
+.pl-stage__title { margin: 0; font: 600 var(--ds-fs-m)/1.5 var(--ds-font-title); }
+.pl-stage__why { margin: 0; font-size: var(--ds-fs-s); color: var(--ds-text-2); line-height: 1.6; }
+.pl-chips { display: flex; flex-wrap: wrap; gap: var(--ds-2); }
+.pl-chip {
+  display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: var(--ds-3); border-radius: var(--ds-r-pill);
+  border: 1px solid var(--ds-line-strong); color: var(--ds-text); font-size: var(--ds-fs-s); text-decoration: none;
+  transition: background-color var(--ds-fast) var(--ds-ease);
+}
+.pl-chip:hover { background: var(--ds-surface-2); }
+
+/* صفحة عمل: كرت كبير بزر واحد + قائمة */
+.pl-hero { display: grid; gap: var(--ds-2); justify-items: start; padding: var(--ds-5); border-radius: var(--ds-r-l); background: var(--wx-grad); color: var(--wx-black); box-shadow: var(--ds-shadow); }
+.pl-hero__title { margin: 0; font: 700 var(--ds-fs-l)/1.35 var(--ds-font-title); }
+.pl-hero__text { margin: 0 0 var(--ds-2); font-size: var(--ds-fs-m); line-height: 1.6; }
+.pl-list { list-style: none; margin: 0; padding: 0; display: grid; border-radius: var(--ds-r-m); background: var(--ds-surface); border: 1px solid var(--ds-line); overflow: hidden; }
+.pl-list > li + li { border-block-start: 1px solid var(--ds-line); }
+.pl-row { display: flex; align-items: center; gap: var(--ds-3); min-block-size: 56px; padding: var(--ds-2) var(--ds-4); color: var(--ds-text); text-decoration: none; transition: background-color var(--ds-fast) var(--ds-ease); }
+.pl-row:hover { background: var(--ds-surface-2); }
+.pl-row > svg { color: var(--ds-text-2); flex: none; }
+.pl-row__text { flex: 1; display: grid; gap: 2px; min-inline-size: 0; }
+.pl-row__text b { font-weight: 500; font-size: var(--ds-fs-m); }
+.pl-row__text span { font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+.pl-chip:focus-visible, .pl-row:focus-visible { outline: 2px solid var(--wx-blue-text); outline-offset: -2px; }
+
+
+@media (prefers-reduced-motion: reduce) { .pl-chip, .pl-row { transition: none; } }

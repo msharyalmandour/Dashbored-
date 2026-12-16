@@ -129,7 +129,7 @@ export default function ReferencesToolsCard({ papers, addPaper }: { papers: Evid
               </li>
             ))}
           </ul>
-          <button type="button" onClick={addSelected} disabled={!canWrite || !found.some((x) => x.on)} className="rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-extrabold text-[#0D131B] disabled:opacity-50">
+          <button type="button" onClick={addSelected} disabled={!canWrite || !found.some((x) => x.on)} className="rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-extrabold text-[#0A0A0A] disabled:opacity-50">
             {tr("أضيفوا المحدد ({0})", found.filter((x) => x.on).length)}
           </button>
         </div>

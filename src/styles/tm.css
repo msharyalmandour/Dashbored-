@@ -1,14 +1,14 @@
 /* ═══ «الفريق» لوحة بشاشة وحدة (Team.tsx) — tm- ═══
    نفس لغة الرئيسية: أسود + كروت معبّاة بنص داكن (برتقالي، أصفر، نعناعي، أزرق فاتح). بدون وردي ولا بنفسجي، بدون صور زينة. */
 .tm {
-  --card: #0D131B;
-  --ink: #0D131B;
+  --card: #0A0A0A;
+  --ink: #0A0A0A;
   --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.08);
   --orange: #EFEDE6;
   --yellow: #D4D4D8;
-  --mint: #9DB4FF;
-  --sky: #9DB4FF;
+  --mint: #6585FF;
+  --sky: #6585FF;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -77,7 +77,7 @@
 
 /* التقويم (CalendarPage) بنفس اللوحة */
 .tm-board.cal { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
-.tm-add { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: #EFEDE6; color: #0D131B; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.tm-add { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 0; border-radius: 999px; background: #EFEDE6; color: #0A0A0A; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .tm-add:hover { filter: brightness(1.06); }
 @media (max-width: 1099px) {
   .tm-board.cal { grid-template-columns: minmax(0, 1fr); }

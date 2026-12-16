@@ -228,7 +228,7 @@ export default function HomeToasts() {
   if (current.kind === "supervisor" && latest) {
     body = (
       <>
-        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#0D131B]" aria-hidden>
+        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#0A0A0A]" aria-hidden>
           {initial(supName)}
         </div>
         <div className="min-w-0 flex-1">

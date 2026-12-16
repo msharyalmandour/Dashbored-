@@ -166,7 +166,7 @@ function IosStepsModal({ onClose }: { onClose: () => void }) {
             </div>
             <div className="absolute inset-x-0 bottom-0 flex h-12 items-center justify-around" style={{ background: "rgba(30,30,32,.9)", color: "#A1A1AA" }}>
               <span className="text-lg">‹</span>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ border: "2px solid #5488BF", color: "#5488BF", boxShadow: "0 0 0 6px rgba(157, 180, 255,.2)" }}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full" style={{ border: "2px solid #6585FF", color: "#6585FF", boxShadow: "0 0 0 6px rgba(101, 133, 255,.2)" }}>
                 <ShareIcon size={20} />
               </span>
               <span className="h-4 w-4 rounded-xl border-2" style={{ borderColor: "#A1A1AA" }} />
@@ -177,9 +177,9 @@ function IosStepsModal({ onClose }: { onClose: () => void }) {
               <div className="border-b px-1.5 py-2 text-xs" style={{ borderColor: "rgba(255,255,255,.08)", color: "#ccc" }}>
                 {tr("نسخ")}
               </div>
-              <div className="flex items-center justify-between rounded-xl px-2 py-2 text-xs font-bold" style={{ background: "rgba(157, 180, 255,.16)", border: "1px solid #5488BF", color: "#fff" }}>
+              <div className="flex items-center justify-between rounded-xl px-2 py-2 text-xs font-bold" style={{ background: "rgba(101, 133, 255,.16)", border: "1px solid #6585FF", color: "#fff" }}>
                 <span>{tr("إضافة إلى الشاشة الرئيسية")}</span>
-                <AddHomeIcon size={16} color="#5488BF" />
+                <AddHomeIcon size={16} color="#6585FF" />
               </div>
               <div className="px-1.5 py-2 text-xs" style={{ color: "#ccc" }}>
                 {tr("إضافة إلى المفضلة")}
@@ -192,7 +192,7 @@ function IosStepsModal({ onClose }: { onClose: () => void }) {
                 <div key={i} className="mx-auto h-8 w-8 rounded-xl" style={{ background: "rgba(255,255,255,.1)" }} />
               ))}
               <div className="text-center">
-                <div className="mx-auto h-8 w-8 rounded-xl" style={{ background: "radial-gradient(circle at 50% 60%,#F4F4F5 0,#9DB4FF 22%,#5488BF 55%,#192E79 82%,#0D131B 100%)", boxShadow: "0 0 0 3px #5488BF,0 0 20px rgba(157, 180, 255,.7)" }} />
+                <div className="mx-auto h-8 w-8 rounded-xl" style={{ background: "radial-gradient(circle at 50% 60%,#F4F4F5 0,#6585FF 22%,#6585FF 55%,#2C46EC 82%,#0A0A0A 100%)", boxShadow: "0 0 0 3px #6585FF,0 0 20px rgba(101, 133, 255,.7)" }} />
                 <div className="mt-1 text-xs">Wesync</div>
               </div>
             </div>
@@ -337,7 +337,7 @@ export default function AlertsCard() {
       {preview && (
         <div className="pointer-events-none absolute inset-x-3 top-3 z-10">
           <div className="wsa-drop flex items-start gap-2 rounded-2xl px-3 py-2.5 shadow-2xl" style={{ background: "rgba(40,36,34,.96)", backdropFilter: "blur(12px)" }} aria-hidden="true">
-            <span className="h-[26px] w-[26px] shrink-0 rounded-xl" style={{ background: "radial-gradient(circle at 50% 60%,#F4F4F5 0,#9DB4FF 22%,#5488BF 55%,#192E79 82%,#0D131B 100%)" }} />
+            <span className="h-[26px] w-[26px] shrink-0 rounded-xl" style={{ background: "radial-gradient(circle at 50% 60%,#F4F4F5 0,#6585FF 22%,#6585FF 55%,#2C46EC 82%,#0A0A0A 100%)" }} />
             <span className="text-xs leading-relaxed">
               <span className="flex justify-between gap-3">
                 <b>Wesync</b>

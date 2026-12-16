@@ -6,7 +6,7 @@ export type AvatarPiece = (typeof AVATAR_PIECES)[number];
 /** القطع اللي يتوزع منها الافتراضي (بدون الحجاب) — ثابتة عشان ما تتغيّر أشكال الأعضاء الحاليين لما أضفنا «hijab» (2026-12-09) */
 const DEFAULT_PIECES: AvatarPiece[] = ["hair", "glasses", "cap", "shemagh", "curly"];
 
-export const AVATAR_BGS = ["#9DB4FF", "#5488BF", "#3250A9", "#EFEDE6"] as const;
+export const AVATAR_BGS = ["#6585FF", "#6585FF", "#3D5AFE", "#EFEDE6"] as const;
 export const AVATAR_SKINS = ["#E2A97E", "#C98B62", "#D9A274", "#B97850"] as const;
 
 export interface AvatarCharacter {

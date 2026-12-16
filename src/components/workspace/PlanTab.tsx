@@ -116,7 +116,7 @@ export default function PlanTab() {
         {approved.length === 0 ? (
           <p className="pw-note">
             <span>
-              {tr("ما فيه متطلبات معتمدة.")} <Link to="/project/files" className="text-[#9DB4FF] underline">{tr("ارفعوا ملفات الدكتورة واعتمدوا المطلوب")}</Link>
+              {tr("ما فيه متطلبات معتمدة.")} <Link to="/project/files" className="text-[#6585FF] underline">{tr("ارفعوا ملفات الدكتورة واعتمدوا المطلوب")}</Link>
             </span>
           </p>
         ) : (

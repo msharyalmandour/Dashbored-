@@ -1,0 +1,69 @@
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+/* حارس هوية WE / SYNC (المرحلة ٤): ما يرجع تدرّج الكحلي القديم ولا #9DB4FF ولا البرتقالي ولا Tajawal/Google Fonts،
+   وملفات الشعار اللي يقرأها الكود موجودة. */
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (/\.(css|tsx?)$/.test(n) && !/\.test\.tsx?$/.test(n)) out.push(p);
+  }
+  return out;
+}
+
+const OLD = ["#0D131B", "#192E79", "#3250A9", "#5488BF", "#9DB4FF", "#ff6a00", "#ff8a24", "#ffb547", "#05060c"];
+
+describe("WE / SYNC identity", () => {
+  const files = walk("src");
+
+  it("has no old palette or orange values in the source", () => {
+    const hits: string[] = [];
+    for (const f of files) {
+      const s = readFileSync(f, "utf8").toLowerCase();
+      for (const c of OLD) if (new RegExp(`${c.toLowerCase()}(?![0-9a-f])`).test(s)) hits.push(`${f}: ${c}`);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("defines the identity tokens", () => {
+    const t = readFileSync("src/styles/tokens.css", "utf8");
+    expect(t).toContain("--wx-black: #0A0A0A");
+    expect(t).toContain("--wx-blue: #3D5AFE");
+    expect(t).toContain("--wx-cream: #EFEDE6");
+    expect(t).toContain("linear-gradient(135deg, #A9C4FF 0%, #6585FF 45%, #3D5AFE 75%, #2C46EC 100%)");
+  });
+
+  it("self-hosts the fonts (no Google Fonts, no Tajawal in the app shell)", () => {
+    const html = readFileSync("index.html", "utf8");
+    expect(html).not.toMatch(/fonts\.googleapis\.com/);
+    expect(html).not.toMatch(/Tajawal/);
+    const main = readFileSync("src/main.tsx", "utf8");
+    for (const f of ["@fontsource/ibm-plex-sans-arabic", "@fontsource/alexandria", "@fontsource/anton"]) expect(main).toContain(f);
+  });
+
+  it("ships the owner's logo files the code reads", () => {
+    for (const f of [
+      "wesync-logo-black.svg",
+      "wesync-logo-white.svg",
+      "wesync-logo-on-blue.svg",
+      "wesync-app-icon.svg",
+      "wesync-app-icon-dark.svg",
+      "wesync-favicon.svg",
+      "wesync-favicon-small.svg",
+      "wesync-part-we.svg",
+      "wesync-part-sync.svg",
+      "wesync-part-we-tight.svg",
+    ])
+      expect(existsSync(join("public/brand", f)), f).toBe(true);
+  });
+
+  it("splits the motion parts from the owner's logo without changing its paths", () => {
+    const paths = (s: string) => s.match(/<path [^>]*\/>/g) ?? [];
+    const logo = paths(readFileSync("public/brand/wesync-logo-black.svg", "utf8"));
+    const parts = [...paths(readFileSync("public/brand/wesync-part-we.svg", "utf8")), ...paths(readFileSync("public/brand/wesync-part-sync.svg", "utf8"))];
+    expect(parts).toEqual(logo);
+  });
+});

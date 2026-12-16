@@ -528,14 +528,14 @@ function Rings() {
     <svg aria-hidden className="hd-orb" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
       <defs>
         <linearGradient id="hd-rgd" x1="0" x2="1">
-          <stop offset="0" stopColor="#9DB4FF" stopOpacity="0" />
-          <stop offset=".5" stopColor="#9DB4FF" stopOpacity=".7" />
-          <stop offset="1" stopColor="#5488BF" stopOpacity="0" />
+          <stop offset="0" stopColor="#6585FF" stopOpacity="0" />
+          <stop offset=".5" stopColor="#6585FF" stopOpacity=".7" />
+          <stop offset="1" stopColor="#6585FF" stopOpacity="0" />
         </linearGradient>
       </defs>
-      <ellipse cx="720" cy="430" rx="430" ry="250" fill="none" stroke="rgba(157, 180, 255,0.10)" vectorEffect="non-scaling-stroke" />
+      <ellipse cx="720" cy="430" rx="430" ry="250" fill="none" stroke="rgba(101, 133, 255,0.10)" vectorEffect="non-scaling-stroke" />
       <ellipse cx="720" cy="430" rx="340" ry="196" fill="none" stroke="url(#hd-rgd)" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-      <ellipse cx="720" cy="430" rx="520" ry="300" fill="none" stroke="rgba(157, 180, 255,0.06)" strokeDasharray="2 10" vectorEffect="non-scaling-stroke" />
+      <ellipse cx="720" cy="430" rx="520" ry="300" fill="none" stroke="rgba(101, 133, 255,0.06)" strokeDasharray="2 10" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -559,7 +559,7 @@ function DragHero({ count, mimes, wide }: { count: number; mimes: string[]; wide
       {wide && (
         <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
           {EASE_PLACES.map((p) => (
-            <path key={p.d} d={`M${p.x} ${p.y} Q ${(p.x + 720) / 2} ${0.5 * p.y + 155} 720 430`} fill="none" stroke="rgba(157, 180, 255,0.14)" strokeWidth="1.2" strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
+            <path key={p.d} d={`M${p.x} ${p.y} Q ${(p.x + 720) / 2} ${0.5 * p.y + 155} 720 430`} fill="none" stroke="rgba(101, 133, 255,0.14)" strokeWidth="1.2" strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
           ))}
         </svg>
       )}
@@ -597,7 +597,7 @@ function DragHero({ count, mimes, wide }: { count: number; mimes: string[]; wide
         </>
       )}
       <div className="hd-tin absolute inset-x-0 px-4 text-center" style={{ top: wide ? py(618) : "62%" }}>
-        <div className="hd-h1" style={{ fontSize: wide ? 84 : 44, textShadow: "0 10px 60px rgba(157, 180, 255,.25)", lineHeight: 1 }}>
+        <div className="hd-h1" style={{ fontSize: wide ? 84 : 44, textShadow: "0 10px 60px rgba(101, 133, 255,.25)", lineHeight: 1 }}>
           {tr("افلتوها هنا")}
         </div>
         <p className="hd-sub m-0 mt-3.5" style={{ fontSize: wide ? 19 : 15 }}>
@@ -647,15 +647,15 @@ function Threads({ cols }: { cols: number }) {
     <svg aria-hidden className="w-full flex-none" height="66" viewBox="0 0 1000 66" preserveAspectRatio="none">
       {xs.map((x, i) => (
         <g key={i}>
-          <path d={`M500 0 Q ${(x + 500) / 2} 40 ${x} 58`} fill="none" stroke="rgba(157, 180, 255,0.55)" strokeWidth="1.3" vectorEffect="non-scaling-stroke" style={{ ["--len" as string]: 700, strokeDasharray: 700, animation: `hdDraw .7s cubic-bezier(.2,.8,.2,1) ${0.15 + i * 0.12}s both` } as CSSProperties} />
-          <circle cx={x} cy="61" r="3" fill="#9DB4FF" />
+          <path d={`M500 0 Q ${(x + 500) / 2} 40 ${x} 58`} fill="none" stroke="rgba(101, 133, 255,0.55)" strokeWidth="1.3" vectorEffect="non-scaling-stroke" style={{ ["--len" as string]: 700, strokeDasharray: 700, animation: `hdDraw .7s cubic-bezier(.2,.8,.2,1) ${0.15 + i * 0.12}s both` } as CSSProperties} />
+          <circle cx={x} cy="61" r="3" fill="#6585FF" />
         </g>
       ))}
     </svg>
   );
 }
 
-const AV_BG = ["#F4F4F5", "#5488BF", "#9DB4FF", "#9DB4FF", "#9DB4FF"];
+const AV_BG = ["#F4F4F5", "#6585FF", "#6585FF", "#6585FF", "#6585FF"];
 
 function HeroCard({ r, i, roster, isLeader, onToggle, onMove }: { r: DropResult; i: number; roster: TeamMember[]; isLeader: boolean; onToggle: (v: boolean) => void; onMove: () => void }) {
   const Icon = DEST_ICON[r.destination] ?? FileText;
@@ -840,7 +840,7 @@ function Flights({ ids }: { ids: string[] }) {
   return (
     <svg aria-hidden className="hd-flight" width="100%" height="100%">
       {paths.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="#9DB4FF" strokeOpacity=".75" strokeWidth="1.4" style={{ animationDelay: `${i * 0.1}s` }} />
+        <path key={i} d={d} fill="none" stroke="#6585FF" strokeOpacity=".75" strokeWidth="1.4" style={{ animationDelay: `${i * 0.1}s` }} />
       ))}
     </svg>
   );

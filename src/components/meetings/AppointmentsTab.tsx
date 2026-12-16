@@ -113,7 +113,7 @@ export default function AppointmentsTab({ availability, bookings, supervisorUrl,
                     aria-pressed={pickedTime === t}
                     className={clsx(
                       "rounded-2xl border py-3 text-sm font-bold tabular-nums transition-colors",
-                      pickedTime === t ? "border-transparent bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#0D131B]" : "border-white/10 text-ws-text hover:border-ws-accent2/60",
+                      pickedTime === t ? "border-transparent bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#0A0A0A]" : "border-white/10 text-ws-text hover:border-ws-accent2/60",
                     )}
                   >
                     {t}

@@ -5,17 +5,17 @@
    الكمبيوتر: اللوحة بارتفاع الشاشة (--ox-h يحسبه HomeDash)، وكل عمود ينزل من داخله لو زاد. الجوال ينزل عادي. */
 
 .ox {
-  --card: #0D131B;
-  --black: #000000;
-  --ink: #0D131B;
+  --card: #0A0A0A;
+  --black: #0A0A0A;
+  --ink: #0A0A0A;
   --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.08);
-  --mint: #9DB4FF;
+  --mint: #6585FF;
   --yellow: #D4D4D8;
-  --teal: #5488BF;
-  --sky: #9DB4FF;
+  --teal: #6585FF;
+  --sky: #6585FF;
   --orange: #EFEDE6;
-  --blue: #5488BF;
+  --blue: #6585FF;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -196,7 +196,7 @@
 .ox-stop button:hover { background: rgba(255, 255, 255, 0.04); }
 
 /* الاجتماع: كرت أزرق فاتح معبّى */
-.ox-meet { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 0; background: #9DB4FF; color: var(--ink); transition: transform 0.2s; }
+.ox-meet { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 0; background: #6585FF; color: var(--ink); transition: transform 0.2s; }
 .ox-meet:hover { transform: translateY(-1px); }
 .ox-meet > b { font-weight: 500; font-size: 22px; font-variant-numeric: tabular-nums; }
 .ox .ox-meet .m { color: rgba(4, 16, 31, 0.65); }
@@ -276,7 +276,7 @@
 .ox-meet .m { display: block; margin-top: 1px; font-size: 12px; }
 
 /* «كمّلوا رحلتكم» (رحلة البداية، Quest.tsx) */
-.ox-quest { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 18px; background: #EFEDE6; color: #0D131B !important; text-decoration: none; }
+.ox-quest { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 18px; background: #EFEDE6; color: #0A0A0A !important; text-decoration: none; }
 .ox-quest b { font-weight: 500; font-size: 14.5px; }
 .ox-quest span { font-size: 12.5px; color: rgba(4, 16, 31, 0.7); }
 .ox-quest i { margin-inline-start: auto; font-style: normal; }

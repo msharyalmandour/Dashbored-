@@ -31,7 +31,7 @@ export default function SupervisorEmailInvite({ status, onSent }: { status: Emai
   };
 
   return (
-    <div className="mt-2 rounded-2xl border border-[rgba(157, 180, 255,.25)] bg-[rgba(157, 180, 255,.07)] p-3">
+    <div className="mt-2 rounded-2xl border border-[rgba(101, 133, 255,.25)] bg-[rgba(101, 133, 255,.07)] p-3">
       {wrong && (
         <p className="m-0 mb-2 flex items-start gap-2 text-sm font-bold leading-relaxed text-ws-accent3" role="alert">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
@@ -58,9 +58,9 @@ export default function SupervisorEmailInvite({ status, onSent }: { status: Emai
               placeholder="name@kau.edu.sa"
               aria-label={tr("إيميل المشرف/ة")}
               disabled={!canWrite}
-              className="min-h-[44px] min-w-0 flex-1 basis-full rounded-full border border-[rgba(255,240,225,.14)] sm:basis-auto bg-[rgba(255, 255, 255,.05)] px-4 text-base text-ws-text outline-none focus:border-[rgba(157, 180, 255,.55)]"
+              className="min-h-[44px] min-w-0 flex-1 basis-full rounded-full border border-[rgba(255,240,225,.14)] sm:basis-auto bg-[rgba(255, 255, 255,.05)] px-4 text-base text-ws-text outline-none focus:border-[rgba(101, 133, 255,.55)]"
             />
-            <button type="button" onClick={send} disabled={busy || !canWrite || !/^\S+@\S+\.\S+$/.test(email.trim())} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ws-text px-4 text-sm font-extrabold text-[#0D131B] disabled:opacity-50">
+            <button type="button" onClick={send} disabled={busy || !canWrite || !/^\S+@\S+\.\S+$/.test(email.trim())} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ws-text px-4 text-sm font-extrabold text-[#0A0A0A] disabled:opacity-50">
               {msg?.ok ? <Check size={15} aria-hidden /> : <Mail size={15} aria-hidden />}
               {busy ? tr("لحظة…") : tr("فعّلوا إيميلات المشرف/ة")}
             </button>
@@ -70,7 +70,7 @@ export default function SupervisorEmailInvite({ status, onSent }: { status: Emai
         <p className="m-0 text-sm text-ws-muted">{tr("القائد يكتب إيميل المشرف/ة من هنا.")}</p>
       )}
       {msg && (
-        <p className={`m-0 mt-2 text-sm leading-relaxed ${msg.ok ? "text-ws-accent3" : "text-[#9DB4FF]"}`} role={msg.ok ? "status" : "alert"}>
+        <p className={`m-0 mt-2 text-sm leading-relaxed ${msg.ok ? "text-ws-accent3" : "text-[#6585FF]"}`} role={msg.ok ? "status" : "alert"}>
           {msg.text}
         </p>
       )}

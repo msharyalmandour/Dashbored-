@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, MessageCircle } from "lucide-react";
-import WLogo, { WAVE } from "../components/brand/WLogo";
+import WLogo from "../components/brand/WLogo";
 import LangToggle from "../components/ui/LangToggle";
 import { APP_GLYPHS } from "../components/landing/appGlyphs";
 import { LaunchOfferModal, WelcomeModal } from "../components/modals/WesyModals";
@@ -425,9 +425,6 @@ export default function WesyncLanding() {
           <i />
           <i />
         </div>
-        <svg className="lc-wave" viewBox="0 0 200 200" aria-hidden preserveAspectRatio="xMidYMid meet">
-          <path d={WAVE} />
-        </svg>
         <div className="lc-wrap lc-r">
           <h2 className="lc-h1 sm">{T("خلّوا بحثكم متزامن.", "Bring your research into sync.")}</h2>
           <div className="lc-cta">

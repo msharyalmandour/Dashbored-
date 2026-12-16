@@ -67,7 +67,7 @@ export async function buildDocx(spec: DocSpec): Promise<Blob> {
       spacing: { after: o.after ?? 160, line: 360 },
       children: [run(text, o), ...(o.flag ? [run(` ${NEEDS_SOURCE_MARK}`, { bold: true, color: "B45309", size: 20 })] : [])],
     });
-  const border = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
+  const border = { style: BorderStyle.SINGLE, size: 4, color: "0A0A0A" };
   const children: (InstanceType<typeof Paragraph> | InstanceType<typeof Table>)[] = [
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, bidirectional: rtl, children: [run(spec.title, { bold: true, size: 32 })] }),
   ];
@@ -131,7 +131,7 @@ export function docHtml(spec: DocSpec): string {
     .join("");
   const refs = spec.references?.length ? `<h2>${rtl ? "المراجع" : "References"}</h2>${spec.references.map((r) => `<p class="ref" dir="ltr">${esc(r)}</p>`).join("")}` : "";
   return `<!doctype html><html lang="${rtl ? "ar" : "en"}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${esc(spec.title)}</title>
-<style>@page{margin:22mm}body{font-family:"Times New Roman",Tajawal,Arial,sans-serif;color:#000;line-height:1.7;font-size:12pt}h1{text-align:center;font-size:18pt;margin:0 0 4px}.sub{text-align:center;color:#555;margin:0 0 24px}h2{font-size:14pt;margin:22px 0 8px}h3{font-size:12.5pt;margin:16px 0 6px}p{margin:0 0 10px;text-align:justify}table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:8px 0 16px}th,td{border:1px solid #000;padding:4px 6px;vertical-align:top}th{background:#d9d9d9}mark{background:#9DB4FF;font-weight:700;font-size:9pt}.ref{padding-inline-start:28px;text-indent:-28px;text-align:left}</style></head>
+<style>@page{margin:22mm}body{font-family:"Times New Roman","IBM Plex Sans Arabic",Arial,sans-serif;color:#000;line-height:1.7;font-size:12pt}h1{text-align:center;font-size:18pt;margin:0 0 4px}.sub{text-align:center;color:#555;margin:0 0 24px}h2{font-size:14pt;margin:22px 0 8px}h3{font-size:12.5pt;margin:16px 0 6px}p{margin:0 0 10px;text-align:justify}table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:8px 0 16px}th,td{border:1px solid #000;padding:4px 6px;vertical-align:top}th{background:#d9d9d9}mark{background:#6585FF;font-weight:700;font-size:9pt}.ref{padding-inline-start:28px;text-indent:-28px;text-align:left}</style></head>
 <body><h1>${esc(spec.title)}</h1>${spec.subtitle ? `<p class="sub">${esc(spec.subtitle)}</p>` : ""}${body}${refs}</body></html>`;
 }
 
@@ -166,7 +166,7 @@ export async function buildPptx(spec: DeckSpec): Promise<Blob> {
     const slide = pptx.addSlide();
     slide.background = { color: "FFFFFF" };
     slide.addShape("rect", { x: 0, y: 0, w: 13.33, h: 0.12, fill: { color: "102454" }, line: { color: "102454" } });
-    slide.addText(s.title, { x: 0.6, y: 0.4, w: 12.1, h: 0.9, fontFace: font, fontSize: 28, bold: true, color: "05060C", align, rtlMode: rtl });
+    slide.addText(s.title, { x: 0.6, y: 0.4, w: 12.1, h: 0.9, fontFace: font, fontSize: 28, bold: true, color: "0A0A0A", align, rtlMode: rtl });
     if (s.bullets.length)
       slide.addText(
         s.bullets.map((b) => ({ text: b, options: { bullet: true, breakLine: true } })),

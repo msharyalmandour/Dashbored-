@@ -59,17 +59,17 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   try {
-    await Promise.all([document.fonts.load("800 96px Tajawal"), document.fonts.load("500 44px Tajawal")]);
+    await Promise.all([document.fonts.load("800 96px 'IBM Plex Sans Arabic'"), document.fonts.load("500 44px 'IBM Plex Sans Arabic'")]);
   } catch {
     /* نكمل بالخط الاحتياطي */
   }
 
   // Obsidian × Ember: أسود مع توهّج برتقالي من فوق
-  ctx.fillStyle = "#000000";
+  ctx.fillStyle = "#0A0A0A";
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W * 0.5, H * 0.3, 30, W * 0.5, H * 0.3, W * 0.95);
-  glow.addColorStop(0, "rgba(157, 180, 255,0.50)");
-  glow.addColorStop(0.4, "rgba(157, 180, 255,0.16)");
+  glow.addColorStop(0, "rgba(101, 133, 255,0.50)");
+  glow.addColorStop(0.4, "rgba(101, 133, 255,0.16)");
   glow.addColorStop(1, "rgba(8,8,8,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
@@ -84,17 +84,17 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
 
   // شارة المؤسسين (رقم حقيقي من القاعدة بس)
   if (founder) {
-    ctx.font = "800 34px Tajawal, sans-serif";
+    ctx.font = "800 34px 'IBM Plex Sans Arabic', sans-serif";
     const t = tr("فريق مؤسس #{0}", founder);
     const tw = ctx.measureText(t).width + 56;
-    ctx.fillStyle = "rgba(157, 180, 255,0.12)";
-    ctx.strokeStyle = "rgba(157, 180, 255,0.55)";
+    ctx.fillStyle = "rgba(101, 133, 255,0.12)";
+    ctx.strokeStyle = "rgba(101, 133, 255,0.55)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(W / 2 - tw / 2, 246, tw, 62, 31);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#9DB4FF";
+    ctx.fillStyle = "#6585FF";
     ctx.fillText(t, W / 2, 289);
   }
 
@@ -102,19 +102,19 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   const cx = W / 2;
   const cy = 600;
   const seal = ctx.createRadialGradient(cx - 50, cy - 60, 20, cx, cy, 190);
-  seal.addColorStop(0, "#9DB4FF");
-  seal.addColorStop(0.45, "#9DB4FF");
+  seal.addColorStop(0, "#6585FF");
+  seal.addColorStop(0.45, "#6585FF");
   seal.addColorStop(1, "#EFEDE6");
   ctx.fillStyle = seal;
   ctx.beginPath();
   ctx.arc(cx, cy, 170, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "rgba(157, 180, 255,0.35)";
+  ctx.strokeStyle = "rgba(101, 133, 255,0.35)";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(cx, cy, 205, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeStyle = "#0D131B";
+  ctx.strokeStyle = "#0A0A0A";
   ctx.lineWidth = 26;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -125,19 +125,19 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   ctx.stroke();
 
   // الكيكر
-  ctx.fillStyle = "#9DB4FF";
-  ctx.font = "800 44px Tajawal, sans-serif";
+  ctx.fillStyle = "#6585FF";
+  ctx.font = "800 44px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr("إنجاز جديد"), W / 2, 930);
 
   // العنوان (سطرين بالكثير)
   ctx.fillStyle = "#F4F4F5";
-  ctx.font = "800 96px Tajawal, sans-serif";
+  ctx.font = "800 96px 'IBM Plex Sans Arabic', sans-serif";
   const lines = wrap(ctx, title, W - 180).slice(0, 2);
   lines.forEach((l, i) => ctx.fillText(l, W / 2, 1060 + i * 120));
   const afterTitle = 1060 + (lines.length - 1) * 120;
 
-  ctx.fillStyle = "#9DB4FF";
-  ctx.font = "500 50px Tajawal, sans-serif";
+  ctx.fillStyle = "#6585FF";
+  ctx.font = "500 50px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(sub, W / 2, afterTitle + 100);
 
   // رحلة البحث من 10
@@ -149,29 +149,29 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
     for (let i = 0; i < 10; i++) {
       // RTL: أول خطوة على اليمين
       const x = W / 2 + total / 2 - (i + 1) * segW - i * gap;
-      ctx.fillStyle = i < step ? "#9DB4FF" : "rgba(255,255,255,0.10)";
+      ctx.fillStyle = i < step ? "#6585FF" : "rgba(255,255,255,0.10)";
       ctx.beginPath();
       ctx.roundRect(x, y, segW, 10, 5);
       ctx.fill();
     }
     ctx.fillStyle = "#A1A1AA";
-    ctx.font = "500 40px Tajawal, sans-serif";
+    ctx.font = "500 40px 'IBM Plex Sans Arabic', sans-serif";
     ctx.fillText(tr("الخطوة {0} من {1}", step, 10), W / 2, y + 80);
   }
 
   // «معتمد من ويسي · الرئيس التنفيذي» مع راسه بمربع كريمي
   const head = await wesyHead(120);
   const by = H - 330;
-  ctx.font = "700 40px Tajawal, sans-serif";
+  ctx.font = "700 40px 'IBM Plex Sans Arabic', sans-serif";
   const label = tr("معتمد من ويسي · الرئيس التنفيذي");
   const lw = ctx.measureText(label).width;
   const total = 120 + 24 + lw;
   const right = W / 2 + total / 2;
-  ctx.fillStyle = "#9DB4FF";
+  ctx.fillStyle = "#6585FF";
   ctx.beginPath();
   ctx.roundRect(right - 120, by - 60, 120, 120, 34);
   ctx.fill();
-  ctx.strokeStyle = "#9DB4FF";
+  ctx.strokeStyle = "#6585FF";
   ctx.lineWidth = 3;
   ctx.stroke();
   if (head) {
@@ -187,11 +187,11 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   ctx.fillText(label, right - 144, by + 14);
   ctx.textAlign = "center";
 
-  ctx.fillStyle = "#9DB4FF";
-  ctx.font = "700 42px Tajawal, sans-serif";
+  ctx.fillStyle = "#6585FF";
+  ctx.font = "700 42px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr(CATCHPHRASE), W / 2, H - 190);
   ctx.fillStyle = "#EFEDE6";
-  ctx.font = "700 40px Tajawal, sans-serif";
+  ctx.font = "700 40px 'IBM Plex Sans Arabic', sans-serif";
   ctx.direction = "ltr";
   ctx.fillText(shareLink(refCode), W / 2, H - 120);
 

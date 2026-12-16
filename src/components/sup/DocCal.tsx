@@ -191,7 +191,7 @@ export default function DocCal({ teams, today, name, onOpenTeam, onToast, onChan
                 {formatWeekday(req.b.date)} · <span dir="ltr">{req.b.time}</span>
               </b>
               <span style={{ flex: 1 }} />
-              <span style={{ fontSize: 12, fontWeight: 800, color: free ? "#9DB4FF" : "#9DB4FF" }}>{free ? tr("فاضية ✓") : tr("فيه تعارض")}</span>
+              <span style={{ fontSize: 12, fontWeight: 800, color: free ? "#6585FF" : "#6585FF" }}>{free ? tr("فاضية ✓") : tr("فيه تعارض")}</span>
             </div>
             <div className="cal-acts">
               <button type="button" className="dc-send" disabled={busy} onClick={approve}>

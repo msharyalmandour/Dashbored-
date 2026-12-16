@@ -2,7 +2,7 @@
    مراجع المالك: Sora (كرت ترحيب + زر أبيض — بموجة Wesync بدل النجوم)، Clay (اقتراحات بصفوف + «المحادثات» على الجنب)، Lovable (خانة كتابة كبيرة على توهّج).
    قانون اللون (AGENTS.md §5): التوهّج أزرق بس — ما فيه وردي ولا قوس قزح. */
 
-.wq { --bg: #000000; --card: #0D131B; --navy: #192E79; --deep: #3250A9; --blue: #5488BF; --sky: #9DB4FF; --ink: #0D131B; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.09);
+.wq { --bg: #0A0A0A; --card: #0A0A0A; --navy: #2C46EC; --deep: #3D5AFE; --blue: #6585FF; --sky: #6585FF; --ink: #0A0A0A; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.09);
   display: grid; grid-template-columns: minmax(0, 1fr) 290px; min-height: calc(100vh - 210px); border: 1px solid var(--line); border-radius: 32px; overflow: hidden; background: var(--bg); color: #fff; }
 .wq h1, .wq h2 { margin: 0; color: #fff; -webkit-text-fill-color: #fff; font-weight: 400; background: none; }
 .wq button { font: inherit; }
@@ -11,25 +11,25 @@
 /* ── الوسط ── */
 .wq-main { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 48px 32px 34px; overflow: hidden; }
 .wq-glow { position: absolute; inset: 0; z-index: -1; background:
-    radial-gradient(42% 32% at 50% 62%, rgba(84, 136, 191, 0.32), transparent 72%),
-    radial-gradient(40% 40% at 22% 88%, rgba(50, 80, 169, 0.55), transparent 70%),
-    radial-gradient(40% 40% at 80% 85%, rgba(25, 46, 121, 0.85), transparent 70%);
+    radial-gradient(42% 32% at 50% 62%, rgba(101, 133, 255, 0.32), transparent 72%),
+    radial-gradient(40% 40% at 22% 88%, rgba(61, 90, 254, 0.55), transparent 70%),
+    radial-gradient(40% 40% at 80% 85%, rgba(44, 70, 236, 0.85), transparent 70%);
   filter: blur(20px); pointer-events: none; animation: wq-breathe 9s ease-in-out infinite alternate; }
 @keyframes wq-breathe { to { transform: translateY(-4%) scale(1.04); opacity: 0.85; } }
 .wq-waves { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-.wq-waves path { fill: none; stroke: rgba(157, 180, 255, 0.09); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.wq-waves path { fill: none; stroke: rgba(101, 133, 255, 0.09); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
 .wq-waves path + path { stroke: rgba(255, 255, 255, 0.05); stroke-width: 6; }
 @media (prefers-reduced-motion: reduce) { .wq-glow { animation: none; } }
 
 /* Sora: كرت الترحيب */
-.wq-welcome { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(680px, 100%); padding: 54px 40px 34px; border: 1px solid rgba(157, 180, 255, 0.16); border-radius: 36px; background: linear-gradient(180deg, #070b19 0%, #0b1531 60%, #192E79 100%); text-align: center; box-shadow: 0 50px 120px rgba(0, 0, 0, 0.55); animation: wq-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.wq-welcome { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(680px, 100%); padding: 54px 40px 34px; border: 1px solid rgba(101, 133, 255, 0.16); border-radius: 36px; background: linear-gradient(180deg, #070b19 0%, #0b1531 60%, #2C46EC 100%); text-align: center; box-shadow: 0 50px 120px rgba(0, 0, 0, 0.55); animation: wq-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes wq-up { from { opacity: 0; transform: translateY(16px) scale(0.985); } }
-.wq-mascot { width: 104px; height: 104px; border-radius: 34px; object-fit: cover; box-shadow: 0 0 0 6px rgba(157, 180, 255, 0.12), 0 24px 60px rgba(84, 136, 191, 0.35); }
+.wq-mascot { width: 104px; height: 104px; border-radius: 34px; object-fit: cover; box-shadow: 0 0 0 6px rgba(101, 133, 255, 0.12), 0 24px 60px rgba(101, 133, 255, 0.35); }
 .wq-mascot.sm { width: 64px; height: 64px; border-radius: 22px; }
 .wq-welcome h1 { margin-top: 6px; font-size: clamp(30px, 4vw, 42px); line-height: 1.2; }
 .wq-welcome p { margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.8; color: rgba(255, 255, 255, 0.85); }
 .wq-cta { width: min(340px, 100%); min-height: 56px; margin-top: 30px; border: 0; border-radius: 999px; background: var(--ws-btn-bg); color: var(--ws-btn-ink); font-size: 16px; cursor: pointer; transition: box-shadow 0.2s; }
-.wq-cta:hover { box-shadow: 0 0 0 6px rgba(157, 180, 255, 0.25); }
+.wq-cta:hover { box-shadow: 0 0 0 6px rgba(101, 133, 255, 0.25); }
 .wq-welcome small, .wq-fine { max-width: 60ch; font-size: 12.5px; line-height: 1.8; color: rgba(174, 184, 201, 0.85); text-align: center; }
 .wq-welcome small { margin-top: 18px; }
 .wq-fine { margin: 0; }
@@ -41,7 +41,7 @@
 
 /* Lovable: خانة الكتابة */
 .wq-box { width: min(760px, 100%); padding: 18px 18px 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 30px; background: rgba(12, 14, 20, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); transition: border-color 0.2s, box-shadow 0.2s; }
-.wq-box:focus-within { border-color: rgba(157, 180, 255, 0.45); box-shadow: 0 0 0 5px rgba(84, 136, 191, 0.12), 0 30px 80px rgba(0, 0, 0, 0.5); }
+.wq-box:focus-within { border-color: rgba(101, 133, 255, 0.45); box-shadow: 0 0 0 5px rgba(101, 133, 255, 0.12), 0 30px 80px rgba(0, 0, 0, 0.5); }
 /* index.css يفرض خلفية الحقول بـ!important — نغلبها هنا بس */
 .wq .wq-box textarea[aria-label] { display: block; width: 100%; min-height: 78px; padding: 4px 6px; border: 0 !important; background: transparent !important; color: #fff; font: inherit; font-size: 16.5px; line-height: 1.8; resize: none; outline: none; box-shadow: none !important; }
 .wq-box textarea::placeholder { color: rgba(174, 184, 201, 0.7); }
@@ -52,10 +52,10 @@
 .wq-ico:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 .wq-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; background: transparent; color: var(--mut); font-size: 13.5px; cursor: pointer; transition: color 0.2s, background 0.2s; }
 .wq-chip:hover { color: #fff; }
-.wq-chip[aria-checked="true"] { border-color: transparent; background: rgba(157, 180, 255, 0.16); color: #fff; }
+.wq-chip[aria-checked="true"] { border-color: transparent; background: rgba(101, 133, 255, 0.16); color: #fff; }
 .wq-send { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ws-btn-bg); color: var(--ws-btn-ink); cursor: pointer; transition: opacity 0.2s, box-shadow 0.2s; }
 .wq-send:disabled { opacity: 0.35; cursor: default; }
-.wq-send:not(:disabled):hover { box-shadow: 0 0 0 5px rgba(157, 180, 255, 0.25); }
+.wq-send:not(:disabled):hover { box-shadow: 0 0 0 5px rgba(101, 133, 255, 0.25); }
 
 /* Clay: الاقتراحات */
 .wq-ideas { width: min(760px, 100%); }
@@ -67,7 +67,7 @@
 .wq-more:hover { color: #fff; }
 .wq-ideas ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .wq-idea { display: block; width: 100%; padding: 13px 18px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; background: rgba(12, 14, 20, 0.7); color: #fff; font-size: 14.5px; line-height: 1.6; text-align: start; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-.wq-idea:hover { border-color: rgba(157, 180, 255, 0.45); background: rgba(50, 80, 169, 0.28); }
+.wq-idea:hover { border-color: rgba(101, 133, 255, 0.45); background: rgba(61, 90, 254, 0.28); }
 
 /* ── الجنب (Clay: CONVERSATIONS) ── */
 .wq-side { display: flex; flex-direction: column; gap: 4px; padding: 26px 18px 20px; border-inline-start: 1px solid var(--line); background: #080a12; }
@@ -115,8 +115,8 @@
 .wq-idea { position: relative; padding-inline-start: 34px !important; }
 .wq-idea::before { content: ""; position: absolute; top: 50%; inset-inline-start: 15px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #D4D4D8; }
 .wq-ideas li:nth-child(4n + 2) .wq-idea::before { background: #EFEDE6; }
-.wq-ideas li:nth-child(4n + 3) .wq-idea::before { background: #9DB4FF; }
-.wq-ideas li:nth-child(4n + 4) .wq-idea::before { background: #9DB4FF; }
+.wq-ideas li:nth-child(4n + 3) .wq-idea::before { background: #6585FF; }
+.wq-ideas li:nth-child(4n + 4) .wq-idea::before { background: #6585FF; }
 .wq.fit .wq-mascot.sm { width: 48px; height: 48px; border-radius: 16px; }
 .wq.fit .wq-ideas-h p { display: none; }
 .wq.fit .wq-hero { gap: 6px; }

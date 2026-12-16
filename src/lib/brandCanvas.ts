@@ -1,30 +1,38 @@
-import { WAVE, W_CREAM, W_INK } from "../components/brand/WLogo";
+import { W_INK } from "../components/brand/WLogo";
+import { MARK_H, MARK_PATHS, MARK_W } from "../components/brand/markPaths";
 
-/** شعار W على كانفس (بطاقات الستوري والمشاركة) = brand/logo/app-icon-wave-cream.svg */
+const GRAD = ["#A9C4FF", "#6585FF", "#3D5AFE", "#2C46EC"] as const;
+const STOPS = [0, 0.45, 0.75, 1] as const;
+
+/** أيقونة WE / SYNC على كانفس (بطاقات الستوري والمشاركة) = public/brand/wesync-app-icon.svg:
+    مربع حوافه 22.4٪ بتدرّج ويسنك، والشعار بالأسود 62.5٪ من العرض بالنص. */
 export function drawWMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  const k = size / 200;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(k, k);
-  ctx.fillStyle = W_CREAM;
+  const g = ctx.createLinearGradient(0, 0, size, size);
+  GRAD.forEach((c, i) => g.addColorStop(STOPS[i], c));
+  ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.roundRect(0, 0, 200, 200, 46);
+  ctx.roundRect(0, 0, size, size, size * 0.224);
   ctx.fill();
-  // نفس app-icon-wave-cream.svg: الموجة ×0.8 داخل المربع
-  ctx.translate(20, 20);
-  ctx.scale(0.8, 0.8);
-  ctx.strokeStyle = W_INK;
-  ctx.lineWidth = 22;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.stroke(new Path2D(WAVE));
+  const k = (size * 0.625) / MARK_W;
+  ctx.translate((size - MARK_W * k) / 2, (size - MARK_H * k) / 2);
+  ctx.scale(k, k);
+  ctx.fillStyle = W_INK;
+  for (const [px, py, d] of MARK_PATHS) {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(1, -1);
+    ctx.fill(new Path2D(d));
+    ctx.restore();
+  }
   ctx.restore();
 }
 
-/** الشعار + «Wesync» متوسّطين أفقيًا عند cx (خط Tajawal 800) */
+/** الشعار + «Wesync» متوسّطين أفقيًا عند cx (خط IBM Plex Sans Arabic 700) */
 export function drawBrandLockup(ctx: CanvasRenderingContext2D, cx: number, y: number, size = 56, color = "rgba(255, 255, 255,0.92)") {
   ctx.save();
-  ctx.font = `800 ${Math.round(size * 0.72)}px Tajawal, sans-serif`;
+  ctx.font = `700 ${Math.round(size * 0.72)}px "IBM Plex Sans Arabic", sans-serif`;
   ctx.direction = "ltr";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";

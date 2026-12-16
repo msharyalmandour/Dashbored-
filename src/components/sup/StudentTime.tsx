@@ -83,7 +83,7 @@ export function AwayStrip({ away, pending = 0, to = "/feedback" }: { away: DashA
       <Hourglass px={64} />
       <div style={{ flex: 1, lineHeight: 1.45, minWidth: 0 }}>
         <b style={{ display: "block", fontSize: 16, color: "#F4F4F5" }}>{tr("{0} مو متاح/ة لين {1}", who, formatDateShort(away.to))}</b>
-        {bits.length > 0 && <span style={{ fontSize: 12, color: "#9DB4FF" }}>{bits.join(" · ")}</span>}
+        {bits.length > 0 && <span style={{ fontSize: 12, color: "#6585FF" }}>{bits.join(" · ")}</span>}
       </div>
       <Link to={to} style={{ minHeight: 44, display: "flex", alignItems: "center", gap: 4, fontSize: 14, fontWeight: 700, color: "#F4F4F5" }}>
         {tr("التفاصيل")}
@@ -152,7 +152,7 @@ export function ExtensionSheet({
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <Hourglass px={76} />
         <div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#9DB4FF" }}>{tr("طلب تمديد رسمي")}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#6585FF" }}>{tr("طلب تمديد رسمي")}</div>
           <div className="sd-ttl" style={{ fontSize: 24 }}>
             {tr("تحتاجون وقت أكثر؟")}
           </div>
@@ -161,14 +161,14 @@ export function ExtensionSheet({
       <div style={{ marginTop: 12, padding: 12, borderRadius: 16, background: "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)" }}>
         <div style={{ fontSize: 12, color: "#A1A1AA" }}>{tr("المهمة")}</div>
         <b style={{ fontSize: 16 }}>{task.title}</b>
-        <div style={{ fontSize: 12, color: "#9DB4FF" }}>
+        <div style={{ fontSize: 12, color: "#6585FF" }}>
           {task.dueDate ? tr("موعدها {0}", dayLabel(task.dueDate)) : tr("بدون موعد")}
           {fromSupervisor ? ` · ${tr("طلب من المشرف/ة")}` : ""}
         </div>
       </div>
 
       {pendingFor ? (
-        <p style={{ margin: "14px 0 0", fontSize: 14, color: "#9DB4FF" }}>{tr("فيه طلب معلّق لين {0} — ينتظر رد المشرف/ة.", dayLabel(pendingFor.requested_due))}</p>
+        <p style={{ margin: "14px 0 0", fontSize: 14, color: "#6585FF" }}>{tr("فيه طلب معلّق لين {0} — ينتظر رد المشرف/ة.", dayLabel(pendingFor.requested_due))}</p>
       ) : (
         <>
           <div style={{ fontSize: 14, fontWeight: 700, color: "#A1A1AA", margin: "12px 0 6px" }}>
@@ -176,7 +176,7 @@ export function ExtensionSheet({
             {n && n > 0 ? (
               <>
                 {" · "}
-                <span style={{ color: "#9DB4FF" }}>+{dayCount(n)}</span>
+                <span style={{ color: "#6585FF" }}>+{dayCount(n)}</span>
               </>
             ) : null}
           </div>
@@ -203,7 +203,7 @@ export function ExtensionSheet({
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 8, fontSize: 12, color: "#A1A1AA" }}>
             <span>
-              <i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, boxShadow: "inset 0 0 0 1.5px #9DB4FF" }} /> {tr("الموعد الحالي")}
+              <i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, boxShadow: "inset 0 0 0 1.5px #6585FF" }} /> {tr("الموعد الحالي")}
             </span>
             <span>
               <i style={{ display: "inline-block", width: 10, height: 10, borderRadius: 3, background: "#F4F4F5" }} /> {tr("المطلوب")}
@@ -226,7 +226,7 @@ export function ExtensionSheet({
             <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} placeholder={tr("كلمتين توضح السبب (يشوفها المشرف/ة)")} aria-label={tr("ملاحظة")} />
           </label>
           {err && (
-            <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#9DB4FF" }}>
+            <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#6585FF" }}>
               {err}
             </p>
           )}

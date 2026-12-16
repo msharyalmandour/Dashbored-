@@ -160,7 +160,7 @@ export default function StudiesTab() {
           <AlertCircle size={16} aria-hidden className="mt-0.5 flex-none" />
           <span>
             <b className="text-white">{tr("دراسات مكررة:")}</b> {dups.map((g) => `«${g[0].title.slice(0, 60)}» ×${g.length}`).join(" · ")}.{" "}
-            <Link to="/evidence" className="text-[#9DB4FF] underline">
+            <Link to="/evidence" className="text-[#6585FF] underline">
               {tr("رتّبوها بالمكتبة")}
             </Link>
           </span>
@@ -389,7 +389,7 @@ export default function StudiesTab() {
               <p className="pw-note">
                 <span>
                   {tr("ما فيه بحث مسجّل بالقواعد بعد.")}{" "}
-                  <Link to="/research-search/studies" className="text-[#9DB4FF] underline">
+                  <Link to="/research-search/studies" className="text-[#6585FF] underline">
                     {tr("سجّلوا بحثكم بخطة البحث")}
                   </Link>
                 </span>
@@ -441,7 +441,7 @@ export default function StudiesTab() {
                 ))}
               {gaps.gapStatement && (
                 <div className="pw-para">
-                  <b className="mb-1 block text-sm text-[#9DB4FF]">{tr("مسودة عبارة الفجوة")}</b>
+                  <b className="mb-1 block text-sm text-[#6585FF]">{tr("مسودة عبارة الفجوة")}</b>
                   {gaps.gapStatement}
                 </div>
               )}

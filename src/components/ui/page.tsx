@@ -46,7 +46,7 @@ export function PageHeader({
 
 /** الزر الرئيسي المتدرّج (برتقالي → كهرماني) */
 export const primaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-l from-amber-accent-400 to-brand-500 px-6 py-3 text-sm font-bold text-[#0D131B] shadow-[0_8px_28px_-8px_var(--color-brand-500)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-l from-amber-accent-400 to-brand-500 px-6 py-3 text-sm font-bold text-[#0A0A0A] shadow-[0_8px_28px_-8px_var(--color-brand-500)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50";
 
 /** زر ثانوي بحدّ رفيع */
 export const ghostBtn =
@@ -84,7 +84,7 @@ export function Segmented<T extends string>({
           className={clsx(
             "flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold transition-colors",
             value === it.id
-              ? "bg-gradient-to-l from-amber-accent-400 to-brand-500 text-[#0D131B]"
+              ? "bg-gradient-to-l from-amber-accent-400 to-brand-500 text-[#0A0A0A]"
               : "text-brand-950/55 hover:text-brand-950",
           )}
         >
@@ -108,7 +108,7 @@ export function Segmented<T extends string>({
 export type ChipTone = "late" | "active" | "todo" | "done" | "neutral";
 
 const chipTone: Record<ChipTone, string> = {
-  late: "border-[#9DB4FF] text-[#9DB4FF]",
+  late: "border-[#6585FF] text-[#6585FF]",
   active: "border-amber-accent-400 text-amber-accent-400",
   todo: "border-[#9aa3f0] text-[#9aa3f0]",
   done: "border-ws-accent3 text-ws-accent3",
@@ -116,7 +116,7 @@ const chipTone: Record<ChipTone, string> = {
 };
 
 export const chipDot: Record<ChipTone, string> = {
-  late: "bg-[#9DB4FF]",
+  late: "bg-[#6585FF]",
   active: "bg-amber-accent-400",
   todo: "bg-[#9aa3f0]",
   done: "bg-ws-accent3",
@@ -232,7 +232,7 @@ export function ReadinessPanel({
                 className={clsx(
                   "flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full",
                   it.done
-                    ? "bg-gradient-to-l from-amber-accent-400 to-brand-500 text-[#0D131B]"
+                    ? "bg-gradient-to-l from-amber-accent-400 to-brand-500 text-[#0A0A0A]"
                     : "border-2 border-brand-500/40",
                 )}
               >

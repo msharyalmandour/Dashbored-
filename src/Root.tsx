@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { HashRouter } from "react-router-dom";
 import App from "./App.tsx";
 import AppErrorBoundary from "./components/AppErrorBoundary.tsx";
+import BrandSplash from "./components/brand/BrandSplash.tsx";
 import { AuthProvider } from "./context/AuthContext.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { ToastProvider } from "./context/ToastContext.tsx";
@@ -17,6 +18,7 @@ export default function Root() {
             <ToastProvider>
               <TourProvider>
                 <App />
+                <BrandSplash />
               </TourProvider>
             </ToastProvider>
           </AuthProvider>

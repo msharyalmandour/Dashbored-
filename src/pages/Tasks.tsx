@@ -346,7 +346,7 @@ export default function Tasks() {
     if (!r) return null;
     const when = r.dueDate === today ? tr("تذكير اليوم") : r.dueDate === tomorrow ? tr("تذكير بكرة") : tr("تذكير {0}", formatDateShort(r.dueDate));
     return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(157, 180, 255,.3)] bg-white/[0.07] px-2 py-0.5 text-xs text-ws-accent3">
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(101, 133, 255,.3)] bg-white/[0.07] px-2 py-0.5 text-xs text-ws-accent3">
         <Bell size={11} aria-hidden />
         {when}
       </span>
@@ -355,7 +355,7 @@ export default function Tasks() {
 
   const dueText = (t: Task) =>
     t.status !== "done" && isLate(t) ? (
-      <span className="font-bold text-[#9DB4FF]">{lateLabel(t.dueDate)}</span>
+      <span className="font-bold text-[#6585FF]">{lateLabel(t.dueDate)}</span>
     ) : (
       <span className="text-[var(--ws-c-text)]">
         {t.dueDate === today ? tr("اليوم") : t.dueDate === tomorrow ? tr("بكرة") : formatDateShort(t.dueDate)}
@@ -400,7 +400,7 @@ export default function Tasks() {
         role="listitem"
         className={clsx(
           "scroll-mt-24 flex min-h-[64px] flex-col justify-center rounded-2xl px-3 py-1.5 transition-colors sm:px-3.5",
-          late || (task.status === "done" && proof?.met === false) ? "bg-[rgba(157, 180, 255,.035)] shadow-[inset_0_0_0_1px_rgba(157, 180, 255,.14)]" : "hover:bg-white/[0.04]",
+          late || (task.status === "done" && proof?.met === false) ? "bg-[rgba(101, 133, 255,.035)] shadow-[inset_0_0_0_1px_rgba(101, 133, 255,.14)]" : "hover:bg-white/[0.04]",
           isExpanded && !late && "bg-white/[0.04]",
         )}
       >
@@ -419,11 +419,11 @@ export default function Tasks() {
               style={
                 task.status === "done"
                   ? proof?.met === false
-                    ? { boxShadow: "0 0 0 2px #9DB4FF, 0 0 0 5px rgba(157, 180, 255,.14)", background: "rgba(157, 180, 255,.08)", color: "#9DB4FF" }
-                    : { background: "#9DB4FF", color: "#0D131B" }
+                    ? { boxShadow: "0 0 0 2px #6585FF, 0 0 0 5px rgba(101, 133, 255,.14)", background: "rgba(101, 133, 255,.08)", color: "#6585FF" }
+                    : { background: "#6585FF", color: "#0A0A0A" }
                   : task.status === "in-progress"
-                    ? { boxShadow: "inset 0 0 0 1.6px #5488BF" }
-                    : { boxShadow: `inset 0 0 0 1.6px ${late ? "#9DB4FF" : "rgba(255,255,255,.3)"}` }
+                    ? { boxShadow: "inset 0 0 0 1.6px #6585FF" }
+                    : { boxShadow: `inset 0 0 0 1.6px ${late ? "#6585FF" : "rgba(255,255,255,.3)"}` }
               }
             >
               {task.status === "done" && <Check size={14} strokeWidth={3} />}
@@ -693,7 +693,7 @@ export default function Tasks() {
             </label>
           </div>
           {formError && (
-            <p className="mt-3 rounded-2xl bg-[rgba(157, 180, 255,.13)] px-3 py-2 text-sm font-bold text-[#9DB4FF]" role="alert">
+            <p className="mt-3 rounded-2xl bg-[rgba(101, 133, 255,.13)] px-3 py-2 text-sm font-bold text-[#6585FF]" role="alert">
               {formError}
             </p>
           )}
@@ -730,7 +730,7 @@ export default function Tasks() {
           <small>{tr("الدكتورة تشوفها «بدون دليل»")}</small>
         </div>
         <div className="lx-stat">
-          <b dir="ltr" className={lateCount ? "text-[#9DB4FF]" : "text-ws-text"}>
+          <b dir="ltr" className={lateCount ? "text-[#6585FF]" : "text-ws-text"}>
             {num(lateCount)}
           </b>
           <div>{tr("متأخرة")}</div>
@@ -840,8 +840,8 @@ export default function Tasks() {
                         width: `${mine.length === 0 ? 0 : Math.max(8, (mine.length / maxLoad) * 100)}%`,
                         background:
                           imbalanced && member.id === most.member.id
-                            ? "linear-gradient(90deg,#3250A9,#9DB4FF)"
-                            : "linear-gradient(90deg,#3250A9,#9DB4FF)",
+                            ? "linear-gradient(90deg,#3D5AFE,#6585FF)"
+                            : "linear-gradient(90deg,#3D5AFE,#6585FF)",
                       }}
                     />
                   </div>

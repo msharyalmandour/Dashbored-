@@ -2,7 +2,15 @@
 
 - **Other agents (Grok, other Claude sessions) work on this repo too** — owner asked 2026-12-08 that we work together.
   Shared rules: `AGENTS.md`; who-does-what log: `docs/WORKLOG.md`. Read both first, log your work, review the other agent's PRs.
-- **COLOUR LAW (owner, 2026-12-12) — overrides every colour note below:** the owner chose the master-prompt palette:
+- **IDENTITY: WE / SYNC (owner approved 2026-12-16, master prompt v3 §2) — overrides every colour/logo/font note below.**
+  Full rules: `AGENTS.md` §5. Tokens: `src/styles/tokens.css` (`--wx-*`). Black `#0A0A0A`, Wesync blue `#3D5AFE`
+  (small blue text on black `#6585FF`), gradient `#A9C4FF → #6585FF → #3D5AFE → #2C46EC` for backgrounds only, cream `#EFEDE6`
+  (primary button on black, black text), white, neutral greys. Never blue on cream. No orange/gold/pink/purple/green, no old
+  navy gradient or `#9DB4FF`. Logo = the owner's vector files in `public/brand/` (never redraw it in code or fake it with a font;
+  one solid colour; min 24px tall, below that WE alone; components `WLogo`/`WMark`/`BrandSplash`/`BrandLoader`).
+  Fonts self-hosted via @fontsource: IBM Plex Sans Arabic (body), Alexandria (Arabic headings), Anton (English headings).
+  The older notes below (orange, Amiri/gold, W wave logo, home colour cards, the 2026-12-08 and 2026-12-12 colour laws) are history only.
+- **COLOUR LAW (owner, 2026-12-12) — (superseded 2026-12-16 by WE / SYNC above):** the owner chose the master-prompt palette:
   pure black `#000000`, Wesync blue gradient `#0D131B → #192E79 → #3250A9 → #5488BF` (sparingly), accent `#9DB4FF`,
   cream primary buttons `#EFEDE6` with dark text `#0D131B`, neutral greys. **No orange anywhere** (the home exception is over).
   Source of truth: `src/styles/tokens.css` (`--wx-*`). Full text: `AGENTS.md` §5.

@@ -52,8 +52,8 @@ export default defineConfig(({ mode }) => ({
               dir: 'rtl',
               start_url: '/',
               display: 'standalone',
-              theme_color: '#05060c',
-              background_color: '#05060c',
+              theme_color: '#0a0a0a',
+              background_color: '#0a0a0a',
               // «ارموا لـ Wesync» من قائمة المشاركة بالجوال (واتساب، الصور، الملفات…)
               share_target: {
                 action: '/share-target',

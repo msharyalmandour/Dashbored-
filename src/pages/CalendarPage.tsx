@@ -32,7 +32,7 @@ const typeColor: Record<CalendarEventType, string> = {
   meeting: "bg-brand-500/15 text-amber-accent-400",
   review: "bg-ws-accent3/15 text-ws-accent3",
   fieldwork: "bg-amber-accent-400/15 text-amber-accent-400",
-  deadline: "bg-[#9DB4FF]/15 text-[#9DB4FF]",
+  deadline: "bg-[#6585FF]/15 text-[#6585FF]",
 };
 
 const typeLabel: Record<CalendarEventType, string> = {

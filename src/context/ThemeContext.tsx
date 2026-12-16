@@ -12,7 +12,7 @@ export interface ThemeOption {
 /** هوية ثابتة: أسود + أزرق ويسينك (ألوان البرومبت ٢٠٢٦-١٢-١٢). اللي كان مختار أخضر/كحلي يرجع للأسود */
 export const themes: ThemeOption[] = [
   { id: "white", label: tr("فاتح"), swatch: "#EFEDE6" },
-  { id: "black", label: tr("أسود"), swatch: "#000000" },
+  { id: "black", label: tr("أسود"), swatch: "#0A0A0A" },
 ];
 
 interface ThemeContextValue {

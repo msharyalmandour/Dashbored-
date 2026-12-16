@@ -1,22 +1,15 @@
 import { useEffect, useState } from "react";
-import WLogo from "../brand/WLogo";
+import BrandLoader from "../brand/BrandLoader";
 import { tr } from "../../lib/i18n";
 
-const LINES = [tr("نرتّب مساحة فريقكم…"), tr("نجيب مهامكم ومواعيدكم…"), tr("نجهّز آخر المستجدات…"), tr("لحظات ونكون جاهزين")];
+const LINES = [tr("ويسي يرتّب مساحة فريقكم…"), tr("ويسي يجيب مهامكم ومواعيدكم…"), tr("ويسي يجهّز آخر المستجدات…"), tr("لحظات ونكون جاهزين")];
 
-/** شاشة التحميل الأول: شعار W بحالة التحميل (الموجتين تتنفس)، وجملة تتبدل كل ثانيتين */
+/** شاشة التحميل الأول: WE / SYNC بالأزرق على الأسود (BrandLoader)، وجملة تتبدل كل ثانيتين */
 export default function AppSplash() {
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((n) => Math.min(n + 1, LINES.length - 1)), 2000);
     return () => clearInterval(t);
   }, []);
-  return (
-    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-10 bg-[#000000] text-ws-text" role="status" aria-live="polite">
-      <WLogo size={96} state="loading" />
-      <p key={i} className="app-splash__line font-kufi text-base font-bold text-ws-muted">
-        {LINES[i]}
-      </p>
-    </div>
-  );
+  return <BrandLoader status={LINES[i]} />;
 }

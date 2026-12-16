@@ -1,26 +1,72 @@
-/* شعار W (brand/wesync-logo.js · wave). loading = مؤشر تحميل (الحركة الوحيدة المسموح تتكرر).
-   sync = الموجتين تقفل على W (~0.8s) وبعدها ومضة ذهبية: النجمة تصغر وتختفي، والخط ذهبي لحظة. */
-.wl { display: inline-block; flex: none; vertical-align: middle; overflow: visible; }
-.wl-loading .wl-a { animation: wl-a 0.98s cubic-bezier(.37,0,.63,1) infinite alternate; }
-.wl-loading .wl-b { animation: wl-b 0.98s cubic-bezier(.37,0,.63,1) infinite alternate; }
-@keyframes wl-a { from { transform: translate(0, 0); } to { transform: translate(-22px, -10px); } }
-@keyframes wl-b { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(22px, 10px); opacity: .35; } }
-.wl-sync .wl-a { animation: wl-a-in .8s cubic-bezier(.2,.8,.2,1) both, wl-gold .55s .75s linear both; }
-.wl-sync .wl-b { animation: wl-b-in .8s cubic-bezier(.2,.8,.2,1) both, wl-gold .55s .75s linear both; }
-@keyframes wl-a-in { from { transform: translate(-22px, -10px); } to { transform: translate(0, 0); } }
-@keyframes wl-b-in { from { transform: translate(22px, 10px); opacity: .35; } to { transform: translate(0, 0); opacity: 1; } }
-@keyframes wl-gold { 0%, 95% { stroke: var(--wl-gold); } 100% { stroke: var(--wl-fg); } }
-.wl-spark { transform-origin: 100px 72px; opacity: 0; animation: wl-spark .55s .75s linear both; }
-@keyframes wl-spark { from { opacity: .95; transform: scale(1); } to { opacity: 0; transform: scale(.23); } }
+/* شعار WE / SYNC (ملفات المالك كـ mask بلون واحد). loading = الحركة الوحيدة المسموح تتكرر.
+   loading: WE وSYNC يتحركون عكس بعض ويرجعون يتقابلون · sync: يدخلون من جهتين ويتلاقون مرة وحدة. */
+.wl { display: inline-block; flex: none; vertical-align: middle; position: relative; }
+.wl-mark { display: block; position: relative; color: inherit; }
+.wl.wl-mark { display: inline-block; }
+.wl-mark > i, .wl-we-only {
+  position: absolute; inset: 0; background: currentColor;
+  -webkit-mask: var(--wl-src) center / contain no-repeat; mask: var(--wl-src) center / contain no-repeat;
+}
+.wl-mark > .wl-p-we { --wl-src: url("/brand/wesync-part-we.svg"); }
+.wl-mark > .wl-p-sync { --wl-src: url("/brand/wesync-part-sync.svg"); }
+.wl-we-only { position: relative; display: inline-block; --wl-src: url("/brand/wesync-part-we-tight.svg"); }
+/* أيقونة التطبيق: تدرّج ويسنك وشعار أسود (62.5٪ من العرض، حواف 22.4٪ مثل wesync-app-icon.svg) */
+.wl-tile { border-radius: 22.4%; background: var(--wx-grad); color: var(--wx-black); overflow: hidden; }
+.wl-tile > .wl-mark { position: absolute; left: 18.75%; top: 19.9%; width: 62.5%; height: 60.2%; }
+.wl-loading .wl-p-we { animation: wl-a 1.6s cubic-bezier(.6,0,.3,1) infinite; }
+.wl-loading .wl-p-sync { animation: wl-b 1.6s cubic-bezier(.6,0,.3,1) infinite; }
+@keyframes wl-a { 0%, 100% { transform: none; } 50% { transform: translateX(-13%); } }
+@keyframes wl-b { 0%, 100% { transform: none; } 50% { transform: translateX(13%); } }
+.wl-sync .wl-p-we { animation: wl-in-r .8s cubic-bezier(.2,.9,.2,1.05) both; }
+.wl-sync .wl-p-sync { animation: wl-in-l .8s cubic-bezier(.2,.9,.2,1.05) both; }
+@keyframes wl-in-r { from { transform: translateX(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes wl-in-l { from { transform: translateX(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .wl-loading .wl-a, .wl-loading .wl-b, .wl-sync .wl-a, .wl-sync .wl-b, .wl-spark { animation: none; }
+  .wl-loading .wl-p-we, .wl-loading .wl-p-sync, .wl-sync .wl-p-we, .wl-sync .wl-p-sync { animation: none; }
   .wl-loading, .wl-sync { animation: wl-fade 200ms ease-out both; }
 }
-html[data-reduce-motion="true"] .wl-loading .wl-a, html[data-reduce-motion="true"] .wl-loading .wl-b,
-html[data-reduce-motion="true"] .wl-sync .wl-a, html[data-reduce-motion="true"] .wl-sync .wl-b, html[data-reduce-motion="true"] .wl-spark { animation: none; }
+html[data-reduce-motion="true"] .wl-loading .wl-p-we, html[data-reduce-motion="true"] .wl-loading .wl-p-sync,
+html[data-reduce-motion="true"] .wl-sync .wl-p-we, html[data-reduce-motion="true"] .wl-sync .wl-p-sync { animation: none; }
 @keyframes wl-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ويسي */
 .wesy { display: inline-block; flex: none; }
 .wesy > svg { display: block; animation: wl-fade 200ms ease-out both; }
-.wesy-av { display: inline-flex; flex: none; overflow: hidden; border-radius: 28%; background: #9DB4FF; box-shadow: 0 0 0 1.5px #9DB4FF; }
+.wesy-av { display: inline-flex; flex: none; overflow: hidden; border-radius: 28%; background: #6585FF; box-shadow: 0 0 0 1.5px #6585FF; }
+
+
+/* ── شاشة الترحيب (BrandSplash): تدرّج ويسنك، WE من اليمين وSYNC من اليسار يتلاقون، والسطر والزر يطلعون بعدها.
+   كل الحركة تخلص قبل ثانيتين (1.85s). «قلّل الحركة» = آخر لقطة بدون حركة. ── */
+.bs {
+  position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 22px; padding: 24px; background: var(--wx-grad); color: var(--wx-black); overflow: hidden; cursor: pointer;
+}
+.bs-mark { position: relative; width: min(46vw, 210px); aspect-ratio: 3814 / 3670; }
+.bs-mark > i {
+  position: absolute; inset: 0; background: currentColor;
+  -webkit-mask: var(--bs-src) center / contain no-repeat; mask: var(--bs-src) center / contain no-repeat;
+}
+.bs-we { --bs-src: url("/brand/wesync-part-we.svg"); animation: bs-in-r 0.9s cubic-bezier(.2,.9,.2,1.04) both; }
+.bs-sync { --bs-src: url("/brand/wesync-part-sync.svg"); animation: bs-in-l 0.9s cubic-bezier(.2,.9,.2,1.04) both; }
+@keyframes bs-in-r { from { transform: translateX(110vw); } to { transform: none; } }
+@keyframes bs-in-l { from { transform: translateX(-110vw); } to { transform: none; } }
+.bs-line {
+  margin: 8px 0 0; font-family: var(--ws-font-head-ar); font-weight: 700; font-size: clamp(20px, 5.4vw, 28px); line-height: 1.4; text-align: center;
+  animation: bs-rise 0.45s 1s ease-out both;
+}
+.bs-btn {
+  position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); inset-inline: 24px; margin-inline: auto; max-width: 420px; min-height: 52px;
+  border: 0; border-radius: 999px; background: var(--wx-black); color: var(--wx-cream);
+  font: 700 17px/1 var(--ws-font); cursor: pointer; animation: bs-rise 0.45s 1.4s ease-out both;
+}
+.bs-btn:focus-visible { outline: 3px solid var(--wx-black); outline-offset: 3px; }
+@keyframes bs-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bs-we, .bs-sync, .bs-line, .bs-btn { animation: none; } }
+html[data-reduce-motion="true"] .bs-we, html[data-reduce-motion="true"] .bs-sync,
+html[data-reduce-motion="true"] .bs-line, html[data-reduce-motion="true"] .bs-btn { animation: none; }
+
+/* ── شاشة التحميل (BrandLoader): أسود، WE / SYNC بأزرق ويسنك يتحركون عكس بعض، وسطر يقول وش يسوي ويسي ── */
+.bl-load { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 24px; background: var(--wx-black); }
+.bl-load--fixed { position: fixed; inset: 0; z-index: 200; }
+.bl-load__mark { color: var(--wx-blue); }
+.bl-load__line { margin: 0; font-size: 16px; font-weight: 500; color: var(--wx-grey-400); text-align: center; animation: wl-fade 0.4s ease-out both; }

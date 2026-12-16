@@ -13,6 +13,9 @@
     "i18n:check": "node scripts/i18n-coverage.mjs"
   },
   "dependencies": {
+    "@fontsource/alexandria": "5.3.1",
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "5.3.1",
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
     "@sparticuz/chromium": "^153.0.0",

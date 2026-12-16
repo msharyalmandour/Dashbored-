@@ -51,6 +51,7 @@ export const JOURNEY_STAGES: JourneyStage[] = [
     why: tr("ارفعوا الروبرك والمتطلبات، وويسي يرتبها لكم."),
     tools: [
       { to: "/setup", label: tr("إعداد المساحة") },
+      { to: "/documents", label: tr("ملفات المتطلبات") },
       { to: "/project/requirements", label: tr("متطلبات البحث") },
       { to: "/drop", label: tr("ارموا أي شي") },
     ],
@@ -144,6 +145,7 @@ export const TEAM_TOOLS: Tool[] = [
 ];
 
 export const FILES_TOOLS: Tool[] = [
+  { to: "/documents", label: tr("ملفات المتطلبات"), hint: tr("الروبرك والإرشادات"), photo: "/ph/w4.webp" },
   { to: "/files", label: tr("ملفات الفريق"), photo: "/ph/o2.webp" },
   { to: "/drop", label: tr("ارموا أي شي"), hint: tr("ويسي يرتّبها بمكانها"), photo: "/auth/walk.webp" },
   { to: "/evidence", label: tr("مكتبة الدراسات"), photo: "/ph/s4.webp" },
@@ -168,6 +170,7 @@ const ROUTE_GROUPS: [string, RouteGroup][] = [
   ["/files-hub", "files"],
   // الرحلة
   ["/setup", "journey"],
+  ["/documents", "journey"],
   ["/start", "journey"],
   ["/quest", "journey"],
   ["/project", "journey"],

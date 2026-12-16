@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent } from "react";
-import { AlertCircle, Check, FileText, Image as ImageIcon, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
+import { AlertCircle, Check, FileText, Image as ImageIcon, ListChecks, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { tr } from "../../lib/i18n";
-import { ACCEPT_DOCS, DOC_TYPE_HINT, DOC_TYPE_LABEL, DOC_TYPES, errorText, viewOf, type DocType, type ReqDoc } from "../../lib/reqDocs";
+import { ACCEPT_DOCS, analysisLine, DOC_TYPE_HINT, DOC_TYPE_LABEL, DOC_TYPES, errorText, viewOf, type DocType, type ReqDoc } from "../../lib/reqDocs";
 import { Button, Toast } from "../ds";
 import type { useReqDocs } from "./useReqDocs";
 
@@ -71,8 +71,9 @@ export function TypeGuide({ className = "" }: { className?: string }) {
 const STATUS_TEXT = {
   uploading: tr("ينرفع"),
   reading: tr("ويسي يقرأ الملف…"),
-  ready: tr("انقرأ، جاهز لتحليل المتطلبات"),
-  scanned: tr("صورة: ويسي يقرأها وقت التحليل"),
+  analyzing: tr("ويسي يطلّع المتطلبات…"),
+  ready: tr("انقرأ، ما تحلّل للحين"),
+  scanned: tr("صورة، ما تحلّلت للحين"),
   analyzed: tr("تحلّل"),
   failed: tr("ما انقرأ"),
 };
@@ -106,16 +107,28 @@ function DocRow({ doc, api }: { doc: ReqDoc; api: Api }) {
           {meta && <span className="rdoc-row__meta">{meta}</span>}
         </div>
         <span className={`rdoc-status rdoc-status--${view}`} role="status">
-          {view === "reading" && <Loader2 size={14} className="rdoc-spin" aria-hidden="true" />}
-          {(view === "ready" || view === "analyzed") && <Check size={14} aria-hidden="true" />}
+          {(view === "reading" || view === "analyzing") && <Loader2 size={14} className="rdoc-spin" aria-hidden="true" />}
+          {view === "analyzed" && <Check size={14} aria-hidden="true" />}
           {view === "failed" && <AlertCircle size={14} aria-hidden="true" />}
-          {view === "failed" ? errorText(doc.error_code) : STATUS_TEXT[view]}
+          {view === "failed" ? errorText(doc.error_code) : view === "analyzed" ? analysisLine(api.analyses[doc.id]) : STATUS_TEXT[view]}
         </span>
+        {(view === "ready" || view === "scanned") && doc.error_code && <span className="rdoc-row__meta">{errorText(doc.error_code)}</span>}
       </div>
       <div className="rdoc-row__acts">
         {view === "failed" && (
           <button type="button" className="rdoc-act" onClick={() => api.retry(doc)} aria-label={tr("جرّب القراءة مرة ثانية")} title={tr("جرّب مرة ثانية")}>
             <RefreshCw size={18} />
+          </button>
+        )}
+        {(view === "ready" || view === "scanned" || view === "analyzed") && (
+          <button
+            type="button"
+            className="rdoc-act"
+            onClick={() => void api.analyze(doc)}
+            aria-label={view === "analyzed" ? tr("حلّل «{0}» مرة ثانية", doc.name) : tr("حلّل «{0}»", doc.name)}
+            title={view === "analyzed" ? tr("حلّل مرة ثانية") : tr("حلّل")}
+          >
+            <ListChecks size={18} />
           </button>
         )}
         <input

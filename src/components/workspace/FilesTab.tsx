@@ -60,7 +60,7 @@ export default function FilesTab() {
       return;
     }
     setSummary({ summary: r.data.summary, missing: r.data.missing });
-    const known = new Set(requirements.filter((q) => q.status !== "dismissed").map((q) => `${q.kind}|${q.title.trim()}`));
+    const known = new Set(requirements.filter((q) => q.status !== "dismissed" && q.status !== "superseded").map((q) => `${q.kind}|${q.title.trim()}`));
     setDrafts(r.data.items.map((it, i) => ({ ...it, keep: !known.has(`${it.kind}|${it.title.trim()}`), key: i })));
   };
 
@@ -91,7 +91,7 @@ export default function FilesTab() {
 
   const setDraft = (key: number, patch: Partial<Draft>) => setDrafts((list) => list?.map((d) => (d.key === key ? { ...d, ...patch } : d)) ?? null);
 
-  const visible = requirements.filter((r) => r.status !== "dismissed");
+  const visible = requirements.filter((r) => r.status !== "dismissed" && r.status !== "superseded");
   const approved = visible.filter((r) => r.status === "approved").length;
 
   return (

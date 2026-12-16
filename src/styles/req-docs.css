@@ -111,3 +111,10 @@
 @media (max-width: 767px) {
   .rdoc-hero .pl-shade { background: linear-gradient(180deg, rgba(10, 10, 10, 0.1) 0%, rgba(10, 10, 10, 0.7) 45%, rgba(10, 10, 10, 0.92) 100%); }
 }
+.rdoc-result {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--ds-3); padding: var(--ds-3) var(--ds-4);
+  border-radius: var(--ds-r-m); background: var(--wx-cream); color: var(--wx-black); text-decoration: none;
+}
+.rdoc-result > span { display: grid; gap: 2px; min-inline-size: 0; }
+.rdoc-result b { font-size: var(--ds-fs-s); font-weight: 700; }
+.rdoc-result span span { font-size: var(--ds-fs-xs); opacity: 0.75; }

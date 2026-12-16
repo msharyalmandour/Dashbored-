@@ -55,16 +55,19 @@ const ERROR_TEXT: Record<string, string> = {
   not_found: tr("ما لقينا الملف. ارفعه مرة ثانية."),
   upload: tr("انقطع الرفع. جرّب مرة ثانية."),
   failed: tr("صار خطأ بالقراءة. جرّب مرة ثانية."),
+  ai_limit: tr("خلصت تحليلات هالشهر. تتجدد أول الشهر الجاي."),
+  nothing_found: tr("ما لقينا متطلبات بهالملف."),
 };
 export const errorText = (code: string | null | undefined) => ERROR_TEXT[code ?? "failed"] ?? ERROR_TEXT.failed;
 
 /** وش نعرض للطالب عن حالة الملف (سطر واحد واضح) */
-export type DocView = "uploading" | "reading" | "ready" | "scanned" | "analyzed" | "failed";
+export type DocView = "uploading" | "reading" | "analyzing" | "ready" | "scanned" | "analyzed" | "failed";
 export function viewOf(d: Pick<ReqDoc, "status" | "page_count" | "mime" | "name">, uploading?: boolean): DocView {
   if (uploading) return "uploading";
   if (d.status === "failed") return "failed";
   if (d.status === "analyzed") return "analyzed";
-  if (d.status === "processing" || d.page_count == null) return "reading";
+  if (d.status === "processing") return d.page_count == null ? "reading" : "analyzing";
+  if (d.page_count == null) return "reading";
   if (/^image\//.test(d.mime) || /\.(jpe?g|png|webp|gif)$/i.test(d.name)) return "scanned";
   return "ready";
 }
@@ -159,6 +162,56 @@ export async function processDoc(id: string): Promise<{ status?: string; error_c
   const { data, error } = await supabase!.functions.invoke("doc-process", { body: { documentId: id } });
   if (error) return { error_code: "failed" };
   return data ?? {};
+}
+
+/** التحليل (المرحلة ٩): يطلّع المتطلبات بمصدرها وصفحتها ونصها الحرفي. يبدأ لحاله بعد القراءة */
+export interface AnalyzeResult {
+  status?: string;
+  error_code?: string;
+  requirements?: number;
+  needsConfirmation?: number;
+  chapters?: number;
+  conflicts?: number;
+  deadlines?: number;
+}
+export async function analyzeDoc(id: string): Promise<AnalyzeResult> {
+  if (!isSupabaseConfigured) return { error_code: "failed" };
+  const { data, error } = await supabase!.functions.invoke("rubric-analyze", { body: { documentId: id } });
+  if (error) return { error_code: "failed" };
+  return data ?? {};
+}
+
+export interface DocAnalysis {
+  id: string;
+  document_id: string;
+  status: "running" | "done" | "failed";
+  requirement_count: number;
+  conflict_count: number;
+  summary: { needs_confirmation?: number; chapters?: number; deadlines?: unknown[]; unclear?: string[] } & Record<string, unknown>;
+  created_at: string;
+}
+/** آخر تحليل لكل ملف */
+export async function latestAnalyses(projectId: string): Promise<Record<string, DocAnalysis>> {
+  if (!isSupabaseConfigured) return {};
+  const { data } = await supabase!
+    .from("document_analyses")
+    .select("id, document_id, status, requirement_count, conflict_count, summary, created_at")
+    .eq("research_project_id", projectId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  const out: Record<string, DocAnalysis> = {};
+  for (const a of (data ?? []) as DocAnalysis[]) if (!out[a.document_id]) out[a.document_id] = a;
+  return out;
+}
+
+/** سطر نتيجة التحليل: «١٢ متطلب · ٣ تحتاج تأكيد · تعارض واحد» */
+export function analysisLine(a: Pick<DocAnalysis, "requirement_count" | "conflict_count" | "summary"> | undefined): string {
+  if (!a) return tr("تحلّل");
+  const parts = [tr("{0} متطلب", a.requirement_count)];
+  const needs = Number(a.summary?.needs_confirmation ?? 0);
+  if (needs) parts.push(tr("{0} تحتاج تأكيد", needs));
+  if (a.conflict_count) parts.push(tr("{0} تعارض", a.conflict_count));
+  return parts.join(" · ");
 }
 
 export async function updateDoc(id: string, patch: Partial<Pick<ReqDoc, "doc_type" | "status">>): Promise<boolean> {

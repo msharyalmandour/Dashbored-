@@ -204,10 +204,12 @@ export default function Layout() {
   // الواجهة الجديدة (ui_v2): الأماكن الأربعة وزر WE ولوحة ويسي. الصفحات نفسها تنعرض داخلها بدون طبقات.
   if (uiV2) {
     const isHome = location.pathname === "/";
+    // صفحات «شاشة وحدة» على الآيباد (بدون سكرول)
+    const fitPage = isHome || ["/journey", "/team-hub", "/files-hub"].includes(location.pathname);
     return (
       <ResearchAgentProvider>
         <ShellV2 banners={showTrialBanner || showReadOnlyBanner ? <div className="sh-banners">{bannersEl}</div> : null}>
-          <div data-sec={sectionOf(location.pathname)} key={location.pathname} className={isHome ? "sh-fit animate-[page-in_0.3s_ease-out]" : "animate-[page-in_0.3s_ease-out]"}>
+          <div data-sec={sectionOf(location.pathname)} key={location.pathname} className={fitPage ? "sh-fit animate-[page-in_0.3s_ease-out]" : "animate-[page-in_0.3s_ease-out]"}>
             <Suspense fallback={<RouteFallback />}>{isHome ? <HomeV2 /> : outlet}</Suspense>
           </div>
         </ShellV2>

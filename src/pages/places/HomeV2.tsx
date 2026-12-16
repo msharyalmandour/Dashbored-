@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ListChecks } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -11,6 +11,8 @@ import { daysUntil } from "../../lib/date";
 import { openAgent } from "../../lib/agentBus";
 import { isEn, tr } from "../../lib/i18n";
 import { lastPlace } from "../../lib/lastPlace";
+import { loadSetup, pendingSteps, type SetupState } from "../../lib/setup";
+import { useResearchProject } from "../../hooks/useResearchProject";
 import WMark from "../../components/brand/WMark";
 import { Button } from "../../components/ds";
 import "../../styles/home-v2.css";
@@ -43,7 +45,29 @@ export default function HomeV2() {
   const { stages } = useResearchStages();
   const { papers } = useEvidencePapers();
   const { roster } = useTeamRoster();
+  const { project, loading: projectLoading } = useResearchProject();
   const me = currentUser?.id;
+  const [setup, setSetup] = useState<SetupState | null>(null);
+  useEffect(() => {
+    if (!me) return;
+    let alive = true;
+    void loadSetup(me).then((s) => alive && setSetup(s));
+    return () => {
+      alive = false;
+    };
+  }, [me]);
+  // أول مرة (ما فيه إعداد مكتمل ولا موعد تسليم): الإعداد بدل الرئيسية (القسم ٣) — مرة بالجلسة
+  useEffect(() => {
+    if (!setup || projectLoading || setup.completedAt || project?.targetSubmissionDate) return;
+    try {
+      if (sessionStorage.getItem("wesync.setupRedirect") === "1") return;
+      sessionStorage.setItem("wesync.setupRedirect", "1");
+    } catch {
+      /* تصفح خاص */
+    }
+    navigate("/setup", { replace: true });
+  }, [setup, projectLoading, project?.targetSubmissionDate, navigate]);
+  const missing = setup?.completedAt ? pendingSteps(setup.answers).length : 0;
   const firstName = (currentUser?.name ?? "").trim().split(/\s+/)[0] ?? "";
 
   const mine = useMemo(
@@ -59,7 +83,7 @@ export default function HomeV2() {
   return (
     <div className="hm">
       {/* ١) الهيرو */}
-      <section className="hm-hero" style={{ backgroundImage: "url(/home/photo-1.webp)" }}>
+      <section className="hm-hero" style={{ backgroundImage: "url(/auth/team-line.webp)" }}>
         <span className="hm-shade" aria-hidden="true" />
         <div className="hm-hero__body">
           <h1 className="hm-hero__title" data-own-color="">
@@ -77,17 +101,17 @@ export default function HomeV2() {
 
       {/* ٢) الأقسام */}
       <nav className="hm-secs" aria-label={tr("الأقسام")}>
-        <Link to="/journey" className="hm-sec" style={{ backgroundImage: "url(/home/photo-5.webp)" }}>
+        <Link to="/journey" className="hm-sec" style={{ backgroundImage: "url(/auth/study.webp)" }}>
           <span className="hm-shade" aria-hidden="true" />
           <b>{tr("الرحلة")}</b>
           <span>{stageName}</span>
         </Link>
-        <Link to="/team-hub" className="hm-sec" style={{ backgroundImage: "url(/home/photo-3.webp)" }}>
+        <Link to="/team-hub" className="hm-sec" style={{ backgroundImage: "url(/auth/community.webp)" }}>
           <span className="hm-shade" aria-hidden="true" />
           <b>{tr("الفريق")}</b>
           <span>{roster.length ? tr("{0} أعضاء · {1} مهمة مفتوحة", roster.length, openTeam) : tr("ادعوا فريقكم")}</span>
         </Link>
-        <Link to="/files-hub" className="hm-sec" style={{ backgroundImage: "url(/home/photo-2.webp)" }}>
+        <Link to="/files-hub" className="hm-sec" style={{ backgroundImage: "url(/auth/together.webp)" }}>
           <span className="hm-shade" aria-hidden="true" />
           <b>{tr("الملفات")}</b>
           <span>{papers.length ? tr("{0} دراسة بالمكتبة", papers.length) : tr("ارموا أول ملف")}</span>
@@ -127,13 +151,19 @@ export default function HomeV2() {
           <h2 className="hm-sub" data-own-color="">
             {tr("كمّل من وين وقفت")}
           </h2>
+          {missing > 0 && (
+            <Link to="/setup?step=review" className="hm-cont">
+              <span className="hm-cont__v">{tr("معلومات ناقصة بالإعداد: {0}", missing)}</span>
+              <Chev size={18} aria-hidden="true" />
+            </Link>
+          )}
           {cont ? (
             <Link to={cont.path} className="hm-cont">
               <span className="hm-cont__v">{cont.label}</span>
               <Chev size={18} aria-hidden="true" />
             </Link>
           ) : (
-            <p className="hm-empty">{tr("أول ما تفتحون أداة، تطلع هنا عشان ترجعون لها بضغطة.")}</p>
+            !missing && <p className="hm-empty">{tr("أول ما تفتحون أداة، تطلع هنا عشان ترجعون لها بضغطة.")}</p>
           )}
         </section>
       </div>

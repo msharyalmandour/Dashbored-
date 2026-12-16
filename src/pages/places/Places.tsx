@@ -13,14 +13,14 @@ import "../../styles/places.css";
 
 const Arrow = isEn ? ArrowRight : ArrowLeft;
 const Chev = isEn ? ChevronRight : ChevronLeft;
-const PHOTOS = ["/home/photo-5.webp", "/home/photo-3.webp", "/home/photo-2.webp", "/home/photo-1.webp"];
 
 function placeOf(id: PlaceId) {
   return PLACES.find((p) => p.id === id)!;
 }
 
-function Hero({ id, photo, action, onAction }: { id: PlaceId; photo: string; action: string; onAction: () => void }) {
+function Hero({ id, action, onAction }: { id: PlaceId; action: string; onAction: () => void }) {
   const p = placeOf(id);
+  const photo = p.photo;
   return (
     <section className="pl-hero" style={{ backgroundImage: `url(${photo})` }}>
       <span className="pl-shade" aria-hidden="true" />
@@ -37,8 +37,9 @@ function Hero({ id, photo, action, onAction }: { id: PlaceId; photo: string; act
   );
 }
 
-/** بطاقة أداة: أول البطاقات بصور، والباقي سادة عشان ما تزحم */
-function ToolCard({ tool, photo }: { tool: Tool; photo?: string }) {
+/** بطاقة أداة بصورة موضوعها (places.ts) */
+function ToolCard({ tool }: { tool: Tool }) {
+  const photo = tool.photo;
   return (
     <Link to={tool.to} className={`pl-card ${photo ? "" : "pl-card--plain"}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
       {photo && <span className="pl-shade" aria-hidden="true" />}
@@ -49,15 +50,15 @@ function ToolCard({ tool, photo }: { tool: Tool; photo?: string }) {
   );
 }
 
-function ActionPlace({ id, photo, action, heroTo, tools, photoCards }: { id: PlaceId; photo: string; action: string; heroTo: string; tools: Tool[]; photoCards: number }) {
+function ActionPlace({ id, action, heroTo, tools }: { id: PlaceId; action: string; heroTo: string; tools: Tool[] }) {
   const navigate = useNavigate();
   const rest = tools.filter((t) => t.to !== heroTo);
   return (
     <div className="pl" data-count={rest.length}>
-      <Hero id={id} photo={photo} action={action} onAction={() => navigate(heroTo)} />
+      <Hero id={id} action={action} onAction={() => navigate(heroTo)} />
       <nav className="pl-cards" aria-label={placeOf(id).label}>
-        {rest.map((t, i) => (
-          <ToolCard key={t.to} tool={t} photo={i < photoCards ? PHOTOS[i % PHOTOS.length] : undefined} />
+        {rest.map((t) => (
+          <ToolCard key={t.to} tool={t} />
         ))}
       </nav>
     </div>
@@ -65,11 +66,11 @@ function ActionPlace({ id, photo, action, heroTo, tools, photoCards }: { id: Pla
 }
 
 export function TeamPlacePage() {
-  return <ActionPlace id="team" photo="/home/photo-3.webp" action={tr("افتحوا المهام")} heroTo="/tasks" tools={TEAM_TOOLS} photoCards={3} />;
+  return <ActionPlace id="team" action={tr("افتحوا المهام")} heroTo="/tasks" tools={TEAM_TOOLS} />;
 }
 
 export function FilesPlacePage() {
-  return <ActionPlace id="files" photo="/home/photo-2.webp" action={tr("ارموا ملف")} heroTo="/drop" tools={FILES_TOOLS} photoCards={3} />;
+  return <ActionPlace id="files" action={tr("ارموا ملف")} heroTo="/drop" tools={FILES_TOOLS} />;
 }
 
 /** الرحلة: هيرو + بطاقة لكل مرحلة (رقمها واسمها)، وضغطها يفتح ورقة فيها أدوات المرحلة */
@@ -78,11 +79,12 @@ export function JourneyPage() {
   const [open, setOpen] = useState<JourneyStage | null>(null);
   return (
     <div className="pl pl--journey">
-      <Hero id="journey" photo="/home/photo-5.webp" action={tr("ابدأ من البداية")} onAction={() => setOpen(JOURNEY_STAGES[0])} />
+      <Hero id="journey" action={tr("ابدأ من البداية")} onAction={() => setOpen(JOURNEY_STAGES[0])} />
       <ol className="pl-stages" aria-label={tr("مراحل البحث")}>
         {JOURNEY_STAGES.map((s, i) => (
           <li key={s.id}>
-            <button type="button" className="pl-stage" onClick={() => setOpen(s)}>
+            <button type="button" className={`pl-stage ${s.photo ? "pl-stage--photo" : ""}`} style={s.photo ? { backgroundImage: `url(${s.photo})` } : undefined} onClick={() => setOpen(s)}>
+              {s.photo && <span className="pl-shade" aria-hidden="true" />}
               <span className="pl-stage__n" aria-hidden="true">
                 {i + 1}
               </span>

@@ -78,6 +78,8 @@ const DesignSystem = lazyPage(() => import("./pages/DesignSystem"));
 const JourneyPage = lazyPage(() => import("./pages/places/Places").then((m) => ({ default: m.JourneyPage })));
 const TeamPlacePage = lazyPage(() => import("./pages/places/Places").then((m) => ({ default: m.TeamPlacePage })));
 const FilesPlacePage = lazyPage(() => import("./pages/places/Places").then((m) => ({ default: m.FilesPlacePage })));
+// تدفق الإعداد الواحد (المرحلة ٧)
+const SetupFlow = lazyPage(() => import("./pages/places/Setup"));
 const Pricing = lazyPage(() => import("./pages/Pricing"));
 import ResetPassword from "./pages/ResetPassword";
 const SupervisorLink = lazyPage(() => import("./pages/SupervisorLink"));
@@ -146,6 +148,7 @@ export default function App() {
         <Route path="/journey" element={<JourneyPage />} />
         <Route path="/team-hub" element={<TeamPlacePage />} />
         <Route path="/files-hub" element={<FilesPlacePage />} />
+        <Route path="/setup" element={<SetupFlow />} />
         <Route path="/proposal" element={<Proposal />} />
         <Route path="/desk" element={<ResearchDesk />} />
         <Route path="/proposal/export" element={<FullDocumentExport />} />

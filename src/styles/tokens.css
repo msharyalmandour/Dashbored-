@@ -99,6 +99,57 @@
   --ws-paper-margin: rgba(10, 10, 10, 0.18);
 }
 
+/* ───────────── نظام التصميم (المرحلة ٥، البرومبت v3 A7) ─────────────
+   مكوّنات src/components/ds تستخدم هالقيم بس. لا قيمة جديدة بالصفحات. */
+:root {
+  /* المسافات: 4 / 8 / 12 / 16 / 24 / 32 / 48 */
+  --ds-1: 4px;
+  --ds-2: 8px;
+  --ds-3: 12px;
+  --ds-4: 16px;
+  --ds-5: 24px;
+  --ds-6: 32px;
+  --ds-7: 48px;
+  /* الحواف: 12 / 20 / 28 (+ كبسولة) */
+  --ds-r-s: 12px;
+  --ds-r-m: 20px;
+  --ds-r-l: 28px;
+  --ds-r-pill: 999px;
+  /* ظل واحد */
+  --ds-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  /* الحركة: 150–250ms ease-out، وما توقف أي إدخال */
+  --ds-fast: 150ms;
+  --ds-base: 200ms;
+  --ds-slow: 250ms;
+  --ds-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* الأسطح (رمادي محايد على الأسود) */
+  --ds-bg: var(--wx-black);
+  --ds-surface: #141416;
+  --ds-surface-2: #1C1C1F;
+  --ds-line: rgba(255, 255, 255, 0.1);
+  --ds-line-strong: rgba(255, 255, 255, 0.2);
+  /* النص */
+  --ds-text: var(--wx-white);
+  --ds-text-2: var(--wx-grey-400);
+  --ds-accent: var(--wx-blue);
+  --ds-accent-text: var(--wx-blue-text);
+  /* مقاسات الخط: قليلة — 12 تسمية · 14 ثانوي · 16 أساسي · 20 عنوان صغير · 28 عنوان · 40 عنوان كبير */
+  --ds-fs-xs: 12px;
+  --ds-fs-s: 14px;
+  --ds-fs-m: 16px;
+  --ds-fs-l: 20px;
+  --ds-fs-xl: 28px;
+  --ds-fs-2xl: 40px;
+  --ds-font: var(--ws-font);
+  /* العناوين الكبيرة: Alexandria بالعربي، Anton بالإنجليزي. العناوين الصغيرة (كروت): Alexandria بالعربي، Plex بالإنجليزي */
+  --ds-font-display: var(--ws-font-head-ar);
+  --ds-font-title: var(--ws-font-head-ar);
+  /* أصغر هدف لمس */
+  --ds-hit: 44px;
+}
+[dir="rtl"] { --ds-font-display: var(--ws-font-head-ar); --ds-font-title: var(--ws-font-head-ar); }
+[dir="ltr"] { --ds-font-display: var(--ws-font-head-en); --ds-font-title: var(--ws-font); }
+
 /* نفس القيم كـ Tailwind theme: bg-ws-bg، text-ws-muted، border-ws-line … */
 @theme {
   --color-wx-black: #0A0A0A;

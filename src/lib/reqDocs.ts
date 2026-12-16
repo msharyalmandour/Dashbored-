@@ -1,0 +1,174 @@
+import { isSupabaseConfigured, supabase } from "./supabaseClient";
+import { tr } from "./i18n";
+import { track } from "./analytics";
+import { DOC_TYPES, guessFromName, MAX_DOC_BYTES, MAX_DOCS_PER_BATCH, type DocType } from "../../supabase/functions/doc-process/guess";
+
+/* ملفات المتطلبات (المرحلة ٨، البرومبت v3 القسم ٤): الروبرك والتكليف والإرشادات…
+   الملف ينرفع لحاوية drops تحت مجلد الفريق (نفس صلاحيات «ارموا أي شي»)، وصفه بجدول research_documents،
+   وبعد الرفع مباشرة نطلب doc-process يقرأه (الصفحات + نوعه). الحذف ناعم (status=removed) وفيه تراجع. */
+
+export { DOC_TYPES, guessFromName, MAX_DOC_BYTES, MAX_DOCS_PER_BATCH };
+export type { DocType };
+
+export type DocStatus = "uploaded" | "processing" | "analyzed" | "failed" | "removed";
+export interface ReqDoc {
+  id: string;
+  research_project_id: string;
+  doc_type: DocType;
+  name: string;
+  storage_path: string | null;
+  mime: string;
+  page_count: number | null;
+  version: number;
+  replaces_id: string | null;
+  status: DocStatus;
+  error_code: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const DOC_TYPE_LABEL: Record<DocType, string> = {
+  rubric: tr("الروبرك (معايير التقييم)"),
+  assignment_brief: tr("وصف التكليف"),
+  research_guidelines: tr("إرشادات البحث"),
+  thesis_guidelines: tr("دليل كتابة الرسالة"),
+  supervisor_instructions: tr("تعليمات المشرف"),
+  university_regulations: tr("لوائح الجامعة"),
+  other: tr("أخرى"),
+};
+
+export const DOC_TYPE_HINT: Record<DocType, string> = {
+  rubric: tr("جدول الدرجات أو نموذج التقييم. أهم ملف."),
+  assignment_brief: tr("وصف المشروع أو المطلوب بالمقرر."),
+  research_guidelines: tr("خطوات البحث ومتطلباته من القسم."),
+  thesis_guidelines: tr("التنسيق، الفصول، طريقة التوثيق."),
+  supervisor_instructions: tr("ملاحظات أو تعليمات من المشرف/ة."),
+  university_regulations: tr("لوائح الدراسات أو الأنظمة."),
+  other: tr("أي ملف ثاني يخص المتطلبات."),
+};
+
+const ERROR_TEXT: Record<string, string> = {
+  unreadable: tr("ما قدرنا نقرأ الملف. جرّب PDF أو Word ثاني."),
+  unsupported: tr("نوع الملف ما نقرأه. احفظه PDF أو Word (.docx)."),
+  too_large: tr("الملف أكبر من ٢٥ ميغا."),
+  not_found: tr("ما لقينا الملف. ارفعه مرة ثانية."),
+  upload: tr("انقطع الرفع. جرّب مرة ثانية."),
+  failed: tr("صار خطأ بالقراءة. جرّب مرة ثانية."),
+};
+export const errorText = (code: string | null | undefined) => ERROR_TEXT[code ?? "failed"] ?? ERROR_TEXT.failed;
+
+/** وش نعرض للطالب عن حالة الملف (سطر واحد واضح) */
+export type DocView = "uploading" | "reading" | "ready" | "scanned" | "analyzed" | "failed";
+export function viewOf(d: Pick<ReqDoc, "status" | "page_count" | "mime" | "name">, uploading?: boolean): DocView {
+  if (uploading) return "uploading";
+  if (d.status === "failed") return "failed";
+  if (d.status === "analyzed") return "analyzed";
+  if (d.status === "processing" || d.page_count == null) return "reading";
+  if (/^image\//.test(d.mime) || /\.(jpe?g|png|webp|gif)$/i.test(d.name)) return "scanned";
+  return "ready";
+}
+
+const extOf = (name: string) => (/\.([a-z0-9]{1,6})$/i.exec(name)?.[1] ?? "bin").toLowerCase();
+
+export const ACCEPT_DOCS = ".pdf,.docx,.txt,.md,image/jpeg,image/png,image/webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/** يرفض قبل الرفع: النوع والحجم (رسالة واضحة بدل فشل بعد الانتظار) */
+export function precheck(file: File): string | null {
+  if (file.size > MAX_DOC_BYTES) return ERROR_TEXT.too_large;
+  const n = file.name.toLowerCase();
+  if (/\.(doc|xls|ppt|heic|heif)$/.test(n)) return ERROR_TEXT.unsupported;
+  if (!/\.(pdf|docx|txt|md|jpe?g|png|webp|gif)$/.test(n) && !/^(application\/pdf|image\/|text\/)/.test(file.type)) return ERROR_TEXT.unsupported;
+  return null;
+}
+
+export async function listDocs(projectId: string): Promise<ReqDoc[]> {
+  if (!isSupabaseConfigured) return [];
+  const { data } = await supabase!
+    .from("research_documents")
+    .select("id, research_project_id, doc_type, name, storage_path, mime, page_count, version, replaces_id, status, error_code, uploaded_by, created_at, updated_at")
+    .eq("research_project_id", projectId)
+    .neq("status", "removed")
+    .order("created_at", { ascending: false })
+    .limit(60);
+  return (data ?? []) as ReqDoc[];
+}
+
+/** رفع بنسبة تقدّم حقيقية (XHR لواجهة التخزين، لأن upload بالمكتبة ما يعطي نسبة) */
+function putWithProgress(path: string, file: File, token: string, onProgress: (pct: number) => void): Promise<boolean> {
+  const base = import.meta.env.VITE_SUPABASE_URL as string;
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${base}/storage/v1/object/drops/${path.split("/").map(encodeURIComponent).join("/")}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("apikey", key);
+    xhr.setRequestHeader("x-upsert", "false");
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.min(99, Math.round((e.loaded / e.total) * 100)));
+    xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
+    xhr.onerror = () => resolve(false);
+    xhr.send(file);
+  });
+}
+
+export interface UploadOpts {
+  teamId: string;
+  projectId: string;
+  uid: string;
+  docType?: DocType;
+  /** استبدال: الملف القديم يصير «removed» والجديد نسخة +١ مربوطة فيه */
+  replaces?: Pick<ReqDoc, "id" | "version" | "doc_type">;
+  onProgress?: (pct: number) => void;
+}
+
+export async function uploadDoc(file: File, o: UploadOpts): Promise<{ doc?: ReqDoc; error?: string }> {
+  if (!isSupabaseConfigured) return { error: tr("هذي الميزة تشتغل بحساب فريقكم الحقيقي.") };
+  const bad = precheck(file);
+  if (bad) return { error: bad };
+  const { data: s } = await supabase!.auth.getSession();
+  const token = s.session?.access_token;
+  if (!token) return { error: tr("سجّل دخول مرة ثانية.") };
+
+  const path = `${o.teamId}/req/${o.projectId}/${crypto.randomUUID()}.${extOf(file.name)}`;
+  const ok = await putWithProgress(path, file, token, o.onProgress ?? (() => {}));
+  if (!ok) return { error: ERROR_TEXT.upload };
+  o.onProgress?.(100);
+
+  const row = {
+    research_project_id: o.projectId,
+    doc_type: o.replaces?.doc_type ?? o.docType ?? guessFromName(file.name),
+    name: file.name.slice(0, 200),
+    storage_path: path,
+    mime: (file.type || "").slice(0, 120),
+    version: o.replaces ? o.replaces.version + 1 : 1,
+    replaces_id: o.replaces?.id ?? null,
+    status: "uploaded",
+    uploaded_by: o.uid,
+  };
+  const { data, error } = await supabase!.from("research_documents").insert(row).select("*").single();
+  if (error || !data) return { error: tr("انرفع الملف بس ما انحفظ بالقائمة. جرّب مرة ثانية.") };
+  if (o.replaces) await supabase!.from("research_documents").update({ status: "removed", updated_at: new Date().toISOString() }).eq("id", o.replaces.id);
+  track("req_doc_uploaded", { type: row.doc_type, replace: !!o.replaces });
+  return { doc: data as ReqDoc };
+}
+
+/** تبدأ المعالجة تلقائيًا بعد الرفع (A: «Start the AI analysis automatically after upload») */
+export async function processDoc(id: string): Promise<{ status?: string; error_code?: string; guessed?: DocType | null; scanned?: boolean }> {
+  if (!isSupabaseConfigured) return { error_code: "failed" };
+  const { data, error } = await supabase!.functions.invoke("doc-process", { body: { documentId: id } });
+  if (error) return { error_code: "failed" };
+  return data ?? {};
+}
+
+export async function updateDoc(id: string, patch: Partial<Pick<ReqDoc, "doc_type" | "status">>): Promise<boolean> {
+  if (!isSupabaseConfigured) return false;
+  const { error } = await supabase!.from("research_documents").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id);
+  return !error;
+}
+
+/** ملخص للرئيسية والإعداد: كم ملف، وهل فيه روبرك */
+export function summarize(docs: Pick<ReqDoc, "doc_type" | "status">[]) {
+  const live = docs.filter((d) => d.status !== "removed");
+  return { count: live.length, hasRubric: live.some((d) => d.doc_type === "rubric"), failed: live.filter((d) => d.status === "failed").length };
+}

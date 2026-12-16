@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { isEn, setLang, tr } from "../../lib/i18n";
-import { queueDrop } from "../../lib/dropQueue";
+import { useReqDocs } from "../../components/docs/useReqDocs";
+import { DocList, DocToasts, DropZone } from "../../components/docs/ReqDocsPanel";
+import "../../styles/req-docs.css";
 import { publicBase } from "../../lib/publicUrl";
 import {
   deviceTimezone,
@@ -66,7 +68,6 @@ export default function Setup() {
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [tour, setTour] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   // نحمّل من القاعدة مرة، ونكمل من وين وقف (أو من «المراجعة» لو جاي من قائمة الناقص)
   useEffect(() => {
@@ -240,28 +241,7 @@ export default function Setup() {
           )}
 
           {step.id === "upload" && (
-            <div className="su-drop">
-              <input
-                ref={fileRef}
-                type="file"
-                multiple
-                hidden
-                accept=".pdf,.docx,.doc,.xlsx,.csv,.txt,image/*"
-                onChange={(e) => {
-                  const files = Array.from(e.target.files ?? []);
-                  if (!files.length) return;
-                  queueDrop(files, "page");
-                  set({ uploaded: (a.uploaded ?? 0) + files.length });
-                  e.target.value = "";
-                }}
-              />
-              <Button variant="secondary" icon={<Upload size={18} />} onClick={() => fileRef.current?.click()}>
-                {tr("اختر الملفات")}
-              </Button>
-              <p className="su-why">
-                {a.uploaded ? tr("رميت {0} ملف — ويسي يقراها ويرتّبها، وتقدر تكمل الإعداد.", a.uploaded) : tr("PDF أو Word أو صور. تقدر ترمي أكثر من ملف مرة وحدة.")}
-              </p>
-            </div>
+            <SetupUpload teamId={team?.id} projectId={project?.id} uid={currentUser?.id} onCount={(n) => n !== (a.uploaded ?? 0) && set({ uploaded: n })} />
           )}
 
           {step.id === "project" && (
@@ -402,3 +382,24 @@ export default function Setup() {
   );
 }
 
+
+/** خطوة الرفع: نفس لوحة ملفات المتطلبات (/documents) بشكل مختصر. الملفات تنحفظ كملفات متطلبات وتنقرأ مباشرة */
+function SetupUpload({ teamId, projectId, uid, onCount }: { teamId?: string | null; projectId?: string | null; uid?: string | null; onCount: (n: number) => void }) {
+  const api = useReqDocs({ teamId, projectId, uid });
+  const n = api.docs.length;
+  const report = useRef(onCount);
+  useEffect(() => {
+    report.current = onCount;
+  });
+  useEffect(() => {
+    if (!api.loading) report.current(n);
+  }, [n, api.loading]);
+  return (
+    <div className="su-docs">
+      <DropZone api={api} compact />
+      {(api.docs.length > 0 || api.pending.length > 0) && <DocList api={api} />}
+      <p className="su-why">{n ? tr("رفعت {0} ملف. ويسي يقرأها، وتقدر تكمل الإعداد.", n) : tr("ابدأ بالروبرك إذا عندك. تقدر تضيف الباقي بعدين من «ملفات المتطلبات».")}</p>
+      <DocToasts api={api} />
+    </div>
+  );
+}

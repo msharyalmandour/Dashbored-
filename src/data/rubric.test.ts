@@ -15,7 +15,7 @@ import {
 import { readFileSync } from "node:fs";
 
 describe("rubric enums match the SQL", () => {
-  const sql = readFileSync("supabase/PENDING_2026-12-13_rubric_engine_core.sql", "utf8");
+  const sql = readFileSync("supabase/migrations_applied/2026-12-13_rubric_engine_core.sql", "utf8");
   it("every value appears in the migration", () => {
     for (const v of [...DOC_TYPES, ...CLASSIFICATIONS, ...PROGRESS_STATUSES]) expect(sql).toContain(`'${v}'`);
   });

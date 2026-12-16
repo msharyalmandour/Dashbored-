@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useResearchProject } from "../../hooks/useResearchProject";
+import { loadJourney, type JourneyData } from "../../lib/journeyData";
+import { behind, STAGE_BY_KEY, type DueKind } from "../../lib/journeyEngine";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { isEn, tr } from "../../lib/i18n";
@@ -73,32 +76,77 @@ export function FilesPlacePage() {
   return <ActionPlace id="files" action={tr("ارموا ملف")} heroTo="/drop" tools={FILES_TOOLS} />;
 }
 
-/** الرحلة: هيرو + بطاقة لكل مرحلة (رقمها واسمها)، وضغطها يفتح ورقة فيها أدوات المرحلة */
+/** يجمع مراحل المشروع (research_stages) تحت مجموعات العرض: أبعد موعد، وهل خلصت، وهل فيها مرحلة تنطبق */
+function groupInfo(data: JourneyData | null, groupId: string) {
+  if (!data || !data.stages.length) return null;
+  const list = data.stages.filter((s) => s.applies && STAGE_BY_KEY.get(s.key)?.group === groupId);
+  if (!list.length) return { applies: false, due: null as string | null, done: false, kind: null as DueKind | null, stages: list };
+  const dues = list.map((s) => s.due).filter((d): d is string => !!d).sort();
+  const last = list.find((s) => s.due === dues.at(-1));
+  return { applies: true, due: dues.at(-1) ?? null, done: list.every((s) => s.status === "done"), kind: last?.kind ?? null, stages: list };
+}
+
+/** الرحلة: هيرو + بطاقة لكل مرحلة (رقمها واسمها وموعدها من الخطة)، وضغطها يفتح ورقة فيها مراحلها الدقيقة وأدواتها */
 export function JourneyPage() {
   const navigate = useNavigate();
+  const { project } = useResearchProject();
   const [open, setOpen] = useState<JourneyStage | null>(null);
+  const [data, setData] = useState<JourneyData | null>(null);
+  useEffect(() => {
+    if (!project?.id) return;
+    let alive = true;
+    void loadJourney(project.id).then((d) => alive && setData(d));
+    return () => {
+      alive = false;
+    };
+  }, [project?.id]);
+  const hasPlan = !!data?.stages.some((s) => s.due);
+  const visible = JOURNEY_STAGES.filter((s) => s.id === "setup" || groupInfo(data, s.id)?.applies !== false);
+  const today = new Date().toISOString().slice(0, 10);
+  const late = data ? behind(data.stages.map((s) => ({ key: s.key, due: s.due, done: s.status === "done", kind: s.kind, applies: s.applies })), data.deadline, today) : null;
   return (
     <div className="pl pl--journey">
-      <Hero id="journey" action={tr("ابدأ من البداية")} onAction={() => setOpen(JOURNEY_STAGES[0])} />
+      <Hero id="journey" action={hasPlan ? tr("خطتك ومواعيدها") : tr("ابنِ خطتك")} onAction={() => navigate("/journey/plan")} />
       <ol className="pl-stages" aria-label={tr("مراحل البحث")}>
-        {JOURNEY_STAGES.map((s, i) => (
-          <li key={s.id}>
-            <button type="button" className={`pl-stage ${s.photo ? "pl-stage--photo" : ""}`} style={s.photo ? { backgroundImage: `url(${s.photo})` } : undefined} onClick={() => setOpen(s)}>
-              {s.photo && <span className="pl-shade" aria-hidden="true" />}
-              <span className="pl-stage__n" aria-hidden="true">
-                {i + 1}
-              </span>
-              <b>{s.label}</b>
-              <span className="pl-stage__why">{s.why}</span>
-            </button>
-          </li>
-        ))}
+        {visible.map((s, i) => {
+          const g = groupInfo(data, s.id);
+          return (
+            <li key={s.id}>
+              <button type="button" className={`pl-stage ${s.photo ? "pl-stage--photo" : ""} ${g?.done ? "is-done" : ""}`} style={s.photo ? { backgroundImage: `url(${s.photo})` } : undefined} onClick={() => setOpen(s)}>
+                {s.photo && <span className="pl-shade" aria-hidden="true" />}
+                <span className="pl-stage__n" aria-hidden="true">
+                  {g?.done ? "✓" : i + 1}
+                </span>
+                <b>{s.label}</b>
+                <span className="pl-stage__why">{s.why}</span>
+                {g?.due && !g.done && (
+                  <span className={`pl-stage__due ${g.kind === "official" ? "is-official" : ""}`}>
+                    {tr("لين {0}", `\u2066${g.due}\u2069`)}
+                    {g.kind === "official" ? ` · ${tr("رسمي")}` : g.kind === "suggested" ? ` · ${tr("مقترح")}` : ""}
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        })}
       </ol>
-      <p className="pl-note">{tr("المرحلة الحالية والجاهزية تجي من الروبرك المؤكد — قريباً")}</p>
+      <p className="pl-note">
+        {late ? tr("متأخرين بـ{0} مرحلة. افتح خطتك وشوف وش ينضغط.", late.late.length) : hasPlan ? tr("المواعيد من خطتك. الرسمي من ملفاتك، والمقترح تقدر تعدّله.") : tr("ابنِ خطتك من روبركك المؤكد وموعد التسليم.")}
+      </p>
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.label ?? ""}>
         {open && (
           <>
             <p className="pl-sheet__why">{open.why}</p>
+            {(groupInfo(data, open.id)?.stages.length ?? 0) > 0 && (
+              <ul className="pl-list">
+                {groupInfo(data, open.id)!.stages.map((st) => (
+                  <li key={st.key} className="pl-row pl-row--info">
+                    <b>{tr(STAGE_BY_KEY.get(st.key)?.ar ?? st.title)}</b>
+                    <span>{st.status === "done" ? tr("خلصت") : st.due ? tr("لين {0}", `\u2066${st.due}\u2069`) : ""}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             <ul className="pl-list">
               {open.tools.map((t) => (
                 <li key={t.to}>

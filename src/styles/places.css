@@ -79,3 +79,13 @@
   .pl-stage__why { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pl-card, .pl-stage { transition: none; } }
+
+/* المرحلة ١١: مرحلة خلصت + سطر معلومة بالورقة */
+.pl-stage.is-done .pl-stage__n { background: var(--ds-accent); color: var(--wx-white); }
+.pl-row--info { display: flex; justify-content: space-between; gap: var(--ds-2); padding: var(--ds-2) var(--ds-3); color: var(--ds-text); font-size: var(--ds-fs-s); }
+.pl-row--info span { color: var(--ds-text-2); font-size: var(--ds-fs-xs); }
+.pl-stage__due {
+  position: absolute; inset-block-start: var(--ds-3); inset-inline-end: var(--ds-3); padding: 2px var(--ds-2); border-radius: var(--ds-r-pill);
+  background: rgba(10, 10, 10, 0.6); color: var(--wx-white); font-size: var(--ds-fs-xs); font-weight: 600;
+}
+.pl-stage__due.is-official { background: var(--ds-accent); }

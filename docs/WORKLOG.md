@@ -4,6 +4,9 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
+- ٢٠٢٦-١٢-١٦ · Claude · `wesync/phase-09-rubric-engine` · PR للمالك (SQL طُبّق وتأكّد: document_analyses + analysis_id + حالة superseded؛ دالة rubric-analyze انشرت) · **المرحلة ٩: محرك تحليل الروبرك**: استخراج حقيقي لكل ملف (فصول، متطلبات، معايير بأوزانها، قواعد التنسيق والتوثيق والتسليم، مواعيد، أخلاقيات، نشر)،
+  كل متطلب بتصنيف واحد (رسمي/برنامج/ممارسة/غير متحقق) + ملف وصفحة وعنوان ونص حرفي وثقة. صمّام بالكود (`rubric-analyze/lib.ts`): نص ما ينلقى بالملف ← «غير متحقق» يحتاج تأكيد، وزن مو مكتوب ← فاضي، تاريخ غلط ← فاضي، تعارض ← requirement_conflicts.
+  يبدأ لحاله بعد القراءة، وزر «حلّل» لكل ملف. إعادة التحليل تخلي القديم غير المؤكد «superseded». الملفات: `supabase/functions/rubric-analyze/*`, `src/lib/rubricEngine.test.ts`, `src/lib/reqDocs.ts`, `src/components/docs/*`, `docs/phase-09/`.
 - ٢٠٢٦-١٢-١٦ · Claude · `wesync/phase-08-upload` · PR للمالك (بدون SQL جديد، دالة doc-process انشرت) · **المرحلة ٨: رفع ملفات المتطلبات ومعالجتها**: `/documents` (سحب وإفلات، أكثر من ملف، نسبة رفع حقيقية، نوع الملف من ٧ أنواع يتخمّن من الاسم والنص ويتعدّل، حالة القراءة، استبدال بنسخة +١، إزالة ناعمة بتراجع)،
   تبدأ المعالجة تلقائيًا بعد الرفع (`supabase/functions/doc-process`: يقرأ PDF/Word/نص/صورة، الصفحات، ما يستخدم الذكاء). خطوة الرفع بالإعداد صارت نفس اللوحة. جدول research_documents (المرحلة ٣) + حاوية drops تحت مجلد الفريق.
   الملفات: `src/lib/reqDocs.ts`, `src/components/docs/*`, `src/pages/places/Documents.tsx`, `src/styles/req-docs.css`, `supabase/functions/doc-process/*`, `src/i18n/en/req-docs.json`, `docs/phase-08/`.

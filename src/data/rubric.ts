@@ -21,7 +21,7 @@ export type DocStatus = (typeof DOC_STATUSES)[number];
 export const CLASSIFICATIONS = ["official", "program", "best_practice", "unverified"] as const;
 export type Classification = (typeof CLASSIFICATIONS)[number];
 
-export const CONFIRMATION_STATUSES = ["suggested", "needs_confirmation", "approved", "dismissed"] as const;
+export const CONFIRMATION_STATUSES = ["suggested", "needs_confirmation", "approved", "dismissed", "superseded"] as const;
 export type ConfirmationStatus = (typeof CONFIRMATION_STATUSES)[number];
 
 export const PROGRESS_STATUSES = [

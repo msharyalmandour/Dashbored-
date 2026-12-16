@@ -14,13 +14,15 @@ export interface Place {
   label: string;
   /** سطر واحد: وش المكان (اختبار الخمس ثواني) */
   what: string;
+  /** صورة الهيرو (من معرض الموقع public/) */
+  photo: string;
 }
 
 export const PLACES: Place[] = [
-  { id: "home", to: "/", label: tr("الرئيسية"), what: tr("وصلتوا وين؟ مرحلتكم اليوم، وش عليكم، والخطوة الجاية.") },
-  { id: "journey", to: "/journey", label: tr("الرحلة"), what: tr("مراحل البحث بالترتيب، وكل أداة داخل المرحلة اللي تحتاجها.") },
-  { id: "team", to: "/team-hub", label: tr("الفريق"), what: tr("الأعضاء والمهام والمحادثة والاجتماعات والمشرف/ة والتقويم.") },
-  { id: "files", to: "/files-hub", label: tr("الملفات"), what: tr("كل اللي رفعتوه، و«ارموا أي شي»، ومكتبة الدراسات، وقوقل درايف.") },
+  { id: "home", to: "/", label: tr("الرئيسية"), what: tr("وصلتوا وين؟ مرحلتكم اليوم، وش عليكم، والخطوة الجاية."), photo: "/auth/team-line.webp" },
+  { id: "journey", to: "/journey", label: tr("الرحلة"), what: tr("مراحل البحث بالترتيب، وكل أداة داخل المرحلة اللي تحتاجها."), photo: "/auth/study.webp" },
+  { id: "team", to: "/team-hub", label: tr("الفريق"), what: tr("الأعضاء والمهام والمحادثة والاجتماعات والمشرف/ة والتقويم."), photo: "/auth/community.webp" },
+  { id: "files", to: "/files-hub", label: tr("الملفات"), what: tr("كل اللي رفعتوه، و«ارموا أي شي»، ومكتبة الدراسات، وقوقل درايف."), photo: "/auth/together.webp" },
 ];
 
 export interface Tool {
@@ -28,6 +30,8 @@ export interface Tool {
   label: string;
   /** سطر يشرح الأداة */
   hint?: string;
+  /** صورة البطاقة اللي تناسب الموضوع (من معرض الموقع public/) */
+  photo?: string;
 }
 
 export interface JourneyStage {
@@ -35,28 +39,32 @@ export interface JourneyStage {
   label: string;
   why: string;
   tools: Tool[];
+  photo?: string;
 }
 
 /** مراحل الرحلة (A4). قابلة للتعديل: الروبرك المؤكد يحدد أي مرحلة تنطبق وترتيبها (المرحلة ١١). */
 export const JOURNEY_STAGES: JourneyStage[] = [
   {
     id: "setup",
+    photo: "/ph/o1.webp",
     label: tr("البداية"),
     why: tr("ارفعوا الروبرك والمتطلبات، وويسي يرتبها لكم."),
     tools: [
-      { to: "/start", label: tr("إعداد المساحة") },
+      { to: "/setup", label: tr("إعداد المساحة") },
       { to: "/project/requirements", label: tr("متطلبات البحث") },
       { to: "/drop", label: tr("ارموا أي شي") },
     ],
   },
   {
     id: "idea",
+    photo: "/ph/s1.webp",
     label: tr("الفكرة والمشكلة والأهداف"),
     why: tr("وش بتبحثون وليش. كل الفصول الجاية تبني عليه."),
     tools: [{ to: "/proposal", label: tr("المقترح البحثي") }],
   },
   {
     id: "literature",
+    photo: "/ph/s4.webp",
     label: tr("مراجعة الأدبيات"),
     why: tr("الدراسات السابقة وش قالت، ووين الفجوة."),
     tools: [
@@ -67,18 +75,21 @@ export const JOURNEY_STAGES: JourneyStage[] = [
   },
   {
     id: "methodology",
+    photo: "/ph/w3.webp",
     label: tr("المنهجية"),
     why: tr("كيف بتجاوبون سؤال البحث: التصميم والعينة والأدوات."),
     tools: [{ to: "/methodology", label: tr("المنهجية") }],
   },
   {
     id: "ethics",
+    photo: "/ph/c3.webp",
     label: tr("الموافقة الأخلاقية"),
     why: tr("بدون موافقة اللجنة ما يبدأ جمع البيانات."),
     tools: [{ to: "/ethical-approval", label: tr("الموافقة الأخلاقية") }],
   },
   {
     id: "collection",
+    photo: "/ph/c4.webp",
     label: tr("جمع البيانات"),
     why: tr("الاستبيانات والموافقات وتتبّع العينة."),
     tools: [
@@ -89,12 +100,14 @@ export const JOURNEY_STAGES: JourneyStage[] = [
   },
   {
     id: "analysis",
+    photo: "/ph/o4.webp",
     label: tr("التحليل والنتائج"),
     why: tr("الأرقام وش تقول، وكيف تكتبونها."),
     tools: [{ to: "/stats", label: tr("استوديو الإحصاء") }],
   },
   {
     id: "writing",
+    photo: "/ph/s2.webp",
     label: tr("الكتابة"),
     why: tr("الفصول كاملة بمصادرها، والملف النهائي."),
     tools: [
@@ -104,12 +117,14 @@ export const JOURNEY_STAGES: JourneyStage[] = [
   },
   {
     id: "review",
+    photo: "/ph/m1.webp",
     label: tr("المراجعة والتسليم"),
     why: tr("ملاحظات المشرف/ة، والقائمة النهائية، والتسليم."),
-    tools: [{ to: "/feedback", label: tr("ملاحظات المشرف/ة") }],
+    tools: [{ to: "/feedback", label: tr("ملاحظات المشرف/ة"), photo: "/ph/s2.webp" }],
   },
   {
     id: "defense",
+    photo: "/ph/o3.webp",
     label: tr("المناقشة والنشر"),
     why: tr("تدرّبوا على أسئلة المناقشة، وتابعوا النشر."),
     tools: [{ to: "/viva", label: tr("تدريب المناقشة") }],
@@ -117,22 +132,22 @@ export const JOURNEY_STAGES: JourneyStage[] = [
 ];
 
 export const TEAM_TOOLS: Tool[] = [
-  { to: "/tasks", label: tr("المهام"), hint: tr("حقي أول") },
-  { to: "/team", label: tr("الأعضاء والمساهمة") },
-  { to: "/chat", label: tr("محادثة الفريق") },
-  { to: "/meeting-minutes", label: tr("الاجتماعات والمحاضر") },
-  { to: "/meet", label: tr("غرفة الاجتماع") },
-  { to: "/requests", label: tr("طلبات المشرف/ة") },
+  { to: "/tasks", label: tr("المهام"), hint: tr("حقي أول"), photo: "/ph/o1.webp" },
+  { to: "/team", label: tr("الأعضاء والمساهمة"), photo: "/auth/team-line.webp" },
+  { to: "/chat", label: tr("محادثة الفريق"), photo: "/auth/together.webp" },
+  { to: "/meeting-minutes", label: tr("الاجتماعات والمحاضر"), photo: "/ph/m3.webp" },
+  { to: "/meet", label: tr("غرفة الاجتماع"), photo: "/ph/m4.webp" },
+  { to: "/requests", label: tr("طلبات المشرف/ة"), photo: "/ph/m1.webp" },
   { to: "/feedback", label: tr("ملاحظات المشرف/ة") },
-  { to: "/calendar", label: tr("التقويم") },
-  { to: "/timeline", label: tr("الخط الزمني") },
+  { to: "/calendar", label: tr("التقويم"), photo: "/ph/o1.webp" },
+  { to: "/timeline", label: tr("الخط الزمني"), photo: "/ph/o4.webp" },
 ];
 
 export const FILES_TOOLS: Tool[] = [
-  { to: "/files", label: tr("ملفات الفريق") },
-  { to: "/drop", label: tr("ارموا أي شي"), hint: tr("ويسي يرتّبها بمكانها") },
-  { to: "/evidence", label: tr("مكتبة الدراسات") },
-  { to: "/drive", label: tr("قوقل درايف") },
+  { to: "/files", label: tr("ملفات الفريق"), photo: "/ph/o2.webp" },
+  { to: "/drop", label: tr("ارموا أي شي"), hint: tr("ويسي يرتّبها بمكانها"), photo: "/auth/walk.webp" },
+  { to: "/evidence", label: tr("مكتبة الدراسات"), photo: "/ph/s4.webp" },
+  { to: "/drive", label: tr("قوقل درايف"), photo: "/ph/o4.webp" },
 ];
 
 /** قائمة الحساب (الصورة بالزاوية) */
@@ -152,6 +167,7 @@ const ROUTE_GROUPS: [string, RouteGroup][] = [
   ["/team-hub", "team"],
   ["/files-hub", "files"],
   // الرحلة
+  ["/setup", "journey"],
   ["/start", "journey"],
   ["/quest", "journey"],
   ["/project", "journey"],

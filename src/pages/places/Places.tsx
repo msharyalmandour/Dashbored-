@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { loadJourney, type JourneyData } from "../../lib/journeyData";
 import { behind, STAGE_BY_KEY, type DueKind } from "../../lib/journeyEngine";
+import { currentStage } from "../../lib/stagePage";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { isEn, tr } from "../../lib/i18n";
@@ -101,6 +102,7 @@ export function JourneyPage() {
     };
   }, [project?.id]);
   const hasPlan = !!data?.stages.some((s) => s.due);
+  const current = data ? currentStage(data.stages) : null;
   const visible = JOURNEY_STAGES.filter((s) => s.id === "setup" || groupInfo(data, s.id)?.applies !== false);
   const today = new Date().toISOString().slice(0, 10);
   const late = data ? behind(data.stages.map((s) => ({ key: s.key, due: s.due, done: s.status === "done", kind: s.kind, applies: s.applies })), data.deadline, today) : null;
@@ -130,6 +132,13 @@ export function JourneyPage() {
           );
         })}
       </ol>
+      {current && (
+        <button type="button" className="pl-current" onClick={() => navigate(`/journey/stage/${current.key}`)} data-testid="pl-current">
+          <span>{tr("أنت الحين في")}</span>
+          <b>{tr(STAGE_BY_KEY.get(current.key)?.ar ?? current.key)}</b>
+          <Chev size={18} aria-hidden="true" />
+        </button>
+      )}
       <p className="pl-note">
         {late ? tr("متأخرين بـ{0} مرحلة. افتح خطتك وشوف وش ينضغط.", late.late.length) : hasPlan ? tr("المواعيد من خطتك. الرسمي من ملفاتك، والمقترح تقدر تعدّله.") : tr("ابنِ خطتك من روبركك المؤكد وموعد التسليم.")}
       </p>
@@ -140,9 +149,12 @@ export function JourneyPage() {
             {(groupInfo(data, open.id)?.stages.length ?? 0) > 0 && (
               <ul className="pl-list">
                 {groupInfo(data, open.id)!.stages.map((st) => (
-                  <li key={st.key} className="pl-row pl-row--info">
-                    <b>{tr(STAGE_BY_KEY.get(st.key)?.ar ?? st.title)}</b>
-                    <span>{st.status === "done" ? tr("خلصت") : st.due ? tr("لين {0}", `\u2066${st.due}\u2069`) : ""}</span>
+                  <li key={st.key}>
+                    <button type="button" className="pl-row" onClick={() => navigate(`/journey/stage/${st.key}`)}>
+                      <b>{st.status === "done" ? "✓ " : ""}{tr(STAGE_BY_KEY.get(st.key)?.ar ?? st.title)}</b>
+                      <span className="pl-row__due">{st.status === "done" ? tr("خلصت") : st.due ? tr("لين {0}", `\u2066${st.due}\u2069`) : ""}</span>
+                      <Chev size={18} aria-hidden="true" />
+                    </button>
                   </li>
                 ))}
               </ul>

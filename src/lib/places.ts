@@ -52,7 +52,7 @@ export const JOURNEY_STAGES: JourneyStage[] = [
     tools: [
       { to: "/setup", label: tr("إعداد المساحة") },
       { to: "/documents", label: tr("ملفات المتطلبات") },
-      { to: "/project/requirements", label: tr("متطلبات البحث") },
+      { to: "/requirements", label: tr("متطلبات البحث") },
       { to: "/drop", label: tr("ارموا أي شي") },
     ],
   },
@@ -171,6 +171,7 @@ const ROUTE_GROUPS: [string, RouteGroup][] = [
   // الرحلة
   ["/setup", "journey"],
   ["/documents", "journey"],
+  ["/requirements", "journey"],
   ["/start", "journey"],
   ["/quest", "journey"],
   ["/project", "journey"],

@@ -48,7 +48,7 @@ export default function DocumentsPage() {
         <section className="rdoc-col rdoc-col--list" aria-label={tr("ملفات المتطلبات")}>
           <div className="rdoc-col__head">
             <h2>{tr("ملفاتك")}</h2>
-            <Link to="/project/requirements" className="rdoc-next">
+            <Link to="/requirements" className="rdoc-next">
               {tr("المتطلبات")}
               <Arrow size={16} aria-hidden="true" />
             </Link>
@@ -58,7 +58,7 @@ export default function DocumentsPage() {
           </div>
           <TypeGuide className="rdoc-guide--phone" />
           {found > 0 ? (
-            <Link to="/project/requirements" className="rdoc-result" data-testid="rdoc-result">
+            <Link to="/requirements" className="rdoc-result" data-testid="rdoc-result">
               <span>
                 <b>{tr("{0} متطلب طلع من ملفاتك", found)}</b>
                 <span>

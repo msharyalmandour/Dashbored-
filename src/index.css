@@ -18,6 +18,7 @@
 @import "./styles/doors.css";
 @import "./styles/sup.css";
 @import "./styles/brand.css";
+@import "./styles/ds.css";
 @import "./styles/groups.css";
 @import "./styles/growth.css";
 @import "./styles/landing-v3.css";
@@ -384,8 +385,8 @@ h1, h2, h3, .font-display {
   font-family: var(--font-display);
 }
 /* العناوين الإنجليزية بخط Anton (العربي داخلها يرجع لـ Alexandria) */
-html[dir="ltr"] :is(h1, h2) {
-  font-family: var(--font-anton);
+html[dir="ltr"] :is(h1, h2):not([class*="ds-"]) {
+  font-family: var(--ws-font-head-en);
   font-weight: 400;
   letter-spacing: 0.01em;
 }

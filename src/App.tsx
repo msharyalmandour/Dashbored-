@@ -73,6 +73,7 @@ const DropShare = lazyPage(() => import("./pages/DropShare"));
 const Story = lazyPage(() => import("./pages/Story"));
 const Celebration = lazyPage(() => import("./pages/Celebration"));
 const AdminSubscriptions = lazyPage(() => import("./pages/AdminSubscriptions"));
+const DesignSystem = lazyPage(() => import("./pages/DesignSystem"));
 const Pricing = lazyPage(() => import("./pages/Pricing"));
 import ResetPassword from "./pages/ResetPassword";
 const SupervisorLink = lazyPage(() => import("./pages/SupervisorLink"));
@@ -164,6 +165,8 @@ export default function App() {
         <Route path="/receipts" element={<Receipts />} />
         <Route path="/ambassador" element={<Ambassador />} />
         <Route path="/admin/growth" element={<AdminGrowth />} />
+        {/* نظام التصميم (المرحلة ٥): صفحة مراجعة حية للمشرف العام بس */}
+        <Route path="/admin/design-system" element={<DesignSystem />} />
         <Route path="/timeline" element={<Timeline />} />
         <Route path="/fieldwork" element={<Fieldwork />} />
         <Route path="/collect" element={<Collect />} />

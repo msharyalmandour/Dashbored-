@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { captureUiParam } from "./lib/uiFlag";
 // خطوط الهوية (مستضافة معنا عن طريق @fontsource، بدون Google Fonts): النص، العناوين العربية، العناوين الإنجليزية
 import "@fontsource/ibm-plex-sans-arabic/400.css";
 import "@fontsource/ibm-plex-sans-arabic/500.css";
@@ -58,6 +59,8 @@ captureSignupRef();
 // wesyncapp.com/j/<كود الدكتورة> → التسجيل (HashRouter)
 if (captureDocCode()) window.history.replaceState(null, "", "/#/login?mode=signup&ref=supervisor");
 applyReduceMotion(getReduceMotion());
+// مفتاح الواجهة الجديدة لهالجهاز: ?ui=v2 يشغّله و ?ui=v1 يطفيه (المرحلة ٦)
+captureUiParam();
 
 // نحمّل قاموس اللغة أول، وبعدها التطبيق: النصوص (حتى الثابتة على مستوى الملفات) تنحسب باللغة الصحيحة
 loadDictionary()

@@ -4,6 +4,9 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
+- ٢٠٢٦-١٢-١٦ · Claude · `wesync/phase-10-review` · PR للمالك (بدون SQL) · **المرحلة ١٠: «متطلبات بحثك جاهزة»** `/requirements`: عدادات + تبويبات (تحتاج قرارك، كل المتطلبات بفصولها، المواعيد المذكورة، القواعد والناقص)،
+  أكد/عدّل/شيل (بتراجع)/أضف/غيّر الموعد (تحذير لو راح)/اسأل ويسي، حل التعارض (الأول/الثاني/الاثنين)، «أكد الواضحة»، و«اعتمد المتطلبات» ما يشتغل إلا لما ما يبقى شي ينتظر قرار ← activity_log requirements.confirmed (المرحلة ١١ تبني الخطة منه).
+  الملفات: `src/lib/reqReview.ts` (+test), `src/pages/places/RequirementsReview.tsx`, `src/styles/req-review.css`, `src/i18n/en/req-review.json`, `docs/phase-10/`.
 - ٢٠٢٦-١٢-١٦ · Claude · `wesync/phase-09-rubric-engine` · PR للمالك (SQL طُبّق وتأكّد: document_analyses + analysis_id + حالة superseded؛ دالة rubric-analyze انشرت) · **المرحلة ٩: محرك تحليل الروبرك**: استخراج حقيقي لكل ملف (فصول، متطلبات، معايير بأوزانها، قواعد التنسيق والتوثيق والتسليم، مواعيد، أخلاقيات، نشر)،
   كل متطلب بتصنيف واحد (رسمي/برنامج/ممارسة/غير متحقق) + ملف وصفحة وعنوان ونص حرفي وثقة. صمّام بالكود (`rubric-analyze/lib.ts`): نص ما ينلقى بالملف ← «غير متحقق» يحتاج تأكيد، وزن مو مكتوب ← فاضي، تاريخ غلط ← فاضي، تعارض ← requirement_conflicts.
   يبدأ لحاله بعد القراءة، وزر «حلّل» لكل ملف. إعادة التحليل تخلي القديم غير المؤكد «superseded». الملفات: `supabase/functions/rubric-analyze/*`, `src/lib/rubricEngine.test.ts`, `src/lib/reqDocs.ts`, `src/components/docs/*`, `docs/phase-09/`.

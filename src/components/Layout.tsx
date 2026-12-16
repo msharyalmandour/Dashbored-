@@ -205,7 +205,7 @@ export default function Layout() {
   if (uiV2) {
     const isHome = location.pathname === "/";
     // صفحات «شاشة وحدة» على الآيباد (بدون سكرول)
-    const fitPage = isHome || ["/journey", "/team-hub", "/files-hub", "/setup", "/documents"].includes(location.pathname);
+    const fitPage = isHome || ["/journey", "/team-hub", "/files-hub", "/setup", "/documents", "/requirements"].includes(location.pathname);
     // الواجهة الجديدة: طرق البداية القديمة تروح لتدفق الإعداد الواحد (الحالية ما تغيّرت)
     if (location.pathname === "/start" || location.pathname === "/quest") return <Navigate to="/setup" replace />;
     return (

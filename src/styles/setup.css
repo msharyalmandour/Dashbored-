@@ -1,7 +1,7 @@
 /* ═══ «خلّوا ويسينك جاهز» (SetupGuide.tsx) — sg- ═══
-   قانون اللون (AGENTS.md §5): أسود #000000/#0D131B · أزرق #192E79/#3250A9/#5488BF/#9DB4FF · أبيض · شرح #A1A1AA. */
+   قانون اللون (AGENTS.md §5): أسود #0A0A0A/#0A0A0A · أزرق #2C46EC/#3D5AFE/#6585FF/#6585FF · أبيض · شرح #A1A1AA. */
 
-.sg { --card: #0D131B; --navy: #192E79; --deep: #3250A9; --blue: #5488BF; --sky: #9DB4FF; --ink: #0D131B; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.08);
+.sg { --card: #0A0A0A; --navy: #2C46EC; --deep: #3D5AFE; --blue: #6585FF; --sky: #6585FF; --ink: #0A0A0A; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.08);
   position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 24px; background: rgba(5, 6, 12, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: sg-fade 0.25s ease-out; color: #fff; }
 @keyframes sg-fade { from { opacity: 0; } }
 @keyframes sg-up { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
@@ -15,7 +15,7 @@
 .sg-x:focus-visible, .sg-li:focus-visible, .sg-btn:focus-visible, .sg-link:focus-visible, .sg-chip:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 
 /* ── القائمة ── */
-.sg-side { display: flex; flex-direction: column; min-height: 0; padding: 26px 18px 18px; border-inline-end: 1px solid var(--line); background: #000000; }
+.sg-side { display: flex; flex-direction: column; min-height: 0; padding: 26px 18px 18px; border-inline-end: 1px solid var(--line); background: #0A0A0A; }
 .sg-brand { display: flex; align-items: center; gap: 10px; padding: 0 6px; font-size: 15px; }
 .sg-side h2 { margin: 22px 6px 0; font-size: 22px; line-height: 1.4; }
 .sg-prog { display: flex; justify-content: space-between; margin: 18px 6px 8px; font-size: 13px; color: var(--mut); }
@@ -39,8 +39,8 @@
 
 /* ── الخطوة المفتوحة ── */
 .sg-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 26px 34px 24px; overflow-y: auto; animation: sg-in 0.3s ease-out; }
-.sg-art { position: relative; flex: none; height: 200px; margin-bottom: 24px; overflow: hidden; border-radius: 24px; background: radial-gradient(120% 120% at 85% 0%, #3250A9 0%, #192E79 50%, #000000 100%); }
-.sg-art::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 20% 110%, rgba(157, 180, 255, 0.28), transparent 55%); }
+.sg-art { position: relative; flex: none; height: 200px; margin-bottom: 24px; overflow: hidden; border-radius: 24px; background: radial-gradient(120% 120% at 85% 0%, #3D5AFE 0%, #2C46EC 50%, #0A0A0A 100%); }
+.sg-art::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 20% 110%, rgba(101, 133, 255, 0.28), transparent 55%); }
 .sg-art img { position: absolute; bottom: -8px; inset-inline-start: 26px; height: 190px; width: auto; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.45)); }
 .sg-ic { position: absolute; top: 50%; inset-inline-end: 34px; display: grid; place-items: center; width: 86px; height: 86px; margin-top: -43px; border-radius: 26px; background: var(--ws-btn-bg); color: var(--ws-btn-ink); box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35); }
 .sg-kick { font-size: 13px; color: var(--sky); }
@@ -52,7 +52,7 @@
 .sg-btn:hover { background: rgba(255, 255, 255, 0.06); }
 .sg-btn:disabled { opacity: 0.5; cursor: default; }
 .sg-btn.white { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
-.sg-btn.white:hover:not(:disabled) { box-shadow: 0 0 0 5px rgba(157, 180, 255, 0.22); }
+.sg-btn.white:hover:not(:disabled) { box-shadow: 0 0 0 5px rgba(101, 133, 255, 0.22); }
 .sg-note { flex-basis: 100%; margin: 14px 0 0; padding: 12px 16px; border-radius: 16px; background: var(--navy); font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
 .sg-acts .sg-note { margin: 0; }
 .sg-ok { margin: 22px 0 0; font-size: 15px; color: var(--sky); }

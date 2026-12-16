@@ -25,9 +25,9 @@ export default function AgentStreak({ width = 300, height = 52, level, className
       <defs>
         <linearGradient id={`sg${id}`} x1="0" x2="1">
           <stop offset="0" stopColor="#EFEDE6" stopOpacity="0" />
-          <stop offset=".35" stopColor="#5488BF" />
+          <stop offset=".35" stopColor="#6585FF" />
           <stop offset=".55" stopColor="#F4F4F5" />
-          <stop offset=".75" stopColor="#5488BF" />
+          <stop offset=".75" stopColor="#6585FF" />
           <stop offset="1" stopColor="#EFEDE6" stopOpacity="0" />
         </linearGradient>
         <filter id={`sb${id}`} x="-20%" y="-80%" width="140%" height="260%">
@@ -37,7 +37,7 @@ export default function AgentStreak({ width = 300, height = 52, level, className
       <g className="ag-streak" style={level === undefined ? undefined : { transform: `scaleY(${(0.55 + Math.min(1, level) * 1.1).toFixed(2)})` }}>
         <g filter={`url(#sb${id})`}>{g}</g>
         <g>{g}</g>
-        <ellipse cx={w * 0.52} cy={m} rx={w * 0.12} ry="6" fill="#9DB4FF" opacity=".85" filter={`url(#sb${id})`} />
+        <ellipse cx={w * 0.52} cy={m} rx={w * 0.12} ry="6" fill="#6585FF" opacity=".85" filter={`url(#sb${id})`} />
       </g>
     </svg>
   );

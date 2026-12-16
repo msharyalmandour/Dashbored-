@@ -1,15 +1,15 @@
 /* ═══ صفحة الهبوط السينمائية (WesyncLanding) — lc- ═══
-   قانون اللون (AGENTS.md §5) يغلب البريف: أسود #000000/#0D131B · أزرق #192E79/#3250A9/#5488BF/#9DB4FF · أبيض · شرح #A1A1AA.
+   قانون اللون (AGENTS.md §5) يغلب البريف: أسود #0A0A0A/#0A0A0A · أزرق #2C46EC/#3D5AFE/#6585FF/#6585FF · أبيض · شرح #A1A1AA.
    العناوين بيضاء وزن 400. بدون نجوم ولا لمعات. الحركة كلها من متغيّر واحد --p (٠→١) يحطه التمرير، وتوقف مع «قلّل الحركة». */
 
 .lc {
-  --black: #000000;
-  --card: #0D131B;
-  --navy: #192E79;
-  --deep: #3250A9;
-  --blue: #5488BF;
-  --sky: #9DB4FF;
-  --ink: #0D131B;
+  --black: #0A0A0A;
+  --card: #0A0A0A;
+  --navy: #2C46EC;
+  --deep: #3D5AFE;
+  --blue: #6585FF;
+  --sky: #6585FF;
+  --ink: #0A0A0A;
   --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.09);
   min-height: 100dvh;
@@ -46,7 +46,7 @@
 }
 .lc-btn:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.32); }
 .lc-btn.white { background: var(--ws-btn-bg); color: var(--ws-btn-ink); border-color: var(--ws-btn-bg); }
-.lc-btn.white:hover { box-shadow: 0 10px 40px rgba(84, 136, 191, 0.35); }
+.lc-btn.white:hover { box-shadow: 0 10px 40px rgba(101, 133, 255, 0.35); }
 .lc-btn.sm { min-height: 40px; padding: 0 18px; font-size: 14px; }
 .lc-btn:focus-visible,
 .lc a:focus-visible,
@@ -117,9 +117,9 @@
   gap: 10px;
   margin-bottom: 34px;
   padding: 6px 8px 6px 16px;
-  border: 1px solid rgba(157, 180, 255, 0.25);
+  border: 1px solid rgba(101, 133, 255, 0.25);
   border-radius: 999px;
-  background: rgba(25, 46, 121, 0.45);
+  background: rgba(44, 70, 236, 0.45);
   color: var(--sky);
   font: inherit;
   font-size: 13.5px;
@@ -129,7 +129,7 @@
 [dir="rtl"] .lc-offer { padding: 6px 16px 6px 8px; }
 .lc-offer b { padding: 3px 10px; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 500; font-size: 12px; }
 .lc-offer svg { width: 15px; height: 15px; }
-.lc-offer:hover { border-color: rgba(157, 180, 255, 0.5); background: rgba(25, 46, 121, 0.7); }
+.lc-offer:hover { border-color: rgba(101, 133, 255, 0.5); background: rgba(44, 70, 236, 0.7); }
 .lc-eyebrow { font-size: 13px; color: var(--sky); margin-bottom: 22px; }
 :lang(en) .lc-eyebrow { letter-spacing: 0.22em; font-size: 12px; }
 .lc-h1 {
@@ -158,8 +158,8 @@
   position: relative;
   border-radius: 18px;
   padding: 8px;
-  background: linear-gradient(180deg, rgba(157, 180, 255, 0.22), rgba(255, 255, 255, 0.04) 40%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 60px 160px -40px rgba(50, 80, 169, 0.75);
+  background: linear-gradient(180deg, rgba(101, 133, 255, 0.22), rgba(255, 255, 255, 0.04) 40%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 60px 160px -40px rgba(61, 90, 254, 0.75);
   transform-origin: 50% 100%;
   transform: rotateX(calc(var(--t) * 26deg)) scale(calc(1 - var(--t) * 0.1)) translateY(calc(var(--t) * -30px));
   will-change: transform;
@@ -169,7 +169,7 @@
   width: 210px;
   padding: 7px;
   border-radius: 34px;
-  background: linear-gradient(180deg, rgba(157, 180, 255, 0.35), rgba(255, 255, 255, 0.06));
+  background: linear-gradient(180deg, rgba(101, 133, 255, 0.35), rgba(255, 255, 255, 0.06));
   box-shadow: 0 40px 80px -20px rgba(5, 6, 12, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .lc-phone img { width: 100%; border-radius: 28px; aspect-ratio: 780 / 1688; object-fit: cover; object-position: top; }
@@ -188,7 +188,7 @@
   height: 2px;
   border-radius: 2px;
   background: linear-gradient(90deg, transparent, var(--sky), #fff, var(--sky), transparent);
-  box-shadow: 0 0 40px 8px rgba(84, 136, 191, 0.55), 0 0 120px 30px rgba(50, 80, 169, 0.5);
+  box-shadow: 0 0 40px 8px rgba(101, 133, 255, 0.55), 0 0 120px 30px rgba(61, 90, 254, 0.5);
   opacity: calc(0.35 + var(--p, 1) * 0.65);
 }
 
@@ -249,7 +249,7 @@
   height: 68px;
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: linear-gradient(160deg, rgba(50, 80, 169, 0.55), rgba(12, 14, 20, 0.92) 70%);
+  background: linear-gradient(160deg, rgba(61, 90, 254, 0.55), rgba(12, 14, 20, 0.92) 70%);
   box-shadow: 0 20px 50px -18px rgba(5, 6, 12, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .lc-app svg { width: 30px; height: 30px; fill: #fff; }
@@ -265,7 +265,7 @@
   transform: translate(-50%, -50%) scale(calc(0.6 + var(--q) * 0.5));
   opacity: calc(0.12 + var(--q) * 0.88);
 }
-.lc-core svg { border-radius: 22px; filter: drop-shadow(0 0 calc(var(--q) * 50px) rgba(84, 136, 191, 0.75)); }
+.lc-core svg { border-radius: 22px; filter: drop-shadow(0 0 calc(var(--q) * 50px) rgba(101, 133, 255, 0.75)); }
 .lc-core b { font-weight: 400; font-size: 20px; white-space: nowrap; opacity: clamp(0, calc(var(--q) * 4 - 3), 1); }
 
 /* ٢) كل شي يجتمع — الخطوات يمين والصورة ثابتة */
@@ -284,8 +284,8 @@
   aspect-ratio: 16 / 10;
   border-radius: 18px;
   padding: 7px;
-  background: linear-gradient(180deg, rgba(157, 180, 255, 0.2), rgba(255, 255, 255, 0.03) 45%);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 50px 120px -40px rgba(50, 80, 169, 0.7);
+  background: linear-gradient(180deg, rgba(101, 133, 255, 0.2), rgba(255, 255, 255, 0.03) 45%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 50px 120px -40px rgba(61, 90, 254, 0.7);
 }
 .lc-frame img {
   position: absolute;
@@ -359,7 +359,7 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, var(--blue), var(--sky));
-  box-shadow: 0 0 18px rgba(84, 136, 191, 0.8);
+  box-shadow: 0 0 18px rgba(101, 133, 255, 0.8);
   transform-origin: left;
   transform: scaleX(clamp(0, calc(var(--p, 1) * 1.6 - 0.3), 1));
 }
@@ -371,7 +371,7 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid rgba(157, 180, 255, 0.35);
+  border: 1px solid rgba(101, 133, 255, 0.35);
   background: var(--black);
   color: var(--sky);
   font-size: 13px;
@@ -393,7 +393,7 @@
   border-radius: 24px;
   background: var(--card);
 }
-.lc-pr.on { border-color: rgba(157, 180, 255, 0.45); background: linear-gradient(180deg, rgba(50, 80, 169, 0.5), var(--card) 70%); }
+.lc-pr.on { border-color: rgba(101, 133, 255, 0.45); background: linear-gradient(180deg, rgba(61, 90, 254, 0.5), var(--card) 70%); }
 .lc-pr .nm { font-size: 15px; color: var(--mut); }
 .lc-pr .row { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; }
 .lc-pr b { font-weight: 400; font-size: 58px; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -432,7 +432,7 @@
   transform: translate(-50%, -50%);
   z-index: 1;
   fill: none;
-  stroke: rgba(157, 180, 255, 0.12);
+  stroke: rgba(101, 133, 255, 0.12);
   stroke-width: 9;
   stroke-linecap: round;
   stroke-linejoin: round;

@@ -118,7 +118,7 @@ export default function Survey() {
   };
 
   const shell = "relative min-h-screen bg-[#050b12] text-white";
-  const bg = <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0D131B] via-[#061318] to-[#03060a]" />;
+  const bg = <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0A0A] via-[#061318] to-[#03060a]" />;
 
   if (done) {
     return (
@@ -243,7 +243,7 @@ export default function Survey() {
         <button
           onClick={submit}
           disabled={!ready || busy}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 py-3.5 text-sm font-extrabold text-neutral-950 shadow-[0_12px_30px_-10px_rgba(157, 180, 255,0.6)] transition-opacity disabled:opacity-40"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 py-3.5 text-sm font-extrabold text-neutral-950 shadow-[0_12px_30px_-10px_rgba(101, 133, 255,0.6)] transition-opacity disabled:opacity-40"
         >{trx("{0}إرسال الإجابات", busy && <WSpin size={16} />)}</button>
         {!ready && <p className="mt-2 text-center text-xs text-white/40">{tr("أجيبوا على التخصص والمرحلة وأكثر ما يتعبكم عشان يتفعّل الإرسال.")}</p>}
       </div>

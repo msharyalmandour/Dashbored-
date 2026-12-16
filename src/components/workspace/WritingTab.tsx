@@ -132,7 +132,7 @@ export default function WritingTab() {
           {meta.proposal && (
             <p className="pw-note">
               <span>
-                {tr("هذا القسم موجود بالمقترح.")} <Link to="/proposal" className="text-[#9DB4FF] underline">{tr("افتحوه بالمقترح")}</Link> {tr("أو اكتبوا نسخة التقرير النهائي هنا.")}
+                {tr("هذا القسم موجود بالمقترح.")} <Link to="/proposal" className="text-[#6585FF] underline">{tr("افتحوه بالمقترح")}</Link> {tr("أو اكتبوا نسخة التقرير النهائي هنا.")}
               </span>
             </p>
           )}

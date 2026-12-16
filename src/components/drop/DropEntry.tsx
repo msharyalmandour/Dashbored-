@@ -40,7 +40,7 @@ export default function DropEntry({ style }: { style?: React.CSSProperties }) {
             ))}
           </span>
         </span>
-        <span className="relative border-s border-[rgba(157, 180, 255,.18)] ps-[22px] text-center leading-[1.5]">
+        <span className="relative border-s border-[rgba(101, 133, 255,.18)] ps-[22px] text-center leading-[1.5]">
           <span className="block text-sm font-extrabold text-ws-text">{tr("اسحبوها لأي مكان بالموقع")}</span>
           <span className="block text-xs text-ws-muted">
             {tr("أو اضغطوا هنا")} · <kbd className="rounded-xl bg-white/[0.07] px-[7px] py-px font-[inherit]" dir="ltr">Ctrl V</kbd> {tr("للصق")}

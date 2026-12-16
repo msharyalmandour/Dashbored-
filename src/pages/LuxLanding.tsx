@@ -542,7 +542,7 @@ export default function LuxLanding() {
         target="_blank"
         rel="noreferrer"
         aria-label={tr("تواصلوا معنا عبر واتساب")}
-        className="fixed bottom-6 start-6 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#5488BF] shadow-[0_12px_30px_rgba(157, 180, 255,0.35)] transition-[opacity,transform] duration-200"
+        className="fixed bottom-6 start-6 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#6585FF] shadow-[0_12px_30px_rgba(101, 133, 255,0.35)] transition-[opacity,transform] duration-200"
       >
         <MessageCircle size={26} className="text-[#06210F]" strokeWidth={2} />
       </a>

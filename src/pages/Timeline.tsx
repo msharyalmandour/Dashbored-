@@ -114,7 +114,7 @@ export default function Timeline() {
                           className={clsx(
                             "flex shrink-0 items-center justify-center rounded-full border-2 font-bold",
                             isCurrent
-                              ? "h-14 w-14 border-amber-accent-400 bg-[#0D131B] text-lg text-amber-accent-400 shadow-[0_0_0_6px_rgba(157, 180, 255,0.14)]"
+                              ? "h-14 w-14 border-amber-accent-400 bg-[#0A0A0A] text-lg text-amber-accent-400 shadow-[0_0_0_6px_rgba(101, 133, 255,0.14)]"
                               : done
                                 ? "h-11 w-11 border-amber-accent-400 bg-amber-accent-400/15 text-amber-accent-400"
                                 : "h-11 w-11 border-brand-500/30 text-brand-950/50",

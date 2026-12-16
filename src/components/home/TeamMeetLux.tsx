@@ -23,12 +23,12 @@ const rise = (i: number) => ({ ["--v3-i" as string]: i }) as CSSProperties;
 
 /** لون كل عضو (تدرج الأفاتار + هالة الضوء) — ثابت حسب ترتيبه بالفريق */
 export const PALETTE = [
-  { from: "#9DB4FF", to: "#9DB4FF", tint: "rgba(157, 180, 255,.7)" },
-  { from: "#9DB4FF", to: "#5488BF", tint: "rgba(157, 180, 255,.6)" },
-  { from: "#9DB4FF", to: "#9DB4FF", tint: "rgba(255,225,190,.45)" },
-  { from: "#5488BF", to: "#EFEDE6", tint: "rgba(157, 180, 255,.6)" },
-  { from: "#9DB4FF", to: "#9DB4FF", tint: "rgba(240,190,140,.5)" },
-  { from: "#9DB4FF", to: "#EFEDE6", tint: "rgba(157, 180, 255,.55)" },
+  { from: "#6585FF", to: "#6585FF", tint: "rgba(101, 133, 255,.7)" },
+  { from: "#6585FF", to: "#6585FF", tint: "rgba(101, 133, 255,.6)" },
+  { from: "#6585FF", to: "#6585FF", tint: "rgba(255,225,190,.45)" },
+  { from: "#6585FF", to: "#EFEDE6", tint: "rgba(101, 133, 255,.6)" },
+  { from: "#6585FF", to: "#6585FF", tint: "rgba(240,190,140,.5)" },
+  { from: "#6585FF", to: "#EFEDE6", tint: "rgba(101, 133, 255,.55)" },
 ];
 
 /** الصفر العربي «0» يبان نقطة، فنكتب الصفر 0 */
@@ -106,13 +106,13 @@ export function TeamRow({ tasks, today, style }: { tasks: Task[]; today: string;
                   <div className="relative">
                     <div
                       className="lux-ring"
-                      style={{ ["--lux-p" as string]: `${pct}%`, ["--lux-c" as string]: green ? "#9DB4FF" : "#9DB4FF", ["--lux-glow" as string]: pal.tint }}
+                      style={{ ["--lux-p" as string]: `${pct}%`, ["--lux-c" as string]: green ? "#6585FF" : "#6585FF", ["--lux-glow" as string]: pal.tint }}
                       role="img"
                       aria-label={tr("{0}٪ من المهام خلصت", num(pct))}
                     >
                       <div style={{ background: `linear-gradient(145deg, ${pal.from}, ${pal.to})` }}>{letter(m.name)}</div>
                     </div>
-                    <span className="lux-pres" role="img" style={{ background: on ? "#9DB4FF" : "#6E645C" }} aria-label={on ? tr("أونلاين الحين") : tr("مو أونلاين")} />
+                    <span className="lux-pres" role="img" style={{ background: on ? "#6585FF" : "#6E645C" }} aria-label={on ? tr("أونلاين الحين") : tr("مو أونلاين")} />
                     <span className="lux-pct">{n0(pct)}٪</span>
                   </div>
                 </div>
@@ -121,13 +121,13 @@ export function TeamRow({ tasks, today, style }: { tasks: Task[]; today: string;
                     <div className="lux-name">{m.name.split(" ")[0]}</div>
                     <div className="v3-mut mt-0.5 text-xs">
                       {m.role === "leader" ? tr("قائد/ة الفريق") : tr("عضو")} ·{" "}
-                      <span style={{ color: on ? "#9DB4FF" : "var(--ws-c-muted)" }}>{on ? tr("أونلاين الحين") : tr("مو أونلاين")}</span>
+                      <span style={{ color: on ? "#6585FF" : "var(--ws-c-muted)" }}>{on ? tr("أونلاين الحين") : tr("مو أونلاين")}</span>
                     </div>
                   </div>
                   <div className="lux-now">
                     {now ? (
                       <>
-                        <div className="lux-now-k" style={{ color: isCurrent ? "#9DB4FF" : "#9DB4FF" }}>
+                        <div className="lux-now-k" style={{ color: isCurrent ? "#6585FF" : "#6585FF" }}>
                           {isCurrent ? tr("الحين") : tr("الجاي")}
                         </div>
                         <Link to={`/tasks?task=${now.id}`} className="mt-0.5 line-clamp-2 block text-sm font-bold leading-[1.5] hover:underline" dir="auto">
@@ -139,8 +139,8 @@ export function TeamRow({ tasks, today, style }: { tasks: Task[]; today: string;
                     )}
                   </div>
                   <div className="lux-split" aria-hidden>
-                    {done > 0 && <i style={{ width: `${pct}%`, background: "linear-gradient(90deg,#F4F4F5,#9DB4FF)" }} />}
-                    {open > 0 && <i style={{ flex: 1, background: "rgba(157, 180, 255,.35)" }} />}
+                    {done > 0 && <i style={{ width: `${pct}%`, background: "linear-gradient(90deg,#F4F4F5,#6585FF)" }} />}
+                    {open > 0 && <i style={{ flex: 1, background: "rgba(101, 133, 255,.35)" }} />}
                   </div>
                   <div className="flex w-full justify-between text-xs">
                     <span className="font-extrabold text-[#F4F4F5]">{tr("خلّص {0}", n0(done))}</span>
@@ -229,7 +229,7 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
       <section className="lux-meet v3-rise flex flex-col gap-5" style={style} aria-label={tr("الاجتماع الجاي")}>
         {head}
         <div className="flex flex-wrap items-center gap-4">
-          <span className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-[rgba(157, 180, 255,.14)] text-ws-accent2" aria-hidden>
+          <span className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-[rgba(101, 133, 255,.14)] text-ws-accent2" aria-hidden>
             <CalendarClock size={32} />
           </span>
           <div className="min-w-[180px] flex-1">
@@ -274,7 +274,7 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
             <span className="lux-bigtime" dir="ltr">
               {timeTxt}
             </span>
-            <span className="v3-k text-lg text-[#9DB4FF]">{period}</span>
+            <span className="v3-k text-lg text-[#6585FF]">{period}</span>
           </div>
           <h3 id="lux-meet-title" className="v3-k m-0 mt-1.5 text-[22px] leading-[1.35]" dir="auto">
             {next.title}
@@ -388,14 +388,14 @@ export function WeekLuxCard({ today, now, style }: { today: string; now: Date; s
             const label = day === today ? tr("اليوم") : `${isEn ? d.toLocaleDateString("en", { weekday: "long" }) : weekdayAr(d)} ${num(d.getDate())}`;
             return (
               <div key={day}>
-                <div className="pb-0.5 pt-2.5 text-xs font-extrabold" style={{ color: day === today ? "#5488BF" : hasDl ? "#9DB4FF" : "var(--ws-c-muted)" }}>
+                <div className="pb-0.5 pt-2.5 text-xs font-extrabold" style={{ color: day === today ? "#6585FF" : hasDl ? "#6585FF" : "var(--ws-c-muted)" }}>
                   {label}
                 </div>
                 {list.map((e) => {
                   const dl = e.type === "deadline";
                   return (
                     <div key={e.id} className={clsx("lux-ev", day === today && !dl && "today", dl && "dl")}>
-                      <span className="lux-tm" dir="ltr" style={dl ? { color: "#9DB4FF", background: "rgba(157, 180, 255,.1)" } : undefined}>
+                      <span className="lux-tm" dir="ltr" style={dl ? { color: "#6585FF", background: "rgba(101, 133, 255,.1)" } : undefined}>
                         {hhmm(e.time) || "—"}
                       </span>
                       <div className="lux-card">
@@ -407,7 +407,7 @@ export function WeekLuxCard({ today, now, style }: { today: string; now: Date; s
                             {[TYPE_LABEL[e.type] ?? "", e.location && !isUrl(e.location) ? e.location : ""].filter(Boolean).join(" · ") || formatDateShort(e.date)}
                           </div>
                         </div>
-                        {dl && <Flag size={15} className="shrink-0 text-[#9DB4FF]" aria-label={tr("موعد نهائي")} />}
+                        {dl && <Flag size={15} className="shrink-0 text-[#6585FF]" aria-label={tr("موعد نهائي")} />}
                       </div>
                     </div>
                   );
@@ -468,7 +468,7 @@ export function TeamMini({ tasks, today, style }: { tasks: Task[]; today: string
                 >
                   <span className="relative shrink-0">
                     <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-base font-extrabold text-[#0D131B]"
+                      className="flex h-10 w-10 items-center justify-center rounded-full text-base font-extrabold text-[#0A0A0A]"
                       style={{ background: `linear-gradient(145deg, ${pal.from}, ${pal.to})` }}
                       aria-hidden
                     >
@@ -476,7 +476,7 @@ export function TeamMini({ tasks, today, style }: { tasks: Task[]; today: string
                     </span>
                     <span
                       className="absolute -bottom-0.5 -start-0.5 h-3 w-3 rounded-full border-2 border-[#040810]"
-                      style={{ background: on ? "#9DB4FF" : "#6E645C" }}
+                      style={{ background: on ? "#6585FF" : "#6E645C" }}
                       role="img"
                       aria-label={on ? tr("أونلاين الحين") : tr("مو أونلاين")}
                     />
@@ -490,7 +490,7 @@ export function TeamMini({ tasks, today, style }: { tasks: Task[]; today: string
                       {now ? now.title : tr("ما عليه شي مفتوح")}
                     </span>
                   </span>
-                  <span className="shrink-0 text-sm font-extrabold tabular-nums" style={{ color: pct >= 75 ? "#9DB4FF" : "var(--ws-c-muted)" }}>
+                  <span className="shrink-0 text-sm font-extrabold tabular-nums" style={{ color: pct >= 75 ? "#6585FF" : "var(--ws-c-muted)" }}>
                     {n0(pct)}٪
                   </span>
                 </Link>

@@ -359,7 +359,7 @@ export default function MeetingMinutes() {
           <div className={`wx-card${upcoming.length ? " mx-split" : ""}`}>
             {upcoming.length === 0 ? (
               <div className="mx-empty">
-                <CalendarPlus size={30} color="#9DB4FF" aria-hidden />
+                <CalendarPlus size={30} color="#6585FF" aria-hidden />
                 <p>{tr("ما فيه مواعيد جاية. احجزوا من أوقات الدكتورة المتاحة، أو اقترحوا وقت ويوصلها تأكده.")}</p>
                 {canWrite && (
                   <button type="button" className="wx-btn white" onClick={() => setBooking(true)}>
@@ -463,7 +463,7 @@ export default function MeetingMinutes() {
               </div>
             ) : !m ? (
               <div className="mx-empty">
-                <NotebookPen size={30} color="#9DB4FF" aria-hidden />
+                <NotebookPen size={30} color="#6585FF" aria-hidden />
                 <p>{tr("أول محضر تحفظونه يطلع هنا: ملخص سريع، والخطوات الجاية بأسمائها، والقرارات — ويوصل للدكتورة وللدرايف.")}</p>
                 {canWrite && (
                   <Link to={minutesTo} className="wx-btn white">

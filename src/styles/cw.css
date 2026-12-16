@@ -1,14 +1,14 @@
 /* ═══ «أجمع» لوحة بشاشة وحدة (Fieldwork.tsx) — cw- ═══
    نفس لغة الرئيسية (ox): أسود، وكروت معبّاة بألوان الأقسام (2026-11-28) بنص داكن، بدون صور زينة. */
 .cw {
-  --card: #0D131B;
-  --ink: #0D131B;
+  --card: #0A0A0A;
+  --ink: #0A0A0A;
   --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.08);
   --yellow: #D4D4D8;
-  --sky: #9DB4FF;
-  --mint: #9DB4FF;
-  --teal: #5488BF;
+  --sky: #6585FF;
+  --mint: #6585FF;
+  --teal: #6585FF;
   --orange: #EFEDE6;
   display: flex;
   flex-direction: column;

@@ -302,12 +302,12 @@ export default function VoiceMode({ teamId, roster, onClose, onTypeInstead, onSe
                   <Icon size={19} aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1 leading-[1.35]">
-                  <div className="text-xs font-bold text-[#9DB4FF]">{kindLabel(it.kind)}</div>
+                  <div className="text-xs font-bold text-[#6585FF]">{kindLabel(it.kind)}</div>
                   <div className="text-base font-bold text-[#F4F4F5]" dir="auto">
                     {it.title}
                   </div>
                 </div>
-                {person && <Avatar initials="" name={person.name} avatar={person.avatar ?? undefined} px={26} ring="#0D131B" />}
+                {person && <Avatar initials="" name={person.name} avatar={person.avatar ?? undefined} px={26} ring="#0A0A0A" />}
                 <button
                   type="button"
                   role="switch"

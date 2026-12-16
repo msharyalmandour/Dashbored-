@@ -26,7 +26,7 @@ export function literatureTsv(papers: EvidencePaper[]): string {
 export async function buildLiteratureTableDoc(papers: EvidencePaper[], projectTitle: string): Promise<Blob> {
   const { AlignmentType, BorderStyle, Document, Packer, PageOrientation, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } = await import("docx");
   const FONT = { ascii: "Times New Roman", hAnsi: "Times New Roman", cs: "Arial", eastAsia: "Arial" };
-  const border = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
+  const border = { style: BorderStyle.SINGLE, size: 4, color: "0A0A0A" };
   const borders = { top: border, bottom: border, left: border, right: border };
   const widths = [11, 8, 17, 12, 16, 16, 20];
   const cell = (text: string, header: boolean, w: number) =>

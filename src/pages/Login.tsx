@@ -41,7 +41,7 @@ const saudiUniversities = [
     للشعار — بدل القطع الفجائي المباشر للوحة الفريق */
 function SuccessTransition() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#000000] animate-[success-fade_0.5s_ease-out_forwards]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A] animate-[success-fade_0.5s_ease-out_forwards]">
       <div className="animate-[success-pulse_0.65s_ease-out_forwards]">
         <Logo size={72} />
       </div>

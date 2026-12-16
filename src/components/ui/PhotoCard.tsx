@@ -9,8 +9,8 @@ export type CardState = "go" | "wait" | "late" | "plain";
 
 const stateBg: Record<CardState, string> = {
   go: "bg-[rgba(20,120,70,.92)]",
-  wait: "bg-[rgba(157, 180, 255,.92)]",
-  late: "bg-[rgba(157, 180, 255,.92)]",
+  wait: "bg-[rgba(101, 133, 255,.92)]",
+  late: "bg-[rgba(101, 133, 255,.92)]",
   plain: "bg-[rgba(8,6,5,.88)]",
 };
 
@@ -104,7 +104,7 @@ export function PhotoGrid({ cols = 5, children }: { cols?: 3 | 4 | 5; children: 
 /** صف أرقام زجاجي بأسلوب الكانفس */
 export function GlassStats({
   items,
-  accent = "#9DB4FF",
+  accent = "#6585FF",
 }: {
   items: { label: string; value: string | number; note?: string }[];
   accent?: string;

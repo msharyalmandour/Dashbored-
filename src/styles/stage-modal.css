@@ -1,15 +1,15 @@
 /* ═══ نافذة «المسرح» (StageModal) — wm- ═══
    نصّين: القرار بجهة والصور المتحركة بالجهة الثانية. داكنة دايمًا (فوق أي صفحة، فاتحة أو غامقة).
-   قانون اللون (AGENTS.md §5): أسود #000000/#0D131B، أزرق #192E79/#3250A9/#5488BF/#9DB4FF، أبيض، شرح #A1A1AA.
+   قانون اللون (AGENTS.md §5): أسود #0A0A0A/#0A0A0A، أزرق #2C46EC/#3D5AFE/#6585FF/#6585FF، أبيض، شرح #A1A1AA.
    كل النبرات (data-tone) بنفس الألوان — الفرق بالكلام والأيقونة، مو باللون. العناوين وزن 400. */
 
 .wm {
-  --wm-blue: #5488BF;
-  --wm-sky: #9DB4FF;
-  --wm-deep: #3250A9;
-  --wm-navy: #192E79;
-  --wm-ink: #0D131B;
-  --wm-bg: #0D131B;
+  --wm-blue: #6585FF;
+  --wm-sky: #6585FF;
+  --wm-deep: #3D5AFE;
+  --wm-navy: #2C46EC;
+  --wm-ink: #0A0A0A;
+  --wm-bg: #0A0A0A;
   --wm-line: rgba(255, 255, 255, 0.09);
   --wm-muted: #A1A1AA;
   position: fixed;
@@ -36,7 +36,7 @@
   border: 1px solid var(--wm-line);
   border-radius: 32px;
   background:
-    radial-gradient(120% 70% at 50% 120%, rgba(25, 46, 121, 0.7), transparent 65%),
+    radial-gradient(120% 70% at 50% 120%, rgba(44, 70, 236, 0.7), transparent 65%),
     var(--wm-bg);
   box-shadow: 0 50px 140px rgba(5, 6, 12, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   outline: none;
@@ -134,7 +134,7 @@
 .wm-btn:disabled { opacity: 0.55; cursor: default; }
 .wm-btn:focus-visible { outline: 2px solid var(--wm-sky); outline-offset: 2px; }
 .wm-btn-ico { display: inline-flex; color: var(--wm-sky); }
-/* الزر الواضح الوحيد: أبيض ونصه #0D131B (والحذف نفسه — الفرق بالكلام) */
+/* الزر الواضح الوحيد: أبيض ونصه #0A0A0A (والحذف نفسه — الفرق بالكلام) */
 .wm-btn[data-variant="primary"],
 .wm-btn[data-variant="danger"] {
   border-color: transparent;
@@ -146,7 +146,7 @@
 .wm-btn[data-variant="primary"] .wm-btn-ico,
 .wm-btn[data-variant="danger"] .wm-btn-ico { color: inherit; }
 .wm-btn[data-variant="primary"]:hover,
-.wm-btn[data-variant="danger"]:hover { background: var(--ws-btn-bg); box-shadow: 0 0 0 4px rgba(157, 180, 255, 0.25); }
+.wm-btn[data-variant="danger"]:hover { background: var(--ws-btn-bg); box-shadow: 0 0 0 4px rgba(101, 133, 255, 0.25); }
 
 .wm-or {
   display: flex;
@@ -221,7 +221,7 @@
   min-height: 0;
   border-radius: 24px;
   overflow: hidden;
-  background: #000000;
+  background: #0A0A0A;
   isolation: isolate;
 }
 .wm-slide {

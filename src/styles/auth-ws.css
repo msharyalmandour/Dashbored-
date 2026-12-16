@@ -5,8 +5,8 @@
 .wau {
   min-height: 100dvh;
   background:
-    radial-gradient(70% 50% at 50% 120%, rgba(50, 80, 169, 0.55), transparent 70%),
-    #000000;
+    radial-gradient(70% 50% at 50% 120%, rgba(61, 90, 254, 0.55), transparent 70%),
+    #0A0A0A;
   color: #fff;
   font-family: var(--font-sans);
 }

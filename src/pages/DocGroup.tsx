@@ -171,7 +171,7 @@ function Row({ m, me, docName, roster, myRsvp, now, onRsvp, onRemove }: { m: Sup
               <Check size={14} aria-hidden />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ fontSize: 12, fontWeight: 800, color: "#9DB4FF" }}>{tr("صار مهمة")}</span>
+              <span style={{ fontSize: 12, fontWeight: 800, color: "#6585FF" }}>{tr("صار مهمة")}</span>
               <b style={{ display: "block", fontSize: 14 }}>{String(p.title ?? m.body)}</b>
             </div>
             {p.assignee_name && <span className="dc-av sm">{avatarLetter(String(p.assignee_name))}</span>}
@@ -186,7 +186,7 @@ function Row({ m, me, docName, roster, myRsvp, now, onRsvp, onRemove }: { m: Sup
                 <b dir="ltr">{new Date(`${p.date}T12:00:00`).getDate()}</b>
               </span>
               <div style={{ minWidth: 0 }}>
-                <span style={{ fontSize: 12, fontWeight: 800, color: "#9DB4FF" }}>{tr("موعد اجتماع")}</span>
+                <span style={{ fontSize: 12, fontWeight: 800, color: "#6585FF" }}>{tr("موعد اجتماع")}</span>
                 <b style={{ display: "block", fontSize: 16 }}>
                   <span dir="ltr">{String(p.time ?? "")}</span>
                   {p.place ? ` · ${p.place}` : ""}

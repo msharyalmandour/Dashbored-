@@ -91,3 +91,15 @@ html[data-ui="v2"] [data-agent-launcher] { display: none; }
 html[data-reduce-motion="true"] .sh-acct__menu { animation: none; }
 .sh-banners { display: grid; gap: var(--ds-3); padding: var(--ds-3) var(--ds-4) 0; }
 @media (min-width: 900px) { .sh-banners { padding-inline: var(--ds-6); } }
+
+/* الآيباد والكمبيوتر (٧٦٨+): الإطار بطول الشاشة بالضبط، والمحتوى هو اللي يتمرّر (لو احتاج).
+   الصفحات المصمّمة «شاشة وحدة» (مثل الرئيسية) تاخذ block-size: 100% وما يطلع لها سكرول أبدًا. */
+@media (min-width: 768px) {
+  .sh { block-size: 100dvh; }
+  .sh-main { block-size: 100dvh; }
+  .sh-content { min-block-size: 0; overflow-y: auto; }
+}
+@media (min-width: 768px) and (max-width: 899px) {
+  .sh-content { padding-block-end: 104px; }
+}
+@media (min-width: 768px) { .sh-fit { block-size: 100%; } }

@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { isEn, setLang, tr } from "../../lib/i18n";
 import { openAgent } from "../../lib/agentBus";
 import { ACCOUNT_LINKS, PLACES, activePlace, type PlaceId } from "../../lib/places";
+import { rememberPlace } from "../../lib/lastPlace";
 import WLogo from "../brand/WLogo";
 import WMark from "../brand/WMark";
 import Avatar from "../ui/Avatar";
@@ -121,6 +122,8 @@ export default function ShellV2({ children, banners }: { children: ReactNode; ba
   const setWesySheet = (v: boolean) => setSheetAt(v ? pathname : null);
   const onWesyPage = pathname === "/wesy" || pathname.startsWith("/wesy/") || pathname.startsWith("/research-search");
 
+  // «كمّل من وين وقفت» بالرئيسية
+  useEffect(() => rememberPlace(pathname), [pathname]);
   useEffect(() => {
     document.documentElement.dataset.ui = "v2";
     return () => {

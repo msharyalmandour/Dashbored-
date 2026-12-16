@@ -1,0 +1,88 @@
+/* الرئيسية «يومك» (ui_v2) — البادئة hm-. توكنز بس.
+   الجوال: الأقسام تحت بعض والصفحة تتمرّر عادي.
+   الآيباد والكمبيوتر (٧٦٨+): عمودين يعبّون الشاشة بالضبط، بدون سكرول للصفحة؛ لو الخطوات كثيرة تتمرّر داخل عمودها بس. */
+
+.hm { display: grid; gap: var(--ds-5); color: var(--ds-text); }
+.hm-day, .hm-side { display: flex; flex-direction: column; gap: var(--ds-4); min-block-size: 0; }
+
+/* التحية */
+.hm-hello { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-2) var(--ds-3); }
+.hm-hello__title { margin: 0; font: 700 var(--ds-fs-xl)/1.2 var(--ds-font-display); color: var(--ds-text); }
+[dir="ltr"] .hm-hello__title { font-weight: 400; }
+.hm-pill { display: inline-flex; align-items: center; min-block-size: 32px; padding-inline: var(--ds-3); border-radius: var(--ds-r-pill); background: var(--ds-surface-2); border: 1px solid var(--ds-line); font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-text-2); }
+
+/* «كمّل» */
+.hm-cont {
+  display: flex; align-items: center; gap: var(--ds-3); min-block-size: 52px; padding-inline: var(--ds-4); border-radius: var(--ds-r-m);
+  background: var(--ds-surface); border: 1px solid var(--ds-line); color: var(--ds-text); text-decoration: none;
+}
+.hm-cont:hover { border-color: var(--ds-line-strong); }
+.hm-cont__k { font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); }
+.hm-cont__v { flex: 1; min-inline-size: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-cont > svg { color: var(--ds-text-2); flex: none; }
+
+/* خطوة اليوم + الخطوات الجاية على خط منقّط */
+.hm-path { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ds-3); min-block-size: 0; }
+.hm-now { display: grid; border-radius: var(--ds-r-l); overflow: hidden; background: var(--ds-surface); border: 1px solid var(--ds-line); box-shadow: var(--ds-shadow); flex: none; }
+.hm-now__img { block-size: 150px; background: center 30% / cover no-repeat var(--ds-surface-2); }
+.hm-now__body { display: grid; gap: var(--ds-2); justify-items: start; padding: var(--ds-4) var(--ds-5) var(--ds-5); }
+.hm-eyebrow { margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); }
+.hm-eyebrow--light { color: var(--wx-white); opacity: 0.85; }
+.hm-now__title { margin: 0; font: 700 var(--ds-fs-l)/1.4 var(--ds-font-title); color: var(--ds-text); }
+.hm-now__text { margin: 0 0 var(--ds-2); font-size: var(--ds-fs-s); color: var(--ds-text-2); }
+
+.hm-step { position: relative; display: flex; align-items: center; gap: var(--ds-3); padding-inline-start: var(--ds-2); }
+.hm-step::before {
+  content: ""; position: absolute; inset-inline-start: calc(var(--ds-2) + 15px); inset-block: -12px 50%; inline-size: 2px;
+  background: repeating-linear-gradient(to bottom, var(--ds-line-strong) 0 4px, transparent 4px 9px);
+}
+.hm-step__dot { position: relative; flex: none; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: var(--ds-r-pill); background: var(--ds-surface-2); border: 1px solid var(--ds-line-strong); color: var(--ds-text-2); }
+.hm-step__row { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--ds-3); min-block-size: 52px; padding-inline: var(--ds-4); border-radius: var(--ds-r-m); background: var(--ds-surface); border: 1px solid var(--ds-line); color: var(--ds-text); text-decoration: none; }
+.hm-step__row:hover { border-color: var(--ds-line-strong); }
+.hm-step__title { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-fs-s); }
+.hm-step__when { flex: none; font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+
+/* كرت المرحلة الحالية بصورة */
+.hm-stage {
+  position: relative; display: flex; align-items: flex-end; min-block-size: 200px; padding: var(--ds-5); border-radius: var(--ds-r-l); overflow: hidden;
+  background: center 35% / cover no-repeat var(--ds-surface-2); color: var(--wx-white); text-decoration: none; box-shadow: var(--ds-shadow);
+}
+.hm-stage__shade, .hm-tile__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0.05) 0%, rgba(10, 10, 10, 0.55) 55%, rgba(10, 10, 10, 0.9) 100%); }
+.hm-stage__body { position: relative; display: grid; gap: var(--ds-1); flex: 1; }
+.hm-stage__title { font: 700 var(--ds-fs-xl)/1.25 var(--ds-font-display); }
+[dir="ltr"] .hm-stage__title { font-weight: 400; }
+.hm-stage__text { font-size: var(--ds-fs-s); opacity: 0.85; }
+.hm-stage__go { position: relative; flex: none; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: var(--ds-r-pill); background: var(--wx-cream); color: var(--wx-black); }
+
+/* اخترنا لكم: شبكة ٢×٢ بصور */
+.hm-sub { margin: 0; font: 600 var(--ds-fs-m)/1.4 var(--ds-font-title); color: var(--ds-text); }
+.hm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-3); }
+.hm-tile {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 2px; min-block-size: 130px;
+  padding: var(--ds-4); border-radius: var(--ds-r-m); overflow: hidden; border: 1px solid var(--ds-line); text-align: start;
+  background: center / cover no-repeat var(--ds-surface); color: var(--wx-white); text-decoration: none; font: inherit; cursor: pointer;
+}
+.hm-tile > :not(.hm-tile__shade) { position: relative; }
+.hm-tile b { font-weight: 600; font-size: var(--ds-fs-m); }
+.hm-tile span:not(.hm-tile__shade) { font-size: var(--ds-fs-xs); opacity: 0.85; }
+.hm-tile--plain { color: var(--ds-text); }
+.hm-tile--plain > svg { color: var(--ds-accent-text); }
+.hm-tile--wesy { background: var(--wx-grad); color: var(--wx-black); border-color: transparent; }
+.hm-tile:hover { border-color: var(--ds-line-strong); }
+.hm-cont:focus-visible, .hm-step__row:focus-visible, .hm-stage:focus-visible, .hm-tile:focus-visible { outline: 2px solid var(--wx-blue-text); outline-offset: 2px; }
+
+/* الآيباد والكمبيوتر: شاشة وحدة بدون سكرول */
+@media (min-width: 768px) {
+  .hm { block-size: 100%; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); overflow: hidden; }
+  .hm-path { flex: 1; overflow-y: auto; padding-block-end: var(--ds-1); }
+  .hm-now { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  .hm-now__img { block-size: auto; min-block-size: 180px; }
+  .hm-side { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1.15fr); }
+  .hm-stage { min-block-size: 0; }
+  .hm-grid { min-block-size: 0; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .hm-tile { min-block-size: 0; }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+  .hm-now__img { min-block-size: 140px; }
+  .hm-tile span:not(.hm-tile__shade) { display: none; }
+}

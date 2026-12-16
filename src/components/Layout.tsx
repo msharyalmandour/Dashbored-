@@ -55,6 +55,8 @@ import ShellV2 from "./shell/ShellV2";
 const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
 // الرئيسية تبقى «تحت» دايمًا (طبقة الأساس) — الأقسام تنفتح فوقها بـ LayerHost وما تفقد حالتها
 const HomeBase = lazyPage(() => import("../pages/Overview"));
+// الرئيسية الجديدة «يومك» داخل ui_v2 (نموذج للمالك)
+const HomeV2 = lazyPage(() => import("../pages/places/HomeV2"));
 
 /** إطار كل طبقة: مشهد القسم وتبويباته — يقرأ موقع الطبقة نفسها (LocationContext) */
 function LayerChrome({ children, path }: { children: ReactNode; path: string }) {
@@ -205,8 +207,8 @@ export default function Layout() {
     return (
       <ResearchAgentProvider>
         <ShellV2 banners={showTrialBanner || showReadOnlyBanner ? <div className="sh-banners">{bannersEl}</div> : null}>
-          <div data-sec={sectionOf(location.pathname)} key={location.pathname} className="animate-[page-in_0.3s_ease-out]">
-            <Suspense fallback={<RouteFallback />}>{isHome ? <HomeBase /> : outlet}</Suspense>
+          <div data-sec={sectionOf(location.pathname)} key={location.pathname} className={isHome ? "sh-fit animate-[page-in_0.3s_ease-out]" : "animate-[page-in_0.3s_ease-out]"}>
+            <Suspense fallback={<RouteFallback />}>{isHome ? <HomeV2 /> : outlet}</Suspense>
           </div>
         </ShellV2>
         <DriveNotice />

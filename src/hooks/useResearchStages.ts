@@ -33,6 +33,8 @@ interface StageRowDb {
   completed_date: string | null;
 }
 
+const LEGACY_KEYS = new Set<string>(["topic", "proposal", "literature-review", "research-gap", "research-questions", "methodology", "data-collection", "analysis", "writing", "final-submission"]);
+
 function mapRow(row: StageRowDb): ResearchStageRow {
   return {
     id: row.id,
@@ -65,7 +67,8 @@ export function useResearchStages() {
         .from("research_stages")
         .select("*")
         .order("stage_order", { ascending: true });
-      if (data) setStages(data.map(mapRow));
+      // المراحل الجديدة (المرحلة ١١) والمطفية ما تظهر بالصفحات القديمة: تعرف العشرة الأصلية بس
+      if (data) setStages((data as (StageRowDb & { applies?: boolean })[]).filter((r) => r.applies !== false && LEGACY_KEYS.has(r.stage_key)).map(mapRow));
       setLoading(false);
     };
 

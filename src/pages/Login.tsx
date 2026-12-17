@@ -440,7 +440,6 @@ export default function Login() {
                   })}
                 </div>
               )}
-              <p className="au2-fine">{tr("هذا تسجيل دخول تجريبي بمحاكاة بوابة الطالب — لتفعيل تسجيل دخول حقيقي بالبريد الجامعي وكلمة المرور، أضف مفاتيح Supabase في متغيرات البيئة (راجع ملف .env.example).")}</p>
             </>
           )}
           {mode === "supabase" && isForgotPassword && (

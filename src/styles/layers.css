@@ -61,7 +61,7 @@ html:root .lx-side.am-drawer.open { transform: none; opacity: 1; visibility: vis
   .ly-title { max-width: 46vw; font-size: 16px; }
   .ly-tabs { display: none; }
   /* مكان لشريط التنقل السفلي (يبقى فوق الطبقة بالجوال) */
-  .ly-main { padding: 16px 16px calc(120px + env(safe-area-inset-bottom)); }
+  .ly-main { padding: 16px 16px calc(156px + env(safe-area-inset-bottom)); }
 }
 @keyframes ly-slide { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 

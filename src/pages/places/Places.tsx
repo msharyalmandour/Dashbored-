@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { loadJourney, type JourneyData } from "../../lib/journeyData";
-import { behind, STAGE_BY_KEY, type DueKind } from "../../lib/journeyEngine";
+import { behind, STAGE_BY_KEY, stageTitle, type DueKind } from "../../lib/journeyEngine";
+import { submissionCountdown } from "../../lib/date";
 import { currentStage } from "../../lib/stagePage";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -135,10 +136,13 @@ export function JourneyPage() {
       {current && (
         <button type="button" className="pl-current" onClick={() => navigate(`/journey/stage/${current.key}`)} data-testid="pl-current">
           <span>{tr("أنت الحين في")}</span>
-          <b>{tr(STAGE_BY_KEY.get(current.key)?.ar ?? current.key)}</b>
+          <b>{stageTitle(current.key, isEn ? "en" : "ar")}</b>
           <Chev size={18} aria-hidden="true" />
         </button>
       )}
+      <p className="pl-note" data-testid="journey-pulse">
+        {[project?.title?.trim(), current ? stageTitle(current.key, isEn ? "en" : "ar") : "", project?.targetSubmissionDate ? submissionCountdown(project.targetSubmissionDate) : data?.deadline ? submissionCountdown(data.deadline) : ""].filter(Boolean).join(" · ")}
+      </p>
       <p className="pl-note">
         {late ? tr("متأخرين بـ{0} مرحلة. افتح خطتك وشوف وش ينضغط.", late.late.length) : hasPlan ? tr("المواعيد من خطتك. الرسمي من ملفاتك، والمقترح تقدر تعدّله.") : tr("ابنِ خطتك من روبركك المؤكد وموعد التسليم.")}
       </p>

@@ -49,7 +49,7 @@ const mockProject: ResearchProject = {
   createdAt: "2026-02-01",
   updatedAt: "2026-02-01",
   abstract: "",
-  supervisorName: "",
+  supervisorName: "د. أمل حسن",
 };
 
 /** مشروع البحث الوحيد لفريق المستخدم الحالي — يُنشأ تلقائيًا بقاعدة البيانات

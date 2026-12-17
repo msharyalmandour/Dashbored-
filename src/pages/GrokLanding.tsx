@@ -1,0 +1,136 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ListChecks, Milestone, Users } from "lucide-react";
+import GrokFrame from "../components/landing/grok/Frame";
+import PublicPricing from "../components/landing/grok/PublicPricing";
+import SawainahPreview from "../components/landing/grok/SawainahPreview";
+import { REVEAL_KEY, REVEAL_MS, revealPhase, scrollToId, type RevealPhase } from "../components/landing/grok/reveal";
+import { tr } from "../lib/i18n";
+import { TRIAL_DAYS } from "../lib/plans";
+
+function readPhase(): RevealPhase {
+  if (typeof window === "undefined") return "done";
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reduceMotion === "true";
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem(REVEAL_KEY) === "1";
+  } catch {
+    seen = true;
+  }
+  return revealPhase(reduce, seen);
+}
+
+function Hero() {
+  const [phase, setPhase] = useState<RevealPhase>(readPhase);
+  useEffect(() => {
+    if (phase !== "play") return;
+    try {
+      sessionStorage.setItem(REVEAL_KEY, "1");
+    } catch {
+      /* التصفح الخاص: الكشف يشتغل هالمرة وما نقدر نذكّره */
+    }
+    const done = () => setPhase("done");
+    const t = window.setTimeout(done, REVEAL_MS);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") done();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [phase]);
+
+  return (
+    <section className="gk-hero" aria-labelledby="gk-hero-h">
+      <div className="gk-horizon" aria-hidden />
+      <div className="gk-horizon-line" aria-hidden />
+      <div className={`gk-reveal gk-reveal--${phase}`}>
+        <div className="gk-mark" aria-hidden onClick={() => phase === "play" && setPhase("done")}>
+          <i className="gk-wave" />
+          <i className="gk-we" />
+          <i className="gk-sync" />
+        </div>
+        {phase === "play" && (
+          <button type="button" className="gk-skip" onClick={() => setPhase("done")}>
+            {tr("تخطَّ الكشف")}
+          </button>
+        )}
+      </div>
+      <p className="gk-kicker">{tr("لكل طالب وطالبة جامعة")}</p>
+      <h1 id="gk-hero-h">{tr("بحث التخرج، بفريق متزامن")}</h1>
+      <p className="gk-lead">{tr("ارفعوا الروبريك، وويسي يرتّب المراحل والمهام والموعد. الكتابة تبقى لكم، والدكتورة تدخل مجانًا.")}</p>
+      <div className="gk-cta">
+        <Link to="/login?signup=1" className="gk-btn gk-btn-primary">{tr("ابدأ مجاناً — {0} يوم", TRIAL_DAYS)}</Link>
+        <button type="button" className="gk-btn gk-btn-ghost" onClick={() => scrollToId("gk-preview")}>{tr("جرّب الديمو")}</button>
+      </div>
+    </section>
+  );
+}
+
+const PATH = [
+  () => tr("المقترح"),
+  () => tr("المنهجية"),
+  () => tr("جمع البيانات"),
+  () => tr("الكتابة"),
+  () => tr("مناقشة البحث"),
+];
+
+export default function GrokLanding() {
+  return (
+    <GrokFrame current="home" title={tr("Wesync — بحث التخرج، بفريق متزامن")}>
+      <Hero />
+      <SawainahPreview />
+      <section className="gk-section" id="gk-show" aria-labelledby="gk-show-h">
+        <div className="gk-wrap">
+          <p className="gk-kicker">{tr("الرحلة")}</p>
+          <h2 id="gk-show-h">{tr("أربع حاجات، وكلها بمكان واحد")}</h2>
+          <div className="gk-bento">
+            <article className="gk-card gk-card-rubric">
+              <ListChecks size={22} strokeWidth={1.75} aria-hidden />
+              <p className="gk-kicker">{tr("الروبريك")}</p>
+              <h3>{tr("ارفع الروبريك وويسي يرتّب بحثك")}</h3>
+              <p>{tr("ملف أو صورة. تطلع البنود والأوزان، وتصير مهام لها صاحب وموعد.")}</p>
+              <ul className="gk-mini" aria-hidden>
+                <li className="is-done"><i />{tr("عنوان البحث واضح")}</li>
+                <li className="is-now"><i />{tr("أهداف قابلة للقياس")}</li>
+                <li><i />{tr("الإطار النظري")}</li>
+              </ul>
+            </article>
+            <article className="gk-card gk-card-team">
+              <Users size={22} strokeWidth={1.75} aria-hidden />
+              <p className="gk-kicker">{tr("الفريق والدكتورة")}</p>
+              <h3>{tr("بدون قروب واتساب ضايع")}</h3>
+              <p>{tr("مهمة لكل واحد، وملاحظة الدكتورة تصير بندًا واضحًا. تدخل مجانًا، وما تشوف دردشة الفريق.")}</p>
+              <ul className="gk-mini gk-mini-chat" aria-hidden>
+                <li>{tr("نورة · المنهجية · هالأسبوع")}</li>
+                <li className="is-note">{tr("د. أمل · ملاحظة على الأداة")}</li>
+              </ul>
+            </article>
+            <article className="gk-card gk-card-wesy">
+              <p className="gk-kicker">{tr("ويسي")}</p>
+              <h3>{tr("ويسي يوجّه، وما يكتب عنكم")}</h3>
+              <p>{tr("رفيق أكاديمي باللهجة. يشرح الخطوة الجاية ويرتّب الأولوية، والصياغة تبقى لكم.")}</p>
+              <p className="gk-quote">{tr("الخطوة الجاية: اسم الأداة، وليش اخترتوها. ما أكتبها عنكم.")}</p>
+            </article>
+            <article className="gk-card gk-card-journey" id="gk-journey">
+              <Milestone size={22} strokeWidth={1.75} aria-hidden />
+              <p className="gk-kicker">{tr("الرحلة")}</p>
+              <h3>{tr("من المقترح إلى المناقشة")}</h3>
+              <p>{tr("المراحل قدامكم، والعدّاد يرجع من موعد التسليم. تعرفون وين أنتم، ووش بعده.")}</p>
+              <ol className="gk-path">
+                {PATH.map((label, i) => (
+                  <li key={label()} className={i === 1 ? "is-here" : ""}>
+                    {label()}
+                    {i === 1 && <small>{tr("أنتوا هنا")}</small>}
+                  </li>
+                ))}
+              </ol>
+            </article>
+          </div>
+        </div>
+      </section>
+      <PublicPricing />
+    </GrokFrame>
+  );
+}

@@ -15,5 +15,6 @@ export type { TabItem } from "./Tabs";
 export { default as AvatarStack } from "./AvatarStack";
 export type { StackPerson } from "./AvatarStack";
 export { default as WesyPanel } from "./WesyPanel";
+export { default as Pool } from "./Pool";
 export { default as Loader } from "../brand/BrandLoader";
 export { default as Splash } from "../brand/BrandSplash";

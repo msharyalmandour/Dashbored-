@@ -44,5 +44,11 @@
   "التنسيق النهائي": "Final formatting",
   "مراجعة المشرف": "Supervisor review",
   "التجهيز للنشر": "Publication preparation",
-  "متابعة التقديم للمجلة": "Journal submission tracking"
+  "متابعة التقديم للمجلة": "Journal submission tracking",
+  "الأزرق رسمي من ملفاتك وثابت، والمنقّط مقترح يتوزع عكسيًا من موعد التسليم. اضغط أي مرحلة عشان تثبّت موعدها.": "Blue is official from your files and fixed; dashed is suggested, planned backward from your submission date. Tap any stage to fix its date.",
+  "طبّق الاقتراح": "Apply suggestion",
+  "{0}: لين {1}، {2}": "{0}: until {1}, {2}",
+  "ثبّت موعد نهاية المرحلة (اتركه فاضي يرجع مقترح)": "Fix the stage's end date (leave empty to go back to suggested)",
+  "موعد التسليم النهائي يتغير من فوق.": "Change the final submission date at the top.",
+  "الموعد المثبّت يصير «مؤكد»، والمراحل حوله تتوزع من جديد.": "A fixed date becomes “confirmed”, and the stages around it are re-planned."
 }

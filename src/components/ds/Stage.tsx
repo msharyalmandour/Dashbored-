@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, Check } from "lucide-react";
 import { tr } from "../../lib/i18n";
 import Button from "./Button";
+import Pool from "./Pool";
 
 /* مكوّنات صفحة المرحلة (A5): رأس المرحلة، و«الخطوة الجاية»، والقائمة.
    القيم كلها جاية من فوق (المتطلبات المؤكدة من الروبرك) — المكوّن ما يخترع أرقام. */
@@ -93,6 +94,7 @@ export function NextStepCard({
   const rtl = typeof document !== "undefined" ? document.documentElement.dir !== "ltr" : true;
   return (
     <section className="ds-next" aria-label={tr("الخطوة الجاية")}>
+      <Pool />
       <p className="ds-eyebrow ds-eyebrow--on-grad">{tr("الخطوة الجاية")}</p>
       <h2 className="ds-next__title">{title}</h2>
       <p className="ds-next__text">{sentence}</p>

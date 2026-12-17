@@ -50,6 +50,9 @@ export function DropZone({ api, compact }: { api: Api; compact?: boolean }) {
       <Button icon={<Upload size={18} />} onClick={() => input.current?.click()}>
         {tr("اختر الملفات")}
       </Button>
+      {api.demo && (
+        <Button variant="secondary" onClick={() => void api.trySample()}>{tr("جرّب روبرك تجريبي")}</Button>
+      )}
     </div>
   );
 }

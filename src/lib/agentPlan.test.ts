@@ -78,10 +78,10 @@ describe("planRows", () => {
     expect(rows[0]).toMatchObject({ ownerId: "k", due: "2026-11-16", allowed: true });
   });
 
-  it("blocks task creation for non-leaders", () => {
+  it("lets any member who can write add a task", () => {
     const [row] = planRows([{ type: "add_task", title: "x", description: "", days: 1 }], { ...ctx, isLeader: false });
-    expect(row.allowed).toBe(false);
-    expect(row.blockedWhy).not.toBe("");
+    expect(row.allowed).toBe(true);
+    expect(row.blockedWhy).toBe("");
   });
 
   it("applies edits (owner + date) before running", () => {

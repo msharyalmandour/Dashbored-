@@ -1,5 +1,7 @@
 import { isSupabaseConfigured, supabase } from "./supabaseClient";
 import { track } from "./analytics";
+import { projectMeta } from "../data/mockData";
+import { demoResearchStages } from "../hooks/useResearchStages";
 import { STAGE_BY_KEY, STAGE_CATALOG, stageForText, suggestRequirementDates, type DueKind, type PlannedStage } from "./journeyEngine";
 
 /* بيانات الرحلة (المرحلة ١١): مراحل المشروع (research_stages الموسّع)، موعد التسليم، والمتطلبات المؤكدة.
@@ -43,9 +45,36 @@ export interface JourneyData {
 
 const MISSING = /column|schema cache|does not exist|42703|PGRST204/i;
 
+/** نفس مراحل العرض التجريبي اللي تستخدمها الرئيسية، عشان الرحلة والجدول يتفقون */
+export function demoJourney(): JourneyData {
+  return {
+    stages: demoResearchStages.map((s) => ({
+      id: s.id,
+      key: s.stageKey,
+      title: s.titleAr,
+      order: s.order,
+      applies: true,
+      status: s.status,
+      progress: s.progress,
+      start: s.startDate,
+      due: s.targetDate,
+      kind: s.stageKey === "final-submission" ? "official" : "suggested",
+      origin: "template" as const,
+    })),
+    deadline: projectMeta.deadline,
+    startDate: "2026-02-01",
+    reqs: [],
+    chapters: [],
+    confirmedAt: null,
+    pendingReqs: 0,
+    ready: true,
+  };
+}
+
 export async function loadJourney(projectId: string): Promise<JourneyData> {
   const empty: JourneyData = { stages: [], deadline: null, startDate: null, reqs: [], chapters: [], confirmedAt: null, pendingReqs: 0, ready: false };
-  if (!isSupabaseConfigured || !projectId) return empty;
+  if (!projectId) return empty;
+  if (!isSupabaseConfigured) return demoJourney();
   const db = supabase!;
   let ready = true;
   let st = await db.from("research_stages").select("id, stage_key, title_ar, stage_order, status, progress, start_date, target_date, applies, due_kind, origin").eq("research_project_id", projectId).order("stage_order");

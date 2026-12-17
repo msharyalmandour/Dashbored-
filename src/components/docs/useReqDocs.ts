@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { analyzeDoc, latestAnalyses, listDocs, MAX_DOCS_PER_BATCH, precheck, processDoc, updateDoc, uploadDoc, type DocAnalysis, type DocType, type ReqDoc } from "../../lib/reqDocs";
+import { analyzeDoc, ensureSampleRubric, latestAnalyses, listDocs, MAX_DOCS_PER_BATCH, precheck, processDoc, updateDoc, uploadDoc, type DocAnalysis, type DocType, type ReqDoc } from "../../lib/reqDocs";
+import { isSupabaseConfigured } from "../../lib/supabaseClient";
 import { tr } from "../../lib/i18n";
 
 /** ملف قاعد ينرفع (قبل ما يصير له صف بالقاعدة) */
@@ -160,5 +161,13 @@ export function useReqDocs({ teamId, projectId, uid }: Ctx) {
 
   const dismissPending = useCallback((key: string) => setPending((p) => p.filter((x) => x.key !== key)), []);
 
-  return { docs, analyses, analyze, pending, loading, notice, setNotice, lastRemoved, addFiles, replace, setType, remove, undoRemove, retry: run, dismissPending, reload };
+  const trySample = useCallback(async () => {
+    if (isSupabaseConfigured || !projectId) return;
+    const doc = ensureSampleRubric(projectId, uid ?? "demo");
+    setDocs((all) => (all.some((d) => d.id === doc.id) ? all : [doc, ...all]));
+    setNotice(tr("حطينا روبرك تجريبي عشان تشوفون التحليل. بالحساب الحقيقي نقرأ ملفكم."));
+    await run(doc);
+  }, [projectId, uid, run]);
+
+  return { docs, analyses, analyze, pending, loading, notice, setNotice, lastRemoved, addFiles, replace, setType, remove, undoRemove, retry: run, dismissPending, reload, trySample, demo: !isSupabaseConfigured };
 }

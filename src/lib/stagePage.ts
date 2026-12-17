@@ -1,6 +1,6 @@
 import { isSupabaseConfigured, supabase } from "./supabaseClient";
 import { track } from "./analytics";
-import { STAGE_BY_KEY, STAGE_CATALOG, stageForText, type DueKind } from "./journeyEngine";
+import { STAGE_BY_KEY, STAGE_CATALOG, pickCurrentKey, stageForText, type DueKind } from "./journeyEngine";
 import type { Classification, Priority, ProgressStatus, WeightType } from "../data/rubric";
 
 /* صفحة المرحلة (المرحلة ١٢، البرومبت v3 A5 + A6 + القسم ٨).
@@ -98,10 +98,10 @@ export function nextStep<T extends Pick<StageReq, "progress_status" | "assigned_
   );
 }
 
-/** المرحلة الحالية: أول مرحلة منطبقة ما خلصت، بترتيب القسم ٢١ */
+/** المرحلة الحالية: أول مرحلة منطبقة ما خلصت، بترتيب القسم ٢١ (نفس getCurrentStage) */
 export function currentStage<T extends Pick<StageInfo, "key" | "status" | "applies">>(stages: T[]): T | null {
-  const order = new Map(STAGE_CATALOG.map((s, i) => [s.key, i]));
-  return [...stages].filter((s) => s.applies && s.status !== "done").sort((a, b) => (order.get(a.key) ?? 99) - (order.get(b.key) ?? 99))[0] ?? null;
+  const key = pickCurrentKey(stages);
+  return key ? (stages.find((s) => s.key === key) ?? null) : null;
 }
 
 /** المرحلة بعد هذي (المنطبقة) */

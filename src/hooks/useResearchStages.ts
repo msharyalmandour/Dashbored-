@@ -7,12 +7,12 @@ let channelIdCounter = 0;
 
 /** بيانات تجريبية بنفس شكل الجدول الحقيقي بالضبط — تُستخدم فقط لو ما كان
     فيه مشروع Supabase متصل، عشان وضع العرض التجريبي يبقى يشتغل كامل. */
-const mockStages: ResearchStageRow[] = [
+export const demoResearchStages: ResearchStageRow[] = [
   { id: "topic", stageKey: "topic", titleAr: tr("اختيار الموضوع"), titleEn: "Topic Selection", order: 1, status: "done", progress: 100, startDate: "2026-02-01", targetDate: "2026-02-10", completedDate: "2026-02-09" },
   { id: "proposal", stageKey: "proposal", titleAr: tr("المقترح البحثي"), titleEn: "Research Proposal", order: 2, status: "done", progress: 100, startDate: "2026-02-10", targetDate: "2026-03-05", completedDate: "2026-03-04" },
-  { id: "literature-review", stageKey: "literature-review", titleAr: tr("مراجعة الأدبيات"), titleEn: "Literature Review", order: 3, status: "active", progress: 45, startDate: "2026-03-06", targetDate: "2026-04-10", completedDate: null },
+  { id: "literature-review", stageKey: "literature-review", titleAr: tr("مراجعة الأدبيات"), titleEn: "Literature Review", order: 3, status: "upcoming", progress: 45, startDate: "2026-03-06", targetDate: "2026-04-10", completedDate: null },
   { id: "research-gap", stageKey: "research-gap", titleAr: tr("الفجوة البحثية"), titleEn: "Research Gap", order: 4, status: "upcoming", progress: 0, startDate: "2026-04-11", targetDate: "2026-04-25", completedDate: null },
-  { id: "research-questions", stageKey: "research-questions", titleAr: tr("أسئلة البحث"), titleEn: "Research Questions", order: 5, status: "upcoming", progress: 0, startDate: "2026-04-26", targetDate: "2026-05-10", completedDate: null },
+  { id: "research-questions", stageKey: "research-questions", titleAr: tr("أسئلة البحث"), titleEn: "Research Questions", order: 5, status: "active", progress: 20, startDate: "2026-04-26", targetDate: "2026-05-10", completedDate: null },
   { id: "methodology", stageKey: "methodology", titleAr: tr("المنهجية"), titleEn: "Methodology", order: 6, status: "upcoming", progress: 0, startDate: "2026-05-11", targetDate: "2026-06-15", completedDate: null },
   { id: "data-collection", stageKey: "data-collection", titleAr: tr("جمع البيانات"), titleEn: "Data Collection", order: 7, status: "upcoming", progress: 0, startDate: "2026-06-16", targetDate: "2026-08-31", completedDate: null },
   { id: "analysis", stageKey: "analysis", titleAr: tr("تحليل البيانات"), titleEn: "Data Analysis", order: 8, status: "upcoming", progress: 0, startDate: "2026-09-01", targetDate: "2026-10-15", completedDate: null },
@@ -54,7 +54,7 @@ function mapRow(row: StageRowDb): ResearchStageRow {
     مشروع الفريق ولا تُنشأ يدويًا من الواجهة أبدًا. بوضع العرض التجريبي
     (بدون Supabase) ترجع بيانات تجريبية ثابتة بنفس الشكل تمامًا. */
 export function useResearchStages() {
-  const [stages, setStages] = useState<ResearchStageRow[]>(isSupabaseConfigured ? [] : mockStages);
+  const [stages, setStages] = useState<ResearchStageRow[]>(isSupabaseConfigured ? [] : demoResearchStages);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const channelIdRef = useRef<number | null>(null);
   channelIdRef.current ??= channelIdCounter++;

@@ -7,8 +7,10 @@ import { useToast } from "../context/ToastContext";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useResearchStages } from "../hooks/useResearchStages";
 import { backwardPlan, daysBetweenIso } from "../lib/planner";
+import { getCurrentStage } from "../lib/progress";
+import { stageTitle } from "../lib/journeyEngine";
 import { formatDateShort, toISODate } from "../lib/date";
-import { locale, tr, trx } from "../lib/i18n";
+import { isEn, locale, tr, trx } from "../lib/i18n";
 
 export default function Planner() {
   const { canWrite, isLeader } = useAuth();
@@ -39,7 +41,7 @@ export default function Planner() {
     [stages, startISO, endISO, bufferPct],
   );
 
-  const active = stages.find((s) => s.status === "active");
+  const active = getCurrentStage(stages);
   const daysLeft = endISO ? daysBetweenIso(todayIso, endISO) : null;
   const weeksLeft = daysLeft !== null ? Math.max(0, Math.round(daysLeft / 7)) : null;
 
@@ -102,7 +104,7 @@ export default function Planner() {
           {active && (
             <div>
               <p className="text-xs font-bold text-brand-950/50">{tr("مرحلتكم الحالية")}</p>
-              <p className="text-sm font-extrabold text-brand-950">{active.titleAr}</p>
+              <p className="text-sm font-extrabold text-brand-950">{stageTitle(active.stageKey, isEn ? "en" : "ar")}</p>
             </div>
           )}
         </Card>

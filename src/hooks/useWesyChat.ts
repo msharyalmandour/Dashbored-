@@ -12,6 +12,8 @@ import { comparisonSheet, referencesFor } from "../lib/workspaceTools";
 import { toAPA } from "../lib/citation";
 import type { DeckSpec, DocSpec, OutputSpec } from "../lib/outputs";
 import { chatWesy, findStudies } from "../lib/wesyChat/api";
+import { demoWesyReply } from "../lib/wesyDemo";
+import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { analyzeDataset, chartFrom, datasetFromTable, describeTable, isDataFile, reportText, tableFromFile } from "../lib/wesyChat/data";
 import { mdToDeck, mdToDoc, tableToSheet, type CiteResolver } from "../lib/wesyChat/convert";
 import { firstTable } from "../lib/wesyChat/md";
@@ -398,6 +400,16 @@ export function useWesyChat() {
     const { atts, failed } = await readFiles(files);
     const userMsg: ChatMsg = { id: uid(), role: "user", text: q || tr("حلّل الملفات المرفقة"), at: Date.now(), blocks: [], files: atts };
     setMsgs((m) => [...m, userMsg]);
+
+    if (!isSupabaseConfigured) {
+      const answer = demoWesyReply(userMsg.text);
+      const agentMsg: ChatMsg = { id: uid(), role: "agent", text: answer, at: Date.now(), blocks: [{ t: "md", text: answer }], mode, skills: skill ? [skill] : [] };
+      setMsgs((m) => [...m, agentMsg]);
+      setLive([]);
+      setBusy(false);
+      pendingFiles.current = [];
+      return;
+    }
 
     // المحادثة نفسها بالمشروع الحالي
     let tid = threadId;

@@ -7,6 +7,7 @@ import type {
   ResearchStageRow,
   StageKey,
 } from "../data/types";
+import { pickCurrentKey } from "./journeyEngine";
 
 /** ========================================================================
     طبقة حساب التقدم — مصدر الحقيقة الوحيد لأي نسبة تقدّم بالتطبيق.
@@ -92,7 +93,8 @@ export function getOverallProgress(
   return Math.round(total / stages.length);
 }
 
-/** أول مرحلة لسا ما خلصت — تُستخدم كـ"المرحلة الحالية" بلوحة التحكم */
+/** أول مرحلة منطبقة ما خلصت بترتيب القسم ٢١ — نفس currentStage بالرحلة */
 export function getCurrentStage(stages: ResearchStageRow[]): ResearchStageRow | undefined {
-  return [...stages].sort((a, b) => a.order - b.order).find((s) => s.status !== "done");
+  const key = pickCurrentKey(stages.map((s) => ({ key: s.stageKey, status: s.status })));
+  return key ? stages.find((s) => s.stageKey === key) : undefined;
 }

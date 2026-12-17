@@ -1,4 +1,6 @@
 // قراءة الروابط (نفس drop-sort): PubMed (E-utilities) / DOI (Crossref) / PDF / صفحة بعنوانها ووصفها. حماية من العناوين الداخلية.
+import { guardedFetch, publicHttpUrl } from "../_shared/guard.ts";
+
 const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n).trimEnd()}…`);
 
 // ───────── قراءة الروابط: الوكيل يفتح الرابط بنفسه (PubMed / DOI / صفحة / PDF) ويلخصه ─────────
@@ -7,17 +9,9 @@ const DOI_RE = /\b(10\.\d{4,9}\/[^\s"'<>«»]+)/i;
 const UA = { "User-Agent": "Wesync/1.0 (research assistant for nursing students)", Accept: "text/html,application/xhtml+xml,application/pdf,application/json;q=0.9,*/*;q=0.5" };
 const MAX_PAGE_BYTES = 4_500_000;
 
-/** ما نفتح عناوين داخلية (حماية من SSRF) */
+/** ما نفتح عناوين داخلية (حماية من SSRF)، بما فيها التحويل من موقع عام إلى عنوان خاص. */
 export function safeUrl(raw: string): URL | null {
-  try {
-    const u = new URL(raw.replace(/[).,،؛]+$/, ""));
-    if (!/^https?:$/.test(u.protocol)) return null;
-    const h = u.hostname.toLowerCase();
-    if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || /^(127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || h.includes(":") || /^\d+$/.test(h)) return null;
-    return u;
-  } catch {
-    return null;
-  }
+  return publicHttpUrl(raw);
 }
 
 const decodeEntities = (s: string) =>
@@ -36,15 +30,11 @@ const htmlText = (html: string) =>
     .trim();
 
 async function getUrl(u: URL): Promise<Response | null> {
-  try {
-    const res = await fetch(u.toString(), { headers: UA, redirect: "follow", signal: AbortSignal.timeout(15000) });
-    if (!res.ok) return null;
-    const len = Number(res.headers.get("content-length") ?? 0);
-    if (len > MAX_PAGE_BYTES) return null;
-    return res;
-  } catch {
-    return null;
-  }
+  const res = await guardedFetch(u, { headers: UA, signal: AbortSignal.timeout(15000) });
+  if (!res?.ok) return null;
+  const len = Number(res.headers.get("content-length") ?? 0);
+  if (len > MAX_PAGE_BYTES) return null;
+  return res;
 }
 
 async function toB64(res: Response): Promise<string | null> {

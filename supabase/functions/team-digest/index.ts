@@ -7,12 +7,9 @@
 // الروابط بالإيميل لازم تكون #/… لأن الموقع يستخدم HashRouter (/tasks بدون # = 404 على Vercel).
 // أسرار لازمة: RESEND_API_KEY، EMAIL_FROM (وSITE_URL اختياري). سر الجدولة: تولّده القاعدة (Vault) — راجع supabase/PENDING_digest_secret_and_cron.sql
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digest-secret",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type, x-digest-secret", methods: "POST, OPTIONS" });
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 
@@ -311,7 +308,7 @@ async function secretOk(given: string | null): Promise<boolean> {
   return data === true;
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   let body: Record<string, unknown> = {};
@@ -341,4 +338,4 @@ Deno.serve(async (req: Request) => {
     console.error("team-digest error:", err instanceof Error ? err.message : err);
     return json(500, { error: "server_error" });
   }
-});
+}));

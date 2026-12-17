@@ -11,12 +11,9 @@
 // الاشتراكات الميتة (404/410) تنحذف تلقائيًا. بدون أي مفتاح يدخله أحد يدويًا.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digest-secret",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type, x-digest-secret", methods: "POST, OPTIONS" });
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 
@@ -245,7 +242,7 @@ async function runDrop(userId: string, dropId: string): Promise<{ sent: number; 
   return { sent: n };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   let body: Record<string, unknown> = {};
@@ -279,4 +276,4 @@ Deno.serve(async (req: Request) => {
     console.error("push-notify error:", err instanceof Error ? err.message : err);
     return json(500, { error: "server_error" });
   }
-});
+}));

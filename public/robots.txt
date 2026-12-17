@@ -1,4 +1,18 @@
+# Wesync — الصفحة العامة (/) وصفحات الترحيب والأسعار والقانون تبقى قابلة للفهرسة.
+# التطبيق نفسه على HashRouter، فالشاشات الخاصة (#/tasks و#/team …) مو مسارات منفصلة للزاحف.
+# الزائر غير المسجّل على / يشوف الهبوط فقط. القواعد تحت تقفل واجهات السيرفر وأي مسار مباشر.
+
 User-agent: *
 Allow: /
+Allow: /welcome
+Allow: /pricing
+Allow: /legal/
+
+Disallow: /api/
+Disallow: /j/
+Disallow: /admin/
+Disallow: /login
+Disallow: /supervisor
+Disallow: /*.map$
 
 Sitemap: https://wesyncapp.com/sitemap.xml

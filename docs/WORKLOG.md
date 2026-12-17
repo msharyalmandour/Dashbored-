@@ -4,6 +4,7 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
+- ٢٠٢٦-١٢-١٧ · Grok · `cursor/security-hardening-d431` · خلص · تدقيق أمني: رؤوس وCSP، بدون خرائط مصدر، robots، CORS للدوال، مسارات التخزين، SQL معلّق لمشاري. ما انحذف مسار. التفاصيل `docs/SECURITY_AUDIT.md`. الملفات: `vercel.json`, `vite.config.ts`, `public/robots.txt`, `supabase/functions/_shared/`, `supabase/functions/**`, `supabase/PENDING_security_hardening.sql`, `api/minutes-pdf.js`.
 - ٢٠٢٦-١٢-١٦ · Claude · `wesync/phase-12-stage-page` · PR للمالك (SQL طُبّق ٢٠٢٦-١٢-١٧ وتأكّد: ٣ أعمدة + فهرس) · **المرحلة ١٢: صفحة المرحلة** `/journey/stage/:key` (A5 + A6 + القسم ٨): رأس (الموعد ونوعه + الجاهزية)، «الخطوة الجاية» (خطوتي أول)،
   المتطلبات بطاقات تفتح ورقة (A–I: المطلوب، ليش يهم، مهام أصغر، المعيار، المصدر بنصه، الموعد، الملفات، ٥ أزرار ويسي، الحالة ومين عليها)، الأدوات، الفريق، ويسي، مقدمة أول مرة، «خلصت» بتراجع، احتفال هادي والمرحلة الجاية تنفتح، تحذير جمع البيانات قبل الأخلاقيات، و«أنت الحين في» بالرحلة.
   الملفات: `src/lib/stagePage.ts` (+test), `src/pages/places/StagePage.tsx`, `src/styles/stage-page.css`, `Places.tsx`, `docs/phase-12/`.

@@ -7,12 +7,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { coveredIds, nudgeKind, nudgeMessage, type PayRow } from "./nudge.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digest-secret",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type, x-digest-secret", methods: "POST, OPTIONS" });
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 
@@ -177,7 +174,7 @@ async function runDaily(dryRun = false): Promise<{ sent: number; planned: number
   return dryRun ? { sent: 0, planned, preview } : { sent, planned };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method not allowed" });
   if (!(await cronOk(req.headers.get("x-digest-secret")))) return json(401, { error: "unauthorized" });
@@ -185,4 +182,4 @@ Deno.serve(async (req: Request) => {
   if (body.action === "daily") return json(200, await runDaily());
   if (body.action === "dry-run") return json(200, await runDaily(true));
   return json(400, { error: "unknown action" });
-});
+}));

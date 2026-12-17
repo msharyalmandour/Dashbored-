@@ -89,3 +89,11 @@
   background: rgba(10, 10, 10, 0.6); color: var(--wx-white); font-size: var(--ds-fs-xs); font-weight: 600;
 }
 .pl-stage__due.is-official { background: var(--ds-accent); }
+.pl-row__due { margin-inline-start: auto; font-size: var(--ds-fs-xs); color: var(--ds-text-2); font-weight: 500; }
+.pl-current {
+  display: flex; align-items: center; gap: var(--ds-2); padding: var(--ds-3) var(--ds-4); border: 0; border-radius: var(--ds-r-m);
+  background: var(--wx-cream); color: var(--wx-black); font: inherit; text-align: start; cursor: pointer;
+}
+.pl-current span { font-size: var(--ds-fs-xs); }
+.pl-current b { font-size: var(--ds-fs-s); }
+.pl-current svg { margin-inline-start: auto; }

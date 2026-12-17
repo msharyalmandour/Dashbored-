@@ -6,7 +6,7 @@ import Button from "./Button";
 /* مكوّنات صفحة المرحلة (A5): رأس المرحلة، و«الخطوة الجاية»، والقائمة.
    القيم كلها جاية من فوق (المتطلبات المؤكدة من الروبرك) — المكوّن ما يخترع أرقام. */
 
-export type DueKind = "official" | "suggested";
+export type DueKind = "official" | "suggested" | "confirmed";
 
 /** تاريخ الاستحقاق مع نوعه: رسمي (من المستندات) أو مقترح (من ويسي) — دايم نفرّق بينهم (القسم ٧) */
 export function DueBadge({ date, kind }: { date: string; kind: DueKind }) {
@@ -17,7 +17,7 @@ export function DueBadge({ date, kind }: { date: string; kind: DueKind }) {
       <span className="ds-badge__sep" aria-hidden="true">
         ·
       </span>
-      <span>{kind === "official" ? tr("رسمي") : tr("مقترح")}</span>
+      <span>{kind === "official" ? tr("رسمي") : kind === "confirmed" ? tr("مؤكد") : tr("مقترح")}</span>
     </span>
   );
 }

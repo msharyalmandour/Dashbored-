@@ -173,6 +173,7 @@ const ROUTE_GROUPS: [string, RouteGroup][] = [
   ["/documents", "journey"],
   ["/requirements", "journey"],
   ["/journey/plan", "journey"],
+  ["/journey/stage", "journey"],
   ["/start", "journey"],
   ["/quest", "journey"],
   ["/project", "journey"],

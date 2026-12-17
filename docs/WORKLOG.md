@@ -4,7 +4,7 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
-- ٢٠٢٦-١٢-١٧ · Grok · `cursor/site-fixes-and-polish-caab` · خلص (طلب سحب على فرع الإنتاج) · إصلاحات التطبيق بدون الهبوط والأسعار وبدون مساهمة الفريق.
+- ٢٠٢٦-١٢-١٧ · Grok · `cursor/site-fixes-and-polish-caab` · خلص · طلب السحب https://github.com/msharyalmandour/Dashbored-/pull/37 · إصلاحات التطبيق بدون الهبوط والأسعار وبدون مساهمة الفريق.
   المرحلة الحالية صارت من `pickCurrentKey` (ترتيب القسم ٢١) بالرئيسية والرحلة والجدول والتقويم. العدّاد «باقي/متأخر X يوم على dd/mm» بتوقيت الرياض، وملاحظة الدكتورة أول بطاقة باسمها.
   التقويم يفتح على اليوم، وحجز الدكتورة يظهر فيه مع المنطقة كاملة. العرض التجريبي: روبرك مثال، وردود ويسي. أي عضو يضيف مهمة (SQL معلّق للمالك). انشالت ملاحظة المفاتيح من الدخول، وعنوان الإحصاء صار بالعربي.
   ما انحذف شي. الملفات: `src/lib/journeyEngine.ts`, `progress.ts`, `date.ts`, `reqDocs.ts`, `calendarSync.ts`, `wesyDemo.ts`, `HomeV2`, `Overview`, `HomeDash`, `CalendarPage`, `Timeline`, `Tasks`, `MeetingRoom`, `WesyChat`, `Login`, `StatsStudio`, `useWesyChat`, `useMeetings`, `supabase/PENDING_2026-12-17_members_add_tasks.sql`.

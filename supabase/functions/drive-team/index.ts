@@ -13,6 +13,7 @@
 //   SITE_URL          اختياري (الافتراضي https://dashbored-sigma.vercel.app)
 // بدون الأسرار الثلاثة الأولى تردّ الدالة configured=false والواجهة تخفي الميزة.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const CLIENT_ID = Deno.env.get("GOOGLE_OAUTH_CLIENT_ID");
 const CLIENT_SECRET = Deno.env.get("GOOGLE_OAUTH_CLIENT_SECRET");
@@ -24,11 +25,7 @@ const configured = !!(CLIENT_ID && CLIENT_SECRET && TOKEN_KEY);
 
 const admin = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-};
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
@@ -425,7 +422,7 @@ async function joinMember(code: string, ctx: NonNullable<Awaited<ReturnType<type
 }
 
 // ---------- إجراءات POST ----------
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const url = new URL(req.url);
   if (req.method === "GET") return await handleCallback(url);
@@ -678,4 +675,4 @@ Deno.serve(async (req: Request) => {
   }
 
   return json(400, { error: "unknown_action" });
-});
+}));

@@ -4,16 +4,15 @@
 // المتغيرات: ANTHROPIC_API_KEY.
 import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { guardedFetch, publicHttpUrl } from "../_shared/guard.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const SONNET = "claude-sonnet-5";
 const MONTHLY_LIMIT = 30;
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const corsHeaders = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n).trimEnd()}…`);
 
@@ -54,17 +53,9 @@ const DOI_RE = /\b(10\.\d{4,9}\/[^\s"'<>«»]+)/i;
 const UA = { "User-Agent": "Wesync/1.0 (research assistant for nursing students)", Accept: "text/html,application/xhtml+xml,application/pdf,application/json;q=0.9,*/*;q=0.5" };
 const MAX_PAGE_BYTES = 4_500_000;
 
-/** ما نفتح عناوين داخلية (حماية من SSRF) */
+/** ما نفتح عناوين داخلية (حماية من SSRF)، بما فيها التحويل من موقع عام إلى عنوان خاص. */
 function safeUrl(raw: string): URL | null {
-  try {
-    const u = new URL(raw.replace(/[).,،؛]+$/, ""));
-    if (!/^https?:$/.test(u.protocol)) return null;
-    const h = u.hostname.toLowerCase();
-    if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || /^(127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || h.includes(":") || /^\d+$/.test(h)) return null;
-    return u;
-  } catch {
-    return null;
-  }
+  return publicHttpUrl(raw);
 }
 
 const decodeEntities = (s: string) =>
@@ -83,15 +74,11 @@ const htmlText = (html: string) =>
     .trim();
 
 async function getUrl(u: URL): Promise<Response | null> {
-  try {
-    const res = await fetch(u.toString(), { headers: UA, redirect: "follow", signal: AbortSignal.timeout(15000) });
-    if (!res.ok) return null;
-    const len = Number(res.headers.get("content-length") ?? 0);
-    if (len > MAX_PAGE_BYTES) return null;
-    return res;
-  } catch {
-    return null;
-  }
+  const res = await guardedFetch(u, { headers: UA, signal: AbortSignal.timeout(15000) });
+  if (!res?.ok) return null;
+  const len = Number(res.headers.get("content-length") ?? 0);
+  if (len > MAX_PAGE_BYTES) return null;
+  return res;
 }
 
 async function toB64(res: Response): Promise<string | null> {
@@ -194,7 +181,7 @@ const NOTE_SECTIONS = new Set(["background", "literature-review", "problem", "ga
 const TEXT_SECTIONS = new Set(["background", "literature-review", "problem", "gap", "aim", "questions", "methodology"]);
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
@@ -295,4 +282,4 @@ Deno.serve(async (req: Request) => {
     console.error("drop-sort error:", err instanceof Error ? err.message : err);
     return json({ error: "صار خطأ غير متوقع، جرّبوا مرة ثانية" }, 500);
   }
-});
+}));

@@ -135,6 +135,7 @@ export const JOURNEY_STAGES: JourneyStage[] = [
 export const TEAM_TOOLS: Tool[] = [
   { to: "/tasks", label: tr("المهام"), hint: tr("حقي أول"), photo: "/ph/o1.webp" },
   { to: "/team", label: tr("الأعضاء والمساهمة"), photo: "/auth/team-line.webp" },
+  { to: "/team/contribution", label: tr("مساهمة الفريق"), hint: tr("سجل حقائق، مو درجة"), photo: "/ph/o2.webp" },
   { to: "/chat", label: tr("محادثة الفريق"), photo: "/auth/together.webp" },
   { to: "/meeting-minutes", label: tr("الاجتماعات والمحاضر"), photo: "/ph/m3.webp" },
   { to: "/meet", label: tr("غرفة الاجتماع"), photo: "/ph/m4.webp" },
@@ -192,6 +193,7 @@ const ROUTE_GROUPS: [string, RouteGroup][] = [
   ["/viva", "journey"],
   // الفريق
   ["/tasks", "team"],
+  ["/team/contribution", "team"],
   ["/team", "team"],
   ["/timeline", "team"],
   ["/chat", "team"],

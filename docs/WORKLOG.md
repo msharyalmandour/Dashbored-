@@ -4,7 +4,8 @@
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
 ## شغال الحين / معلّق
-- ٢٠٢٦-١٢-١٩ · Muse · `muse/audit-research-ecosystem` · خلص (تدقيق فقط، بانتظار مراجعة المالك) · **تدقيق Research Ecosystem من آخر نقطة**: بناء و٣٨٩ اختبارًا ناجحة، تصنيف الوحدات وملفات MD، لا كود تغيّر ولا مناطق PRs المفتوحة (#33–#37، #29) لُمست. الملفات: `docs/PRODUCT_AUDIT.md`، `docs/IMPLEMENTATION_LOG.md`، هذا السطر. التالي: دمج PRs المفتوحة بموافقة المالك ثم تحقق P0 بحساب حقيقي.
+- ٢٠٢٦-١٢-١٧ · Grok · `wesync/phase-13-team-contribution` · خلص (PR #34، SQL معلّق) · **المرحلة ١٣: مساهمة الفريق** (التدقيق مرحلة ١٠): `/team/contribution` وراء `ui_v2`. سجل حقائق من المهام المكتملة والملفات والمتطلبات ومن شغل يسجّله العضو (مو درجة ولا ترتيب)، تقييم زملاء خاص (القائد يفتحه، المتوسط بس بعد ٣ مقيّمين وبدون أسماء)، تقرير يننسخ ويننزّل، وتذكير هادي بالصفحة وبتقرير الأسبوع. وضع العرض يحفظ على الجهاز. ما انحذف شي من صفحة الفريق القديمة.
+  الملفات: `src/lib/teamContribution.ts` (+test), `src/lib/teamContributionData.ts`, `src/pages/places/TeamContribution.tsx`, `src/styles/team-contribution.css`, `src/i18n/en/team-contribution.json`, `places.ts`, `App.tsx`, `Layout.tsx`, `team-digest`, `supabase/PENDING_2026-12-17_team_contribution.sql`, `docs/phase-13/`.
 - ٢٠٢٦-١٢-١٦ · Claude · `wesync/phase-12-stage-page` · PR للمالك (SQL طُبّق ٢٠٢٦-١٢-١٧ وتأكّد: ٣ أعمدة + فهرس) · **المرحلة ١٢: صفحة المرحلة** `/journey/stage/:key` (A5 + A6 + القسم ٨): رأس (الموعد ونوعه + الجاهزية)، «الخطوة الجاية» (خطوتي أول)،
   المتطلبات بطاقات تفتح ورقة (A–I: المطلوب، ليش يهم، مهام أصغر، المعيار، المصدر بنصه، الموعد، الملفات، ٥ أزرار ويسي، الحالة ومين عليها)، الأدوات، الفريق، ويسي، مقدمة أول مرة، «خلصت» بتراجع، احتفال هادي والمرحلة الجاية تنفتح، تحذير جمع البيانات قبل الأخلاقيات، و«أنت الحين في» بالرحلة.
   الملفات: `src/lib/stagePage.ts` (+test), `src/pages/places/StagePage.tsx`, `src/styles/stage-page.css`, `Places.tsx`, `docs/phase-12/`.

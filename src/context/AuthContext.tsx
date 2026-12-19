@@ -71,6 +71,8 @@ const mockTeam: Team = {
   isFounder: true,
   isOnTrial: false,
   referralCode: "DEMO01",
+  supervisorNote: "كمّلوا أسئلة البحث هالأسبوع، وركّزوا على الفجوة قبل المنهجية.",
+  supervisorNoteAt: "2026-12-16T08:00:00Z",
 };
 
 function initialsFromName(name: string) {

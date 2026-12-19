@@ -10,6 +10,7 @@ import type {
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { tr } from "../lib/i18n";
+import { riyadhTodayISO } from "../lib/date";
 
 let channelCounter = 0;
 
@@ -45,7 +46,11 @@ export function useMeetings() {
   const [approvals, setApprovals] = useState<MinutesApprovalRow[]>([]);
   const [decisions, setDecisions] = useState<DecisionRequestRow[]>([]);
   const [availability, setAvailability] = useState<SupervisorAvailabilityRow | null>(null);
-  const [bookings, setBookings] = useState<MeetingBookingRow[]>([]);
+  const [bookings, setBookings] = useState<MeetingBookingRow[]>(() =>
+    isSupabaseConfigured
+      ? []
+      : [{ id: "demo-booking", date: riyadhTodayISO(), time: "16:00", durationMin: 30, status: "confirmed", note: "", supervisorNote: "", createdAt: new Date().toISOString() }],
+  );
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const channelIdRef = useRef<number | null>(null);
   channelIdRef.current ??= channelCounter++;

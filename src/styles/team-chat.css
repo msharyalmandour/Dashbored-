@@ -106,7 +106,7 @@
   /* الكتابة */
   .tc-spacer { flex: none; height: calc(var(--tc-h, 82px) - 24px); }
   @media (min-width: 768px) { .tc-spacer { height: calc(var(--tc-h, 82px) + 8px); } }
-  .tc-composer { position: fixed; bottom: 96px; inset-inline: 12px; max-width: 796px; margin-inline: auto; z-index: 20; }
+  .tc-composer { position: fixed; bottom: calc(128px + env(safe-area-inset-bottom)); inset-inline: 12px; max-width: 796px; margin-inline: auto; z-index: 20; }
   @media (min-width: 768px) { .tc-composer { bottom: 16px; inset-inline-start: calc(256px + 32px); inset-inline-end: 32px; } }
   @media (min-width: 1024px) { .tc-composer { inset-inline-end: calc(32px + 320px + 24px); max-width: none; } }
   .tc-typing { display: flex; align-items: center; gap: 6px; min-height: 22px; margin: 0 8px 4px; font-size: 14px; color: #A1A1AA; }

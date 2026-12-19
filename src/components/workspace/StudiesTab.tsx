@@ -221,6 +221,16 @@ export default function StudiesTab() {
                       </div>
                     )}
                     <div className="pw-row">
+                      {p.doi && (
+                        <a className="pw-chip mut" href={`https://doi.org/${p.doi}`} target="_blank" rel="noreferrer" dir="ltr">
+                          DOI {p.doi}
+                        </a>
+                      )}
+                      {p.pmid && (
+                        <a className="pw-chip mut" href={`https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/`} target="_blank" rel="noreferrer" dir="ltr">
+                          PMID {p.pmid}
+                        </a>
+                      )}
                       {s && <span className={`pw-chip ${DECISION[s.decision].cls}`}>{tr(DECISION[s.decision].label)}{s.by_ai ? ` · ${tr("ويسي")}` : ""}</span>}
                       {themesOf(p.id).map((id) => (
                         <span key={id} className="pw-chip mut">

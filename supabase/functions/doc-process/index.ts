@@ -9,12 +9,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
 import { strFromU8, unzipSync } from "npm:fflate@0.8.2";
 import { guessFromText, isDocType, MAX_DOC_BYTES, readableKind } from "./guess.ts";
+import { storageOwnedByTeam } from "../_shared/guard.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const cors = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 type Code = "unreadable" | "unsupported" | "too_large" | "not_found" | "failed";
@@ -68,7 +67,7 @@ async function pdfText(bytes: Uint8Array): Promise<{ text: string; pages: number
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve((req) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
@@ -105,7 +104,7 @@ Deno.serve(async (req) => {
   const { data: project } = await db.from("research_projects").select("team_id").eq("id", doc.research_project_id).maybeSingle();
   const teamId = project?.team_id as string | undefined;
   const path = String(doc.storage_path ?? "");
-  if (!teamId || !path.startsWith(`${teamId}/`)) return fail("not_found");
+  if (!teamId || !storageOwnedByTeam(path, teamId)) return fail("not_found");
 
   await db.from("research_documents").update({ status: "processing", error_code: null, updated_at: new Date().toISOString() }).eq("id", doc.id);
 
@@ -152,4 +151,4 @@ Deno.serve(async (req) => {
     console.error("doc-process", e);
     return fail("failed");
   }
-});
+}));

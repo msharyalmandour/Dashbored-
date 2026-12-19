@@ -9,7 +9,7 @@ import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
 import { useCalendarEvents } from "../../hooks/useCalendarEvents";
 import { useMeetings } from "../../hooks/useMeetings";
 import { useAcademicCalendar } from "../../hooks/useAcademicCalendar";
-import { daysUntil, formatDateShort, toISODate } from "../../lib/date";
+import { daysUntil, formatDateShort, getGreeting, submissionCountdown, toISODate } from "../../lib/date";
 import { dateAt, useUpcoming } from "./TeamMeetLux";
 import { isEn, tr } from "../../lib/i18n";
 import "../../styles/lux-home.css"; // نافذة ملاحظة الدكتورة (oh-modal)
@@ -91,6 +91,8 @@ export default function HomeDash(props: {
   wesy?: ReactNode;
   /** «كاسر التأجيل» تحت «الحين» */
   breaker?: ReactNode;
+  /** نافذة ملاحظة الدكتورة بس والرئيسية هي الصفحة المفتوحة (ما تغطي الأقسام) */
+  showNoteModal?: boolean;
   /** اقتراح التوزيع للقائد بشريط الفريق */
   teamHint?: ReactNode;
   /** مشروع البحث (للغلاف والاسم) */
@@ -202,8 +204,7 @@ export default function HomeDash(props: {
   const curIdx = curStage ? stageList.indexOf(curStage) : stageList.length;
   const stageWindow = stageList.slice(Math.max(0, curIdx - 1), Math.max(0, curIdx - 1) + 2);
   const lateCount = tasks.filter((t) => t.status !== "done" && t.dueDate && t.dueDate < todayIso).length;
-  const hour = now.getHours();
-  const hello = hour < 12 ? tr("صباح الخير يا {0}", firstName) : tr("مساء الخير يا {0}", firstName);
+  const hello = firstName ? tr("{0} يا {1}", getGreeting(now).text, firstName) : getGreeting(now).text;
   const W = isEn ? WEEK_EN : WEEK_AR;
   const dayNum = (iso: string) => Number(iso.slice(8, 10));
 
@@ -253,10 +254,8 @@ export default function HomeDash(props: {
                 </span>
               )}
               <span className="ox-facts">
-                {daysLeft !== null ? (
-                  <span className={daysLeft <= 7 ? "hot" : undefined}>
-                    <b>{daysLeft < 0 ? "!" : daysLeft}</b> {daysLeft < 0 ? tr("فات التسليم") : tr("يوم للتسليم")}
-                  </span>
+                {daysLeft !== null && deadline ? (
+                  <span className={daysLeft <= 7 ? "hot" : undefined}>{submissionCountdown(deadline, now)}</span>
                 ) : canWrite ? (
                   <button type="button" className="ox-link" onClick={onSetDeadline}>
                     {tr("+ حددوا موعد التسليم")}
@@ -528,7 +527,8 @@ export default function HomeDash(props: {
         </div>
       </div>
 
-      {note &&
+      {props.showNoteModal !== false &&
+        note &&
         !noteLater &&
         createPortal(
           <div className="oh-modal" role="dialog" aria-modal="true" aria-label={tr("ملاحظة المشرف/ة")}>

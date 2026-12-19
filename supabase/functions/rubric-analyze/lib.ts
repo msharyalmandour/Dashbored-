@@ -197,7 +197,7 @@ export interface Cleaned {
   conflicts: CleanConflict[];
   deadlines: { label: string; date: string; page: number | null; quote: string }[];
   unclear: string[];
-  stats: { dropped: number; downgraded: number; weightsRemoved: number };
+  stats: { dropped: number; downgraded: number; weightsRemoved: number; weightPercentTotal: number | null; weightsBalanced: boolean | null };
 }
 
 /**
@@ -207,7 +207,7 @@ export interface Cleaned {
 export function normalizeAnalysis(raw: unknown, pages: string[], opts: { vision?: boolean; existingCount?: number } = {}): Cleaned {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, any>;
   const vision = !!opts.vision || pages.every((p) => !p.trim());
-  const stats = { dropped: 0, downgraded: 0, weightsRemoved: 0 };
+  const stats = { dropped: 0, downgraded: 0, weightsRemoved: 0, weightPercentTotal: null as number | null, weightsBalanced: null as boolean | null };
   const pageText = (p: number | null) => (p && p >= 1 && p <= pages.length ? pages[p - 1] : pages.join("\n"));
   const seen = new Set<string>();
 
@@ -338,6 +338,14 @@ export function normalizeAnalysis(raw: unknown, pages: string[], opts: { vision?
     deadlines,
     unclear: list20(r.unclear),
   };
+
+  // مجموع أوزان النسبة: الروبريك السليم يجمع 100% — نعلّمه ولا نخفي مرحلة بسببه
+  const pct = requirements.filter((r) => r.weight_type === "percentage" && r.weight_value !== null);
+  if (pct.length) {
+    stats.weightPercentTotal = Math.round(pct.reduce((a, r) => a + (r.weight_value ?? 0), 0) * 100) / 100;
+    stats.weightsBalanced = Math.abs(stats.weightPercentTotal - 100) <= 0.5;
+    if (!stats.weightsBalanced) summary.unclear = [...summary.unclear, `مجموع أوزان الروبريك ${stats.weightPercentTotal}% لا يساوي 100% — راجعوه مع المشرفة.`].slice(0, 20);
+  }
 
   return {
     docType: typeof r.doc_type === "string" ? r.doc_type : "other",

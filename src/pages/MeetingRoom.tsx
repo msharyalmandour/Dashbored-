@@ -3,6 +3,10 @@ import { Link } from "react-router-dom";
 import { Calendar, Mic, MonitorUp, Plus, Video, X } from "lucide-react";
 import clsx from "clsx";
 import { PageHeader, Panel, StatusChip, ghostBtn, primaryBtn, rowSurface } from "../components/ui/page";
+import { useTeamRoster } from "../hooks/useTeamRoster";
+import { useResearchProject } from "../hooks/useResearchProject";
+import { RIYADH_ZONE_LABEL } from "../lib/calendarSync";
+import { tr } from "../lib/i18n";
 
 /* غرفة الاجتماعات المباشرة — كانت ناقصة: الموقع فيه محاضر ومواعيد
    وقرارات، لكن ما فيه غرفة بث. هذي الصفحة تكمّل الناقص، ومبنية على
@@ -16,16 +20,9 @@ const agenda = [
 ];
 
 const minutes = [
-  { at: "١١:٠٤", text: "اتُّفق على استبدال ثلاثة مراجع أقدم من ٢٠٢٤." },
-  { at: "١١:١٢", text: "طلال يتكفّل بإعادة صياغة فقرة الفجوة البحثية." },
-  { at: "١١:٢٠", text: "تسليم الفصل الثالث قبل ١٤ ديسمبر." },
-];
-
-const others = [
-  { name: "مشاري", initial: "م" },
-  { name: "فهد", initial: "ف" },
-  { name: "طلال", initial: "ط" },
-  { name: "عبدالله", initial: "ع" },
+  { at: "١١:٠٤", text: tr("اتُّفق على استبدال ثلاثة مراجع أقدم من ٢٠٢٤.") },
+  { at: "١١:١٢", text: tr("أحد الأعضاء يتكفّل بإعادة صياغة فقرة الفجوة البحثية.") },
+  { at: "١١:٢٠", text: tr("تسليم الفصل الثالث قبل ١٤ ديسمبر.") },
 ];
 
 function elapsed(sec: number) {
@@ -36,6 +33,10 @@ function elapsed(sec: number) {
 }
 
 export default function MeetingRoom() {
+  const { roster } = useTeamRoster();
+  const { project } = useResearchProject();
+  const people = roster.slice(0, 8).map((m) => ({ name: m.name.split(/\s+/)[0] || m.name, initial: (m.initials || m.name).trim().slice(0, 1) }));
+  const host = project?.supervisorName?.trim() || tr("المشرفة");
   const [sec, setSec] = useState(1451);
   const [mic, setMic] = useState(true);
   const [cam, setCam] = useState(true);
@@ -49,9 +50,9 @@ export default function MeetingRoom() {
   return (
     <div className="space-y-6">
       <PageHeader
-        kicker="غرفة الاجتماعات"
-        title="مراجعة الفصل الثاني"
-        subtitle="مع د. منى الغامدي · ٤ حاضرين · ويسي يكتب المحضر معكم لحظة بلحظة."
+        kicker={tr("غرفة الاجتماعات")}
+        title={tr("مراجعة الفصل الثاني")}
+        subtitle={tr("مع {0} · {1} · ويسي يكتب المحضر معكم.", host, RIYADH_ZONE_LABEL())}
         action={
           <>
             <StatusChip tone="active">{elapsed(sec)}</StatusChip>
@@ -73,12 +74,12 @@ export default function MeetingRoom() {
             </div>
             <span className="absolute bottom-3 start-3 inline-flex items-center gap-2 rounded-full bg-black/55 px-3 py-1 text-[11px] text-white backdrop-blur-md">
               <i className="inline-block h-1.5 w-1.5 rounded-full bg-[#EFEDE6]" />
-              د. منى الغامدي · تتحدّث
+              {host} · {tr("تتحدّث")}
             </span>
           </div>
 
           <div className="grid grid-cols-4 gap-3">
-            {others.map((p) => (
+            {(people.length ? people : [{ name: tr("الفريق"), initial: "و" }]).map((p) => (
               <div
                 key={p.name}
                 className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-xl border border-brand-950/10 bg-paper/60"

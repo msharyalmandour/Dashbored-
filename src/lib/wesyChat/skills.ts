@@ -22,7 +22,7 @@ import {
   Search,
   ShieldCheck,
   Sigma,
-  Sparkles,
+  ListTree,
   Table2,
   Telescope,
   Paperclip,
@@ -88,7 +88,7 @@ export const SKILLS: Skill[] = [
   { id: "strategy", group: "research", label: tr("استراتيجية البحث"), desc: tr("PICO وكلمات مفتاحية وجمل بحث جاهزة"), icon: ListChecks, run: { kind: "chat", skill: "strategy" }, example: tr("سوّ لي استراتيجية بحث لموضوعنا") },
   { id: "review", group: "research", label: tr("مراجعة الأدبيات"), desc: tr("تجميع الدراسات بمحاور واتفاق واختلاف"), icon: BookOpenCheck, run: { kind: "chat", skill: "review" }, needs: "library", example: tr("راجع الدراسات اللي عندنا كمراجعة أدبيات") },
   { id: "analyze_studies", group: "research", label: tr("تحليل الدراسات"), desc: tr("تحليل نقدي لكل دراسة، أو اقرأ PDF وأضفه للمكتبة"), icon: ScanSearch, run: { kind: "local", op: "papers" }, example: tr("حلّل هالدراسات ووش قوتها وضعفها") },
-  { id: "gaps", group: "research", label: tr("الفجوات البحثية"), desc: tr("اتفاق وتعارض وفجوات مربوطة بدراساتكم"), icon: Sparkles, run: { kind: "ws", action: "gaps" }, needs: "library", example: tr("راجع الدراسات اللي عندي واستخرج الفجوات البحثية") },
+  { id: "gaps", group: "research", label: tr("الفجوات البحثية"), desc: tr("اتفاق وتعارض وفجوات مربوطة بدراساتكم"), icon: ListTree, run: { kind: "ws", action: "gaps" }, needs: "library", example: tr("راجع الدراسات اللي عندي واستخرج الفجوات البحثية") },
   // ── التحليل البحثي ──
   { id: "data_analysis", group: "analysis", label: tr("تحليل البيانات"), desc: tr("Excel أو CSV: وصف المتغيرات وجداول ورسوم"), icon: FileBarChart, run: { kind: "local", op: "data" }, needs: "data", example: tr("حلّل ملف البيانات وحدد الاختبار المناسب") },
   { id: "statistics", group: "analysis", label: tr("التحليل الإحصائي"), desc: tr("اختبارات t وANOVA وكاي تربيع والارتباط بأرقام حقيقية"), icon: Sigma, run: { kind: "local", op: "data" }, needs: "data", example: tr("هل فيه فرق في … حسب …؟") },

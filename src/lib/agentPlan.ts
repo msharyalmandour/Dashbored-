@@ -236,8 +236,8 @@ export function planRows(actions: AgentAction[], ctx: { today: string; isLeader:
         break;
     }
     const sub = [due ? weekday(due) : "", place].filter(Boolean).join(" · ");
-    const allowed = ctx.canWrite && (a.type === "add_task" ? ctx.isLeader : a.type === "update_task" ? a.allowed !== false : true);
-    const blockedWhy = allowed ? "" : !ctx.canWrite ? tr("ما عندكم صلاحية تعديل") : a.type === "add_task" ? tr("إنشاء المهام للقائد") : tr("مهمة عضو ثاني");
+    const allowed = ctx.canWrite && (a.type === "update_task" ? a.allowed !== false : true);
+    const blockedWhy = allowed ? "" : !ctx.canWrite ? tr("ما عندكم صلاحية تعديل") : tr("مهمة عضو ثاني");
     return { key, action: a, title, sub, ownerId, due, allowed, blockedWhy };
   });
 }

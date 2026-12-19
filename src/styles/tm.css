@@ -19,6 +19,7 @@
 .tm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 2px; }
 .tm-kick { font-size: 13px; color: var(--orange); }
 .tm-head h1 { margin-top: 2px; font-size: 26px; }
+.tm-zone { margin: 4px 0 0; font-size: 13px; color: var(--mut); }
 
 .tm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .tm-stat { display: flex; align-items: baseline; gap: 10px; padding: 14px 18px; border-radius: 20px; color: var(--ink); }

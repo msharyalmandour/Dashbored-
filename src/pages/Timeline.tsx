@@ -2,8 +2,11 @@ import clsx from "clsx";
 import { Link } from "react-router-dom";
 import { Check, GraduationCap } from "lucide-react";
 import { useResearchStages } from "../hooks/useResearchStages";
-import { daysUntil, formatDateShort, parseDate } from "../lib/date";
+import { formatDateShort, parseDate, submissionCountdown } from "../lib/date";
+import { stageTitle } from "../lib/journeyEngine";
 import { getCurrentStage, getOverallProgress } from "../lib/progress";
+import { useResearchProject } from "../hooks/useResearchProject";
+import { isEn } from "../lib/i18n";
 import { HighlightCard, PageColumns, PageHeader, Panel, ghostBtn } from "../components/ui/page";
 import RingProgress from "../components/ui/RingProgress";
 import { tr } from "../lib/i18n";
@@ -26,11 +29,12 @@ const monthNames = [
 
 export default function Timeline() {
   const { stages, loading } = useResearchStages();
+  const { project } = useResearchProject();
 
   if (loading || stages.length === 0) {
     return (
       <div className="space-y-6">
-        <PageHeader kicker={tr("الفريق")} title={tr("الجدول الزمني")} subtitle={tr("وين وصلتم، وكم باقي لكل مرحلة.")} />
+        <PageHeader kicker={tr("الفريق")} title={project?.title?.trim() || tr("الجدول الزمني")} subtitle={tr("وين وصلتم، وكم باقي لكل مرحلة.")} />
         <Panel>
           <p className="text-center text-sm text-brand-950/45">{tr("جارٍ تحميل الجدول الزمني...")}</p>
         </Panel>
@@ -55,8 +59,9 @@ export default function Timeline() {
   }
 
   const current = getCurrentStage(ordered);
+  const currentName = current ? stageTitle(current.stageKey, isEn ? "en" : "ar") : "";
   const overall = getOverallProgress(ordered);
-  const daysLeft = projectEnd ? daysUntil(projectEnd) : null;
+  const deadline = project?.targetSubmissionDate ?? projectEnd;
 
   return (
     <div className="space-y-6">
@@ -67,16 +72,8 @@ export default function Timeline() {
           <>
             <HighlightCard
               kicker={tr("الموعد النهائي")}
-              title={
-                daysLeft === null
-                  ? tr("غير محدد")
-                  : daysLeft > 0
-                    ? tr("باقي {0} يوم", daysLeft)
-                    : daysLeft === 0
-                      ? tr("اليوم")
-                      : tr("تأخرتم {0} يوم", -daysLeft)
-              }
-              subtitle={projectEnd ? tr("تسليم البحث الكامل · {0}", formatDateShort(projectEnd)) : undefined}
+              title={deadline ? submissionCountdown(deadline) : tr("غير محدد")}
+              subtitle={deadline ? tr("تسليم البحث الكامل · {0}", formatDateShort(deadline)) : undefined}
             />
             <Panel title={tr("تقدّم البحث")}>
               <div className="flex items-center gap-4">
@@ -88,7 +85,7 @@ export default function Timeline() {
                 </RingProgress>
                 <div className="min-w-0">
                   <p className="text-sm text-brand-950/50">{tr("المرحلة الحالية")}</p>
-                  <p className="font-display text-lg font-bold text-brand-950">{current?.titleAr ?? tr("خلصتوا كل المراحل")}</p>
+                  <p className="font-display text-lg font-bold text-brand-950">{currentName || tr("خلصتوا كل المراحل")}</p>
                 </div>
               </div>
             </Panel>

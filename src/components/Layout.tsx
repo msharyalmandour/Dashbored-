@@ -205,7 +205,7 @@ export default function Layout() {
   if (uiV2) {
     const isHome = location.pathname === "/";
     // صفحات «شاشة وحدة» على الآيباد (بدون سكرول)
-    const fitPage = isHome || ["/journey", "/team-hub", "/files-hub", "/setup", "/documents", "/requirements", "/journey/plan"].includes(location.pathname) || location.pathname.startsWith("/journey/stage/");
+    const fitPage = isHome || ["/journey", "/team-hub", "/files-hub", "/setup", "/documents", "/requirements", "/journey/plan", "/team/contribution"].includes(location.pathname) || location.pathname.startsWith("/journey/stage/");
     // الواجهة الجديدة: طرق البداية القديمة تروح لتدفق الإعداد الواحد (الحالية ما تغيّرت)
     if (location.pathname === "/start" || location.pathname === "/quest") return <Navigate to="/setup" replace />;
     return (
@@ -258,7 +258,7 @@ export default function Layout() {
         {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
         <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
         <TopNav onMenuClick={() => setMobileNavOpen(true)} />
-        <main className="flex-1 px-4 py-6 pb-32 sm:px-8 md:px-6 md:pb-6">
+        <main className="flex-1 px-4 py-6 pb-40 sm:px-8 md:px-6 md:pb-6">
           <div className="space-y-6">
             {bannersEl}
             {/* الأساس: الرئيسية دايمًا هنا (حتى لو فيه قسم مفتوح فوقها) */}

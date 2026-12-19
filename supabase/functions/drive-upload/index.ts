@@ -23,6 +23,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { GoogleAuth } from "npm:google-auth-library@9";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const SERVICE_ACCOUNT_KEY = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_KEY");
 const DRIVE_ROOT_ID = Deno.env.get("GOOGLE_DRIVE_ROOT_ID");
@@ -118,10 +119,7 @@ async function ensureDriveFolder(accessToken: string, projectId: string, teamId:
   return project?.drive_folder_id ?? created.id;
 }
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const corsHeaders = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 
 function jsonError(message: string, status = 400) {
   return new Response(JSON.stringify({ error: message }), {
@@ -214,7 +212,7 @@ async function organizeFiles(accessToken: string, projectId: string, folderId: s
   return { moved, failed };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -349,4 +347,4 @@ Deno.serve(async (req: Request) => {
     console.error(e);
     return jsonError("صار خطأ غير متوقع أثناء الرفع", 500);
   }
-});
+}));

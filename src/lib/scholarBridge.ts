@@ -17,11 +17,20 @@ export function extractDois(text: string): string[] {
   return [...new Set(clean)];
 }
 
+/** PMID من روابط PubMed أو «PMID: 12345678» — بدون تكرار، ولا نلقط أي رقم عابر */
+export function extractPmids(text: string): string[] {
+  const found = [
+    ...[...text.matchAll(/pubmed\.ncbi\.nlm\.nih\.gov\/(\d{1,9})\b/gi)].map((m) => m[1]),
+    ...[...text.matchAll(/\bPMID:?\s*(\d{1,9})\b/gi)].map((m) => m[1]),
+  ];
+  return [...new Set(found)];
+}
+
 /** أسطر نصية تبدو عناوين دراسات (بدون DOI) — سطر ≥ 30 حرف */
 export function extractTitleLines(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .filter((l) => !/10\.\d{4,9}\//.test(l))
+    .filter((l) => !/10\.\d{4,9}\//.test(l) && !/pubmed\.ncbi\.nlm\.nih\.gov\//i.test(l) && !/^\s*PMID:?\s*\d+\s*$/i.test(l))
     .map((l) => l.replace(/^[\s\-•*]*\d{0,2}[.)]?\s+/, "").trim())
     .filter((l) => l.length >= 30);
 }
@@ -32,6 +41,7 @@ export interface ResolvedPaper {
   year: number;
   journal: string;
   doi: string;
+  pmid?: string;
   link: string;
 }
 
@@ -108,4 +118,30 @@ export function searchLogSummary(log: SearchLogEntry[]): { database: string; sea
     by.set(e.database, cur);
   }
   return [...by].map(([database, v]) => ({ database, ...v }));
+}
+
+interface PubmedSummary {
+  title?: string;
+  authors?: { name?: string }[];
+  pubdate?: string;
+  fulljournalname?: string;
+  source?: string;
+  articleids?: { idtype?: string; value?: string }[];
+}
+
+/** رد NCBI esummary ← مدخل دراسة، مع DOI إن وجد ورابط PubMed دائمًا */
+export function pubmedToPaper(pmid: string, w: PubmedSummary): ResolvedPaper | null {
+  const title = strip(w.title ?? "").replace(/\.$/, "");
+  if (!title) return null;
+  const names = (w.authors ?? []).map((a) => (a.name ?? "").trim()).filter(Boolean);
+  const authors = names.length > 6 ? `${names.slice(0, 6).join(", ")}, et al.` : names.join(", ");
+  const doi = (w.articleids?.find((a) => a.idtype === "doi")?.value ?? "").toLowerCase();
+  const year = Number((w.pubdate ?? "").match(/\d{4}/)?.[0]) || new Date().getFullYear();
+  return { title, authors, year, journal: strip(w.fulljournalname ?? w.source ?? ""), doi, pmid, link: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` };
+}
+
+export async function resolvePmid(pmid: string): Promise<ResolvedPaper | null> {
+  const j = (await getJson(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${encodeURIComponent(pmid)}&retmode=json`)) as { result?: Record<string, PubmedSummary> } | null;
+  const w = j?.result?.[pmid];
+  return w ? pubmedToPaper(pmid, w) : null;
 }

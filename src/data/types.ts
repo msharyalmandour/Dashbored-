@@ -237,6 +237,9 @@ export interface EvidencePaper {
   section: EvidenceSection;
   reviewStatus: "collected" | "reviewed";
   link?: string;
+  /** معرّفات موثقة (أعمدة evidence_papers بعد SQL المالك 2026-12-19) */
+  doi?: string;
+  pmid?: string;
   addedById: string;
 }
 

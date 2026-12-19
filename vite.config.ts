@@ -11,6 +11,28 @@ const BUILD_ID = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 12) || Strin
 export default defineConfig(({ mode }) => ({
   base: mode === 'artifact' ? './' : '/',
   define: { __BUILD_ID__: JSON.stringify(mode === 'artifact' ? '' : BUILD_ID) },
+  // الإنتاج ما ينشر خرائط المصدر (تفضح TypeScript الأصلي).
+  // فيت ٨ يضغط بـ Oxc: نشيل console.log/debug/info وdebugger، ونخلي console.error وconsole.warn.
+  build: {
+    sourcemap: false,
+    ...(mode === 'production'
+      ? {
+          rolldownOptions: {
+            output: {
+              minify: {
+                mangle: true,
+                compress: {
+                  dropDebugger: true,
+                  treeshake: {
+                    manualPureFunctions: ['console.log', 'console.debug', 'console.info'],
+                  },
+                },
+              },
+            },
+          },
+        }
+      : {}),
+  },
   plugins: [
     react(),
     {

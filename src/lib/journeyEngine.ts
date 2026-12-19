@@ -49,6 +49,23 @@ export const STAGE_CATALOG: StageDef[] = [
 export const STAGE_BY_KEY = new Map(STAGE_CATALOG.map((s) => [s.key, s]));
 const ORDER = new Map(STAGE_CATALOG.map((s, i) => [s.key, i]));
 
+/** اسم المرحلة من القسم ٢١ — نفس النص بالرئيسية والرحلة والجدول والتقويم */
+export function stageTitle(key: string, lang: "ar" | "en" = "ar"): string {
+  const s = STAGE_BY_KEY.get(key);
+  if (!s) return key;
+  return lang === "en" ? s.en : s.ar;
+}
+
+/**
+ * المرحلة الحالية: أول مرحلة منطبقة ما خلصت، بترتيب القسم ٢١.
+ * المصدر الوحيد — getCurrentStage وcurrentStage والرحلة والرئيسية كلها تمر من هنا.
+ */
+export function pickCurrentKey(stages: { key: string; status: string; applies?: boolean }[]): string | null {
+  const open = stages.filter((s) => s.applies !== false && s.status !== "done");
+  open.sort((a, b) => (ORDER.get(a.key) ?? 99) - (ORDER.get(b.key) ?? 99) || a.key.localeCompare(b.key));
+  return open[0]?.key ?? null;
+}
+
 /** «defense» ما يطابق «methodology defensible»… الخ: نطابق على كل نص لحاله ونحسب مرة وحدة لكل نص */
 export interface Detected {
   keys: string[];

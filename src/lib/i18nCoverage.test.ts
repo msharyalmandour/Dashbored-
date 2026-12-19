@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error — سكربت node بدون أنواع
 import { coverage, extractKeys } from "../../scripts/i18n-coverage.mjs";
 
-/** عدد النصوص العربية بدون ترجمة إنجليزية يوم ٢٠٢٦-١٢-١٢ (المرحلة ٢).
+/** عدد النصوص العربية بدون ترجمة إنجليزية. المرحلة ٢ ثبتته، والمرحلة ١٣ نزلته (ترجمنا نصوص المساهمة).
     الرقم ما يزيد: أي نص جديد لازم ينضاف له ترجمة في src/i18n/en/. ولما تترجمون، نزّلوا الرقم. */
-const MAX_MISSING = 1657;
+const MAX_MISSING = 1635;
 
 describe("i18n coverage", () => {
   it("reads Arabic strings inside tr/trx/tre/trxe only", () => {

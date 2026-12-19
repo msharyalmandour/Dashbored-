@@ -169,7 +169,7 @@ const bibKey = (p: EvidencePaper, i: number) => `${firstSurname(p.authors) || "r
 export function toBibtex(papers: EvidencePaper[]): string {
   return papers
     .map((p, i) => {
-      const doi = (p.link ?? "").match(/10\.\d{4,9}\/\S+/)?.[0];
+      const doi = p.doi || (p.link ?? "").match(/10\.\d{4,9}\/\S+/)?.[0];
       const authors = p.authors
         .replace(/,?\s*et al\.?/i, "")
         .split(",")
@@ -177,7 +177,7 @@ export function toBibtex(papers: EvidencePaper[]): string {
         .filter(Boolean)
         .map(familyComma)
         .join(" and ");
-      return `@article{${bibKey(p, i)},\n  title = {${p.title}},\n  author = {${authors}},\n  year = {${p.year}}${doi ? `,\n  doi = {${doi}}` : p.link ? `,\n  url = {${p.link}}` : ""}\n}`;
+      return `@article{${bibKey(p, i)},\n  title = {${p.title}},\n  author = {${authors}},\n  year = {${p.year}}${doi ? `,\n  doi = {${doi}}` : p.link ? `,\n  url = {${p.link}}` : ""}${p.pmid ? `,\n  pmid = {${p.pmid}}` : ""}\n}`;
     })
     .join("\n\n");
 }
@@ -185,14 +185,14 @@ export function toBibtex(papers: EvidencePaper[]): string {
 export function toRis(papers: EvidencePaper[]): string {
   return papers
     .map((p) => {
-      const doi = (p.link ?? "").match(/10\.\d{4,9}\/\S+/)?.[0];
+      const doi = p.doi || (p.link ?? "").match(/10\.\d{4,9}\/\S+/)?.[0];
       const au = p.authors
         .replace(/,?\s*et al\.?/i, "")
         .split(",")
         .map((a) => a.trim())
         .filter(Boolean)
         .map((a) => `AU  - ${familyComma(a)}`);
-      return ["TY  - JOUR", ...au, `TI  - ${p.title}`, `PY  - ${p.year}`, ...(doi ? [`DO  - ${doi}`] : p.link ? [`UR  - ${p.link}`] : []), "ER  - "].join("\n");
+      return ["TY  - JOUR", ...au, `TI  - ${p.title}`, `PY  - ${p.year}`, ...(doi ? [`DO  - ${doi}`] : p.link ? [`UR  - ${p.link}`] : []), ...(p.pmid ? [`AN  - PMID:${p.pmid}`] : []), "ER  - "].join("\n");
     })
     .join("\n\n");
 }

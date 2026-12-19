@@ -18,6 +18,7 @@ type Add = (p: {
   section: EvidencePaper["section"];
   addedById: string;
   link?: string;
+  doi?: string;
 }) => Promise<{ error?: string }>;
 
 function download(name: string, text: string) {
@@ -73,6 +74,7 @@ export default function ReferencesToolsCard({ papers, addPaper }: { papers: Evid
         section: "literature-review",
         addedById: currentUser.id,
         link: e.doi ? `https://doi.org/${e.doi}` : e.url || undefined,
+        doi: e.doi || undefined,
       });
       if (!error) n++;
     }

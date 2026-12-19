@@ -83,6 +83,8 @@ export default function ScholarBridgeCard({ suggestions }: { suggestions: string
         section: "literature-review",
         addedById: currentUser.id,
         link: p.link || undefined,
+        doi: p.doi || undefined,
+        pmid: p.pmid || undefined,
       });
       if (!error) n++;
     }

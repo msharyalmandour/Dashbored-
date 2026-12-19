@@ -16,6 +16,8 @@ interface PaperRowDb {
   section: EvidencePaper["section"];
   review_status: EvidencePaper["reviewStatus"];
   link: string | null;
+  doi?: string | null;
+  pmid?: string | null;
   country?: string | null;
   aim?: string | null;
   sample?: string | null;
@@ -36,6 +38,8 @@ function mapRow(row: PaperRowDb): EvidencePaper {
     section: row.section,
     reviewStatus: row.review_status,
     link: row.link ?? undefined,
+    doi: row.doi ?? "",
+    pmid: row.pmid ?? "",
     country: row.country ?? "",
     aim: row.aim ?? "",
     sample: row.sample ?? "",
@@ -55,6 +59,8 @@ export interface NewEvidencePaper {
   section: EvidencePaper["section"];
   addedById: string;
   link?: string;
+  doi?: string;
+  pmid?: string;
   country?: string;
   aim?: string;
   sample?: string;
@@ -76,6 +82,8 @@ export async function insertEvidencePaper(input: NewEvidencePaper): Promise<{ er
     relevance: input.relevance,
     section: input.section,
     link: input.link ?? null,
+    doi: (input.doi ?? "").trim().toLowerCase(),
+    pmid: (input.pmid ?? "").trim(),
     added_by: input.addedById,
     country: input.country ?? "",
     aim: input.aim ?? "",

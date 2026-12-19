@@ -3,7 +3,11 @@
 اقرأ `AGENTS.md` أول. أحدث سطر فوق. الصيغة:
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
+2026-12-19 · Muse · muse/doi-pmid-persist · خلص · توصيل حفظ/قراءة/تصدير DOI/PMID بعد SQL المالك · useEvidencePapers/types/ScholarBridgeCard/ReferencesToolsCard/ResearchSearch/referenceIO+test/docs
 ## شغال الحين / معلّق
+- ٢٠٢٦-١٢-١٩ · Muse · `muse/audit-research-ecosystem` · خلص (تدقيق فقط، بانتظار مراجعة المالك) · **تدقيق Research Ecosystem من آخر نقطة**: بناء و٣٨٩ اختبارًا ناجحة، تصنيف الوحدات وملفات MD، لا كود تغيّر ولا مناطق PRs المفتوحة (#33–#37، #29) لُمست. الملفات: `docs/PRODUCT_AUDIT.md`، `docs/IMPLEMENTATION_LOG.md`، هذا السطر. التالي: دمج PRs المفتوحة بموافقة المالك ثم تحقق P0 بحساب حقيقي.
+- ٢٠٢٦-١٢-١٧ · Grok · `wesync/phase-13-team-contribution` · خلص (PR #34، SQL معلّق) · **المرحلة ١٣: مساهمة الفريق** (التدقيق مرحلة ١٠): `/team/contribution` وراء `ui_v2`. سجل حقائق من المهام المكتملة والملفات والمتطلبات ومن شغل يسجّله العضو (مو درجة ولا ترتيب)، تقييم زملاء خاص (القائد يفتحه، المتوسط بس بعد ٣ مقيّمين وبدون أسماء)، تقرير يننسخ ويننزّل، وتذكير هادي بالصفحة وبتقرير الأسبوع. وضع العرض يحفظ على الجهاز. ما انحذف شي من صفحة الفريق القديمة.
+  الملفات: `src/lib/teamContribution.ts` (+test), `src/lib/teamContributionData.ts`, `src/pages/places/TeamContribution.tsx`, `src/styles/team-contribution.css`, `src/i18n/en/team-contribution.json`, `places.ts`, `App.tsx`, `Layout.tsx`, `team-digest`, `supabase/PENDING_2026-12-17_team_contribution.sql`, `docs/phase-13/`.
 - ٢٠٢٦-١٢-١٧ · Grok · `cursor/site-fixes-and-polish-caab` · خلص · طلب السحب https://github.com/msharyalmandour/Dashbored-/pull/37 · إصلاحات التطبيق بدون الهبوط والأسعار وبدون مساهمة الفريق.
   المرحلة الحالية صارت من `pickCurrentKey` (ترتيب القسم ٢١) بالرئيسية والرحلة والجدول والتقويم. العدّاد «باقي/متأخر X يوم على dd/mm» بتوقيت الرياض، وملاحظة الدكتورة أول بطاقة باسمها.
   التقويم يفتح على اليوم، وحجز الدكتورة يظهر فيه مع المنطقة كاملة. العرض التجريبي: روبرك مثال، وردود ويسي. أي عضو يضيف مهمة (SQL معلّق للمالك). انشالت ملاحظة المفاتيح من الدخول، وعنوان الإحصاء صار بالعربي.
@@ -186,3 +190,5 @@
   (بعدها) المالك: «المربعات صور MINIMALIST CARTOON» + «ورقة ارسلوا زملائكم مو حلوة»: خانات الأعضاء صارت شخصيات الأفاتار الكرتونية (CharacterSvg بخيار `bare`)
   على لون كل عضو، والاسم تحت الخانة. أضفت قطعة «حجاب» للشخصيات (تطلع للبنت اللي ما اختارت شكل؛ الافتراضي للباقين ما تغيّر — DEFAULT_PIECES)،
   وتنختار من «شخصيتك». ورقة الدعوة من جديد: مقبض، الفريق + دائرة «+»، عنوان، خيارات كسطور (واتساب، نسخ الرابط، مشاركة…)، وزر «تم».
+- 2026-12-19 Muse (فرع muse/engines-map-ai): محرك خريطة 10 مراحل بالرحلة + إزالة تكرار أدوات المرحلة + قص أزرار Word + توحيد نموذجي AI + fail-closed لبوابة AI في 3 دوال خارج PRs المفتوحة. التفاصيل والBLOCKED في docs/IMPLEMENTATION_LOG.md. لا دمج بدون موافقة المالك.
+- 2026-12-19 Muse (فرع muse/phase14-pmid-bridge): إكمال عن Claude دون لمس PR #34/#33 — جسر PMID (extractPmids/resolvePmid عبر NCBI) في ScholarBridgeCard + اختبارات. التفاصيل في docs/IMPLEMENTATION_LOG.md. لا دمج بدون موافقة المالك.

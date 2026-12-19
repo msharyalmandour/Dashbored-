@@ -42,6 +42,7 @@ import { getMyEmailStatus, type EmailStatus } from "../lib/supervisorEmail";
 import SupervisorEmailInvite from "../components/meetings/SupervisorEmailInvite";
 import { isEn, tr, trx } from "../lib/i18n";
 import { publicBase } from "../lib/publicUrl";
+import { RENEW_OPTIONS, daysLeft, linkState } from "../lib/supervisorLink";
 
 /** ألوان الأعضاء — بدون وردي ولا بنفسجي (2026-12-09) */
 const TM_TONES = ["#EFEDE6", "#6585FF", "#D4D4D8", "#6585FF", "#6585FF", "#ffffff"];
@@ -182,6 +183,9 @@ function SupervisorContactSection() {
   const [rotating, setRotating] = useState(false);
   const [rotateError, setRotateError] = useState(false);
   const [emailStatus, setEmailStatus] = useState<EmailStatus | null>(null);
+  const [linkOverride, setLinkOverride] = useState<{ expiresAt: string | null; revokedAt: string | null } | null>(null);
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkMsg, setLinkMsg] = useState<string | null>(null);
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     getMyEmailStatus().then(setEmailStatus);
@@ -210,6 +214,40 @@ function SupervisorContactSection() {
       return;
     }
     window.location.reload();
+  };
+  const linkExpiresAt = linkOverride ? linkOverride.expiresAt : (team.shareTokenExpiresAt ?? null);
+  const linkRevokedAt = linkOverride ? linkOverride.revokedAt : (team.shareTokenRevokedAt ?? null);
+  const supLinkState = linkState({ expiresAt: linkExpiresAt, revokedAt: linkRevokedAt });
+  const supDaysLeft = daysLeft(linkExpiresAt);
+  const renewLink = async (days: number) => {
+    if (!supabase || linkBusy) return;
+    setLinkBusy(true);
+    setLinkMsg(null);
+    const { data, error } = await supabase.rpc("set_supervisor_link_expiry", { p_days: days });
+    setLinkBusy(false);
+    if (error) return setLinkMsg(tr("التجديد يشتغل بعد تحديث قاعدة البيانات — الرابط الحالي يبقى شغال."));
+    setLinkOverride({ expiresAt: typeof data === "string" ? data : null, revokedAt: null });
+    setLinkMsg(tr("تجدّد رابط المشرفة ✓"));
+  };
+  const revokeLink = async () => {
+    if (!supabase || linkBusy) return;
+    const ok = await askConfirm({
+      title: tr("تلغون رابط المشرفة؟"),
+      sub: tr("الرابط يوقف فورًا وما عاد يعرض بيانات فريقكم. تقدرون تفعّلونه بعدين بالتجديد."),
+      name: tr("رابط الدكتورة"),
+      details: tr("لوحة المشرفة"),
+      confirmLabel: tr("ألغوه"),
+      cancelLabel: tr("لا، خلّوه"),
+      img: "/ph/m1.webp",
+    });
+    if (!ok) return;
+    setLinkBusy(true);
+    setLinkMsg(null);
+    const { error } = await supabase.rpc("revoke_supervisor_link");
+    setLinkBusy(false);
+    if (error) return setLinkMsg(tr("الإلغاء يشتغل بعد تحديث قاعدة البيانات — أو غيّروا الرابط من تحت."));
+    setLinkOverride({ expiresAt: linkExpiresAt, revokedAt: new Date().toISOString() });
+    setLinkMsg(tr("انلغى رابط المشرفة ✓"));
   };
   const shareLink = `${publicBase()}#/supervisor/${team.shareToken}`;
   // يفتح لوحة المشرفة مباشرة على فريقكم (نفس اللي يصير لما تضغط الدكتورة الرابط)
@@ -312,6 +350,42 @@ function SupervisorContactSection() {
                 : tr("المشرفة تقدر تفعّل إشعارات الإيميل بنفسها من رابطها، وبعدها يوصلها تنبيه كل ما تردّون عليها.")}
           </p>
           <SupervisorEmailInvite status={emailStatus} onSent={() => getMyEmailStatus().then(setEmailStatus)} />
+          <div className="mt-3 rounded-xl bg-white/[0.05] px-3.5 py-3 text-xs leading-relaxed text-brand-950/60 ring-1 ring-white/10">
+            <p className="font-bold text-brand-950/80">{tr("صلاحية رابط المشرفة")}</p>
+            <p className="mt-1">
+              {supLinkState === "revoked"
+                ? tr("الرابط ملغى حاليًا — المشرفة ما تقدر تشوف بياناتكم منه.")
+                : supLinkState === "expired"
+                  ? tr("انتهت صلاحية الرابط — جدّدوه عشان المشرفة تقدر تتابعكم.")
+                  : linkExpiresAt
+                    ? trx("ساري لين {0} (باقي {1} يوم). بعدها يوقف لحاله حمايةً لخصوصيتكم.", formatDateLong(linkExpiresAt.slice(0, 10)), supDaysLeft ?? 0)
+                    : tr("الرابط بدون تاريخ انتهاء حاليًا. التجديد والإلغاء يشتغلون بعد تحديث قاعدة البيانات.")}
+            </p>
+            {isLeader && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {RENEW_OPTIONS.map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => renewLink(d)}
+                    disabled={linkBusy}
+                    className="flex min-h-[44px] items-center rounded-xl bg-white/[0.07] px-3.5 text-xs font-bold text-ws-text ring-1 ring-white/10 transition hover:bg-white/[0.11] disabled:opacity-50"
+                  >
+                    {trx("تجديد {0} يوم", d)}
+                  </button>
+                ))}
+                {supLinkState !== "revoked" && (
+                  <button
+                    onClick={revokeLink}
+                    disabled={linkBusy}
+                    className="flex min-h-[44px] items-center rounded-xl bg-white/[0.07] px-3.5 text-xs font-bold text-ws-text ring-1 ring-white/10 transition hover:bg-white/[0.11] disabled:opacity-50"
+                  >
+                    {tr("إلغاء الرابط")}
+                  </button>
+                )}
+              </div>
+            )}
+            {linkMsg && <p className="mt-2 font-bold">{linkMsg}</p>}
+          </div>
           {isLeader && (
             <details className="mt-3 text-xs leading-relaxed text-brand-950/40">
               <summary className="cursor-pointer py-3 font-semibold">{tr("الرابط وصل لأحد غير دكتورتكم؟")}</summary>

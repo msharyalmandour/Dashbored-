@@ -6,6 +6,7 @@ import { isEn, tr, trx } from "../../lib/i18n";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, FileText, FlaskConical, Gauge, Inbox, ListChecks, MessageSquareText, Settings2, ShieldCheck, Users, Video } from "lucide-react";
 import { useSupervisorBoard } from "./useSupervisorBoard";
+import SvRubric from "./SvRubric";
 import { SvAvatar, SvSetupSheet, SvSetupStrip, SvWaiting, relTime } from "./SvParts";
 import type { SectionComment } from "./SvSheets";
 import { SvDocSheet, SvNoteSheet, type DocRow, type ThreadMessage } from "./SvSheets";
@@ -751,6 +752,7 @@ export default function SvTeam({
         </div>
       </div>
 
+      <SvRubric token={token} name={nameDraft} onToast={onToast} />
       {sheet === "setup" && token && (
         <SvSetupSheet token={token} name={nameDraft} onNameChange={setNameDraft} email={email} onEmailChanged={loadEmail} availability={board?.availability ?? null} busy={busy} error={boardError} save={saveAvailability} onClose={() => setSheet(null)} />
       )}

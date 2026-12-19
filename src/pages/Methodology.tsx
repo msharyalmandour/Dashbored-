@@ -143,7 +143,19 @@ export default function Methodology() {
   const fields = (key: PartKey) => {
     switch (key) {
       case "design":
-        return <WxField label={tr("نوع التصميم")} en="Study design" value={m.studyDesign} rows={3} onSave={(v) => updateMethodology({ studyDesign: v })} />;
+        return (
+          <>
+            <WxField label={tr("نوع التصميم")} en="Study design" value={m.studyDesign} rows={3} onSave={(v) => updateMethodology({ studyDesign: v })} />
+            <WxField
+              label={tr("تبرير اختيار التصميم")}
+              en="Design justification"
+              value={m.designJustification}
+              rows={4}
+              placeholder={tr("ليش هالتصميم بالذات؟ وكيف يجاوب أسئلة البحث؟")}
+              onSave={(v) => updateMethodology({ designJustification: v })}
+            />
+          </>
+        );
       case "setting":
         return <WxField label={tr("المكان")} en="Setting" value={m.studySetting} rows={3} onSave={(v) => updateMethodology({ studySetting: v })} />;
       case "population":
@@ -178,6 +190,24 @@ export default function Methodology() {
                 </select>
               </label>
               <WxField label={tr("اسم الأداة")} en="Tool name" value={m.studyTool.name} onSave={(v) => updateMethodology({ studyTool: { ...m.studyTool, name: v } })} />
+            </div>
+            <div className="wx-cols2">
+              <WxField
+                label={tr("صدق الأداة")}
+                en="Validity"
+                value={m.toolValidity}
+                rows={4}
+                placeholder={tr("تحكيم خبراء، صدق محتوى/بناء، أو دراسات سابقة استخدمتها…")}
+                onSave={(v) => updateMethodology({ toolValidity: v })}
+              />
+              <WxField
+                label={tr("ثبات الأداة")}
+                en="Reliability"
+                value={m.toolReliability}
+                rows={4}
+                placeholder={tr("ألفا كرونباخ، إعادة اختبار، أو قيم منشورة للأداة…")}
+                onSave={(v) => updateMethodology({ toolReliability: v })}
+              />
             </div>
           </>
         );

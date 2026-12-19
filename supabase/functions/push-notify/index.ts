@@ -169,8 +169,11 @@ async function runChat(userId: string, messageId: string, mentions: string[] = [
 // رسالة الدكتورة (مجموعة «مع الدكتورة») → إشعار عالي الأولوية لكل الفريق. التحقق برمز الرابط نفسه (زي باقي دوال المشرف/ة)
 async function runDoc(token: string, messageId: string): Promise<{ sent: number; skipped?: string }> {
   if (!/^[0-9a-f-]{36}$/i.test(messageId) || !/^[0-9a-f-]{36}$/i.test(token)) return { sent: 0, skipped: "bad_id" };
-  const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
+  let { data: team, error: teamErr } = await admin.from("teams").select("id, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+  if (teamErr) ({ data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle());
   if (!team) return { sent: 0, skipped: "bad_token" };
+  if (team.share_token_revoked_at) return { sent: 0, skipped: "link_revoked" };
+  if (team.share_token_expires_at && Date.parse(team.share_token_expires_at) <= Date.now()) return { sent: 0, skipped: "link_expired" };
   const { data: m } = await admin.from("supervisor_messages").select("*").eq("id", messageId).maybeSingle();
   if (!m || m.team_id !== team.id || m.sender !== "supervisor") return { sent: 0, skipped: "not_found" };
   if (Date.now() - new Date(m.created_at).getTime() > 5 * 60000) return { sent: 0, skipped: "stale" };

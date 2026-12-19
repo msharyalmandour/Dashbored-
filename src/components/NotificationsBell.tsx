@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { Award, Bell, CalendarDays, Check, Clock, MessageSquare, X } from "lucide-react";
@@ -11,6 +11,7 @@ import { dayBucket, studNotifs, type NotifKind } from "../lib/studNotifs";
 import { DocAv } from "./chat/Groups";
 import { relTime } from "./supervisor/SvParts";
 import { tr } from "../lib/i18n";
+import { loadSavedNotifications, markSavedRead, unreadCount, type SavedNotification } from "../lib/notifications";
 
 /* مركز التنبيهات (StudNotif): شيت من الجرس، «اليوم» و«أمس»، فلاتر الكل / من الدكتورة / المواعيد.
    صف الموعد فيه «نحضر ✓»، وصف الرسالة فيه «ردّوا عليها»، وغير المقروء نقطة برتقالية. */
@@ -22,6 +23,10 @@ const KIND_IC: Record<NotifKind, typeof Bell> = { meeting: CalendarDays, message
 export default function NotificationsBell({ up: _up = false }: { up?: boolean } = {}) {
   void _up;
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState<SavedNotification[]>([]);
+  useEffect(() => {
+    void loadSavedNotifications().then(setSaved);
+  }, [open]);
   const [filter, setFilter] = useState<Filter>("all");
   const nav = useNavigate();
   const { currentUser } = useAuth();
@@ -35,7 +40,7 @@ export default function NotificationsBell({ up: _up = false }: { up?: boolean } 
     .filter(({ days }) => days <= 2)
     .sort((a, b) => a.days - b.days)
     .slice(0, 3);
-  const badge = unread + urgent.length;
+  const badge = unread + urgent.length + unreadCount(saved);
   const shown = items.filter((n) => (filter === "meet" ? n.kind === "meeting" : true));
   const groups: [string, typeof shown][] = [
     [tr("اليوم"), shown.filter((n) => dayBucket(n.at) === "today")],
@@ -56,8 +61,15 @@ export default function NotificationsBell({ up: _up = false }: { up?: boolean } 
             <aside className="sn-sheet" role="dialog" aria-modal="true" aria-labelledby="sn-h">
               <header className="sn-head">
                 <h2 id="sn-h">{tr("التنبيهات")}</h2>
-                {unread > 0 && (
-                  <button type="button" className="sn-mark" onClick={() => void markRead()}>
+                {unread + unreadCount(saved) > 0 && (
+                  <button
+                    type="button"
+                    className="sn-mark"
+                    onClick={() => {
+                      void markRead();
+                      void markSavedRead().then(() => loadSavedNotifications().then(setSaved));
+                    }}
+                  >
                     {tr("علّموها مقروءة")}
                   </button>
                 )}
@@ -79,6 +91,33 @@ export default function NotificationsBell({ up: _up = false }: { up?: boolean } 
                 ))}
               </div>
               <div className="sn-list">
+                {filter === "all" &&
+                  saved.map((n) => {
+                    const row = (
+                      <>
+                        <span className="sn-task-ic" aria-hidden>
+                          <Bell size={16} />
+                        </span>
+                        <span className="sn-m">
+                          <b dir="auto">{n.title}</b>
+                          {n.body && <span dir="auto">{n.body}</span>}
+                        </span>
+                        <span className="sn-t">
+                          {!n.readAt && <i className="sn-dot" aria-label={tr("جديد")} />}
+                          {relTime(n.createdAt)}
+                        </span>
+                      </>
+                    );
+                    return n.link ? (
+                      <Link key={n.id} to={n.link} onClick={close} className={n.readAt ? "sn-row" : "sn-row unread"}>
+                        {row}
+                      </Link>
+                    ) : (
+                      <div key={n.id} className={n.readAt ? "sn-row" : "sn-row unread"}>
+                        {row}
+                      </div>
+                    );
+                  })}
                 {filter === "all" &&
                   urgent.map(({ t, days }) => (
                     <Link key={t.id} to={`/tasks?task=${t.id}`} onClick={close} className="sn-row">
@@ -137,7 +176,7 @@ export default function NotificationsBell({ up: _up = false }: { up?: boolean } 
                     </section>
                   ) : null,
                 )}
-                {shown.length === 0 && (filter !== "all" || urgent.length === 0) && <p className="sn-empty">{tr("ما فيه تنبيهات جديدة")}</p>}
+                {shown.length === 0 && saved.length === 0 && (filter !== "all" || urgent.length === 0) && <p className="sn-empty">{tr("ما فيه تنبيهات جديدة")}</p>}
               </div>
               <p className="sn-foot">{tr("رسائل الدكتورة توصلكم تنبيه على الجوال حتى لو الموقع مسكّر")}</p>
             </aside>

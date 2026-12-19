@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { methodology as mockMethodology } from "../data/mockData";
 import type { Methodology } from "../data/types";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { KAU_METHODOLOGY_FIELDS, KAU_PENDING_SQL_MESSAGE, isMissingColumnError } from "../lib/kauFields";
 
 function mapRow(row: {
   study_design: string;
@@ -18,6 +19,10 @@ function mapRow(row: {
   data_collection_procedure: string;
   data_analysis: string;
   ethical_considerations: string;
+  /** أعمدة KAU — قد لا توجد قبل تشغيل PENDING SQL */
+  design_justification?: string | null;
+  tool_validity?: string | null;
+  tool_reliability?: string | null;
 }): Methodology {
   return {
     studyDesign: row.study_design,
@@ -35,6 +40,9 @@ function mapRow(row: {
     dataCollectionProcedure: row.data_collection_procedure,
     dataAnalysis: row.data_analysis,
     ethicalConsiderations: row.ethical_considerations,
+    designJustification: row.design_justification ?? "",
+    toolValidity: row.tool_validity ?? "",
+    toolReliability: row.tool_reliability ?? "",
   };
 }
 
@@ -81,8 +89,23 @@ export function useMethodology() {
 
     const { data: projectId } = await supabase!.rpc("my_research_project_id");
     const { error } = await supabase!.from("methodology").update(dbUpdates).eq("research_project_id", projectId);
-    if (error) load();
-    return { error: error?.message };
+    if (error) {
+      load();
+      return { error: error.message };
+    }
+    // حقول KAU (تبرير التصميم/صدق/ثبات) بتحديث منفصل: قبل PENDING SQL يفشل وحده
+    // برسالة صريحة وما يكسر حفظ بقية المنهجية.
+    const kauUpdates: Record<string, unknown> = {};
+    for (const f of KAU_METHODOLOGY_FIELDS) {
+      if (updates[f.key] !== undefined) kauUpdates[f.column] = updates[f.key];
+    }
+    if (Object.keys(kauUpdates).length > 0) {
+      const { error: kauError } = await supabase!.from("methodology").update(kauUpdates).eq("research_project_id", projectId);
+      if (kauError) {
+        return { error: isMissingColumnError(kauError.message) ? KAU_PENDING_SQL_MESSAGE() : kauError.message };
+      }
+    }
+    return { error: undefined as string | undefined };
   };
 
   return { methodology, loading, updateMethodology };

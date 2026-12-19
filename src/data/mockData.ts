@@ -155,6 +155,9 @@ export const methodology: Methodology = {
   dataCollectionProcedure: "",
   dataAnalysis: "",
   ethicalConsiderations: "",
+  designJustification: "",
+  toolValidity: "",
+  toolReliability: "",
 };
 
 export const tasks: Task[] = [

@@ -3,6 +3,7 @@
 اقرأ `AGENTS.md` أول. أحدث سطر فوق. الصيغة:
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
+2026-12-19 · Muse · muse/gaps-s1-supervisor · خلص محليًا (SQL/نشر Edge للمالك) · انتهاء/إلغاء رابط المشرفة: صلاحية ١٨٠ يومًا، تجديد ٣٠/٩٠/١٨٠ وإلغاء من القائدة، رفض منتهٍ/ملغى بالواجهة وmeet-token/supervisor-email/push-notify، رسالة عربية + طلب تجديد، تدوير pg_cron ساعي بالـPENDING SQL · supervisorLink(+test)/LinkExpired/SupervisorDash/Report/Meet/Team/AuthContext/types/supervisorDash/supervisorEmail + Edge×٣ + PENDING_2026-12-19_supervisor_link_expiry.sql
 2026-12-19 · Muse · muse/doi-pmid-persist · خلص · توصيل حفظ/قراءة/تصدير DOI/PMID بعد SQL المالك · useEvidencePapers/types/ScholarBridgeCard/ReferencesToolsCard/ResearchSearch/referenceIO+test/docs
 ## شغال الحين / معلّق
 - ٢٠٢٦-١٢-١٩ · Muse · `muse/audit-research-ecosystem` · خلص (تدقيق فقط، بانتظار مراجعة المالك) · **تدقيق Research Ecosystem من آخر نقطة**: بناء و٣٨٩ اختبارًا ناجحة، تصنيف الوحدات وملفات MD، لا كود تغيّر ولا مناطق PRs المفتوحة (#33–#37، #29) لُمست. الملفات: `docs/PRODUCT_AUDIT.md`، `docs/IMPLEMENTATION_LOG.md`، هذا السطر. التالي: دمج PRs المفتوحة بموافقة المالك ثم تحقق P0 بحساب حقيقي.
@@ -197,3 +198,7 @@
   وتنختار من «شخصيتك». ورقة الدعوة من جديد: مقبض، الفريق + دائرة «+»، عنوان، خيارات كسطور (واتساب، نسخ الرابط، مشاركة…)، وزر «تم».
 - 2026-12-19 Muse (فرع muse/engines-map-ai): محرك خريطة 10 مراحل بالرحلة + إزالة تكرار أدوات المرحلة + قص أزرار Word + توحيد نموذجي AI + fail-closed لبوابة AI في 3 دوال خارج PRs المفتوحة. التفاصيل والBLOCKED في docs/IMPLEMENTATION_LOG.md. لا دمج بدون موافقة المالك.
 - 2026-12-19 Muse (فرع muse/phase14-pmid-bridge): إكمال عن Claude دون لمس PR #34/#33 — جسر PMID (extractPmids/resolvePmid عبر NCBI) في ScholarBridgeCard + اختبارات. التفاصيل في docs/IMPLEMENTATION_LOG.md. لا دمج بدون موافقة المالك.
+- 2026-12-19 Muse (فرع muse/gaps-s2-export): التصدير الكامل (نتائج/مناقشة/قيود/خاتمة/توصيات + إقرار نزاهة + قوائم جداول/أشكال) وVancouver بجانب APA باختيار صريح؛ 437/437 اختبارًا وبناء ناجح. التفاصيل بـ IMPLEMENTATION_LOG. لا دمج/نشر بدون موافقة المالك.
+- 2026-12-19 Muse (فرع muse/gaps-s34-kau-ethics): شريحتا (3) حقول KAU الناقصة بالمشروع/المقترح و(4) بوابة أخلاقيات جمع البيانات + تبرير المنهجية وصدق/ثبات الأداة. ملفات: types/useResearchProject/useMethodology/Proposal/Methodology/SurveyBuilder/useSurveys/wordExport(أقل لمس)+PENDING SQL. لا نشر/لا push.
+- 2026-12-19 Muse (فرع muse/gaps-s34-kau-ethics): خلصت الشريحتان 3+4 محليًا — 436/436 اختبار، بناء ولينت نظيفان من أخطاء جديدة. PENDING SQL واحد بانتظار المالك، لا push/PR/نشر. التفاصيل docs/IMPLEMENTATION_LOG.md.
+- 2026-12-19 Muse (فرع muse/gaps-completion): دمج شرائح النواقص السبع (رابط مشرفة، تصدير كامل+Vancouver، KAU، بوابة أخلاقيات، اعتماد روبريك+أوزان، خريطة مراحل، إشعارات محفوظة) وحل تعارضات التصدير/KAU بالاتحاد. SQL بانتظار المالك: supervisor_link_expiry، kau_fields، supervisor_rubric_review، notifications.

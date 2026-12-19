@@ -116,6 +116,10 @@ export default function Overview() {
     methodology,
     evidencePapers: papers,
     dataCollection: { collected: collection.collected, target: collection.target },
+    counters: {
+      writing: { done: sections.filter((x) => x.status === "done").length, total: sections.length },
+      topic: { done: project?.title?.trim() ? 1 : 0, total: 1 },
+    },
   });
   const stagesDone = stages.filter((s) => s.status === "done").length;
   // ── سلسلة الفريق بالأسابيع + هل خصم الاستمرار شغّال (السيرفر هو اللي يقرر) ──

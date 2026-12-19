@@ -24,6 +24,8 @@ interface AutoProgressInputs {
   evidencePapers?: EvidencePaper[];
   /** ردود الاستبيانات الفعلية مقابل الهدف — تغذّي مرحلة جمع البيانات */
   dataCollection?: { collected: number; target: number | null };
+  /** عدّادات حقيقية لمراحل ما لها جدول واحد: تحليلات منجزة/مطلوبة، فصول مكتوبة/كلية، بنود تسليم منجزة/كلية */
+  counters?: Partial<Record<"analysis" | "writing" | "final-submission" | "topic", { done: number; total: number }>>;
 }
 
 /**
@@ -31,8 +33,8 @@ interface AutoProgressInputs {
  * - المراحل اللي عندها جدول حقيقي (proposal / research-gap / research-questions /
  *   methodology / literature-review): تُحسب مباشرة من البيانات الفعلية.
  * - data-collection: من ردود الاستبيانات مقابل الهدف (لو انحدد هدف).
- * - باقي المراحل (topic / analysis / writing / final-submission):
- *   ما فيها جدول بيانات مخصص بعد — تُرجع null، يعني "اعتمد على القيمة المخزّنة
+ * - topic / analysis / writing / final-submission: من عدّادات حقيقية يمررها المستدعي
+ *   (counters)؛ لو ما مرّرها تُرجع null، يعني "اعتمد على القيمة المخزّنة
  *   بجدول research_stages نفسه" (قيمة حقيقية بقاعدة البيانات، بس مو مُشتقّة تلقائيًا).
  */
 export function getStageAutoProgress(
@@ -67,6 +69,14 @@ export function getStageAutoProgress(
       const c = data.dataCollection;
       if (!c || !c.target || c.target <= 0) return null;
       return Math.min(100, Math.round((c.collected / c.target) * 100));
+    }
+    case "analysis":
+    case "writing":
+    case "final-submission":
+    case "topic": {
+      const c = data.counters?.[stageKey];
+      if (!c || c.total <= 0) return null;
+      return Math.min(100, Math.max(0, Math.round((c.done / c.total) * 100)));
     }
     default:
       return null;

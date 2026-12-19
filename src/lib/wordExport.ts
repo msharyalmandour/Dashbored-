@@ -1,6 +1,7 @@
 import type { Paragraph, Table } from "docx";
 import type { EvidencePaper, Methodology, ProposalSectionRow, ResearchGap, ResearchQuestion, StudyAim } from "../data/types";
-import { buildReferenceList } from "./citation";
+import { buildReferenceList, type CitationStyle } from "./citation";
+import { collectCaptions, declarationLines, fullExportSections, type WritingSectionsInput } from "./fullExport";
 import { formatDateLongEn } from "./date";
 import { C, loadWesyncKit, type WordStyle } from "./wordTheme";
 import { tre } from "./i18n";
@@ -8,6 +9,14 @@ import { tre } from "./i18n";
 export interface WordExportInput {
   projectTitle: string;
   abstract: string;
+  /** حقول KAU اختيارية — اللي ما يمررها ما يتغير تصديره (توافق مع مسارات تصدير متوازية) */
+  titleAr?: string;
+  titleEn?: string;
+  abstractAr?: string;
+  abstractEn?: string;
+  significance?: string;
+  limitations?: string;
+  noveltyContribution?: string;
   supervisorName: string;
   teamNames: string[];
   sections: ProposalSectionRow[];
@@ -16,6 +25,22 @@ export interface WordExportInput {
   researchQuestions: ResearchQuestion[];
   methodology: Methodology;
   evidenceLibrary: EvidencePaper[];
+  /** أسلوب التوثيق بالتصدير — الافتراضي APA كما كان؛ Vancouver مرقّم حسب الظهور */
+  citationStyle?: CitationStyle;
+  /** أقسام ما بعد المنهجية من الكتابة (نتائج/مناقشة/قيود/خاتمة/توصيات) — الفارغ يُعلَّم ناقصًا */
+  writingSections?: WritingSectionsInput;
+  /** معرّفات المراجع بترتيب أول استشهاد داخل النص (لترقيم Vancouver) */
+  citedPaperIds?: string[];
+}
+
+const styleLabel = (style: CitationStyle) => (style === "vancouver" ? "Vancouver" : style.toUpperCase());
+
+/** كل نصوص الوثيقة اللي ممكن تحمل عناوين جداول/أشكال فعلية */
+function captionTexts(input: WordExportInput): string[] {
+  return [
+    ...input.sections.map((s) => s.content),
+    ...fullExportSections(input.writingSections).map((s) => s.content),
+  ];
 }
 
 function sectionContent(sections: ProposalSectionRow[], key: ProposalSectionRow["key"]): string {
@@ -88,9 +113,16 @@ async function buildProposalOfficial(input: WordExportInput): Promise<Blob> {
     return [ar(label, { bold: true, size: 22 }), ...items.map((item) => arBullet(item))];
   }
 
-  const references = buildReferenceList(input.evidenceLibrary, "apa")
+  const citationStyle = input.citationStyle ?? "apa";
+  const references = buildReferenceList(input.evidenceLibrary, citationStyle, input.citedPaperIds)
     .split("\n\n")
     .filter(Boolean);
+  const captions = collectCaptions(captionTexts(input));
+  const writing = fullExportSections(input.writingSections);
+  const captionBlock = (title: string, items: string[], missingText: string) => [
+    arHeading(title, HeadingLevel.HEADING_1),
+    ...(items.length > 0 ? items.map((c) => ar(c)) : [ar(missingText, { color: "999999" })]),
+  ];
 
   const doc = new Document({
     styles: {
@@ -161,9 +193,25 @@ async function buildProposalOfficial(input: WordExportInput): Promise<Blob> {
             ],
           }),
 
-          // الملخص — Abstract
-          arHeading(tre("الملخص — Abstract"), HeadingLevel.HEADING_1),
-          narrative(input.abstract),
+          // إقرار النزاهة الأكاديمية (قالب توقيع) + قوائم الجداول والأشكال
+          arHeading(tre("إقرار النزاهة الأكاديمية — Academic Integrity Declaration"), HeadingLevel.HEADING_1),
+          ...declarationLines(input.teamNames, input.projectTitle).map((line) => ar(line)),
+          ...captionBlock(tre("قائمة الجداول — List of Tables"), captions.tables, tre("لا جداول معنونة بعد — ناقص.")),
+          ...captionBlock(tre("قائمة الأشكال — List of Figures"), captions.figures, tre("لا أشكال معنونة بعد — ناقص.")),
+
+          ...(input.titleEn?.trim() && input.titleEn.trim() !== input.projectTitle.trim()
+            ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: input.titleEn, bold: true })] })]
+            : []),
+
+          // المستخلص بالعربية والإنجليزية — Abstract (KAU)
+          arHeading(tre("المستخلص — Abstract"), HeadingLevel.HEADING_1),
+          narrative(input.abstractAr?.trim() ? input.abstractAr : input.abstract),
+          ...(input.abstractEn?.trim() ? [enParagraph(input.abstractEn)] : []),
+          ...(input.significance?.trim() ? [arHeading(tre("أهمية البحث — Significance"), HeadingLevel.HEADING_1), narrative(input.significance)] : []),
+          ...(input.limitations?.trim() ? [arHeading(tre("حدود البحث — Limitations"), HeadingLevel.HEADING_1), narrative(input.limitations)] : []),
+          ...(input.noveltyContribution?.trim()
+            ? [arHeading(tre("الجدة والإسهام — Novelty and Contribution"), HeadingLevel.HEADING_1), narrative(input.noveltyContribution)]
+            : []),
 
           // 1. الخلفية ومراجعة الأدبيات
           arHeading(tre("1. الخلفية ومراجعة الأدبيات — Background and Literature Review"), HeadingLevel.HEADING_1),
@@ -190,6 +238,7 @@ async function buildProposalOfficial(input: WordExportInput): Promise<Blob> {
           // 5. المنهجية
           arHeading(tre("5. المنهجية — Methods"), HeadingLevel.HEADING_1),
           ...fieldBlock(tre("أ. تصميم الدراسة — Design"), input.methodology.studyDesign),
+          ...(input.methodology.designJustification?.trim() ? fieldBlock(tre("تبرير اختيار التصميم — Design Justification"), input.methodology.designJustification) : []),
           ...fieldBlock(tre("ب. مكان الدراسة — Setting"), input.methodology.studySetting),
           ...fieldBlock(tre("مجتمع الدراسة — Population"), input.methodology.population),
           ...listBlock(tre("ج. معايير الاشتمال — Inclusion Criteria"), input.methodology.sampling.inclusionCriteria),
@@ -198,11 +247,19 @@ async function buildProposalOfficial(input: WordExportInput): Promise<Blob> {
           ...fieldBlock(tre("أسلوب اختيار العينة — Sampling Technique"), input.methodology.sampling.samplingTechnique),
           ...listBlock(tre("د. طريقة/أداة جمع البيانات — Data Collection Method/Tool"), input.methodology.dataCollectionMethods),
           ...fieldBlock(tre("هـ. إجراء جمع البيانات — Data Collection Procedure"), input.methodology.dataCollectionProcedure),
+          ...(input.methodology.toolValidity?.trim() ? fieldBlock(tre("صدق الأداة — Instrument Validity"), input.methodology.toolValidity) : []),
+          ...(input.methodology.toolReliability?.trim() ? fieldBlock(tre("ثبات الأداة — Instrument Reliability"), input.methodology.toolReliability) : []),
           ...fieldBlock(tre("و. تحليل البيانات — Data Analysis"), input.methodology.dataAnalysis),
           ...fieldBlock(tre("ز. الاعتبارات الأخلاقية — Ethical Considerations"), input.methodology.ethicalConsiderations),
 
+          // 6–10. النتائج والمناقشة والقيود والخاتمة والتوصيات (من أقسام الكتابة)
+          ...writing.flatMap((s) => [
+            arHeading(tre("{0}. {1} — {2}", s.number, tre(s.titleAr), s.titleEn), HeadingLevel.HEADING_1),
+            s.missing ? ar(tre("لم يُكتب بعد — ناقص."), { color: "999999" }) : narrative(s.content),
+          ]),
+
           // قائمة المراجع
-          arHeading(tre("قائمة المراجع (APA) — References — {0}", input.evidenceLibrary.length), HeadingLevel.HEADING_1),
+          arHeading(tre("قائمة المراجع ({0}) — References — {1}", styleLabel(citationStyle), input.evidenceLibrary.length), HeadingLevel.HEADING_1),
           ...(references.length > 0
             ? references.map((ref) => enParagraph(ref))
             : [ar(tre("لم تُضَف مراجع بعد."), { color: "999999" })]),
@@ -220,7 +277,10 @@ async function buildProposalOfficial(input: WordExportInput): Promise<Blob> {
 async function buildProposalDark(input: WordExportInput): Promise<Blob> {
   const k = await loadWesyncKit({ label: tre("المقترح البحثي — Research Proposal"), title: input.projectTitle || tre("المقترح البحثي") });
   const dateLine = formatDateLongEn(new Date().toISOString().slice(0, 10));
-  const references = buildReferenceList(input.evidenceLibrary, "apa").split("\n\n").filter(Boolean);
+  const citationStyle = input.citationStyle ?? "apa";
+  const references = buildReferenceList(input.evidenceLibrary, citationStyle, input.citedPaperIds).split("\n\n").filter(Boolean);
+  const captions = collectCaptions(captionTexts(input));
+  const writing = fullExportSections(input.writingSections);
   const gap = input.researchGap.gapStatement.trim();
   const children: (Paragraph | Table)[] = [
     ...k.cover({
@@ -234,8 +294,21 @@ async function buildProposalDark(input: WordExportInput): Promise<Blob> {
       note: tre("أُنشئ بواسطة Wesync — منصة إدارة أبحاث التخرج التمريضي"),
     }),
 
-    k.heading(tre("الملخص — Abstract")),
-    ...k.narrative(input.abstract),
+    k.heading(tre("إقرار النزاهة الأكاديمية — Academic Integrity Declaration")),
+    ...declarationLines(input.teamNames, input.projectTitle).flatMap((line) => k.narrative(line)),
+
+    k.heading(tre("قائمة الجداول — List of Tables")),
+    ...(captions.tables.length > 0 ? captions.tables.flatMap((c) => k.narrative(c)) : k.empty(tre("لا جداول معنونة بعد — ناقص."))),
+
+    k.heading(tre("قائمة الأشكال — List of Figures")),
+    ...(captions.figures.length > 0 ? captions.figures.flatMap((c) => k.narrative(c)) : k.empty(tre("لا أشكال معنونة بعد — ناقص."))),
+
+    k.heading(tre("المستخلص — Abstract")),
+    ...k.narrative(input.abstractAr?.trim() ? input.abstractAr : input.abstract),
+    ...(input.abstractEn?.trim() ? k.narrative(input.abstractEn) : []),
+    ...(input.significance?.trim() ? [k.heading(tre("أهمية البحث — Significance")), ...k.narrative(input.significance)] : []),
+    ...(input.limitations?.trim() ? [k.heading(tre("حدود البحث — Limitations")), ...k.narrative(input.limitations)] : []),
+    ...(input.noveltyContribution?.trim() ? [k.heading(tre("الجدة والإسهام — Novelty and Contribution")), ...k.narrative(input.noveltyContribution)] : []),
 
     k.heading(tre("الخلفية ومراجعة الأدبيات — Background and Literature Review"), tre("1")),
     ...k.narrative(sectionContent(input.sections, "background")),
@@ -256,6 +329,7 @@ async function buildProposalDark(input: WordExportInput): Promise<Blob> {
     k.heading(tre("المنهجية — Methods"), tre("5")),
     k.label(tre("أ. تصميم الدراسة — Design")),
     ...k.narrative(input.methodology.studyDesign),
+    ...(input.methodology.designJustification?.trim() ? [k.label(tre("تبرير اختيار التصميم — Design Justification")), ...k.narrative(input.methodology.designJustification)] : []),
     k.label(tre("ب. مكان الدراسة — Setting")),
     ...k.narrative(input.methodology.studySetting),
     k.label(tre("مجتمع الدراسة — Population")),
@@ -272,12 +346,19 @@ async function buildProposalDark(input: WordExportInput): Promise<Blob> {
     ...k.bullets(input.methodology.dataCollectionMethods),
     k.label(tre("هـ. إجراء جمع البيانات — Data Collection Procedure")),
     ...k.narrative(input.methodology.dataCollectionProcedure),
+    ...(input.methodology.toolValidity?.trim() ? [k.label(tre("صدق الأداة — Instrument Validity")), ...k.narrative(input.methodology.toolValidity)] : []),
+    ...(input.methodology.toolReliability?.trim() ? [k.label(tre("ثبات الأداة — Instrument Reliability")), ...k.narrative(input.methodology.toolReliability)] : []),
     k.label(tre("و. تحليل البيانات — Data Analysis")),
     ...k.narrative(input.methodology.dataAnalysis),
     k.label(tre("ز. الاعتبارات الأخلاقية — Ethical Considerations")),
     ...k.narrative(input.methodology.ethicalConsiderations),
 
-    k.heading(tre("قائمة المراجع (APA) — References ({0})", input.evidenceLibrary.length)),
+    ...writing.flatMap((s) => [
+      k.heading(tre("{0} — {1}", tre(s.titleAr), s.titleEn), tre("{0}", s.number)),
+      ...(s.missing ? k.empty(tre("لم يُكتب بعد — ناقص.")) : k.narrative(s.content)),
+    ]),
+
+    k.heading(tre("قائمة المراجع ({0}) — References ({1})", styleLabel(citationStyle), input.evidenceLibrary.length)),
     ...(references.length > 0 ? references.map((r) => k.latin(r)) : k.empty(tre("لم تُضَف مراجع بعد."))),
   ];
   return k.build(children, { hasCover: true });

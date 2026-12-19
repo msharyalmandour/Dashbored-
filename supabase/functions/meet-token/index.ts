@@ -31,10 +31,22 @@ async function member(req: Request): Promise<{ id: string; name: string; teamId:
   if (!p?.team_id) return null;
   return { id: data.user.id, name: p.name, teamId: p.team_id, role: p.role };
 }
-async function teamByToken(token: unknown): Promise<{ id: string; name: string } | null> {
+
+/** حالة رابط المشرفة: منتهٍ/ملغى يُرفض. قبل SQL الانتهاء (الأعمدة مو موجودة) نرجع للسلوك القديم. */
+function linkBlocked(row: { share_token_expires_at?: string | null; share_token_revoked_at?: string | null } | null): "link_revoked" | "link_expired" | null {
+  if (!row) return null;
+  if (row.share_token_revoked_at) return "link_revoked";
+  if (row.share_token_expires_at && Date.parse(row.share_token_expires_at) <= Date.now()) return "link_expired";
+  return null;
+}
+
+async function teamByToken(token: unknown): Promise<{ id: string; name: string } | { blocked: string } | null> {
   if (typeof token !== "string" || !UUID.test(token)) return null;
-  const { data } = await admin.from("teams").select("id, name").eq("share_token", token).maybeSingle();
-  return data ?? null;
+  let { data, error } = await admin.from("teams").select("id, name, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+  if (error) ({ data } = await admin.from("teams").select("id, name").eq("share_token", token).maybeSingle());
+  if (!data) return null;
+  const blocked = linkBlocked(data);
+  return blocked ? { blocked } : data;
 }
 
 /** مين بالغرفة الحين (Twirp RoomService/ListParticipants بتوكن إداري قصير) */
@@ -215,6 +227,7 @@ Deno.serve((req) => bindRequest(req, async () => {
   if (action === "guest" || (action === "status" && body.shareToken)) {
     const team = await teamByToken(body.shareToken);
     if (!team) return json(403, { error: "bad_token" });
+    if ("blocked" in team) return json(403, { error: team.blocked });
     if (action === "status") {
       const ps = await participants(team.id);
       return json(200, { configured: true, live: ps.length > 0, count: ps.length, names: ps.map((p) => p.name).slice(0, 8) });

@@ -8,6 +8,8 @@ import { isEn, tr, trx } from "../lib/i18n";
 import { proofProgress, unprovenDone, type Dash } from "../lib/supervisorDash";
 import { useAuth } from "../context/AuthContext";
 import { markLearn } from "../hooks/useAcademy";
+import LinkExpired from "../components/supervisor/LinkExpired";
+import { fetchLinkStatus, type SupervisorLinkStatus } from "../lib/supervisorLink";
 
 interface RTask {
   title: string;
@@ -32,6 +34,7 @@ export default function SupervisorReport() {
   const { token } = useParams<{ token: string }>();
   const [snap, setSnap] = useState<RSnapshot | null>(null);
   const [error, setError] = useState(false);
+  const [link, setLink] = useState<SupervisorLinkStatus | null>(null);
   const [dash, setDash] = useState<Dash | null>(null);
   const { currentUser } = useAuth();
   // درس «افتحوا تقرير التقدّم» بأكاديمية Wesync: يكتمل لما عضو بالفريق يفتح التقرير
@@ -44,6 +47,10 @@ export default function SupervisorReport() {
       setError(true);
       return;
     }
+    // منتهٍ/ملغى: رسالة واضحة ومسار تجديد، وما نطلب بيانات التقرير
+    void fetchLinkStatus(token).then((l) => {
+      if (l && (l.state === "expired" || l.state === "revoked")) setLink(l);
+    });
     supabase.rpc("get_team_snapshot", { p_token: token }).then(({ data, error: e }) => {
       if (e || !data) setError(true);
       else setSnap(data as RSnapshot);
@@ -54,6 +61,12 @@ export default function SupervisorReport() {
     });
   }, [token]);
 
+  if (link && (link.state === "expired" || link.state === "revoked"))
+    return (
+      <div className="p-4">
+        <LinkExpired state={link.state} teamName={link.teamName} />
+      </div>
+    );
   if (error) return <p className="p-8 text-center text-ws-muted">{tr("الرابط غير صالح أو منتهي.")}</p>;
   if (!snap) return <p className="p-8 text-center text-ws-muted" role="status">{tr("نجهّز التقرير…")}</p>;
 

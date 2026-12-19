@@ -11,6 +11,7 @@ import { formatDateShort } from "../lib/date";
 import { forgetTeam, loadTeams, rememberTeam } from "../lib/supervisorLocal";
 import { relTime } from "../components/supervisor/SvParts";
 import SvTeam from "../components/supervisor/SvTeam";
+import LinkExpired from "../components/supervisor/LinkExpired";
 import { Ledger, type LedgerRow } from "../components/sup/SupParts";
 import { AwaySheet, DeadlinesSheet, ExtCard, TimeLog } from "../components/sup/SvTime";
 import { DocDay, DocTeams, DocWaitStrip } from "../components/sup/DocHome";
@@ -322,6 +323,11 @@ export default function SupervisorDash() {
           </button>
         </div>
       )}
+      {teams
+        .filter((t) => t.state === "expired" || t.state === "revoked")
+        .map((t) => (
+          <LinkExpired key={t.token} state={t.state as "expired" | "revoked"} teamName={t.name} />
+        ))}
       {full && teams.some((t) => t.state === "error") && (
         <div style={{ marginTop: 12 }}>
           {teams
@@ -619,7 +625,15 @@ export default function SupervisorDash() {
             {tabBtns}
           </nav>
 
-          {teamToken && <SvTeam key={teamToken} token={teamToken} openTarget={openTarget} nameDraft={name} setNameDraft={saveName} onBack={() => go("teams")} onToast={setToast} onChanged={() => void reload()} />}
+          {teamToken &&
+            (() => {
+              const lt = teams.find((t) => t.token === teamToken);
+              return lt && (lt.state === "expired" || lt.state === "revoked") ? (
+                <LinkExpired state={lt.state} teamName={lt.name} />
+              ) : (
+                <SvTeam key={teamToken} token={teamToken} openTarget={openTarget} nameDraft={name} setNameDraft={saveName} onBack={() => go("teams")} onToast={setToast} onChanged={() => void reload()} />
+              );
+            })()}
           {!teamToken && view === "home" && (
             <>
               <article className="sd-focus">

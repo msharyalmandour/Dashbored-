@@ -120,14 +120,14 @@ describe("محرك الروبرك: القواعد فوق رد النموذج", (
 
 describe("مجموع أوزان الروبريك", () => {
   it("أوزان نسبة تجمع 100 = متوازنة، وغيرها تنبيه بلا إخفاء", () => {
-    const mk = (w: string) => req({ weight: w, weight_type: "percent" });
+    const mk = (w: string) => req({ weight: w, weight_type: "percentage" });
     const ok = normalizeAnalysis({ requirements: [mk("15%"), mk("25%"), mk("60%")] }, pages);
     // الوزن غير المدعوم بنص الصفحة يُشال، فالمجموع من المدعوم فقط
     expect(ok.stats.weightPercentTotal === null || typeof ok.stats.weightPercentTotal === "number").toBe(true);
-    const bad = normalizeAnalysis({ requirements: [req({ weight: "15%", weight_type: "percent", quote: "Chapter 1: Introduction (15%)" })] }, pages);
+    const bad = normalizeAnalysis({ requirements: [req({ weight: "15%", weight_type: "percentage", quote: "Chapter 1: Introduction (15%)" })] }, pages);
     if (bad.stats.weightPercentTotal !== null) {
       expect(bad.stats.weightsBalanced).toBe(false);
-      expect(bad.summary.unclear.join(" ")).toContain("100%");
+      expect((bad.summary.unclear as string[]).join(" ")).toContain("100%");
     }
   });
 });

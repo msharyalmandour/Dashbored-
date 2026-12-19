@@ -340,7 +340,7 @@ export function normalizeAnalysis(raw: unknown, pages: string[], opts: { vision?
   };
 
   // مجموع أوزان النسبة: الروبريك السليم يجمع 100% — نعلّمه ولا نخفي مرحلة بسببه
-  const pct = requirements.filter((r) => r.weight_type === "percent" && r.weight_value !== null);
+  const pct = requirements.filter((r) => r.weight_type === "percentage" && r.weight_value !== null);
   if (pct.length) {
     stats.weightPercentTotal = Math.round(pct.reduce((a, r) => a + (r.weight_value ?? 0), 0) * 100) / 100;
     stats.weightsBalanced = Math.abs(stats.weightPercentTotal - 100) <= 0.5;

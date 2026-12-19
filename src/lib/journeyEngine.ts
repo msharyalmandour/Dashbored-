@@ -13,6 +13,8 @@ export interface StageDef {
   ar: string;
   en: string;
   group: StageGroup;
+  /** اسم قصير لخط المراحل */
+  short?: string;
   /** وزن المدة النسبي (أيام تقريبية بمشروع فصل دراسي) */
   weight: number;
   /** أساسية: تنطبق دايم إلا لو الطالب طفاها */
@@ -23,26 +25,26 @@ export interface StageDef {
 
 /** القسم ٢١ بالترتيب. المفاتيح العشرة القديمة نفسها اللي بجدول research_stages */
 export const STAGE_CATALOG: StageDef[] = [
-  { key: "topic", ar: "الفكرة واختيار الموضوع", en: "Idea and topic", group: "idea", weight: 7, core: true, match: /topic|research idea|title|الموضوع|فكرة|العنوان/i },
-  { key: "research-questions", ar: "المشكلة والأهداف والأسئلة", en: "Problem, objectives and questions", group: "idea", weight: 7, core: true, match: /problem|objective|aim|question|hypothes|مشكلة|أهداف|اهداف|هدف|أسئلة|اسئلة|فرضي/i },
-  { key: "proposal", ar: "المقترح البحثي", en: "Research proposal", group: "idea", weight: 10, core: true, match: /proposal|مقترح|خطة البحث/i },
-  { key: "literature-review", ar: "مراجعة الأدبيات", en: "Literature review", group: "literature", weight: 18, core: true, match: /literature|review of|previous stud|الأدبيات|الادبيات|الدراسات السابقة|مراجعة/i },
-  { key: "research-gap", ar: "الفجوة البحثية", en: "Research gap", group: "literature", weight: 5, core: true, match: /gap|الفجوة/i },
-  { key: "framework", ar: "الإطار النظري أو المفاهيمي", en: "Theoretical or conceptual framework", group: "literature", weight: 6, core: false, match: /framework|theor|model|الإطار|الاطار|نظري|مفاهيمي|نظرية/i },
-  { key: "methodology", ar: "المنهجية", en: "Methodology", group: "methodology", weight: 14, core: true, match: /method|design|sampl|instrument|منهج|تصميم|العينة|أداة|اداة/i },
-  { key: "ethics", ar: "الأخلاقيات والموافقات", en: "Ethics and approvals", group: "ethics", weight: 12, core: false, match: /ethic|irb|consent|approval|أخلاق|اخلاق|موافقة|الموافقات|لجنة/i },
-  { key: "data-collection", ar: "جمع البيانات", en: "Data collection", group: "collection", weight: 21, core: true, match: /data collection|collect|survey|questionnaire|interview|جمع البيانات|استبيان|استبانة|مقابل/i },
-  { key: "analysis", ar: "تحليل البيانات", en: "Data analysis", group: "analysis", weight: 12, core: true, match: /analys|statistic|spss|تحليل|إحصا|احصا/i },
-  { key: "results", ar: "النتائج", en: "Results", group: "writing", weight: 7, core: false, match: /result|finding|النتائج/i },
-  { key: "discussion", ar: "المناقشة", en: "Discussion", group: "writing", weight: 7, core: false, match: /discussion|interpret|المناقشة|تفسير/i },
-  { key: "conclusion", ar: "الخاتمة والتوصيات", en: "Conclusion and recommendations", group: "writing", weight: 4, core: false, match: /conclusion|recommend|limitation|الخاتمة|توصيات|التوصيات|القيود/i },
-  { key: "writing", ar: "كتابة البحث", en: "Writing up", group: "writing", weight: 14, core: true, match: /writ|report|thesis|chapter|كتابة|التقرير|الرسالة|فصل/i },
-  { key: "formatting", ar: "التنسيق النهائي", en: "Final formatting", group: "review", weight: 4, core: false, match: /format|apa|vancouver|harvard|font|margin|referenc|citation|تنسيق|توثيق|الخط|هوامش|مراجع/i },
-  { key: "supervisor-review", ar: "مراجعة المشرف", en: "Supervisor review", group: "review", weight: 7, core: false, match: /supervisor|advisor|feedback|المشرف|المشرفة|ملاحظات/i },
-  { key: "final-submission", ar: "التسليم النهائي", en: "Final submission", group: "defense", weight: 3, core: true, match: /submi|deadline|deliver|تسليم|التسليم/i },
-  { key: "defense", ar: "التجهيز للمناقشة", en: "Defense preparation", group: "defense", weight: 5, core: false, match: /defen|viva|oral|present|poster|مناقشة|العرض|عرض تقديمي|بوستر/i },
-  { key: "publication", ar: "التجهيز للنشر", en: "Publication preparation", group: "defense", weight: 10, core: false, match: /publish|publication|manuscript|النشر|نشر|ورقة علمية/i },
-  { key: "journal-submission", ar: "متابعة التقديم للمجلة", en: "Journal submission tracking", group: "defense", weight: 14, core: false, match: /journal|peer review|مجلة|محكّمة|محكمة/i },
+  { key: "topic", short: "الفكرة", ar: "الفكرة واختيار الموضوع", en: "Idea and topic", group: "idea", weight: 7, core: true, match: /topic|research idea|title|الموضوع|فكرة|العنوان/i },
+  { key: "research-questions", short: "الأسئلة", ar: "المشكلة والأهداف والأسئلة", en: "Problem, objectives and questions", group: "idea", weight: 7, core: true, match: /problem|objective|aim|question|hypothes|مشكلة|أهداف|اهداف|هدف|أسئلة|اسئلة|فرضي/i },
+  { key: "proposal", short: "المقترح", ar: "المقترح البحثي", en: "Research proposal", group: "idea", weight: 10, core: true, match: /proposal|مقترح|خطة البحث/i },
+  { key: "literature-review", short: "الأدبيات", ar: "مراجعة الأدبيات", en: "Literature review", group: "literature", weight: 18, core: true, match: /literature|review of|previous stud|الأدبيات|الادبيات|الدراسات السابقة|مراجعة/i },
+  { key: "research-gap", short: "الفجوة", ar: "الفجوة البحثية", en: "Research gap", group: "literature", weight: 5, core: true, match: /gap|الفجوة/i },
+  { key: "framework", short: "الإطار", ar: "الإطار النظري أو المفاهيمي", en: "Theoretical or conceptual framework", group: "literature", weight: 6, core: false, match: /framework|theor|model|الإطار|الاطار|نظري|مفاهيمي|نظرية/i },
+  { key: "methodology", short: "المنهجية", ar: "المنهجية", en: "Methodology", group: "methodology", weight: 14, core: true, match: /method|design|sampl|instrument|منهج|تصميم|العينة|أداة|اداة/i },
+  { key: "ethics", short: "الأخلاقيات", ar: "الأخلاقيات والموافقات", en: "Ethics and approvals", group: "ethics", weight: 12, core: false, match: /ethic|irb|consent|approval|أخلاق|اخلاق|موافقة|الموافقات|لجنة/i },
+  { key: "data-collection", short: "جمع البيانات", ar: "جمع البيانات", en: "Data collection", group: "collection", weight: 21, core: true, match: /data collection|collect|survey|questionnaire|interview|جمع البيانات|استبيان|استبانة|مقابل/i },
+  { key: "analysis", short: "التحليل", ar: "تحليل البيانات", en: "Data analysis", group: "analysis", weight: 12, core: true, match: /analys|statistic|spss|تحليل|إحصا|احصا/i },
+  { key: "results", short: "النتائج", ar: "النتائج", en: "Results", group: "writing", weight: 7, core: false, match: /result|finding|النتائج/i },
+  { key: "discussion", short: "المناقشة", ar: "المناقشة", en: "Discussion", group: "writing", weight: 7, core: false, match: /discussion|interpret|المناقشة|تفسير/i },
+  { key: "conclusion", short: "الخاتمة", ar: "الخاتمة والتوصيات", en: "Conclusion and recommendations", group: "writing", weight: 4, core: false, match: /conclusion|recommend|limitation|الخاتمة|توصيات|التوصيات|القيود/i },
+  { key: "writing", short: "الكتابة", ar: "كتابة البحث", en: "Writing up", group: "writing", weight: 14, core: true, match: /writ|report|thesis|chapter|كتابة|التقرير|الرسالة|فصل/i },
+  { key: "formatting", short: "التنسيق", ar: "التنسيق النهائي", en: "Final formatting", group: "review", weight: 4, core: false, match: /format|apa|vancouver|harvard|font|margin|referenc|citation|تنسيق|توثيق|الخط|هوامش|مراجع/i },
+  { key: "supervisor-review", short: "المشرف", ar: "مراجعة المشرف", en: "Supervisor review", group: "review", weight: 7, core: false, match: /supervisor|advisor|feedback|المشرف|المشرفة|ملاحظات/i },
+  { key: "final-submission", short: "التسليم", ar: "التسليم النهائي", en: "Final submission", group: "defense", weight: 3, core: true, match: /submi|deadline|deliver|تسليم|التسليم/i },
+  { key: "defense", short: "المناقشة الشفهية", ar: "التجهيز للمناقشة", en: "Defense preparation", group: "defense", weight: 5, core: false, match: /defen|viva|oral|present|poster|مناقشة|العرض|عرض تقديمي|بوستر/i },
+  { key: "publication", short: "النشر", ar: "التجهيز للنشر", en: "Publication preparation", group: "defense", weight: 10, core: false, match: /publish|publication|manuscript|النشر|نشر|ورقة علمية/i },
+  { key: "journal-submission", short: "المجلة", ar: "متابعة التقديم للمجلة", en: "Journal submission tracking", group: "defense", weight: 14, core: false, match: /journal|peer review|مجلة|محكّمة|محكمة/i },
 ];
 export const STAGE_BY_KEY = new Map(STAGE_CATALOG.map((s) => [s.key, s]));
 const ORDER = new Map(STAGE_CATALOG.map((s, i) => [s.key, i]));

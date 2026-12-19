@@ -48,5 +48,18 @@
   "خلصت «{0}»": "You finished “{0}”",
   "هذي كانت آخر مرحلة.": "That was the last stage.",
   "افتح المرحلة الجاية": "Open the next stage",
-  "أنت الحين في": "You are now in"
+  "أنت الحين في": "You are now in",
+  "مكانك": "You are here",
+  "المرحلة {0} من {1}": "Stage {0} of {1}",
+  "الجاهزية ما تحدّدت": "Readiness not set",
+  "الجاهزية {0}٪": "Readiness {0}%",
+  "مراحل رحلتك": "Your journey stages",
+  "خلّص اللي عليه": "All done here",
+  "الفكرة": "Idea",
+  "الإطار": "Framework",
+  "الخاتمة": "Conclusion",
+  "المشرف": "Supervisor",
+  "المناقشة الشفهية": "Defense",
+  "النشر": "Publication",
+  "المجلة": "Journal"
 }

@@ -5,11 +5,11 @@ import { useAuth } from "../../context/AuthContext";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { isEn, tr } from "../../lib/i18n";
 import { openAgent } from "../../lib/agentBus";
-import { JOURNEY_STAGES } from "../../lib/places";
-import { STAGE_BY_KEY } from "../../lib/journeyEngine";
+import { FILES_TOOLS, JOURNEY_STAGES, TEAM_TOOLS } from "../../lib/places";
+import { STAGE_BY_KEY, STAGE_CATALOG } from "../../lib/journeyEngine";
 import { CLASSIFICATION_LABEL_AR, PROGRESS_LABEL_AR, PROGRESS_STATUSES, type ProgressStatus } from "../../data/rubric";
 import { assignReq, completeStage, ethicsLock, isDone, loadStage, nextStep, readiness, reopenStage, setReqProgress, stageAfter, syncStageProgress, type StageData, type StageReq } from "../../lib/stagePage";
-import { AvatarStack, Button, EmptyState, NextStepCard, RequirementCard, Sheet, StageHeader, Toast } from "../../components/ds";
+import { Button, EmptyState, NextStepCard, RequirementCard, Sheet, Toast } from "../../components/ds";
 import "../../styles/stage-page.css";
 
 /* صفحة المرحلة — قالب واحد لكل مرحلة (A5): الرأس، الخطوة الجاية، المتطلبات كبطاقات، الأدوات، الفريق، ويسي.
@@ -17,6 +17,10 @@ import "../../styles/stage-page.css";
 
 const Arrow = isEn ? ArrowRight : ArrowLeft;
 const Chev = isEn ? ChevronRight : ChevronLeft;
+/** صورة لكل أداة: من بطاقات الأماكن لو موجودة، وإلا من معرض الموقع بالتناوب */
+const TOOL_PHOTOS = new Map([...TEAM_TOOLS, ...FILES_TOOLS].filter((t) => t.photo).map((t) => [t.to, t.photo!]));
+const FALLBACK = ["/ph/s4.webp", "/ph/o4.webp", "/ph/w1.webp", "/ph/w3.webp", "/ph/s2.webp", "/ph/o2.webp"];
+const toolPhoto = (to: string, i: number) => TOOL_PHOTOS.get(to) ?? FALLBACK[i % FALLBACK.length];
 const introKey = (uid: string, key: string) => `wesync.stageIntro.${uid}.${key}`;
 const seen = (k: string) => {
   try {
@@ -131,28 +135,54 @@ export default function StagePage() {
     .filter((x, i, a): x is string => !!x && a.indexOf(x) === i)
     .map((id) => members.get(id))
     .filter((m): m is NonNullable<typeof m> => !!m);
-  const waiting = data.reqs.filter((r) => !isDone(r) && r.assigned_to && r.assigned_to !== uid);
   const dueKind = data.stage.kind === "official" ? "official" : data.stage.kind === "confirmed" ? "confirmed" : "suggested";
   const locked = ethicsLock(key, data.all);
   const tools = (group?.tools ?? []).filter((t) => t.to !== "/setup");
+  const order = new Map(STAGE_CATALOG.map((s, i) => [s.key, i]));
+  const path = data.all.filter((s) => s.applies).sort((a, b) => (order.get(a.key) ?? 99) - (order.get(b.key) ?? 99));
   const done = data.stage.status === "done" || (data.reqs.length > 0 && data.reqs.every(isDone));
 
   return (
     <div className="sp">
-      <div className="sp-top">
-        <Link to="/journey" className="sp-back">
-          <Chev size={16} aria-hidden="true" style={{ transform: "scaleX(-1)" }} /> {tr("الرحلة")}
-        </Link>
-        {after && (
-          <Link to={`/journey/stage/${after.key}`} className="sp-back">
-            {tr("الجاية: {0}", tr(STAGE_BY_KEY.get(after.key)?.ar ?? after.key))} <Chev size={16} aria-hidden="true" />
-          </Link>
-        )}
-      </div>
+      <header className="sp-hero" style={group?.photo ? { backgroundImage: `url(${group.photo})` } : undefined}>
+        <span className="sp-hero__shade" aria-hidden="true" />
+        <nav className="sp-crumbs" aria-label={tr("مكانك")}>
+          <Link to="/journey">{tr("الرحلة")}</Link>
+          <Chev size={14} aria-hidden="true" />
+          <b>{tr("المرحلة {0} من {1}", Math.max(1, path.findIndex((s) => s.key === key) + 1), path.length || 1)}</b>
+        </nav>
+        <div className="sp-hero__text">
+          <h1 className="sp-hero__title" data-own-color="">
+            {tr(def.ar)}
+          </h1>
+          {group && <p className="sp-hero__why">{group.why}</p>}
+          {data.stage.due && (
+            <span className={`sp-due sp-due--${dueKind}`}>
+              {tr("لين {0}", `\u2066${data.stage.due}\u2069`)} · {dueKind === "official" ? tr("رسمي") : dueKind === "confirmed" ? tr("مؤكد") : tr("مقترح")}
+            </span>
+          )}
+        </div>
+        <div className="sp-ring" role="img" aria-label={ready == null ? tr("الجاهزية ما تحدّدت") : tr("الجاهزية {0}٪", ready)} style={{ ["--p" as string]: `${ready ?? 0}%` }}>
+          <span>
+            <b>{ready == null ? "—" : `${ready}٪`}</b>
+            {tr("جاهزية")}
+          </span>
+        </div>
+      </header>
 
-      <div className="sp-head">
-        <StageHeader name={tr(def.ar)} why={group ? group.why : ""} due={data.stage.due ? { date: data.stage.due, kind: dueKind } : undefined} readiness={ready} />
-      </div>
+      {path.length > 1 && (
+        <ol className="sp-path" aria-label={tr("مراحل رحلتك")}>
+          {path.map((s, i) => (
+            <li key={s.key} className={s.key === key ? "is-now" : s.status === "done" ? "is-done" : ""}>
+              {i > 0 && <i aria-hidden="true" />}
+              <Link to={`/journey/stage/${s.key}`} aria-current={s.key === key ? "step" : undefined}>
+                <em aria-hidden="true" />
+                {tr(STAGE_BY_KEY.get(s.key)?.short ?? STAGE_BY_KEY.get(s.key)?.ar ?? s.key)}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
 
       {locked && (
         <div className="sp-lock" role="alert">
@@ -197,7 +227,7 @@ export default function StagePage() {
             </h2>
             <ul className="sp-cards">
               {data.reqs.map((r) => (
-                <li key={r.id} className={isDone(r) ? "is-done" : ""} data-testid="sp-card">
+                <li key={r.id} className={`sp-card sp-card--${isDone(r) ? "done" : r.progress_status === "not_started" ? "todo" : "doing"}`} data-testid="sp-card">
                   <RequirementCard
                     req={{
                       title: r.title,
@@ -219,25 +249,33 @@ export default function StagePage() {
         <aside className="sp-side">
           <section className="sp-box" aria-label={tr("الفريق")}>
             <h2 className="sp-h">{tr("مين على وش")}</h2>
-            {people.length ? <AvatarStack people={people.map((m) => ({ id: m.id, name: m.name }))} /> : <p className="sp-muted">{tr("ما أحد ماسك متطلب للحين. افتح أي بطاقة واختر مين عليها.")}</p>}
-            {waiting.length > 0 && (
-              <ul className="sp-wait">
-                {waiting.slice(0, 3).map((r) => (
-                  <li key={r.id}>
-                    <b>{members.get(r.assigned_to!)?.name ?? ""}</b> <span>{r.title}</span>
-                  </li>
-                ))}
+            {people.length ? (
+              <ul className="sp-team">
+                {people.map((m) => {
+                  const mine = data.reqs.filter((r) => r.assigned_to === m.id && !isDone(r));
+                  return (
+                    <li key={m.id}>
+                      <span className="sp-av" aria-hidden="true">
+                        {m.initials || m.name.slice(0, 2)}
+                      </span>
+                      <b>{m.id === uid ? tr("أنت") : m.name}</b>
+                      <span>{mine.length ? mine[0].title : tr("خلّص اللي عليه")}</span>
+                    </li>
+                  );
+                })}
               </ul>
+            ) : (
+              <p className="sp-muted">{tr("ما أحد ماسك متطلب للحين. افتح أي بطاقة واختر مين عليها.")}</p>
             )}
           </section>
           {tools.length > 0 && (
             <section className="sp-box" aria-label={tr("أدوات المرحلة")}>
               <h2 className="sp-h">{tr("أدوات المرحلة")}</h2>
               <ul className="sp-tools">
-                {tools.map((t) => (
+                {tools.map((t, i) => (
                   <li key={t.to}>
-                    <Link to={t.to}>
-                      {t.label} <Chev size={16} aria-hidden="true" />
+                    <Link to={t.to} className="sp-tool" style={{ backgroundImage: `url(${toolPhoto(t.to, i)})` }}>
+                      <span>{t.label}</span>
                     </Link>
                   </li>
                 ))}

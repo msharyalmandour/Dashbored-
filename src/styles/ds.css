@@ -44,7 +44,7 @@
 .ds-display { margin: 0; font: 700 var(--ds-fs-xl)/1.25 var(--ds-font-display); color: var(--ds-text); }
 [dir="ltr"] .ds-display { font-weight: 400; letter-spacing: 0.01em; text-transform: none; }
 .ds-eyebrow { margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-text-2); }
-.ds-eyebrow--on-grad { color: var(--wx-black); opacity: 0.75; }
+.ds-eyebrow--on-grad { color: var(--wx-white); opacity: 0.8; }
 .ds-badge {
   display: inline-flex; align-items: center; gap: var(--ds-1); min-block-size: 28px; padding-inline: var(--ds-3);
   border-radius: var(--ds-r-pill); border: 1px solid var(--ds-line); font-size: var(--ds-fs-xs); font-weight: 500; color: var(--ds-text-2);
@@ -66,13 +66,24 @@
 
 /* ── الخطوة الجاية (أسود على التدرّج) ── */
 .ds-next {
+  position: relative; isolation: isolate; overflow: hidden;
   display: grid; gap: var(--ds-2); padding: var(--ds-5); border-radius: var(--ds-r-l);
-  background: var(--wx-grad); color: var(--wx-black); box-shadow: var(--ds-shadow);
+  background: radial-gradient(120% 140% at 85% 0%, var(--wx-blue) 0%, var(--wx-blue-deep) 62%, color-mix(in srgb, var(--wx-blue-deep) 82%, var(--wx-black)) 100%);
+  color: var(--wx-white); box-shadow: var(--ds-shadow);
 }
+.ds-next > :not(.ds-pool) { position: relative; z-index: 1; }
+
+/* ── البركة: ماي مسبح يتحرك على الكرت الأزرق (أزرق بس، بدون أبيض) ── */
+.ds-pool { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.ds-pool__layer { position: absolute; inset-block-start: -40%; inset-inline-start: -30%; mix-blend-mode: screen; will-change: transform; }
+.ds-pool__a { opacity: 0.75; animation: ds-pool-a 10s ease-in-out infinite alternate; }
+.ds-pool__b { opacity: 0.55; animation: ds-pool-b 14s ease-in-out infinite alternate; }
+@keyframes ds-pool-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-10%, 7%, 0) scale(1.1); } }
+@keyframes ds-pool-b { from { transform: translate3d(0, 0, 0) scale(1.06) rotate(0deg); } to { transform: translate3d(9%, -8%, 0) scale(1) rotate(6deg); } }
 .ds-next__title { margin: 0; font: 700 var(--ds-fs-l)/1.35 var(--ds-font-title); }
 .ds-next__text { margin: 0; font-size: var(--ds-fs-m); line-height: 1.6; }
 .ds-next__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-3); margin-block-start: var(--ds-2); }
-.ds-next__meta { font-size: var(--ds-fs-s); font-weight: 500; }
+.ds-next__meta { font-size: var(--ds-fs-s); font-weight: 500; opacity: 0.9; }
 
 /* ── القائمة ── */
 .ds-check { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-2); }
@@ -189,7 +200,7 @@
 
 /* «قلّل الحركة» */
 @media (prefers-reduced-motion: reduce) {
-  .ds-sheet-wrap, .ds-sheet, .ds-toast, .ds-skel__block, .ds-skel__line { animation: none; }
+  .ds-sheet-wrap, .ds-sheet, .ds-toast, .ds-skel__block, .ds-skel__line, .ds-pool__layer { animation: none; }
   .ds-btn, .ds-card--press, .ds-tab, .ds-check__box::before, .ds-ready__bar > i, .ds-req__bar > i { transition: none; }
 }
 html[data-reduce-motion="true"] .ds-sheet-wrap, html[data-reduce-motion="true"] .ds-sheet, html[data-reduce-motion="true"] .ds-toast,
@@ -228,5 +239,5 @@ html[data-reduce-motion="true"] .ds-skel__block, html[data-reduce-motion="true"]
   color: var(--ds-text); -webkit-text-fill-color: currentColor; background: none;
 }
 :root:root[data-theme] .ds-next :is(.ds-next__title, .ds-next__text, .ds-next__meta, .ds-eyebrow) {
-  color: var(--wx-black); -webkit-text-fill-color: currentColor; background: none;
+  color: var(--wx-white); -webkit-text-fill-color: currentColor; background: none;
 }

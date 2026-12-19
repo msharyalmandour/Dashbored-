@@ -60,8 +60,9 @@ export function stageTitle(key: string, lang: "ar" | "en" = "ar"): string {
  * المرحلة الحالية: أول مرحلة منطبقة ما خلصت، بترتيب القسم ٢١.
  * المصدر الوحيد — getCurrentStage وcurrentStage والرحلة والرئيسية كلها تمر من هنا.
  */
-export function pickCurrentKey(stages: { key: string; status: string; applies?: boolean }[]): string | null {
-  const open = stages.filter((s) => s.applies !== false && s.status !== "done");
+export function pickCurrentKey(stages: { key: string; status: string; applies?: boolean; done?: boolean }[]): string | null {
+  // done المشتقة من بيانات حقيقية (progress.ts) تتجاوز status المخزّن المتأخر
+  const open = stages.filter((s) => s.applies !== false && s.status !== "done" && !s.done);
   open.sort((a, b) => (ORDER.get(a.key) ?? 99) - (ORDER.get(b.key) ?? 99) || a.key.localeCompare(b.key));
   return open[0]?.key ?? null;
 }

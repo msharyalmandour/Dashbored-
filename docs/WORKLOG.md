@@ -3,6 +3,8 @@
 اقرأ `AGENTS.md` أول. أحدث سطر فوق. الصيغة:
 `التاريخ · الوكيل · الفرع · الحالة (شغال/خلص/معلّق) · وش · الملفات`
 
+2026-12-19 · Muse · muse/wesync2-p0 · خلص Phase 1 (توثيق فقط، بانتظار موافقة المالك على الخطة) · WESYNC 2.0 + CX: جرد يعمل/مكسور/ناقص/مفقود + خطة 1–11 + معايير قبول CX + تعارض هوية Fluid Intelligence × قانون AGENTS.md §5 × dusty-rose/teal (قرار مالك Phase 5). ⚠️ تصحيح فروع بـls-remote: الإنتاج ريموت 02c7c02 وgaps-completion ريموت 1aa91e2 مقابل محلي قديم 31e0255/839a59d — fetch/مقارنة قبل Phase 2. ⚠️ رُصد عمل متزامن لوكيل آخر على src/ (fullExport/progress/wordExport/Overview + bun.lock) أثناء Phase 1 — لم يُلمس. · docs/WESYNC2_CX_PLAN.md (جديد) + PRODUCT_AUDIT/IMPLEMENTATION_LOG/PHASES_REMAINING/WORKLOG
+2026-12-19 · Muse · muse/wesync2-p0 · شغال · Phase 1 WESYNC 2.0 + CX: تدقيق تقني وتوثيق فقط، لا كود/لا دمج/لا نشر/لا push · docs/WESYNC2_CX_PLAN.md (جديد) + PRODUCT_AUDIT/IMPLEMENTATION_LOG/PHASES_REMAINING/WORKLOG
 2026-12-19 · Muse · muse/gaps-s1-supervisor · خلص محليًا (SQL/نشر Edge للمالك) · انتهاء/إلغاء رابط المشرفة: صلاحية ١٨٠ يومًا، تجديد ٣٠/٩٠/١٨٠ وإلغاء من القائدة، رفض منتهٍ/ملغى بالواجهة وmeet-token/supervisor-email/push-notify، رسالة عربية + طلب تجديد، تدوير pg_cron ساعي بالـPENDING SQL · supervisorLink(+test)/LinkExpired/SupervisorDash/Report/Meet/Team/AuthContext/types/supervisorDash/supervisorEmail + Edge×٣ + PENDING_2026-12-19_supervisor_link_expiry.sql
 2026-12-19 · Muse · muse/doi-pmid-persist · خلص · توصيل حفظ/قراءة/تصدير DOI/PMID بعد SQL المالك · useEvidencePapers/types/ScholarBridgeCard/ReferencesToolsCard/ResearchSearch/referenceIO+test/docs
 ## شغال الحين / معلّق
@@ -202,3 +204,4 @@
 - 2026-12-19 Muse (فرع muse/gaps-s34-kau-ethics): شريحتا (3) حقول KAU الناقصة بالمشروع/المقترح و(4) بوابة أخلاقيات جمع البيانات + تبرير المنهجية وصدق/ثبات الأداة. ملفات: types/useResearchProject/useMethodology/Proposal/Methodology/SurveyBuilder/useSurveys/wordExport(أقل لمس)+PENDING SQL. لا نشر/لا push.
 - 2026-12-19 Muse (فرع muse/gaps-s34-kau-ethics): خلصت الشريحتان 3+4 محليًا — 436/436 اختبار، بناء ولينت نظيفان من أخطاء جديدة. PENDING SQL واحد بانتظار المالك، لا push/PR/نشر. التفاصيل docs/IMPLEMENTATION_LOG.md.
 - 2026-12-19 Muse (فرع muse/gaps-completion): دمج شرائح النواقص السبع (رابط مشرفة، تصدير كامل+Vancouver، KAU، بوابة أخلاقيات، اعتماد روبريك+أوزان، خريطة مراحل، إشعارات محفوظة) وحل تعارضات التصدير/KAU بالاتحاد. SQL بانتظار المالك: supervisor_link_expiry، kau_fields، supervisor_rubric_review، notifications.
+- 2026-12-19 Muse (فرع muse/wesync2-p0): إصلاح P0 التقدم العالق — اشتقاق التقدم/المرحلة الحالية من محتوى حقيقي (عنوان/هدف/أسئلة، محتوى أقسام، دراسات، منهجية، أخلاقيات، ردود) في progress.ts + pickCurrentKey done مشتقة + Overview يمرر البيانات. اختبارات progress/journey/stageMap خضراء. لا دمج/نشر/push.

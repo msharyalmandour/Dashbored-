@@ -29,7 +29,8 @@ import { useSurveys, useSurveyResponseCounts } from "../hooks/useSurveys";
 import { summarizeCollection } from "../lib/dataCollection";
 import { computeNextSteps } from "../lib/nextSteps";
 import { isStageReady } from "../lib/stageAdvance";
-import { getCurrentStage, getOverallProgress } from "../lib/progress";
+import { getCurrentStage, getOverallProgress, isStageDerivedDone } from "../lib/progress";
+import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { splitReminders } from "../lib/taskReminders";
 import { teamWeeks } from "../lib/homeCalm";
 import { supabase } from "../lib/supabaseClient";
@@ -51,7 +52,8 @@ export default function Overview() {
   const { showToast } = useToast();
   const { stages } = useResearchStages();
   const { papers, loading: papersLoading } = useEvidencePapers();
-  const { sections, gap, questions } = useProposal();
+  const { sections, gap, aim, questions } = useProposal();
+  const { ethicalApproval } = useEthicalApproval();
   const { methodology } = useMethodology();
   const { tasks: allTasks } = useTasksData();
   const { roster, loading: rosterLoading } = useTeamRoster();
@@ -60,7 +62,19 @@ export default function Overview() {
   const { surveys } = useSurveys();
   const surveyCounts = useSurveyResponseCounts(surveys);
   const collection = summarizeCollection(surveys, surveyCounts, methodology.sampling.sampleSize);
-  const currentStage = getCurrentStage(stages);
+  // بيانات حقيقية واحدة للتقدم والمرحلة الحالية — محتوى فعلي، مو status مخزّن
+  const progressData = {
+    projectTitle: project?.title ?? null,
+    aimStatement: aim.statement,
+    proposalSections: sections,
+    researchGap: gap,
+    researchQuestions: questions,
+    methodology,
+    evidencePapers: papers,
+    ethicalApproval,
+    dataCollection: { collected: collection.collected, target: collection.target },
+  };
+  const currentStage = getCurrentStage(stages, progressData);
 
   const [editDeadline, setEditDeadline] = useState(false);
   const [deadlineDraft, setDeadlineDraft] = useState("");
@@ -109,19 +123,8 @@ export default function Overview() {
   const daysLeft = deadline ? daysUntil(deadline, now) : null;
 
   // ── تقدّم البحث ──
-  const pct = getOverallProgress(stages, {
-    proposalSections: sections,
-    researchGap: gap,
-    researchQuestions: questions,
-    methodology,
-    evidencePapers: papers,
-    dataCollection: { collected: collection.collected, target: collection.target },
-    counters: {
-      writing: { done: sections.filter((x) => x.status === "done").length, total: sections.length },
-      topic: { done: project?.title?.trim() ? 1 : 0, total: 1 },
-    },
-  });
-  const stagesDone = stages.filter((s) => s.status === "done").length;
+  const pct = getOverallProgress(stages, progressData);
+  const stagesDone = stages.filter((s) => isStageDerivedDone(s, progressData)).length;
   // ── سلسلة الفريق بالأسابيع + هل خصم الاستمرار شغّال (السيرفر هو اللي يقرر) ──
   const weeksRun = useMemo(() => teamWeeks(allTasks.map((t) => t.completedAt), todayIso), [allTasks]);
   const [streakOk, setStreakOk] = useState<boolean | null>(null);
@@ -135,7 +138,7 @@ export default function Overview() {
       !!currentStage &&
       isStageReady(
         currentStage,
-        { dataCollection: { collected: collection.collected, target: collection.target }, proposalSections: sections, researchGap: gap, researchQuestions: questions, methodology, evidencePapers: papers },
+        progressData,
         project?.title ?? "",
       ),
     todayIso,

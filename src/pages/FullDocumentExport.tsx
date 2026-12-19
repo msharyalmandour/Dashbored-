@@ -9,11 +9,15 @@ import { useMethodology } from "../hooks/useMethodology";
 import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import { buildReferenceList, type CitationStyle } from "../lib/citation";
-import { collectCaptions, declarationLines, fullExportSections, type WritingSectionsInput } from "../lib/fullExport";
+import { appendixBlocks, collectCaptions, declarationLines, fullExportSections, timelineRows, type WritingSectionsInput } from "../lib/fullExport";
 import { useWriting } from "../hooks/useWorkspaceData";
+import { useSurveys } from "../hooks/useSurveys";
+import { useTasksData } from "../hooks/useTasksData";
+import { useCalendarEvents } from "../hooks/useCalendarEvents";
 import { WRITING_SECTIONS } from "../lib/workspaceReport";
 import { formatDateLongEn } from "../lib/date";
-import { buildProposalWordDoc, downloadWordDoc } from "../lib/wordExport";
+import { buildProposalWordDoc, downloadWordDoc, type WordExportInput } from "../lib/wordExport";
+import { downloadFullPdf } from "../lib/pdfExport";
 import { tre, trxe } from "../lib/i18n";
 
 function sectionContent(sections: { key: string; content: string }[], key: string): string {
@@ -68,6 +72,9 @@ export default function FullDocumentExport() {
   const { roster } = useTeamRoster();
   const { papers } = useEvidencePapers();
   const { sections: writingRows } = useWriting();
+  const { surveys } = useSurveys();
+  const { tasks } = useTasksData();
+  const { events } = useCalendarEvents();
   // أسلوب التوثيق: APA افتراضيًا كما كان، وVancouver (مرقّم حسب الظهور) للتمريض/الصحي
   const [citationStyle, setCitationStyle] = useState<CitationStyle>("apa");
 
@@ -79,40 +86,76 @@ export default function FullDocumentExport() {
   const citedPaperIds = WRITING_SECTIONS.flatMap((s) => writingRows.get(s.key)?.citations ?? []);
   const captions = collectCaptions([...sections.map((s) => s.content), ...writing.map((s) => s.content)]);
   const references = buildReferenceList(papers, citationStyle, citedPaperIds).split("\n\n").filter(Boolean);
+  // الأبندكس من الاستبيان الحقيقي + ملاحق الكتابة، والجدول الزمني من
+  // مواعيد حقيقية (بداية/تسليم/مهام/تقويم) — الفارغ يُعلَّم ناقصًا
+  const appendix = appendixBlocks(surveys, writingRows.get("appendices")?.content ?? "");
+  const timeline = timelineRows({
+    startDate: project?.startDate,
+    targetSubmissionDate: project?.targetSubmissionDate,
+    tasks,
+    events,
+  });
   const [exportingWord, setExportingWord] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
+  const [exportError, setExportError] = useState("");
+  const [exportNote, setExportNote] = useState("");
+  const exporting = exportingWord || exportingPdf;
+
+  const exportInput: WordExportInput = {
+    projectTitle: project?.titleAr || project?.title || "",
+    abstract: project?.abstract ?? "",
+    titleAr: project?.titleAr,
+    titleEn: project?.titleEn,
+    abstractAr: project?.abstractAr,
+    abstractEn: project?.abstractEn,
+    significance: project?.significance,
+    limitations: project?.limitations,
+    noveltyContribution: project?.noveltyContribution,
+    supervisorName: project?.supervisorName ?? "",
+    teamNames: roster.map((m) => m.name),
+    sections,
+    researchGap: gap,
+    studyAim: aim,
+    researchQuestions: questions,
+    methodology,
+    evidenceLibrary: papers,
+    citationStyle,
+    writingSections,
+    citedPaperIds,
+    appendix,
+    timeline,
+  };
+  const baseName = project?.title || tre("المقترح البحثي");
 
   const exportWord = async (style: "dark" | "official") => {
+    if (exporting) return;
     setExportingWord(true);
+    setExportError("");
+    setExportNote("");
     try {
-      const blob = await buildProposalWordDoc(
-        {
-        projectTitle: project?.titleAr || project?.title || "",
-        abstract: project?.abstract ?? "",
-        titleAr: project?.titleAr,
-        titleEn: project?.titleEn,
-        abstractAr: project?.abstractAr,
-        abstractEn: project?.abstractEn,
-        significance: project?.significance,
-        limitations: project?.limitations,
-        noveltyContribution: project?.noveltyContribution,
-        supervisorName: project?.supervisorName ?? "",
-        teamNames: roster.map((m) => m.name),
-        sections,
-        researchGap: gap,
-        studyAim: aim,
-        researchQuestions: questions,
-        methodology,
-        evidenceLibrary: papers,
-        citationStyle,
-        writingSections,
-        citedPaperIds,
-        },
-        style,
-      );
-      const base = project?.title || tre("المقترح البحثي");
-      downloadWordDoc(blob, style === "dark" ? `${base} — Wesync.docx` : `${base}.docx`);
+      const blob = await buildProposalWordDoc(exportInput, style);
+      downloadWordDoc(blob, style === "dark" ? `${baseName} — Wesync.docx` : `${baseName}.docx`);
+    } catch {
+      setExportError(tre("ما نزل ملف Word — صار خطأ أثناء إنشاء الملف. جرّبوا مرة ثانية، وإذا تكرر أبلغونا."));
     } finally {
       setExportingWord(false);
+    }
+  };
+
+  const exportPdf = async () => {
+    if (exporting) return;
+    setExportingPdf(true);
+    setExportError("");
+    setExportNote("");
+    try {
+      const how = await downloadFullPdf(exportInput, `${baseName}.pdf`);
+      if (how === "print") {
+        setExportNote(tre("تعذر إنشاء ملف PDF مباشرة، ففتحنا نافذة طباعة بنفس المحتوى — اختاروا «حفظ كـ PDF» منها."));
+      }
+    } catch {
+      setExportError(tre("ما نزل ملف PDF — تأكدوا أن المتصفح يسمح بالنوافذ المنبثقة ثم جرّبوا مرة ثانية."));
+    } finally {
+      setExportingPdf(false);
     }
   };
 
@@ -140,24 +183,31 @@ export default function FullDocumentExport() {
           </div>
           <button
             onClick={() => exportWord("official")}
-            disabled={exportingWord}
+            disabled={exporting}
             title={tre("أبيض بنسق الروبريك الرسمي — للتسليم والطباعة ولرفعه على Google Drive")}
             className="flex items-center gap-2 rounded-xl border border-brand-300 bg-paper px-4 py-2.5 text-center text-sm font-bold leading-snug whitespace-normal text-brand-950 hover:bg-surface-muted disabled:opacity-60"
           >{trxe("{0}Word رسمي (مناسب لدرايف والتسليم)", exportingWord ? <WSpin size={16} /> : <FileType2 size={16} />)}</button>
           <button
             onClick={() => exportWord("dark")}
-            disabled={exportingWord}
+            disabled={exporting}
             title={tre("تصميم Wesync الداكن يظهر صح بـ Microsoft Word فقط — Google Drive وGoogle Docs ما يعرضون خلفية الصفحة فيطلع النص باهت")}
             className="flex items-center gap-2 rounded-xl border border-brand-200 bg-paper px-4 py-2.5 text-center text-sm font-bold leading-snug whitespace-normal text-brand-950/70 hover:bg-surface-muted disabled:opacity-60"
           >
             <FileType2 size={16} />{tre("Word داكن (للعرض بوورد فقط)")}</button>
           <button
-            onClick={() => window.print()}
-            className="flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-600"
-          >
-            <FileDown size={16} />{tre("تصدير PDF")}</button>
+            onClick={() => exportPdf()}
+            disabled={exporting}
+            title={tre("ملف PDF حقيقي ينزل مباشرة بنفس محتوى الوثيقة الكاملة")}
+            className="flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-60"
+          >{trxe("{0}تصدير PDF", exportingPdf ? <WSpin size={16} /> : <FileDown size={16} />)}</button>
         </div>
       </div>
+
+      {(exportError || exportNote) && (
+        <div role={exportError ? "alert" : "status"} className="rounded-2xl border border-brand-200 bg-paper px-4 py-3 text-sm font-semibold text-brand-950 print:hidden">
+          {exportError || exportNote}
+        </div>
+      )}
 
       {/* غلاف الوثيقة */}
       <Card tone="cream" className="text-center">
@@ -338,6 +388,44 @@ export default function FullDocumentExport() {
           </div>
         </Card>
       </div>
+
+      {/* الأبندكس: أداة الاستبيان + معلومات المشارك + الموافقة */}
+      <Card className="print:break-inside-avoid">
+        <CardHeader title={tre("الملاحق")} subtitle="Appendices" />
+        <div className="space-y-4">
+          {appendix.map((b) => (
+            <div key={b.key}>
+              <p className="text-sm font-bold text-brand-950">{tre(b.headingAr)} — {b.headingEn}</p>
+              {b.missing ? (
+                <p className="mt-1 text-sm italic text-brand-950/35">{tre("لم يُكتب بعد — ناقص.")}</p>
+              ) : (
+                <div className="mt-1 space-y-1">
+                  {b.lines.map((line, i) => (
+                    <Narrative key={i} text={line} />
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* الجدول الزمني من مواعيد حقيقية */}
+      <Card className="print:break-inside-avoid">
+        <CardHeader title={tre("الجدول الزمني")} subtitle="Timeline" />
+        {timeline.length > 0 ? (
+          <ul className="space-y-1.5">
+            {timeline.map((r, i) => (
+              <li key={i} className="flex flex-wrap gap-2 text-sm text-brand-950/80">
+                <span className="font-bold text-brand-600" dir="ltr">{r.date}</span>
+                <span>{r.label}{r.detail ? ` (${r.detail})` : ""}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm italic text-brand-950/35">{tre("لا مواعيد مسجلة بعد — ناقص.")}</p>
+        )}
+      </Card>
     </div>
   );
 }

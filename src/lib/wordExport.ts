@@ -1,7 +1,16 @@
 import type { Paragraph, Table } from "docx";
 import type { EvidencePaper, Methodology, ProposalSectionRow, ResearchGap, ResearchQuestion, StudyAim } from "../data/types";
 import { buildReferenceList, type CitationStyle } from "./citation";
-import { collectCaptions, declarationLines, fullExportSections, type WritingSectionsInput } from "./fullExport";
+import {
+  appendixBlocks,
+  collectCaptions,
+  declarationLines,
+  fullExportSections,
+  timelineRows,
+  type AppendixBlock,
+  type TimelineRow,
+  type WritingSectionsInput,
+} from "./fullExport";
 import { formatDateLongEn } from "./date";
 import { C, loadWesyncKit, type WordStyle } from "./wordTheme";
 import { tre } from "./i18n";
@@ -31,6 +40,10 @@ export interface WordExportInput {
   writingSections?: WritingSectionsInput;
   /** معرّفات المراجع بترتيب أول استشهاد داخل النص (لترقيم Vancouver) */
   citedPaperIds?: string[];
+  /** أبندكس جاهز من appendixBlocks (أداة/معلومات مشارك/موافقة) — غيابه = أقسام مُعلَّمة ناقصة */
+  appendix?: AppendixBlock[];
+  /** جدول زمني جاهز من timelineRows — غيابه = قسم مُعلَّم ناقص */
+  timeline?: TimelineRow[];
 }
 
 const styleLabel = (style: CitationStyle) => (style === "vancouver" ? "Vancouver" : style.toUpperCase());
@@ -64,9 +77,11 @@ async function buildProposalOfficial(input: WordExportInput): Promise<Blob> {
       alignment: AlignmentType.RIGHT,
       bidirectional: true,
       spacing: { after: 120 },
-      children: [
-        new TextRun({ text, bold: opts.bold, size: opts.size, color: opts.color, rightToLeft: true }),
-      ],
+      // الأسطر الجديدة فواصل حقيقية داخل الفقرة — بدونها يلتصق النص
+      // متعدد الأسطر بسطر واحد ويطلع الملف «غير مقروء»
+      children: text
+        .split(/\r?\n/)
+        .map((line, i) => new TextRun({ text: line, break: i > 0 ? 1 : undefined, bold: opts.bold, size: opts.size, color: opts.color, rightToLeft: true })),
     });
   }
 
@@ -119,6 +134,8 @@ async function buildProposalOfficial(input: WordExportInput): Promise<Blob> {
     .filter(Boolean);
   const captions = collectCaptions(captionTexts(input));
   const writing = fullExportSections(input.writingSections);
+  const appendix = input.appendix ?? appendixBlocks();
+  const timeline = input.timeline ?? timelineRows();
   const captionBlock = (title: string, items: string[], missingText: string) => [
     arHeading(title, HeadingLevel.HEADING_1),
     ...(items.length > 0 ? items.map((c) => ar(c)) : [ar(missingText, { color: "999999" })]),
@@ -263,6 +280,19 @@ async function buildProposalOfficial(input: WordExportInput): Promise<Blob> {
           ...(references.length > 0
             ? references.map((ref) => enParagraph(ref))
             : [ar(tre("لم تُضَف مراجع بعد."), { color: "999999" })]),
+
+          // الأبندكس: أداة الاستبيان + معلومات المشارك + الموافقة (+ ملاحق مكتوبة)
+          arHeading(tre("الملاحق — Appendices"), HeadingLevel.HEADING_1),
+          ...appendix.flatMap((b) => [
+            arHeading(tre("{0} — {1}", tre(b.headingAr), b.headingEn), HeadingLevel.HEADING_2),
+            ...(b.missing ? [ar(tre("لم يُكتب بعد — ناقص."), { color: "999999" })] : b.lines.map((line) => ar(line))),
+          ]),
+
+          // الجدول الزمني من مواعيد حقيقية
+          arHeading(tre("الجدول الزمني — Timeline"), HeadingLevel.HEADING_1),
+          ...(timeline.length > 0
+            ? timeline.map((r) => ar(tre("{0} — {1}{2}", r.date, r.label, r.detail ? tre(" ({0})", r.detail) : "")))
+            : [ar(tre("لا مواعيد مسجلة بعد — ناقص."), { color: "999999" })]),
         ],
       },
     ],
@@ -281,6 +311,8 @@ async function buildProposalDark(input: WordExportInput): Promise<Blob> {
   const references = buildReferenceList(input.evidenceLibrary, citationStyle, input.citedPaperIds).split("\n\n").filter(Boolean);
   const captions = collectCaptions(captionTexts(input));
   const writing = fullExportSections(input.writingSections);
+  const appendix = input.appendix ?? appendixBlocks();
+  const timeline = input.timeline ?? timelineRows();
   const gap = input.researchGap.gapStatement.trim();
   const children: (Paragraph | Table)[] = [
     ...k.cover({
@@ -360,6 +392,17 @@ async function buildProposalDark(input: WordExportInput): Promise<Blob> {
 
     k.heading(tre("قائمة المراجع ({0}) — References ({1})", styleLabel(citationStyle), input.evidenceLibrary.length)),
     ...(references.length > 0 ? references.map((r) => k.latin(r)) : k.empty(tre("لم تُضَف مراجع بعد."))),
+
+    k.heading(tre("الملاحق — Appendices")),
+    ...appendix.flatMap((b) => [
+      k.label(tre("{0} — {1}", tre(b.headingAr), b.headingEn)),
+      ...(b.missing ? k.empty(tre("لم يُكتب بعد — ناقص.")) : b.lines.flatMap((line) => k.narrative(line))),
+    ]),
+
+    k.heading(tre("الجدول الزمني — Timeline")),
+    ...(timeline.length > 0
+      ? timeline.flatMap((r) => k.narrative(tre("{0} — {1}{2}", r.date, r.label, r.detail ? tre(" ({0})", r.detail) : "")))
+      : k.empty(tre("لا مواعيد مسجلة بعد — ناقص."))),
   ];
   return k.build(children, { hasCover: true });
 }
@@ -369,13 +412,38 @@ export function buildProposalWordDoc(input: WordExportInput, style: WordStyle = 
   return style === "official" ? buildProposalOfficial(input) : buildProposalDark(input);
 }
 
-export function downloadWordDoc(blob: Blob, filename = "nursync-proposal.docx") {
+/** اسم ملف آمن للتنزيل: يشيل رموز المسارات والتحكم اللي تفسد الاسم
+    أو تخلي المتصفح/النظام يرفضه، ويضمن الامتداد، ويقص الطول.
+    العنوان العربي يبقى كما هو (مسموح ومقروء). */
+export function safeExportFilename(name: string, ext: string): string {
+  const cleanExt = ext.replace(/^\./, "").toLowerCase();
+  const base = (name || "")
+    .replace(new RegExp(`\\.${cleanExt}$`, "i"), "")
+    .replace(/[\\/:*?"<>|]/g, " ")
+    .split("")
+    .map((ch) => (ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127 ? " " : ch))
+    .join("")
+    .replace(/\s+/g, " ")
+    .replace(/^[.\s]+|[.\s]+$/g, "")
+    .slice(0, 100)
+    .replace(/[.\s]+$/g, "");
+  return `${base || "wesync-research"}.${cleanExt}`;
+}
+
+/** تنزيل Blob كملف. إلغاء الـObjectURL يتأخر: إلغاؤه فورًا بعد click
+    (السلوك القديم) يقطع التنزيل ببعض المتصفحات فينزل ملف ناقص/غير
+    مقروء — وهذا ما صار باختبار الفريق. */
+export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);
   a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export function downloadWordDoc(blob: Blob, filename = "wesync-proposal.docx") {
+  downloadBlob(blob, safeExportFilename(filename, "docx"));
 }

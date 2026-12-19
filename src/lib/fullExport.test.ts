@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import JSZip from "jszip";
-import { collectCaptions, declarationLines, fullExportSections } from "./fullExport";
-import { buildProposalWordDoc, type WordExportInput } from "./wordExport";
+import { appendixBlocks, collectCaptions, declarationLines, fullExportSections, timelineRows } from "./fullExport";
+import { buildProposalWordDoc, downloadBlob, safeExportFilename, type WordExportInput } from "./wordExport";
 import type { EvidencePaper, Methodology } from "../data/types";
 
 describe("أقسام التصدير الكامل", () => {
@@ -90,5 +90,99 @@ describe("وثيقة Word الكاملة", () => {
   it("بيانات فارغة تمامًا تنتج وثيقة ولا تنهار", async () => {
     const blob = await buildProposalWordDoc(input({ evidenceLibrary: [], teamNames: [], projectTitle: "" }), "official");
     expect(blob.size).toBeGreaterThan(0);
+  });
+});
+
+describe("الأبندكس والجدول الزمني", () => {
+  it("الأبندكس من الاستبيان الحقيقي: أداة ومعلومات مشارك وموافقة", () => {
+    const blocks = appendixBlocks([
+      {
+        title: "استبيان الحمل المعرفي",
+        intro: "معلومات للمشارك هنا.",
+        consentText: "أوافق على المشاركة.",
+        questions: [
+          { text: "ما مرحلتك الدراسية؟", options: ["ثالثة", "رابعة"], required: true },
+          { text: "أشعر بالإرهاق الذهني", options: [] },
+        ],
+      },
+    ]);
+    expect(blocks.map((b) => b.key)).toEqual(["instrument", "participant-info", "consent"]);
+    expect(blocks.every((b) => !b.missing)).toBe(true);
+    expect(blocks[0].lines.join("\n")).toContain("1. ما مرحلتك الدراسية؟ *");
+    expect(blocks[0].lines.join("\n")).toContain("○ ثالثة");
+    expect(blocks[1].lines).toContain("معلومات للمشارك هنا.");
+    expect(blocks[2].lines).toContain("أوافق على المشاركة.");
+  });
+  it("بدون استبيان: الأقسام الثلاثة مُعلَّمة ناقصة ولا تُخترع، والمكتوب يظهر", () => {
+    const empty = appendixBlocks();
+    expect(empty).toHaveLength(3);
+    expect(empty.every((b) => b.missing && b.lines.length === 0)).toBe(true);
+    const written = appendixBlocks([], "ملحق مكتوب يدويًا.");
+    expect(written).toHaveLength(4);
+    expect(written[3]).toMatchObject({ key: "written", missing: false });
+    expect(written[3].lines).toContain("ملحق مكتوب يدويًا.");
+  });
+  it("الجدول الزمني من مواعيد حقيقية مرتّبة، والفارغ/الفاسد يُستبعد", () => {
+    const rows = timelineRows({
+      startDate: "2026-09-01",
+      targetSubmissionDate: "2026-12-20",
+      tasks: [
+        { title: "جمع البيانات", dueDate: "2026-11-10", status: "in-progress" },
+        { title: "بلا موعد", dueDate: "" },
+        { title: "", dueDate: "2026-10-01" },
+      ],
+      events: [{ title: "اجتماع المشرفة", date: "2026-10-05", time: "10:00" }],
+    });
+    expect(rows.map((r) => r.date)).toEqual(["2026-09-01", "2026-10-05", "2026-11-10", "2026-12-20"]);
+    expect(rows[2]).toMatchObject({ label: "مهمة: جمع البيانات", detail: "جارية" });
+    expect(rows[3].label).toBe("موعد التسليم المستهدف");
+    expect(timelineRows()).toEqual([]);
+    expect(timelineRows({ startDate: "قريبًا" })).toEqual([]);
+  });
+  it("Word الرسمي والداكن يشملان الأبندكس والجدول الزمني، والفارغ ناقص", async () => {
+    const filled = input({
+      appendix: appendixBlocks([{ title: "أداة", intro: "معلومات", consentText: "موافقة", questions: [{ text: "سؤال؟" }] }]),
+      timeline: timelineRows({ targetSubmissionDate: "2026-12-20" }),
+    });
+    for (const style of ["official", "dark"] as const) {
+      const xml = await docXml(await buildProposalWordDoc(filled, style));
+      for (const needle of ["الملاحق", "Appendix A: Survey Instrument", "Participant Information", "Consent Form", "الجدول الزمني", "2026-12-20"]) {
+        expect(xml).toContain(needle);
+      }
+    }
+    const bare = await docXml(await buildProposalWordDoc(input(), "official"));
+    expect(bare).toContain("الملاحق");
+    expect(bare).toContain("لا مواعيد مسجلة بعد — ناقص");
+  });
+});
+
+describe("تنزيل الملفات", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  it("اسم ملف آمن: يشيل الرموز المفسدة ويضمن الامتداد ويبقي العربي", () => {
+    expect(safeExportFilename('بحث: الحمل/المعرفي؟ "نهائي"', "docx")).toBe("بحث الحمل المعرفي؟ نهائي.docx");
+    expect(safeExportFilename("بحثي.DOCX", "docx")).toBe("بحثي.docx");
+    expect(safeExportFilename("   ", "pdf")).toBe("wesync-research.pdf");
+    expect(safeExportFilename("..بحث..", "pdf")).toBe("بحث.pdf");
+    expect(safeExportFilename("a".repeat(150), "pdf").length).toBeLessThanOrEqual(104);
+  });
+  it("إلغاء ObjectURL يتأخر بعد النقر — لا يُقطع التنزيل فورًا", () => {
+    vi.useFakeTimers();
+    const revoke = vi.fn();
+    const anchor = { href: "", download: "", click: vi.fn(), remove: vi.fn() };
+    vi.stubGlobal("URL", { createObjectURL: vi.fn(() => "blob:x"), revokeObjectURL: revoke });
+    vi.stubGlobal("document", {
+      createElement: vi.fn(() => anchor),
+      body: { appendChild: vi.fn() },
+    });
+    downloadBlob(new Blob(["x"]), "بحث.pdf");
+    expect(anchor.click).toHaveBeenCalledOnce();
+    expect(anchor.download).toBe("بحث.pdf");
+    expect(revoke).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(4000);
+    expect(revoke).toHaveBeenCalledWith("blob:x");
+    vi.unstubAllGlobals();
   });
 });

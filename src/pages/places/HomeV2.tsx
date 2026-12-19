@@ -7,14 +7,17 @@ import { useResearchStages } from "../../hooks/useResearchStages";
 import { useEvidencePapers } from "../../hooks/useEvidencePapers";
 import { useTeamRoster } from "../../hooks/useTeamRoster";
 import { getCurrentStage } from "../../lib/progress";
-import { daysUntil } from "../../lib/date";
+import { daysUntil, getGreeting, riyadhNow, submissionCountdown } from "../../lib/date";
+import { stageTitle } from "../../lib/journeyEngine";
 import { openAgent } from "../../lib/agentBus";
 import { isEn, tr } from "../../lib/i18n";
 import { lastPlace } from "../../lib/lastPlace";
 import { loadSetup, pendingSteps, type SetupState } from "../../lib/setup";
+import { splitReminders } from "../../lib/taskReminders";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import WMark from "../../components/brand/WMark";
 import { Button } from "../../components/ds";
+import DoctorNote from "../../components/home/DoctorNote";
 import "../../styles/home-v2.css";
 
 /* الرئيسية (اعتمد المالك الرسمة ٢٠٢٦-١٢-١٦):
@@ -27,19 +30,25 @@ const Arrow = isEn ? ArrowRight : ArrowLeft;
 const Chev = isEn ? ChevronRight : ChevronLeft;
 
 function dueText(due: string): string {
-  const d = daysUntil(due);
-  if (d < 0) return tr("متأخرة {0} يوم", Math.abs(d));
+  const d = daysUntil(due, riyadhNow());
+  if (d < 0) {
+    const x = Math.abs(d);
+    if (x === 1) return tr("متأخرة يوم");
+    if (x === 2) return tr("متأخرة يومين");
+    return x <= 10 ? tr("متأخرة {0} أيام", x) : tr("متأخرة {0} يوم", x);
+  }
   if (d === 0) return tr("اليوم");
   if (d === 1) return tr("بكرة");
-  return tr("باقي {0} أيام", d);
+  if (d === 2) return tr("بعد يومين");
+  return d <= 10 ? tr("باقي {0} أيام", d) : tr("باقي {0} يوم", d);
 }
 
 function greeting(): string {
-  return new Date().getHours() < 12 ? tr("صباح الخير") : tr("مساء الخير");
+  return getGreeting(riyadhNow()).text;
 }
 
 export default function HomeV2() {
-  const { currentUser } = useAuth();
+  const { currentUser, team } = useAuth();
   const navigate = useNavigate();
   const { tasks } = useTasksData();
   const { stages } = useResearchStages();
@@ -70,13 +79,16 @@ export default function HomeV2() {
   const missing = setup?.completedAt ? pendingSteps(setup.answers).length : 0;
   const firstName = (currentUser?.name ?? "").trim().split(/\s+/)[0] ?? "";
 
+  const listed = useMemo(() => splitReminders(tasks).visible, [tasks]);
   const mine = useMemo(
-    () => tasks.filter((t) => t.assigneeId === me && t.status !== "done").sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999")),
-    [tasks, me],
+    () => listed.filter((t) => t.assigneeId === me && t.status !== "done").sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999")),
+    [listed, me],
   );
-  const openTeam = tasks.filter((t) => t.status !== "done").length;
+  const openTeam = listed.filter((t) => t.status !== "done").length;
   const stage = getCurrentStage(stages);
-  const stageName = stage ? (isEn ? stage.titleEn : stage.titleAr) : tr("بداية الرحلة");
+  const stageName = stage ? stageTitle(stage.stageKey, isEn ? "en" : "ar") : tr("بداية الرحلة");
+  const deadline = project?.targetSubmissionDate ?? null;
+  const countdown = deadline ? submissionCountdown(deadline) : "";
   const cont = lastPlace();
   const [now, ...next] = mine;
 
@@ -86,6 +98,7 @@ export default function HomeV2() {
       <section className="hm-hero" style={{ backgroundImage: "url(/auth/team-line.webp)" }}>
         <span className="hm-shade" aria-hidden="true" />
         <div className="hm-hero__body">
+          {project?.title?.trim() && <p className="hm-hero__project">{project.title}</p>}
           <h1 className="hm-hero__title" data-own-color="">
             {greeting()}
             {firstName ? `، ${firstName}` : ""}
@@ -93,6 +106,7 @@ export default function HomeV2() {
           <p className="hm-hero__stage">
             {tr("مرحلتكم الحين:")} <b>{stageName}</b>
           </p>
+          {countdown && <p className="hm-hero__count">{countdown}</p>}
           <Button icon={<Arrow size={18} />} onClick={() => navigate(now ? "/tasks" : "/journey")}>
             {tr("ابدأ خطوتك اليوم")}
           </Button>
@@ -125,6 +139,7 @@ export default function HomeV2() {
 
       {/* ٣) خطوتك اليوم + كمّل */}
       <div className="hm-bottom">
+        <DoctorNote note={team?.supervisorNote} name={project?.supervisorName} />
         <section className="hm-today" aria-label={tr("خطوتك اليوم")}>
           <h2 className="hm-sub" data-own-color="">
             {tr("خطوتك اليوم")}

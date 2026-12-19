@@ -13,8 +13,14 @@
 .hm-hero__body { position: relative; display: grid; gap: var(--ds-2); justify-items: start; }
 .hm-hero__title { margin: 0; font: 700 var(--ds-fs-2xl)/1.15 var(--ds-font-display); color: var(--wx-white); }
 [dir="ltr"] .hm-hero__title { font-weight: 400; }
-.hm-hero__stage { margin: 0 0 var(--ds-2); font-size: var(--ds-fs-m); opacity: 0.9; }
+.hm-hero__project { margin: 0; font-size: var(--ds-fs-s); font-weight: 600; }
+.hm-hero__stage { margin: 0; font-size: var(--ds-fs-m); opacity: 0.9; }
 .hm-hero__stage b { font-weight: 600; }
+.hm-hero__count { margin: 0 0 var(--ds-2); font-size: var(--ds-fs-s); }
+.hm-note { display: grid; gap: var(--ds-2); padding: var(--ds-4); border-radius: var(--ds-r-m); background: var(--ds-surface); border: 1px solid var(--ds-line); }
+.hm-bottom > .hm-note { grid-column: 1 / -1; }
+.hm-note h2 { margin: 0; font: 600 var(--ds-fs-m)/1.4 var(--ds-font-title); color: var(--ds-text); }
+.hm-note p { margin: 0; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text); white-space: pre-wrap; }
 
 /* ٢) الأقسام */
 .hm-secs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-3); }

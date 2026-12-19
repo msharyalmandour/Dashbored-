@@ -34,7 +34,7 @@
 .sh-top__logo { display: grid; place-items: center; color: var(--ds-text); min-block-size: var(--ds-hit); }
 @media (min-width: 900px) { .sh-top__logo { visibility: hidden; } }
 .sh-top__spacer { flex: 1; }
-.sh-content { flex: 1; min-inline-size: 0; padding: var(--ds-4) var(--ds-4) calc(var(--ds-7) + 72px); }
+.sh-content { flex: 1; min-inline-size: 0; padding: var(--ds-4) var(--ds-4) calc(var(--ds-7) + 108px); }
 @media (min-width: 900px) { .sh-content { padding: var(--ds-5) var(--ds-6) var(--ds-7); } }
 
 /* قائمة الحساب */
@@ -100,6 +100,6 @@ html[data-reduce-motion="true"] .sh-acct__menu { animation: none; }
   .sh-content { min-block-size: 0; overflow-y: auto; }
 }
 @media (min-width: 768px) and (max-width: 899px) {
-  .sh-content { padding-block-end: 104px; }
+  .sh-content { padding-block-end: 148px; }
 }
 @media (min-width: 768px) { .sh-fit { block-size: 100%; } }

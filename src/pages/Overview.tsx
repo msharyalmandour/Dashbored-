@@ -8,7 +8,9 @@ import HomeToasts from "../components/home/HomeToasts";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
-import { daysUntil, formatDateLong, toISODate } from "../lib/date";
+import { daysUntil, riyadhNow, riyadhTodayISO, toISODate } from "../lib/date";
+import { STAGE_CATALOG, stageTitle } from "../lib/journeyEngine";
+import DoctorNote from "../components/home/DoctorNote";
 import { useResearchStages } from "../hooks/useResearchStages";
 import HomeDash from "../components/home/HomeDash";
 import { readQuest } from "../lib/quest";
@@ -30,12 +32,12 @@ import { isStageReady } from "../lib/stageAdvance";
 import { getCurrentStage, getOverallProgress } from "../lib/progress";
 import { splitReminders } from "../lib/taskReminders";
 import { teamWeeks } from "../lib/homeCalm";
-import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { supabase } from "../lib/supabaseClient";
 import { isEn, tr } from "../lib/i18n";
 
-// بالعرض التجريبي البيانات مثبّتة على أغسطس 2026، فنثبّت «اليوم» عليه عشان الحسابات تطلع منطقية
-const now = isSupabaseConfigured ? new Date() : new Date(2026, 7, 22, 6);
-const todayIso = toISODate(now);
+// «اليوم» بتوقيت الرياض بالحساب الحقيقي والعرض التجريبي
+const now = riyadhNow();
+const todayIso = riyadhTodayISO();
 
 const LAST_SEEN_STAGE_KEY = "nursync.lastSeenStage";
 
@@ -69,15 +71,16 @@ export default function Overview() {
     if (!currentStage) return;
     try {
       const last = localStorage.getItem(LAST_SEEN_STAGE_KEY);
-      if (last && last !== currentStage.titleAr) {
-        showToast({ title: tr("🎉 أنجزتم مرحلة بحثية كاملة!"), desc: tr("وصلتوا لمرحلة {0}", currentStage.titleAr), icon: PartyPopper, tone: "amber" });
+      const name = stageTitle(currentStage.stageKey, isEn ? "en" : "ar");
+      if (last && last !== name) {
+        showToast({ title: tr("أنجزتم مرحلة بحثية كاملة."), desc: tr("وصلتوا لمرحلة {0}", name), icon: PartyPopper, tone: "amber" });
       }
-      localStorage.setItem(LAST_SEEN_STAGE_KEY, currentStage.titleAr);
+      localStorage.setItem(LAST_SEEN_STAGE_KEY, name);
     } catch {
       // بدون تخزين: بدون احتفال
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStage?.titleAr]);
+  }, [currentStage?.stageKey]);
 
   // التذكيرات («تذكير: …») مو مهام لحالها — نفس منطق صفحة المهام
   const tasks = useMemo(() => splitReminders(allTasks).visible, [allTasks]);
@@ -186,10 +189,17 @@ export default function Overview() {
         canWrite={canWrite}
         onSetDeadline={openDeadlineEditor}
         project={project ? { id: project.id, title: project.title } : null}
-        stageList={[...stages].sort((a, b) => a.order - b.order).map((s) => ({ title: isEn ? s.titleEn : s.titleAr, status: s.status }))}
+        stageList={[...stages]
+          .sort((a, b) => {
+            const at = STAGE_CATALOG.findIndex((s) => s.key === a.stageKey);
+            const bt = STAGE_CATALOG.findIndex((s) => s.key === b.stageKey);
+            return (at < 0 ? 99 : at) - (bt < 0 ? 99 : bt);
+          })
+          .map((s) => ({ title: stageTitle(s.stageKey, isEn ? "en" : "ar"), status: s.status }))}
         wesy={<WesyHomeCard />}
         breaker={<BreakerRow tasks={tasks} meId={currentUser?.id ?? ""} todayIso={todayIso} />}
         teamHint={<TeamHint tasks={tasks} roster={roster} isLeader={isLeader} />}
+        showNoteModal={onHome}
         aside={
           <div className="hidden self-start lg:block">
             <NotificationsBell />
@@ -197,6 +207,7 @@ export default function Overview() {
         }
         top={
           <>
+            <DoctorNote note={team?.supervisorNote} name={project?.supervisorName} />
             <QuestResume uid={currentUser?.id ?? ""} />
             {mode === "supabase" ? (
               <ErrorBoundary>
@@ -208,7 +219,7 @@ export default function Overview() {
       />
       {/* «خلّوا ويسينك جاهز» (SetupGuide بالـLayout) صار بدل HomeOnboarding — نفس خطواتها وأكثر (2026-12-09) */}
 
-      {mode !== "supabase" && <p className="v3-mut relative mt-3 text-center text-xs">{tr("عرض تجريبي — التاريخ مثبّت على {0}", formatDateLong(todayIso))}</p>}
+      {mode !== "supabase" && <p className="v3-mut relative mt-3 text-center text-xs">{tr("عرض تجريبي. التاريخ اليوم بتوقيت الرياض، والبيانات مثال.")}</p>}
 
       <Dialog open={editDeadline} onClose={() => setEditDeadline(false)} title={tr("موعد التسليم")}>
         <div className="flex flex-col gap-3">

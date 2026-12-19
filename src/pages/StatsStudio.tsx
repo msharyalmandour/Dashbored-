@@ -806,11 +806,11 @@ export default function StatsStudio() {
   ];
 
   return (
-    <div dir="ltr" lang="en" className="space-y-6">
+    <div className="space-y-6">
       <PageHeader
-        kicker={tre("اجمع وحلّل")}
-        title={tre("استوديو الإحصاء")}
-        subtitle={tre("حلّلوا بياناتكم وخذوا النتيجة مكتوبة بالعربي وجاهزة للبحث — بدون SPSS.")}
+        kicker={tr("اجمع وحلّل")}
+        title={tr("استوديو الإحصاء")}
+        subtitle={tr("حلّلوا بياناتكم وخذوا النتيجة مكتوبة بالعربي وجاهزة للبحث — بدون SPSS.")}
         action={<Segmented items={tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={setTab} />}
       />
       <p className="-mt-3 text-sm text-brand-950/50">{tabs.find((t) => t.id === tab)?.when}</p>

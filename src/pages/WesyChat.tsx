@@ -238,8 +238,9 @@ export default function WesyChat() {
             <span className="wc-hello-mark" aria-hidden>
               <WMark size={34} />
             </span>
-            <h1>{tr("مرحبًا، أنا ويسي. ماذا تريد أن تنجز في بحثك اليوم؟")}</h1>
-            <p>{tr("أستطيع مساعدتك في البحث العلمي، تحليل الدراسات، الكتابة الأكاديمية، تحليل البيانات وتجهيز بحثك للتسليم.")}</p>
+            <h1>{tr("هلا، أنا ويسي. وش تبي ننجز ببحثكم اليوم؟")}</h1>
+            <p>{tr("أقدر أساعدكم بالبحث، وتحليل الدراسات، والكتابة، وتحليل البيانات، وتجهيز البحث للتسليم.")}</p>
+            {!live && <p>{tr("هذي نسخة العرض. أرد عليكم بأمثلة واضحة، والحفظ يصير بحساب الفريق.")}</p>}
             {chat.currentProject && (
               <div className="wc-brief">
                 <b dir="auto">{chat.currentProject.name}</b>
@@ -247,7 +248,7 @@ export default function WesyChat() {
                 {chat.currentProject.decisions.length > 0 && <small>{tr("{0} قرار معتمد يعرفها ويسي", chat.currentProject.decisions.length)}</small>}
               </div>
             )}
-            <Composer big busy={chat.busy} disabled={!live || readOnly} mode={mode} onMode={setMode} skill={skill} onSkill={setSkill} pins={pins} onPins={setPins} onSend={send} inject={inject} placeholder={!live ? tr("ويسي يشتغل بالنسخة الحقيقية") : readOnly ? tr("حسابكم للمشاهدة بس") : undefined} />
+            <Composer big busy={chat.busy} disabled={readOnly} mode={mode} onMode={setMode} skill={skill} onSkill={setSkill} pins={pins} onPins={setPins} onSend={send} inject={inject} placeholder={readOnly ? tr("حسابكم للمشاهدة بس") : undefined} />
             <div className="wc-starters">
               {STARTERS.map(skillById).map(
                 (s) =>

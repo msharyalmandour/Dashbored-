@@ -54,6 +54,52 @@ export function daysUntil(value: string, from: Date = new Date()): number {
   return Math.ceil(diff / (1000 * 60 * 60 * 24));
 }
 
+/** لحظة بتوقيت الرياض: السنة والشهر واليوم والساعة هي ساعة الرياض، حتى لو جهاز المستخدم بغير منطقة */
+export function riyadhNow(from: Date = new Date()): Date {
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Riyadh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const g = Object.fromEntries(fmt.formatToParts(from).map((p) => [p.type, p.value]));
+  const hour = Number(g.hour) % 24;
+  return new Date(Number(g.year), Number(g.month) - 1, Number(g.day), hour, Number(g.minute), 0, 0);
+}
+
+export function riyadhTodayISO(from: Date = new Date()): string {
+  return toISODate(riyadhNow(from));
+}
+
+/** «dd/mm» من تاريخ ISO */
+export function formatDayMonth(value: string): string {
+  if (!isValidISODate(value)) return value;
+  const [, m, d] = value.split("-");
+  return `${d}/${m}`;
+}
+
+/** «باقي X يوم على dd/mm» بتوقيت الرياض، مع جمع عربي (يوم / يومين / أيام / يوم) */
+export function submissionCountdown(value: string, from: Date = riyadhNow()): string {
+  if (!isValidISODate(value)) return "";
+  const n = daysUntil(value, from);
+  const dm = formatDayMonth(value);
+  if (n < 0) {
+    const x = -n;
+    if (x === 1) return tr("متأخر يوم عن {0}", dm);
+    if (x === 2) return tr("متأخر يومين عن {0}", dm);
+    if (x <= 10) return tr("متأخر {0} أيام عن {1}", x, dm);
+    return tr("متأخر {0} يوم عن {1}", x, dm);
+  }
+  if (n === 0) return tr("التسليم اليوم {0}", dm);
+  if (n === 1) return tr("باقي يوم على {0}", dm);
+  if (n === 2) return tr("باقي يومين على {0}", dm);
+  if (n <= 10) return tr("باقي {0} أيام على {1}", n, dm);
+  return tr("باقي {0} يوم على {1}", n, dm);
+}
+
 export function toISODate(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");

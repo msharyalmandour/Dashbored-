@@ -13,6 +13,7 @@ import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import { useAuth } from "../context/AuthContext";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
+import { safeHref } from "../../supabase/functions/_shared/guard.ts";
 import type { EvidencePaper, EvidenceSection, LiteratureTheme } from "../data/types";
 import { CITATION_STYLES, buildReferenceList, toCitation, type CitationStyle } from "../lib/citation";
 import { LITERATURE_COLUMNS, authorCell, buildLiteratureTableDoc, literatureTsv } from "../lib/literatureTable";
@@ -198,8 +199,8 @@ export default function EvidenceLibrary() {
               </section>
             ))}
             <div className="rd-acts">
-              {paper.link && (
-                <a href={paper.link} target="_blank" rel="noreferrer">
+              {safeHref(paper.link) && (
+                <a href={safeHref(paper.link)!} target="_blank" rel="noreferrer">
                   <ExternalLink size={14} /> {tr("الأصل")}
                 </a>
               )}
@@ -435,7 +436,7 @@ export default function EvidenceLibrary() {
             { label: copiedId === paper.id ? tr("تم النسخ") : tr("نسخ الاقتباس"), icon: Quote, onClick: () => copyCitation(paper) },
             { label: reviewed ? tr("رجّعوها غير مراجَعة") : tr("علّموها مراجَعة"), icon: Check, onClick: () => updateReviewStatus(paper.id, reviewed ? "collected" : "reviewed") },
             ...(canAsk ? [{ label: tr("اسألوا ويسي عنها"), icon: Wand2, onClick: () => openAgent(tr("عن الدراسة «{0}»: ", paper.title)) }] : []),
-            ...(paper.link ? [{ label: tr("افتحوا الأصل"), icon: ExternalLink, onClick: () => window.open(paper.link, "_blank", "noopener") }] : []),
+            ...(safeHref(paper.link) ? [{ label: tr("افتحوا الأصل"), icon: ExternalLink, onClick: () => window.open(safeHref(paper.link)!, "_blank", "noopener") }] : []),
             ...(isLeader || paper.addedById === currentUser?.id
               ? [{ label: tr("حذف الدراسة"), confirmLabel: tr("تأكيد الحذف؟"), icon: Trash2, tone: "danger" as const, onClick: () => deletePaper(paper.id) }]
               : []),

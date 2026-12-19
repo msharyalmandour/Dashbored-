@@ -30,6 +30,7 @@ import {
   searchSemanticScholar,
   type Candidate,
 } from "./scholarly.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const supabaseAdmin = createClient(
@@ -56,10 +57,7 @@ const AI_PLAN_REQUIRED_MESSAGE =
   "وكيل البحث العلمي داخل اشتراك Wesync الشامل — أول دفعة من صفحة «الاشتراك» تفتحه لفريقكم كامل (السعر للطالب، والفريق أوفر من الطالب لحاله).";
 const MAX_PDF_BASE64 = 7_000_000; // ≈ 5 ميجا PDF
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const corsHeaders = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -379,7 +377,7 @@ async function handleAsk(body: any): Promise<any> {
 
 // ───────────────────────── الدخول والتحقق والحدود ─────────────────────────
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -460,4 +458,4 @@ Deno.serve(async (req: Request) => {
     console.error("research-agent error:", err instanceof Error ? err.message : err);
     return json({ error: "صار خطأ غير متوقع، حاول مرة ثانية" }, 500);
   }
-});
+}));

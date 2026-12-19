@@ -15,6 +15,7 @@ import { openAgent } from "../../lib/agentBus";
 import { arabicMonths, arabicWeekdays, formatDateShort } from "../../lib/date";
 import { isSupabaseConfigured } from "../../lib/supabaseClient";
 import { isEn, tr } from "../../lib/i18n";
+import { safeHref } from "../../../supabase/functions/_shared/guard.ts";
 
 /* «الرئيسية — الفريق + الاجتماع (فخمة)»: صف الفريق بعرض الصفحة، وتحته «الاجتماع الجاي» و«هالأسبوع».
    كل البيانات من المصادر الموجودة: أعضاء الفريق، المهام، الحضور اللحظي، التقويم، ومواعيد المشرف/ة. */
@@ -325,15 +326,18 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
       </div>
 
       <div className="mt-auto flex flex-wrap gap-2.5">
-        {next.link ? (
-          <a href={next.link.startsWith("http") ? next.link : `https://${next.link}`} target="_blank" rel="noreferrer" className="lux-join flex-1">
+        {(() => {
+          const joinHref = next.link ? safeHref(next.link.startsWith("http") ? next.link : `https://${next.link}`) : null;
+          return joinHref ? (
+          <a href={joinHref} target="_blank" rel="noreferrer" className="lux-join flex-1">
             {tr("انضم للاجتماع")}
           </a>
-        ) : (
+          ) : (
           <Link to={next.fromBooking ? "/meeting-minutes?tab=appointments" : "/calendar"} className="lux-join flex-1">
             {tr("تفاصيل الاجتماع")}
           </Link>
-        )}
+          );
+        })()}
         <button
           type="button"
           className="v3-bd flex-1"

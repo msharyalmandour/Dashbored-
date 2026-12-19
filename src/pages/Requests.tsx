@@ -13,6 +13,7 @@ import {
   markDelivered,
   type Commitment,
 } from "../lib/commitments";
+import { safeHref } from "../../supabase/functions/_shared/guard.ts";
 import { daysUntil, formatDateShort } from "../lib/date";
 import { tr } from "../lib/i18n";
 import PasteBox from "../components/requests/PasteBox";
@@ -81,12 +82,15 @@ function DeliverBox({ c, canWrite, onDone }: { c: Commitment; canWrite: boolean;
             <span dir="auto">{c.proof_name}</span>
           </span>
         )}
-        {c.proof_url && (
-          <a className="rq-proof" href={c.proof_url} target="_blank" rel="noreferrer">
+        {(() => {
+          const proofHref = safeHref(c.proof_url);
+          return proofHref ? (
+          <a className="rq-proof" href={proofHref} target="_blank" rel="noreferrer">
             <Link2 size={15} />
-            <span dir="ltr">{c.proof_url.replace(/^https:\/\//, "")}</span>
+            <span dir="ltr">{proofHref.replace(/^https:\/\//, "")}</span>
           </a>
-        )}
+          ) : null;
+        })()}
         {canWrite && (
           <>
             <button type="button" className="rq-btn sm" disabled={busy} onClick={() => file.current?.click()}>
@@ -400,11 +404,14 @@ export default function Requests() {
                 {(c.proof_name || c.proof_url) && (
                   <div className="rq-meta">
                     {c.proof_name && <span dir="auto">{c.proof_name}</span>}
-                    {c.proof_url && (
-                      <a href={c.proof_url} target="_blank" rel="noreferrer" dir="ltr">
-                        {c.proof_url.replace(/^https:\/\//, "")}
+                    {(() => {
+                      const proofHref = safeHref(c.proof_url);
+                      return proofHref ? (
+                      <a href={proofHref} target="_blank" rel="noreferrer" dir="ltr">
+                        {proofHref.replace(/^https:\/\//, "")}
                       </a>
-                    )}
+                      ) : null;
+                    })()}
                     {c.done_at && <span>{formatDateShort(c.done_at.slice(0, 10))}</span>}
                   </div>
                 )}

@@ -25,8 +25,8 @@ export const MIN_TEXT_PER_PAGE = 200;
 export const MAX_LINKS = 3;
 
 /** أرخص نموذج أول، والأكبر بس لو الرد مو سليم أو الثقة واطية */
-export const MODEL_FAST = "claude-haiku-5-5";
-export const MODEL_STRONG = "claude-sonnet-5-5";
+export const MODEL_FAST = "claude-haiku-4-5";
+export const MODEL_STRONG = "claude-sonnet-5";
 export const ESCALATE_BELOW = 0.75;
 /** «متأكدين» من .75 وفوق، وتحتها «تأكدوا منها» */
 export const CONFIDENT_AT = 0.75;

@@ -84,6 +84,7 @@ const DocumentsPage = lazyPage(() => import("./pages/places/Documents"));
 const RequirementsReview = lazyPage(() => import("./pages/places/RequirementsReview"));
 const JourneyPlan = lazyPage(() => import("./pages/places/JourneyPlan"));
 const StagePage = lazyPage(() => import("./pages/places/StagePage"));
+const TeamContribution = lazyPage(() => import("./pages/places/TeamContribution"));
 const Pricing = lazyPage(() => import("./pages/Pricing"));
 import ResetPassword from "./pages/ResetPassword";
 const SupervisorLink = lazyPage(() => import("./pages/SupervisorLink"));
@@ -178,6 +179,7 @@ export default function App() {
         <Route path="/glossary" element={<Glossary />} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/evidence" element={<EvidenceLibrary />} />
+        <Route path="/team/contribution" element={<TeamContribution />} />
         <Route path="/team" element={<Team />} />
         <Route path="/chat" element={<ChatRoute />} />
         <Route path="/receipts" element={<Receipts />} />

@@ -14,6 +14,15 @@ import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "POST, OPTIONS" });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** حالة رابط المشرفة: منتهٍ/ملغى يُرفض. قبل SQL الانتهاء (الأعمدة مو موجودة) نرجع للسلوك القديم. */
+function linkBlocked(row: { share_token_expires_at?: string | null; share_token_revoked_at?: string | null } | null): "link_revoked" | "link_expired" | null {
+  if (!row) return null;
+  if (row.share_token_revoked_at) return "link_revoked";
+  if (row.share_token_expires_at && Date.parse(row.share_token_expires_at) <= Date.now()) return "link_expired";
+  return null;
+}
+
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const MAX_REQUESTS_PER_DAY = 5;
 const MIN_SECONDS_BETWEEN_REQUESTS = 60;
@@ -102,8 +111,11 @@ Deno.serve((req: Request) => bindRequest(req, async () => {
     if (!UUID.test(token)) return json(400, { error: "invalid_token" });
     if (!EMAIL.test(email) || email.length > 254) return json(400, { error: "invalid_email" });
 
-    const { data: team } = await admin.from("teams").select("id, name").eq("share_token", token).maybeSingle();
+    let { data: team, error: teamErr } = await admin.from("teams").select("id, name, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+    if (teamErr) ({ data: team } = await admin.from("teams").select("id, name").eq("share_token", token).maybeSingle());
     if (!team) return json(404, { error: "invalid_token" });
+    const blockedSub = linkBlocked(team);
+    if (blockedSub) return json(403, { error: blockedSub });
     // إيميل عضو بالفريق نفسه (غالبًا طالب يجرّب رابط المشرفة) — الإشعارات لازم تروح للمشرفة مو للفريق
     const { data: members } = await admin.from("profiles").select("email").eq("team_id", team.id);
     if ((members ?? []).some((m: { email: string | null }) => (m.email ?? "").trim().toLowerCase() === email)) return json(400, { error: "member_email" });
@@ -446,8 +458,11 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
     const token = String(body.token ?? "");
     const id = String(body.commitmentId ?? "");
     if (!UUID.test(token) || !UUID.test(id)) return json(400, { error: "bad_request" });
-    const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
+    let { data: team, error: teamErr } = await admin.from("teams").select("id, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+    if (teamErr) ({ data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle());
     if (!team) return json(404, { error: "invalid_token" });
+    const blockedTok = linkBlocked(team);
+    if (blockedTok) return json(403, { error: blockedTok });
     const { data: c } = await admin.from("commitments").select("proof_path").eq("id", id).eq("team_id", team.id).maybeSingle();
     if (!c?.proof_path || !storageOwnedByTeam(String(c.proof_path), team.id)) return json(404, { error: "no_file" });
     const { data: signed } = await admin.storage.from("drops").createSignedUrl(c.proof_path, 3600);
@@ -459,8 +474,11 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
   if (action === "digest_status") {
     const token = String(body.token ?? "");
     if (!UUID.test(token)) return json(400, { error: "invalid_token" });
-    const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
+    let { data: team, error: teamErr } = await admin.from("teams").select("id, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+    if (teamErr) ({ data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle());
     if (!team) return json(404, { error: "invalid_token" });
+    const blockedTok = linkBlocked(team);
+    if (blockedTok) return json(403, { error: blockedTok });
     const { data: sub } = await admin.from("supervisor_email_subscriptions").select("*").eq("team_id", team.id).maybeSingle();
     return json(200, { digest: sub?.digest === "weekly" ? "weekly" : "instant" });
   }
@@ -470,8 +488,11 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
     const token = String(body.token ?? "");
     const mode = String(body.mode ?? "");
     if (!UUID.test(token) || !["instant", "weekly"].includes(mode)) return json(400, { error: "bad_request" });
-    const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
+    let { data: team, error: teamErr } = await admin.from("teams").select("id, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+    if (teamErr) ({ data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle());
     if (!team) return json(404, { error: "invalid_token" });
+    const blockedTok = linkBlocked(team);
+    if (blockedTok) return json(403, { error: blockedTok });
     const { error } = await admin.from("supervisor_email_subscriptions").update({ digest: mode }).eq("team_id", team.id);
     if (error) return json(500, { error: "db_error" });
     return json(200, { ok: true });

@@ -39,6 +39,10 @@ export interface Team {
   introUntil?: string | null;
   /** رمز رابط المشرف الأكاديمي (وضع Supabase الحقيقي فقط) */
   shareToken?: string;
+  /** انتهاء صلاحية رابط المشرفة (بعد SQL 2026-12-19؛ قبله null = بدون حد) */
+  shareTokenExpiresAt?: string | null;
+  /** إلغاء رابط المشرفة من القائدة (بعد SQL 2026-12-19) */
+  shareTokenRevokedAt?: string | null;
   /** آخر ملاحظة أرسلها المشرف الأكاديمي عبر رابطه (وضع Supabase الحقيقي فقط) */
   supervisorNote?: string | null;
   supervisorNoteAt?: string | null;
@@ -142,6 +146,12 @@ export interface Methodology {
   dataAnalysis: string;
   /** الاعتبارات الأخلاقية بالمنهجية (Methods Template item g، مُقيَّم بالروبريك) */
   ethicalConsiderations: string;
+  /** تبرير اختيار تصميم الدراسة وربطه بسؤال البحث (KAU — عمود design_justification، PENDING SQL) */
+  designJustification: string;
+  /** صدق أداة جمع البيانات (تحكيم/صدق محتوى/بناء — عمود tool_validity، PENDING SQL) */
+  toolValidity: string;
+  /** ثبات أداة جمع البيانات (ألفا/إعادة اختبار — عمود tool_reliability، PENDING SQL) */
+  toolReliability: string;
 }
 
 export type TaskStatus = "todo" | "in-progress" | "done" | "overdue";
@@ -283,6 +293,18 @@ export interface ResearchProject {
   abstract: string;
   /** اسم المشرف الأكاديمي — يظهر بصفحة عنوان المقترح المُصدَّرة */
   supervisorName: string;
+  /** حقول KAU (أعمدة PENDING_2026-12-19_kau_fields.sql؛ قبل تشغيله ترجع فارغة والعنوان/المستخلص
+      العربيان يرجعان لـ title/abstract القديمين — انظر lib/kauFields) */
+  titleAr: string;
+  titleEn: string;
+  abstractAr: string;
+  abstractEn: string;
+  /** أهمية البحث */
+  significance: string;
+  /** حدود البحث */
+  limitations: string;
+  /** الجدة والإسهام في المعرفة */
+  noveltyContribution: string;
   /** معرّف مجلد Google Drive الخاص بالفريق — null لين أول رفع ملف فعلي (يُنشأ تلقائيًا وقتها) */
   driveFolderId?: string | null;
 }

@@ -9,7 +9,7 @@ export interface EmailStatus {
   isTeamMember?: boolean;
 }
 
-export type EmailError = "not_leader" | "member_email" | "email_not_configured" | "invalid_email" | "invalid_token" | "rate_limited" | "send_failed" | "network" | "unknown";
+export type EmailError = "not_leader" | "member_email" | "email_not_configured" | "invalid_email" | "invalid_token" | "link_expired" | "link_revoked" | "rate_limited" | "send_failed" | "network" | "unknown";
 
 async function call<T>(body: Record<string, unknown>): Promise<{ data?: T; error?: EmailError }> {
   if (!supabase) return { error: "network" };
@@ -19,7 +19,7 @@ async function call<T>(body: Record<string, unknown>): Promise<{ data?: T; error
     const res = (error as { context?: Response }).context;
     const parsed = res ? ((await res.json()) as { error?: string }) : null;
     const code = parsed?.error;
-    if (code === "not_leader" || code === "member_email" || code === "email_not_configured" || code === "invalid_email" || code === "invalid_token" || code === "rate_limited" || code === "send_failed") return { error: code };
+    if (code === "not_leader" || code === "member_email" || code === "email_not_configured" || code === "invalid_email" || code === "invalid_token" || code === "link_expired" || code === "link_revoked" || code === "rate_limited" || code === "send_failed") return { error: code };
   } catch {
     // الرد مو JSON
   }
@@ -32,6 +32,8 @@ export const errorText: Record<EmailError, string> = {
   email_not_configured: tr("خدمة الإيميل لسا ما انفعّلت من إدارة الموقع — جرّبوا لاحقًا."),
   invalid_email: tr("الإيميل غير صحيح — تأكدوا من كتابته."),
   invalid_token: tr("الرابط غير صالح أو انتهى."),
+  link_expired: tr("انتهت صلاحية رابط المتابعة — اطلبوا من قائدة الفريق تجدّده من صفحة الفريق."),
+  link_revoked: tr("رابط المتابعة ملغى من قائدة الفريق — اطلبوا منها تفعّله أو ترسل رابطًا جديدًا."),
   rate_limited: tr("محاولات كثيرة — جرّبوا بعد دقيقة."),
   send_failed: tr("تعذّر إرسال الإيميل — جرّبوا مرة ثانية بعد شوي."),
   network: tr("ما قدرنا نتصل — تأكدوا من الإنترنت."),

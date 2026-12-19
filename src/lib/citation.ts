@@ -104,10 +104,27 @@ export function toCitation(paper: EvidencePaper, style: CitationStyle, index?: n
 /** الأنماط المرقّمة (بترتيب الاستشهاد) مقابل الأبجدية */
 export const isNumbered = (style: CitationStyle) => style === "vancouver" || style === "ieee";
 
-/** يبني قائمة مراجع كاملة جاهزة للّصق — مرتبة أبجديًا لـ APA، وبترتيب
-    الاستخدام (مرقّمة) لـ Vancouver */
-export function buildReferenceList(papers: EvidencePaper[], style: CitationStyle): string {
-  if (isNumbered(style)) return papers.map((p, i) => toCitation(p, style, i + 1)).join("\n\n");
+/** ترتيب Vancouver: حسب أول ظهور بالاستشهاد داخل النص (citedIdsInOrder)،
+    والمكرر يُحسب مرة وحدة، والمراجع غير المستشهَد بها بعد تتبع بترتيب
+    المكتبة عشان ما يضيع مرجع من القائمة بصمت */
+export function orderByAppearance(papers: EvidencePaper[], citedIdsInOrder: string[] = []): EvidencePaper[] {
+  const byId = new Map(papers.map((p) => [p.id, p]));
+  const seen = new Set<string>();
+  const cited: EvidencePaper[] = [];
+  for (const id of citedIdsInOrder) {
+    const paper = byId.get(id);
+    if (paper && !seen.has(id)) {
+      seen.add(id);
+      cited.push(paper);
+    }
+  }
+  return [...cited, ...papers.filter((p) => !seen.has(p.id))];
+}
+
+/** يبني قائمة مراجع كاملة جاهزة للّصق — مرتبة أبجديًا لـ APA، ومرقّمة
+    حسب أول ظهور لـ Vancouver (وبدون بيانات ظهور: بترتيب المكتبة) */
+export function buildReferenceList(papers: EvidencePaper[], style: CitationStyle, citedIdsInOrder: string[] = []): string {
+  if (isNumbered(style)) return orderByAppearance(papers, citedIdsInOrder).map((p, i) => toCitation(p, style, i + 1)).join("\n\n");
   const sorted = [...papers].sort((a, b) => a.authors.localeCompare(b.authors, "ar"));
   return sorted.map((p) => toCitation(p, style)).join("\n\n");
 }

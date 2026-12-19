@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { projectMeta } from "../data/mockData";
 import type { ResearchProject } from "../data/types";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { KAU_PENDING_SQL_MESSAGE, KAU_PROJECT_FIELDS, isMissingColumnError, type KauProjectKey } from "../lib/kauFields";
 
 interface ResearchProjectRow {
   id: string;
@@ -17,6 +18,14 @@ interface ResearchProjectRow {
   abstract: string;
   supervisor_name: string;
   drive_folder_id: string | null;
+  /** أعمدة KAU — قد لا توجد قبل تشغيل PENDING SQL، فهي اختيارية هنا */
+  title_ar?: string | null;
+  title_en?: string | null;
+  abstract_ar?: string | null;
+  abstract_en?: string | null;
+  significance?: string | null;
+  limitations?: string | null;
+  novelty_contribution?: string | null;
 }
 
 function mapRow(row: ResearchProjectRow): ResearchProject {
@@ -34,6 +43,13 @@ function mapRow(row: ResearchProjectRow): ResearchProject {
     abstract: row.abstract,
     supervisorName: row.supervisor_name,
     driveFolderId: row.drive_folder_id,
+    titleAr: row.title_ar?.trim() ? row.title_ar : row.title,
+    titleEn: row.title_en ?? "",
+    abstractAr: row.abstract_ar?.trim() ? row.abstract_ar : row.abstract,
+    abstractEn: row.abstract_en ?? "",
+    significance: row.significance ?? "",
+    limitations: row.limitations ?? "",
+    noveltyContribution: row.novelty_contribution ?? "",
   };
 }
 
@@ -50,7 +66,23 @@ const mockProject: ResearchProject = {
   updatedAt: "2026-02-01",
   abstract: "",
   supervisorName: "د. أمل حسن",
+  titleAr: projectMeta.name,
+  titleEn: "",
+  abstractAr: "",
+  abstractEn: "",
+  significance: "",
+  limitations: "",
+  noveltyContribution: "",
 };
+
+export type ProjectUpdates = {
+  title?: string;
+  abstract?: string;
+  supervisorName?: string;
+  targetSubmissionDate?: string;
+  researchType?: ResearchProject["researchType"];
+  status?: ResearchProject["status"];
+} & Partial<Record<KauProjectKey, string>>;
 
 /** مشروع البحث الوحيد لفريق المستخدم الحالي — يُنشأ تلقائيًا بقاعدة البيانات
     عند إنشاء الفريق (trigger)، فما فيه هنا أي دالة "إنشاء مشروع". */
@@ -85,21 +117,45 @@ export function useResearchProject() {
     };
   }, []);
 
-  const updateProject = async (updates: { title?: string; abstract?: string; supervisorName?: string; targetSubmissionDate?: string; researchType?: ResearchProject["researchType"]; status?: ResearchProject["status"] }) => {
+  const updateProject = async (updates: ProjectUpdates) => {
+    // العنوان/المستخلص العربيان والقديمان المفردان وجهان لنفس القيمة: نزامنهم محليًا
+    // وبالحفظ القديم، فكل الشاشات القائمة تبقى تشوف نفس النص.
+    const synced: ProjectUpdates = { ...updates };
+    if (updates.titleAr !== undefined && updates.title === undefined) synced.title = updates.titleAr;
+    if (updates.title !== undefined && updates.titleAr === undefined) synced.titleAr = updates.title;
+    if (updates.abstractAr !== undefined && updates.abstract === undefined) synced.abstract = updates.abstractAr;
+    if (updates.abstract !== undefined && updates.abstractAr === undefined) synced.abstractAr = updates.abstract;
+
     if (!isSupabaseConfigured) {
-      setProject((prev) => (prev ? { ...prev, ...updates } : prev));
+      setProject((prev) => (prev ? { ...prev, ...synced } : prev));
       return { error: undefined as string | undefined };
     }
-    setProject((prev) => (prev ? { ...prev, ...updates } : prev));
+    setProject((prev) => (prev ? { ...prev, ...synced } : prev));
+
+    // الحقول القديمة أولًا لوحدها: تشتغل قبل وبعد PENDING SQL بدون ما تنكسر.
     const dbUpdates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (updates.title !== undefined) dbUpdates.title = updates.title;
-    if (updates.targetSubmissionDate !== undefined) dbUpdates.target_submission_date = updates.targetSubmissionDate;
-    if (updates.status !== undefined) dbUpdates.status = updates.status;
-    if (updates.researchType !== undefined) dbUpdates.research_type = updates.researchType;
-    if (updates.abstract !== undefined) dbUpdates.abstract = updates.abstract;
-    if (updates.supervisorName !== undefined) dbUpdates.supervisor_name = updates.supervisorName;
+    if (synced.title !== undefined) dbUpdates.title = synced.title;
+    if (synced.targetSubmissionDate !== undefined) dbUpdates.target_submission_date = synced.targetSubmissionDate;
+    if (synced.status !== undefined) dbUpdates.status = synced.status;
+    if (synced.researchType !== undefined) dbUpdates.research_type = synced.researchType;
+    if (synced.abstract !== undefined) dbUpdates.abstract = synced.abstract;
+    if (synced.supervisorName !== undefined) dbUpdates.supervisor_name = synced.supervisorName;
     const { error } = await supabase!.from("research_projects").update(dbUpdates).eq("id", project?.id);
-    return { error: error?.message };
+    if (error) return { error: error.message };
+
+    // حقول KAU الجديدة بتحديث منفصل بس لو انطلبت صراحة — قبل تشغيل SQL المالك
+    // يفشل هذا التحديث وحده ونرجع رسالة صريحة، والباقي محفوظ.
+    const kauUpdates: Record<string, unknown> = {};
+    for (const f of KAU_PROJECT_FIELDS) {
+      if (updates[f.key] !== undefined) kauUpdates[f.column] = updates[f.key];
+    }
+    if (Object.keys(kauUpdates).length > 0) {
+      const { error: kauError } = await supabase!.from("research_projects").update(kauUpdates).eq("id", project?.id);
+      if (kauError) {
+        return { error: isMissingColumnError(kauError.message) ? KAU_PENDING_SQL_MESSAGE() : kauError.message };
+      }
+    }
+    return { error: undefined as string | undefined };
   };
 
   return { project, loading, updateProject };

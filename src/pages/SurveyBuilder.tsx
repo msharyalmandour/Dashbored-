@@ -31,6 +31,8 @@ import { hasAiAccess } from "../lib/plans";
 import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useSurveyResponses, useSurveys, type Survey } from "../hooks/useSurveys";
+import { useEthicalApproval } from "../hooks/useEthicalApproval";
+import { ethicsGate } from "../lib/kauFields";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { sampleSizeProportion } from "../lib/stats";
 import { alphaLabel, downloadText, likertAlpha, summarize, toCsv, toTsv } from "../lib/surveyResults";
@@ -202,6 +204,8 @@ export default function SurveyBuilder() {
   const { canWrite, currentUser, team } = useAuth();
   const { project } = useResearchProject();
   const { surveys, loading, saving, update } = useSurveys();
+  const { ethicalApproval, loading: ethicsLoading } = useEthicalApproval();
+  const [gateMsg, setGateMsg] = useState<string | null>(null);
   const { responses, reload, clear } = useSurveyResponses(id);
   const [step, setStep] = useState<Step>("goal");
   const [copied, setCopied] = useState(false);
@@ -238,6 +242,13 @@ export default function SurveyBuilder() {
 
   const link = `${publicBase()}#/s/${s.publicToken}`;
   const canOpen = s.title.trim() && s.questions.length > 0 && s.consentText.trim() && s.questions.every((q) => q.text.trim());
+  // بوابة الأخلاقيات: الفتح للمشاركين جمع فعلي — ممنوع قبل موافقة ممنوحة (الحقيقي بس؛ التجريبي ما يجمع)
+  const gate = ethicsGate(ethicalApproval.outcome);
+  const ethicsBlocked = isSupabaseConfigured && !ethicsLoading && !gate.allowed;
+  const openSurvey = async () => {
+    const r = await update(s.id, { status: "open" });
+    setGateMsg(r.error ?? null);
+  };
   const sample = sampleSizeProportion({ population: pop ? Number(pop) : null, margin: Number(margin) / 100 || 0.05, loss: Number(loss) / 100 || 0 });
 
   const aiOk = hasAiAccess(team) && isSupabaseConfigured;
@@ -533,8 +544,8 @@ export default function SurveyBuilder() {
             <div className="flex flex-wrap items-center gap-2">
               {s.status !== "open" ? (
                 <button
-                  disabled={!edit || !canOpen}
-                  onClick={() => update(s.id, { status: "open" })}
+                  disabled={!edit || !canOpen || ethicsBlocked || (isSupabaseConfigured && ethicsLoading)}
+                  onClick={openSurvey}
                   className="rounded-2xl bg-ws-text px-5 py-2.5 text-sm font-extrabold text-[var(--ws-btn-ink)] hover:bg-[var(--ws-btn-bg)] disabled:opacity-40"
                 >{tr("افتحوه للمشاركين")}</button>
               ) : (
@@ -545,6 +556,19 @@ export default function SurveyBuilder() {
               </label>
             </div>
             {!canOpen && <p className="text-xs font-semibold text-amber-accent-700">{tr("قبل الفتح: اكتبوا العنوان، وأضيفوا سؤالًا واحدًا على الأقل (كلها بنص)، وجهّزوا نص الموافقة.")}</p>}
+            {s.status !== "open" && (ethicsBlocked || gateMsg) && (
+              <div className="rounded-xl border border-amber-accent-400/40 bg-amber-accent-500/10 p-3" role="alert">
+                <p className="flex items-center gap-2 text-sm font-extrabold text-brand-950">
+                  <Lock size={15} className="shrink-0 text-amber-accent-600" />
+                  {tr("جمع البيانات موقوف لين تنمنح الموافقة الأخلاقية")}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-brand-950/70">{gateMsg ?? gate.message}</p>
+                <p className="mt-1 text-xs leading-relaxed text-brand-950/55">{tr("تقدرون تكملون بناء الاستبيان وتحريره وحفظه عادي — المنع على فتحه للمشاركين بس.")}</p>
+                <Link to={gate.actionPath} className="mt-2 inline-block rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-brand-600">
+                  {tr("روحوا لصفحة الموافقة الأخلاقية ←")}
+                </Link>
+              </div>
+            )}
             <div className="rounded-xl bg-surface-muted p-3">
               <p className="mb-1.5 text-xs font-bold text-brand-950/50">{tr("رابط المشاركة (بدون حساب)")}</p>
               <p dir="ltr" className="truncate text-start text-xs text-brand-950/70">

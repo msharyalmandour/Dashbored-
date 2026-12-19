@@ -74,3 +74,20 @@ describe("مراجعة المتطلبات: الترتيب والمواعيد", (
     expect(isPast("", "2026-12-16")).toBe(false);
   });
 });
+
+import { weightsGate } from "./reqReview";
+describe("weightsGate — مجموع الأوزان ١٠٠٪", () => {
+  const r = (v: number | null, t: "percentage" | "marks" | null = "percentage", status: "approved" | "suggested" = "approved") =>
+    ({ status, weight_value: v, weight_type: t }) as Parameters<typeof weightsGate>[0][number];
+  it("مجموع ١٠٠ يمر، وغيره يُمنع", () => {
+    expect(weightsGate([r(40), r(60)])).toEqual({ percentTotal: 100, balanced: true });
+    expect(weightsGate([r(40), r(50)])).toEqual({ percentTotal: 90, balanced: false });
+  });
+  it("بدون أوزان مئوية لا فرض، والدرجات لا تُحسب مئوية", () => {
+    expect(weightsGate([r(10, "marks")])).toEqual({ percentTotal: null, balanced: true });
+    expect(weightsGate([r(null)])).toEqual({ percentTotal: null, balanced: true });
+  });
+  it("غير المعتمد لا يدخل المجموع", () => {
+    expect(weightsGate([r(100), r(50, "percentage", "suggested")]).balanced).toBe(true);
+  });
+});

@@ -21,6 +21,7 @@ import { formatDateLongEn, daysUntil } from "../lib/date";
 import { usePaperMode } from "../lib/paperMode";
 import { openAgent, setAgentContext } from "../lib/agentBus";
 import { isEn, tr } from "../lib/i18n";
+import { kauCompleteness, kauProjectValues } from "../lib/kauFields";
 
 /* المقترح البحثي — قسم «أكتب» الجديد (2026-12-09).
    كل كرت عنوانه فوقه. يمين (كمبيوتر): الأقسام والمستند. الوسط: القسم المفتوح ← نصيحته ← المحرر ← مين ماسكه.
@@ -121,8 +122,10 @@ export default function Proposal() {
   };
 
   const [editInfo, setEditInfo] = useState(false);
-  const [abstractWords, setAbstractWords] = useState(() => countWords(project?.abstract ?? ""));
-  useEffect(() => setAbstractWords(countWords(project?.abstract ?? "")), [project?.abstract]);
+  const kau = kauProjectValues(project);
+  const kauDone = kauCompleteness(project);
+  const [abstractWords, setAbstractWords] = useState(() => countWords(kau.abstractAr));
+  useEffect(() => setAbstractWords(countWords(kau.abstractAr)), [kau.abstractAr]);
 
   const gapRelated = !!active && (active.key === "gap" || active.key === "aim" || active.key === "questions");
   const showThread = !!active && (active.key === "aim" || active.key === "questions");
@@ -182,15 +185,37 @@ export default function Proposal() {
     <div className="wx">
       {/* ── للطباعة/تصدير PDF بس: المستند كامل بالترتيب ── */}
       <div className="hidden text-black print:block" dir="ltr" lang="en">
-        <h1 className="text-2xl font-extrabold">{project?.title || "Research Proposal"}</h1>
+        <h1 className="text-2xl font-extrabold">{kau.titleEn || project?.title || "Research Proposal"}</h1>
+        {kau.titleAr && <p className="mt-1 text-base font-bold" dir="rtl" lang="ar">{kau.titleAr}</p>}
         {project?.description && <p className="mt-1 text-sm">{project.description}</p>}
         <p className="mt-3 text-xs">{`Exported ${formatDateLongEn(new Date().toISOString().slice(0, 10))} — Wesync`}</p>
         <div className="my-4 border-t" />
-        {project?.abstract?.trim() && (
+        {kau.abstractEn.trim() && (
           <section className="mb-4 break-inside-avoid">
             <h2 className="font-bold">Abstract</h2>
-            <p className="whitespace-pre-wrap text-sm">{project.abstract}</p>
+            <p className="whitespace-pre-wrap text-sm">{kau.abstractEn}</p>
           </section>
+        )}
+        {kau.abstractAr.trim() && (
+          <section className="mb-4 break-inside-avoid" dir="rtl" lang="ar">
+            <h2 className="font-bold">المستخلص</h2>
+            <p className="whitespace-pre-wrap text-sm">{kau.abstractAr}</p>
+          </section>
+        )}
+        {(
+          [
+            ["Significance of the Study", kau.significance],
+            ["Limitations of the Study", kau.limitations],
+            ["Novelty and Contribution", kau.noveltyContribution],
+          ] as const
+        ).map(
+          ([label, value]) =>
+            value.trim() && (
+              <section key={label} className="mb-4 break-inside-avoid">
+                <h2 className="font-bold">{label}</h2>
+                <p className="whitespace-pre-wrap text-sm" dir="auto">{value}</p>
+              </section>
+            ),
         )}
         {ordered.map((s) => (
           <section key={s.key} className="mb-4 break-inside-avoid">
@@ -413,9 +438,9 @@ export default function Proposal() {
               >
                 <div className="wx-card">
                   <WxField
-                    ariaLabel={tr("الملخص")}
-                    value={project?.abstract ?? ""}
-                    onSave={(v) => saved(updateProject({ abstract: v }))}
+                    ariaLabel={tr("المستخلص بالعربية")}
+                    value={kau.abstractAr}
+                    onSave={(v) => saved(updateProject({ abstractAr: v }))}
                     onDraft={(d) => setAbstractWords(countWords(d))}
                     placeholder={tr("الخلفية، هدف الدراسة، المنهج، والخلاصة…")}
                     rows={7}
@@ -478,15 +503,15 @@ export default function Proposal() {
                     <div className="wx-fields">
                       <label className="wx-fld">
                         <span>
-                          {tr("عنوان البحث")} {!isEn && <em>Title</em>}
+                          {tr("العنوان بالعربية")} {!isEn && <em>Title (Arabic)</em>}
                         </span>
                         <input
-                          defaultValue={project?.title ?? ""}
+                          defaultValue={kau.titleAr}
                           dir="auto"
                           maxLength={300}
                           onBlur={(e) => {
                             const v = e.target.value.trim();
-                            if (v && v !== (project?.title ?? "")) saved(updateProject({ title: v }));
+                            if (v && v !== kau.titleAr) saved(updateProject({ titleAr: v }));
                           }}
                           placeholder={tr("سطر واحد يكفي الحين")}
                           className="wx-in"
@@ -536,6 +561,26 @@ export default function Proposal() {
                 </div>
               </WxBlock>
             </div>
+            <WxBlock
+              id="wx-kau"
+              title={tr("حقول KAU")}
+              sub={tr("العنوان والمستخلص باللغتين، والأهمية والحدود والجدة — تطلع بالمستند والتصدير")}
+              meta={
+                <>
+                  <b className="num">{kauDone.done}</b>/<span className="num">{kauDone.total}</span>
+                </>
+              }
+            >
+              <div className="wx-card">
+                <div className="wx-fields">
+                  <WxField label={tr("العنوان بالإنجليزية")} en="Title (English)" value={kau.titleEn} maxLength={300} onSave={(v) => saved(updateProject({ titleEn: v.trim() }))} placeholder={tr("English title of the study")} />
+                  <WxField label={tr("المستخلص بالإنجليزية")} en="Abstract (English)" value={kau.abstractEn} rows={5} onSave={(v) => saved(updateProject({ abstractEn: v }))} placeholder={tr("Background, aim, methods, and conclusion…")} />
+                  <WxField label={tr("أهمية البحث")} en="Significance" value={kau.significance} rows={4} onSave={(v) => saved(updateProject({ significance: v }))} placeholder={tr("ليش هالبحث مهم؟ وش بيضيف للممارسة أو المعرفة؟")} />
+                  <WxField label={tr("حدود البحث")} en="Limitations" value={kau.limitations} rows={4} onSave={(v) => saved(updateProject({ limitations: v }))} placeholder={tr("حدود الدراسة: المكان والزمان والعينة ووش ما تغطيه…")} />
+                  <WxField label={tr("الجدة والإسهام")} en="Novelty & contribution" value={kau.noveltyContribution} rows={4} onSave={(v) => saved(updateProject({ noveltyContribution: v }))} placeholder={tr("وش الجديد بدراستكم؟ ووش إسهامها بالمعرفة؟")} />
+                </div>
+              </div>
+            </WxBlock>
           </div>
 
           <aside className="wx-side">

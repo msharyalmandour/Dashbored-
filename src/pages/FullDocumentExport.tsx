@@ -8,7 +8,10 @@ import { useProposal } from "../hooks/useProposal";
 import { useMethodology } from "../hooks/useMethodology";
 import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
-import { buildReferenceList } from "../lib/citation";
+import { buildReferenceList, type CitationStyle } from "../lib/citation";
+import { collectCaptions, declarationLines, fullExportSections, type WritingSectionsInput } from "../lib/fullExport";
+import { useWriting } from "../hooks/useWorkspaceData";
+import { WRITING_SECTIONS } from "../lib/workspaceReport";
 import { formatDateLongEn } from "../lib/date";
 import { buildProposalWordDoc, downloadWordDoc } from "../lib/wordExport";
 import { tre, trxe } from "../lib/i18n";
@@ -64,8 +67,18 @@ export default function FullDocumentExport() {
   const { methodology } = useMethodology();
   const { roster } = useTeamRoster();
   const { papers } = useEvidencePapers();
+  const { sections: writingRows } = useWriting();
+  // أسلوب التوثيق: APA افتراضيًا كما كان، وVancouver (مرقّم حسب الظهور) للتمريض/الصحي
+  const [citationStyle, setCitationStyle] = useState<CitationStyle>("apa");
 
-  const references = buildReferenceList(papers, "apa").split("\n\n").filter(Boolean);
+  const writingSections: WritingSectionsInput = Object.fromEntries(
+    fullExportSections().map((s) => [s.key, writingRows.get(s.key)?.content ?? ""]),
+  );
+  const writing = fullExportSections(writingSections);
+  // ترتيب أول استشهاد عبر أقسام الكتابة بترتيب الوثيقة — لترقيم Vancouver
+  const citedPaperIds = WRITING_SECTIONS.flatMap((s) => writingRows.get(s.key)?.citations ?? []);
+  const captions = collectCaptions([...sections.map((s) => s.content), ...writing.map((s) => s.content)]);
+  const references = buildReferenceList(papers, citationStyle, citedPaperIds).split("\n\n").filter(Boolean);
   const [exportingWord, setExportingWord] = useState(false);
 
   const exportWord = async (style: "dark" | "official") => {
@@ -73,8 +86,15 @@ export default function FullDocumentExport() {
     try {
       const blob = await buildProposalWordDoc(
         {
-        projectTitle: project?.title ?? "",
+        projectTitle: project?.titleAr || project?.title || "",
         abstract: project?.abstract ?? "",
+        titleAr: project?.titleAr,
+        titleEn: project?.titleEn,
+        abstractAr: project?.abstractAr,
+        abstractEn: project?.abstractEn,
+        significance: project?.significance,
+        limitations: project?.limitations,
+        noveltyContribution: project?.noveltyContribution,
         supervisorName: project?.supervisorName ?? "",
         teamNames: roster.map((m) => m.name),
         sections,
@@ -83,6 +103,9 @@ export default function FullDocumentExport() {
         researchQuestions: questions,
         methodology,
         evidenceLibrary: papers,
+        citationStyle,
+        writingSections,
+        citedPaperIds,
         },
         style,
       );
@@ -102,6 +125,19 @@ export default function FullDocumentExport() {
         >
           <ArrowRight size={16} />{tre("رجوع للمقترح")}</Link>
         <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 rounded-xl border border-brand-200 bg-paper p-1" role="group" aria-label={tre("أسلوب التوثيق")}>
+            {(["apa", "vancouver"] as const).map((s) => (
+              <button
+                key={s}
+                onClick={() => setCitationStyle(s)}
+                aria-pressed={citationStyle === s}
+                title={s === "vancouver" ? tre("مرقّم حسب الظهور — الشائع بالتمريض والتخصصات الصحية") : tre("أبجدي — الشائع بالتربية والاجتماعية")}
+                className={`rounded-lg px-3 py-1.5 text-sm font-bold ${citationStyle === s ? "bg-brand-500 text-white" : "text-brand-950/60 hover:bg-surface-muted"}`}
+              >
+                {s === "apa" ? "APA" : "Vancouver"}
+              </button>
+            ))}
+          </div>
           <button
             onClick={() => exportWord("official")}
             disabled={exportingWord}
@@ -127,18 +163,67 @@ export default function FullDocumentExport() {
       <Card tone="cream" className="text-center">
         <p className="text-xs font-bold uppercase tracking-widest text-brand-950/40">{tre("Wesync — المقترح البحثي")}</p>
         <h1 className="mt-3 font-display text-2xl font-extrabold text-brand-950">
-          {project?.title || tre("المقترح البحثي")}
+          {project?.titleAr || project?.title || tre("المقترح البحثي")}
         </h1>
+        {project?.titleEn?.trim() && <p className="mt-1 text-base font-bold text-brand-950/70" dir="ltr" lang="en">{project.titleEn}</p>}
         <p className="mt-4 text-xs text-brand-950/45">{trxe("الفريق البحثي: {0}", roster.map((m) => m.name).join(tre("، ")))}</p>
         <p className="mt-1 text-xs text-brand-950/45">{trxe("المشرف الأكاديمي: {0}", project?.supervisorName || "—")}</p>
         <p className="mt-1 text-xs text-brand-950/45">{trxe("تم إنشاء هذه النسخة بتاريخ {0}", formatDateLongEn(new Date().toISOString().slice(0, 10)))}</p>
       </Card>
 
-      {/* الملخص */}
+      {/* إقرار النزاهة الأكاديمية + قوائم الجداول والأشكال */}
       <Card className="print:break-inside-avoid">
-        <CardHeader title={tre("الملخص")} />
-        <Narrative text={project?.abstract ?? ""} />
+        <CardHeader title={tre("إقرار النزاهة الأكاديمية")} subtitle="Academic Integrity Declaration" />
+        <div className="space-y-2">
+          {declarationLines(roster.map((m) => m.name), project?.title ?? "").map((line, i) => (
+            <Narrative key={i} text={line} />
+          ))}
+        </div>
       </Card>
+
+      <Card className="print:break-inside-avoid">
+        <CardHeader title={tre("قائمة الجداول")} subtitle="List of Tables" />
+        {captions.tables.length > 0 ? (
+          <ul className="space-y-1.5">{captions.tables.map((c) => <li key={c} className="text-sm text-brand-950/80">{c}</li>)}</ul>
+        ) : (
+          <p className="text-sm italic text-brand-950/35">{tre("لا جداول معنونة بعد — ناقص.")}</p>
+        )}
+      </Card>
+
+      <Card className="print:break-inside-avoid">
+        <CardHeader title={tre("قائمة الأشكال")} subtitle="List of Figures" />
+        {captions.figures.length > 0 ? (
+          <ul className="space-y-1.5">{captions.figures.map((c) => <li key={c} className="text-sm text-brand-950/80">{c}</li>)}</ul>
+        ) : (
+          <p className="text-sm italic text-brand-950/35">{tre("لا أشكال معنونة بعد — ناقص.")}</p>
+        )}
+      </Card>
+
+      {/* المستخلص باللغتين + حقول KAU */}
+      <Card className="print:break-inside-avoid">
+        <CardHeader title={tre("المستخلص — Abstract")} />
+        <Narrative text={project?.abstractAr || project?.abstract || ""} />
+        {project?.abstractEn?.trim() && (
+          <div className="mt-3" dir="ltr" lang="en">
+            <Narrative text={project.abstractEn} />
+          </div>
+        )}
+      </Card>
+      {(
+        [
+          [tre("أهمية البحث — Significance"), project?.significance],
+          [tre("حدود البحث — Limitations"), project?.limitations],
+          [tre("الجدة والإسهام — Novelty and Contribution"), project?.noveltyContribution],
+        ] as const
+      ).map(
+        ([label, value]) =>
+          value?.trim() && (
+            <Card key={label} className="print:break-inside-avoid">
+              <CardHeader title={label} />
+              <Narrative text={value} />
+            </Card>
+          ),
+      )}
 
       {/* 1. الخلفية ومراجعة الأدبيات */}
       <Card className="print:break-inside-avoid">
@@ -190,6 +275,7 @@ export default function FullDocumentExport() {
           <CardHeader title={tre("5. المنهجية")} />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <Field label={tre("أ. تصميم الدراسة — Design")} value={methodology.studyDesign} />
+            {methodology.designJustification?.trim() && <Field label={tre("تبرير اختيار التصميم — Design Justification")} value={methodology.designJustification} />}
             <Field label={tre("ب. مكان الدراسة — Setting")} value={methodology.studySetting} />
           </div>
         </Card>
@@ -210,6 +296,8 @@ export default function FullDocumentExport() {
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <ListField label={tre("طريقة الجمع")} items={methodology.dataCollectionMethods} />
             <Field label={tre("إجراء جمع البيانات")} value={methodology.dataCollectionProcedure} />
+            {methodology.toolValidity?.trim() && <Field label={tre("صدق الأداة — Instrument Validity")} value={methodology.toolValidity} />}
+            {methodology.toolReliability?.trim() && <Field label={tre("ثبات الأداة — Instrument Reliability")} value={methodology.toolReliability} />}
           </div>
         </Card>
 
@@ -221,10 +309,22 @@ export default function FullDocumentExport() {
         </Card>
       </div>
 
+      {/* 6–10. النتائج والمناقشة والقيود والخاتمة والتوصيات */}
+      {writing.map((s) => (
+        <Card key={s.key} className="print:break-inside-avoid">
+          <CardHeader title={tre("{0}. {1}", s.number, tre(s.titleAr))} subtitle={s.titleEn} />
+          {s.missing ? (
+            <p className="text-sm italic text-brand-950/35">{tre("لم يُكتب بعد — ناقص.")}</p>
+          ) : (
+            <Narrative text={s.content} />
+          )}
+        </Card>
+      ))}
+
       {/* قائمة المراجع */}
       <div className="print:break-before-page">
         <Card className="print:break-inside-avoid">
-          <CardHeader title={tre("قائمة المراجع")} subtitle={`References — APA (${papers.length})`} />
+          <CardHeader title={tre("قائمة المراجع")} subtitle={`References — ${citationStyle === "vancouver" ? "Vancouver" : "APA"} (${papers.length})`} />
           <div className="space-y-3">
             {references.length > 0 ? (
               references.map((ref, i) => (

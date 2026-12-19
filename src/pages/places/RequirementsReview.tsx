@@ -21,6 +21,7 @@ import {
   needsDecision,
   resolveConflict,
   restoreReq,
+  weightsGate,
   type ReviewConflict,
   type ReviewData,
   type ReviewReq,
@@ -251,7 +252,8 @@ export default function RequirementsReview() {
 
   const clearIds = data.reqs.filter((r) => r.status === "suggested" && !needsDecision(r, conflictIds)).map((r) => r.id);
   const pending = c.decide + c.clear;
-  const ready = canFinalize(c);
+  const gate = weightsGate(data.reqs);
+  const ready = canFinalize(c) && gate.balanced;
 
   const form = (
     <div className="rqv-form">
@@ -330,7 +332,15 @@ export default function RequirementsReview() {
             {data.confirmedAt && pending === 0 ? tr("اعتمد مرة ثانية") : tr("اعتمد المتطلبات")}
           </Button>
         </div>
-        {!ready && <p className="rqv-why">{pending ? tr("باقي {0} قبل تعتمد. ما نبني الخطة إلا بعد تأكيدك.", pending + c.conflicts) : ""}</p>}
+        {!ready && (
+          <p className="rqv-why">
+            {pending
+              ? tr("باقي {0} قبل تعتمد. ما نبني الخطة إلا بعد تأكيدك.", pending + c.conflicts)
+              : !gate.balanced
+                ? tr("مجموع الأوزان المئوية {0}٪، ولازم يكون ١٠٠٪ قبل الاعتماد. راجع الأوزان من الروبرك.", gate.percentTotal ?? 0)
+                : ""}
+          </p>
+        )}
         {data.confirmedAt && <p className="rqv-why">{tr("آخر اعتماد: {0}", data.confirmedAt.slice(0, 10))}</p>}
       </header>
 

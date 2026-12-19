@@ -151,6 +151,22 @@ export function canFinalize(c: ReviewCounts): boolean {
   return c.approved > 0 && c.decide === 0 && c.clear === 0 && c.conflicts === 0;
 }
 
+export interface WeightsGate {
+  /** مجموع الأوزان المئوية المعتمدة، أو null لو ما فيه أوزان مئوية أصلًا */
+  percentTotal: number | null;
+  /** true لو ما فيه أوزان مئوية، أو المجموع ١٠٠٪ بهامش تقريب نص نقطة */
+  balanced: boolean;
+}
+
+/** بوابة مجموع الأوزان: لو الروبرك أوزانه مئوية، الاعتماد النهائي ما يمشي إلا بمجموع ١٠٠٪.
+    الأوزان بالدرجات/الوزن العام ما تُفرض عليها مئة — ما نخترع مجموعًا ما ذكره المصدر. */
+export function weightsGate(reqs: Pick<ReviewReq, "status" | "weight_value" | "weight_type">[]): WeightsGate {
+  const pct = reqs.filter((r) => r.status === "approved" && r.weight_type === "percentage" && r.weight_value != null);
+  if (!pct.length) return { percentTotal: null, balanced: true };
+  const total = Math.round(pct.reduce((n, r) => n + (r.weight_value ?? 0), 0) * 100) / 100;
+  return { percentTotal: total, balanced: Math.abs(total - 100) <= 0.5 };
+}
+
 export interface ChapterGroup {
   id: string | null;
   title: string;

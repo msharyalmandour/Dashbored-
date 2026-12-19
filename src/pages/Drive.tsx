@@ -13,6 +13,7 @@ import { LuxHead } from "../components/lux/Lux";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
 import { photoFor } from "../lib/doorPhotos";
 import { driveReturnMessage, getDriveStatus, setDriveEmail, setSupervisorRole, startDriveConnect, type DriveStatus } from "../lib/driveTeam";
+import { isGoogleOAuthUrl } from "../../supabase/functions/_shared/guard.ts";
 import { DEFAULT_FOLDERS, isLinked, missingSentence, useDriveMembers, type DriveMemberRow, type DriveMemberStatus } from "../lib/driveMembers";
 import { whatsappUrl } from "../lib/meetings";
 import { relativeDayLabel } from "../lib/date";
@@ -139,7 +140,7 @@ export default function Drive() {
   };
   const connect = async () => {
     const r = await startDriveConnect();
-    if (r.data?.url) window.location.href = r.data.url;
+    if (r.data?.url && isGoogleOAuthUrl(r.data.url)) window.location.href = r.data.url;
     else showToast({ title: tr("ما قدرنا نبدأ الربط"), desc: tr("جرّبوا مرة ثانية."), icon: Folder, tone: "rose" });
   };
 

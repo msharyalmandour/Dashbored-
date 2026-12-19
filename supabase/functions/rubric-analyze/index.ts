@@ -11,6 +11,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
 import { strFromU8, unzipSync } from "npm:fflate@0.8.2";
 import { ANALYSIS_SCHEMA, monthlyAnalyses, normalizeAnalysis, pagedText, SYSTEM } from "./lib.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
+import { storageOwnedByTeam } from "../_shared/guard.ts";
 
 // نفس معرف النموذج القوي المستخدم بباقي محركات AI (project-agent/research-agent/agent-skills)
 const MODEL = "claude-sonnet-5";
@@ -20,10 +22,7 @@ const MIN_TEXT_PER_PAGE = 120;
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const cors = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 type Code = "unreadable" | "unsupported" | "too_large" | "not_found" | "ai_limit" | "nothing_found" | "failed";
 
@@ -64,7 +63,7 @@ async function pdfPages(bytes: Uint8Array): Promise<string[]> {
   }
 }
 
-Deno.serve(async (req) => {
+Deno.serve((req) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
 
@@ -94,7 +93,7 @@ Deno.serve(async (req) => {
     .maybeSingle();
   const teamId = project?.team_id as string | undefined;
   const path = String(doc.storage_path ?? "");
-  if (!teamId || !path.startsWith(`${teamId}/`)) return json({ status: "failed", error_code: "not_found" });
+  if (!teamId || !storageOwnedByTeam(path, teamId)) return json({ status: "failed", error_code: "not_found" });
 
   // لا يشتغل تحليلين لنفس الملف بنفس الوقت
   const since = new Date(Date.now() - 4 * 60_000).toISOString();
@@ -288,4 +287,4 @@ Deno.serve(async (req) => {
     console.error("rubric-analyze", e instanceof Error ? e.message : e);
     return fail("failed");
   }
-});
+}));

@@ -9,12 +9,10 @@
 //  receipt_file : برمز رابطها — رابط مؤقت لملف الإثبات
 // الإرسال عبر Resend. أسرار لازمة: RESEND_API_KEY، EMAIL_FROM (مثل «Wesync <noreply@نطاقكم>»)، وSITE_URL اختياري.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { storageOwnedByTeam } from "../_shared/guard.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "POST, OPTIONS" });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const MAX_REQUESTS_PER_DAY = 5;
@@ -83,7 +81,7 @@ async function sendEmail(to: string, subject: string, html: string, text: string
   return { ok: true };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
@@ -451,7 +449,7 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
     const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
     if (!team) return json(404, { error: "invalid_token" });
     const { data: c } = await admin.from("commitments").select("proof_path").eq("id", id).eq("team_id", team.id).maybeSingle();
-    if (!c?.proof_path || !String(c.proof_path).startsWith(`${team.id}/`)) return json(404, { error: "no_file" });
+    if (!c?.proof_path || !storageOwnedByTeam(String(c.proof_path), team.id)) return json(404, { error: "no_file" });
     const { data: signed } = await admin.storage.from("drops").createSignedUrl(c.proof_path, 3600);
     if (!signed?.signedUrl) return json(500, { error: "sign_failed" });
     return json(200, { url: signed.signedUrl });
@@ -542,4 +540,4 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
   }
 
   return json(400, { error: "unknown_action" });
-});
+}));

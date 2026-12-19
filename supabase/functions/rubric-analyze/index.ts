@@ -102,7 +102,9 @@ Deno.serve(async (req) => {
   if (running?.length) return json({ status: "running", analysisId: running[0].id });
 
   // حد الشهر حسب الباقة
-  const { data: team } = await admin.from("teams").select("plan, on_trial").eq("id", teamId).maybeSingle();
+  const { data: team, error: teamErr } = await admin.from("teams").select("plan, on_trial").eq("id", teamId).maybeSingle();
+  // fail-closed: ما نقرأ الباقة = ما نشغّل AI (نفس قاعدة بوابة AI في PR #39)
+  if (teamErr || !team) return json({ status: "failed", error_code: "ai_limit" });
   const monthStart = new Date();
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);

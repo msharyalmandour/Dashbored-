@@ -181,6 +181,7 @@ function ResultCard({
       section: "literature-review",
       addedById,
       link: result.url,
+      doi: result.doi || undefined,
     });
     setAdding(false);
     if (!error) {

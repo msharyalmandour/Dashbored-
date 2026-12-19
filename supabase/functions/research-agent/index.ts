@@ -397,11 +397,13 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action ?? "");
     if (!(action in MONTHLY_LIMITS)) return json({ error: "إجراء غير معروف" }, 400);
 
-    // باقة AI (أو أيام التجربة) — القفل هنا بالسيرفر. لو فشلت قراءة الباقة نسمح.
-    if (teamId) {
+    // باقة AI (أو أيام التجربة) — القفل هنا بالسيرفر، ويغلق عند الشك (fail-closed):
+    // فشل قراءة الباقة أو غياب الفريق ما يفتح AI مجانًا.
+    if (!teamId) return json({ upgradeRequired: true, limitReached: true, message: AI_PLAN_REQUIRED_MESSAGE });
+    {
       const { data: planRow, error: planError } = await supabase.from("teams").select("plan, on_trial").eq("id", teamId).single();
       if (planError) console.error("plan lookup failed", planError);
-      if (planRow && planRow.plan !== "ai" && !planRow.on_trial) {
+      if (!planRow || (planRow.plan !== "ai" && !planRow.on_trial)) {
         return json({ upgradeRequired: true, limitReached: true, message: AI_PLAN_REQUIRED_MESSAGE });
       }
     }

@@ -5,7 +5,8 @@ import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalize, riyadhToday, SCHEMA, SYSTEM, type Member } from "./lib.ts";
 
-const MODEL = "claude-haiku-5-5";
+// نفس معرف النموذج السريع المستخدم بباقي محركات AI (project-agent/research-agent/study-tools)
+const MODEL = "claude-haiku-4-5";
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });

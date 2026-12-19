@@ -12,7 +12,8 @@ import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
 import { strFromU8, unzipSync } from "npm:fflate@0.8.2";
 import { ANALYSIS_SCHEMA, monthlyAnalyses, normalizeAnalysis, pagedText, SYSTEM } from "./lib.ts";
 
-const MODEL = "claude-sonnet-5-5";
+// نفس معرف النموذج القوي المستخدم بباقي محركات AI (project-agent/research-agent/agent-skills)
+const MODEL = "claude-sonnet-5";
 const MAX_BYTES = 25 * 1024 * 1024;
 const MAX_VISION_BYTES = 20 * 1024 * 1024;
 const MIN_TEXT_PER_PAGE = 120;

@@ -567,7 +567,7 @@ export default function Tasks() {
       {/* ── الترويسة (TasksLux): العنوان + تبويبات القسم + «مهمة جديدة» الزر البرتقالي الوحيد ── */}
       <LuxHead kicker={tr("شغل الفريق")} title={tr("مهامي")} sub={tr("كل اللي عليكم وعلى الفريق، مرتبة بالأقرب موعد")}>
         <SectionSwitch />
-        {isLeader && canWrite && (
+        {canWrite && (
           <button type="button" onClick={() => setShowForm((s) => !s)} className="lx-go" aria-expanded={showForm}>
             <Plus size={18} aria-hidden />
             {tr("مهمة جديدة")}
@@ -575,10 +575,9 @@ export default function Tasks() {
         )}
       </LuxHead>
 
-      {tasks.length > 0 && (() => {
-        const mine = tasks.filter((t) => t.assigneeId === currentUser?.id);
-        const open = tasks.filter((t) => t.status !== "done");
-        const late = tasks.filter(isLate);
+      {visible.length > 0 && (() => {
+        const mine = visible.filter((t) => t.assigneeId === currentUser?.id);
+        const mineOpen = mine.filter((t) => t.status !== "done");
         const shown = [...open].sort((x, y) => x.dueDate.localeCompare(y.dueDate)).slice(0, 4);
         return (
           <div className="mb-5">
@@ -594,14 +593,14 @@ export default function Tasks() {
                   meta={t.dueDate}
                 />
               ))}
-              {isLeader && canWrite && <PhotoAddCard label={tr("مهمة جديدة")} onClick={() => setShowForm(true)} />}
+              {canWrite && <PhotoAddCard label={tr("مهمة جديدة")} onClick={() => setShowForm(true)} />}
             </PhotoGrid>
             <GlassStats
               items={[
-                { label: tr("مهامك"), value: mine.filter((t) => t.status !== "done").length, note: tr("مفتوحة") },
-                { label: tr("الكل"), value: tasks.length, note: tr("مهمة") },
-                { label: tr("متأخرة"), value: late.length, note: tr("تحتاج متابعة") },
-                { label: tr("أُغلقت"), value: tasks.filter((t) => t.status === "done").length, note: tr("خلصت") },
+                { label: tr("مهامك"), value: mineOpen.length, note: tr("مفتوحة") },
+                { label: tr("الكل"), value: visible.length, note: tr("مهمة") },
+                { label: tr("متأخرة"), value: lateCount, note: tr("تحتاج متابعة") },
+                { label: tr("أُغلقت"), value: doneCount, note: tr("خلصت") },
               ]}
             />
           </div>
@@ -609,7 +608,7 @@ export default function Tasks() {
       })()}
 
       {/* ── إسناد مهمة جديدة (نفس الحقول ونفس الحفظ) ── */}
-      {showForm && isLeader && canWrite && (
+      {showForm && canWrite && (
         <section className="v3-g v3-rise relative mb-5 p-5 sm:p-6" aria-labelledby="new-task-title">
           <button
             type="button"
@@ -777,7 +776,7 @@ export default function Tasks() {
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
                 <div className="v3-k text-lg">{tr("كذا بتصير الصفحة")}</div>
                 <p className="v3-mut m-0 text-sm">{tr("كل مهمة لها صاحب وموعد، وتعرفون مين على وش.")}</p>
-                {isLeader && canWrite && (
+                {canWrite && (
                   <button type="button" onClick={() => setShowForm(true)} className="v3-bd mt-1 !min-h-[44px] !text-sm">
                     {tr("أضيفوا أول مهمة")}
                   </button>

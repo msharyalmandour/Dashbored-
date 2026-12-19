@@ -17,6 +17,7 @@
 import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { citationsIn, norm, quoteFound } from "./verify.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -36,10 +37,7 @@ const LIMIT_MESSAGES: Record<string, string> = {
 const AI_PLAN_REQUIRED_MESSAGE =
   "ويسي داخل اشتراك Wesync الشامل — أول دفعة من صفحة «الاشتراك» تفتحه لفريقكم كامل (السعر للطالب، والفريق أوفر من الطالب لحاله).";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const corsHeaders = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -496,7 +494,7 @@ async function handleDeck(body: Record<string, any>): Promise<any> {
   return { deck: { slides } };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -517,7 +515,8 @@ Deno.serve(async (req: Request) => {
 
     const { data: planRow, error: planError } = await supabase.from("teams").select("plan, on_trial").eq("id", teamId).single();
     if (planError) console.error("plan lookup failed", planError);
-    if (planRow && planRow.plan !== "ai" && !planRow.on_trial) {
+    // fail-closed: فشل قراءة الباقة ما يفتح AI مجانًا
+    if (!planRow || (planRow.plan !== "ai" && !planRow.on_trial)) {
       return json({ upgradeRequired: true, limitReached: true, message: AI_PLAN_REQUIRED_MESSAGE });
     }
 
@@ -552,4 +551,4 @@ Deno.serve(async (req: Request) => {
     console.error("workspace-agent error:", err instanceof Error ? err.message : err);
     return json({ error: "صار خطأ غير متوقع، حاولوا مرة ثانية" }, 500);
   }
-});
+}));

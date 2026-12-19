@@ -10,6 +10,13 @@ describe("places (Phase 6, A3/A4)", () => {
     expect(PLACES.map((p) => p.id)).toEqual(["home", "journey", "team", "files"]);
   });
 
+  it("journey map is exactly the owner's 10 stages in order", () => {
+    expect(JOURNEY_STAGES.map((s) => s.id)).toEqual([
+      "setup", "idea", "literature", "methodology", "ethics",
+      "collection", "analysis", "writing", "review", "defense",
+    ]);
+  });
+
   it("every route in App.tsx belongs to a place or group (nothing orphaned)", () => {
     const orphans = appRoutes.filter((r) => r !== "*" && routeGroup(r.replace(/\/:[^/]+/g, "/x")) === null);
     expect(orphans).toEqual([]);

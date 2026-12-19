@@ -101,18 +101,18 @@ export default function FullDocumentExport() {
           className="flex items-center gap-1.5 text-sm font-semibold text-brand-950/50 hover:text-brand-700"
         >
           <ArrowRight size={16} />{tre("رجوع للمقترح")}</Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => exportWord("official")}
             disabled={exportingWord}
             title={tre("أبيض بنسق الروبريك الرسمي — للتسليم والطباعة ولرفعه على Google Drive")}
-            className="flex items-center gap-2 rounded-xl border border-brand-300 bg-paper px-4 py-2.5 text-sm font-bold text-brand-950 hover:bg-surface-muted disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl border border-brand-300 bg-paper px-4 py-2.5 text-center text-sm font-bold leading-snug whitespace-normal text-brand-950 hover:bg-surface-muted disabled:opacity-60"
           >{trxe("{0}Word رسمي (مناسب لدرايف والتسليم)", exportingWord ? <WSpin size={16} /> : <FileType2 size={16} />)}</button>
           <button
             onClick={() => exportWord("dark")}
             disabled={exportingWord}
             title={tre("تصميم Wesync الداكن يظهر صح بـ Microsoft Word فقط — Google Drive وGoogle Docs ما يعرضون خلفية الصفحة فيطلع النص باهت")}
-            className="flex items-center gap-2 rounded-xl border border-brand-200 bg-paper px-4 py-2.5 text-sm font-bold text-brand-950/70 hover:bg-surface-muted disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl border border-brand-200 bg-paper px-4 py-2.5 text-center text-sm font-bold leading-snug whitespace-normal text-brand-950/70 hover:bg-surface-muted disabled:opacity-60"
           >
             <FileType2 size={16} />{tre("Word داكن (للعرض بوورد فقط)")}</button>
           <button

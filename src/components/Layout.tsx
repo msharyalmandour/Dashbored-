@@ -50,9 +50,11 @@ import "../styles/layers.css";
 import { clearDocCode, clearSignupRef, parseRef, storedDocCode, storedSignupRef } from "../lib/signupSource";
 import { supabase } from "../lib/supabaseClient";
 import { useUiV2 } from "../lib/uiFlag";
+import { loggedOutRoute } from "../lib/publicPaths";
 import ShellV2 from "./shell/ShellV2";
 
-const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
+const GrokLanding = lazyPage(() => import("../pages/GrokLanding"));
+const PublicPricingPage = lazyPage(() => import("../pages/PublicPricingPage"));
 // الرئيسية تبقى «تحت» دايمًا (طبقة الأساس) — الأقسام تنفتح فوقها بـ LayerHost وما تفقد حالتها
 const HomeBase = lazyPage(() => import("../pages/Overview"));
 // الرئيسية الجديدة «يومك» داخل ui_v2 (نموذج للمالك)
@@ -141,7 +143,9 @@ export default function Layout() {
   if (loading) return <AppSplash />;
 
   if (!currentUser) {
-    if (location.pathname === "/") return <Suspense fallback={<AppSplash />}><BrightLanding /></Suspense>;
+    const dest = loggedOutRoute(location.pathname);
+    if (dest === "landing") return <Suspense fallback={<AppSplash />}><GrokLanding /></Suspense>;
+    if (dest === "pricing") return <Suspense fallback={<AppSplash />}><PublicPricingPage /></Suspense>;
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
@@ -205,7 +209,7 @@ export default function Layout() {
   if (uiV2) {
     const isHome = location.pathname === "/";
     // صفحات «شاشة وحدة» على الآيباد (بدون سكرول)
-    const fitPage = isHome || ["/journey", "/team-hub", "/files-hub", "/setup", "/documents"].includes(location.pathname);
+    const fitPage = isHome || ["/journey", "/team-hub", "/files-hub", "/setup", "/documents", "/requirements", "/journey/plan", "/team/contribution"].includes(location.pathname) || location.pathname.startsWith("/journey/stage/");
     // الواجهة الجديدة: طرق البداية القديمة تروح لتدفق الإعداد الواحد (الحالية ما تغيّرت)
     if (location.pathname === "/start" || location.pathname === "/quest") return <Navigate to="/setup" replace />;
     return (
@@ -258,7 +262,7 @@ export default function Layout() {
         {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
         <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
         <TopNav onMenuClick={() => setMobileNavOpen(true)} />
-        <main className="flex-1 px-4 py-6 pb-32 sm:px-8 md:px-6 md:pb-6">
+        <main className="flex-1 px-4 py-6 pb-40 sm:px-8 md:px-6 md:pb-6">
           <div className="space-y-6">
             {bannersEl}
             {/* الأساس: الرئيسية دايمًا هنا (حتى لو فيه قسم مفتوح فوقها) */}

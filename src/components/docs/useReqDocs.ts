@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { listDocs, MAX_DOCS_PER_BATCH, precheck, processDoc, updateDoc, uploadDoc, type DocType, type ReqDoc } from "../../lib/reqDocs";
+import { analyzeDoc, ensureSampleRubric, latestAnalyses, listDocs, MAX_DOCS_PER_BATCH, precheck, processDoc, updateDoc, uploadDoc, type DocAnalysis, type DocType, type ReqDoc } from "../../lib/reqDocs";
+import { isSupabaseConfigured } from "../../lib/supabaseClient";
 import { tr } from "../../lib/i18n";
 
 /** ملف قاعد ينرفع (قبل ما يصير له صف بالقاعدة) */
@@ -21,6 +22,7 @@ interface Ctx {
 /** قائمة ملفات المتطلبات + الرفع والمعالجة التلقائية والاستبدال والحذف الناعم مع التراجع */
 export function useReqDocs({ teamId, projectId, uid }: Ctx) {
   const [docs, setDocs] = useState<ReqDoc[]>([]);
+  const [analyses, setAnalyses] = useState<Record<string, DocAnalysis>>({});
   const [pending, setPending] = useState<Pending[]>([]);
   const [loading, setLoading] = useState(Boolean(projectId));
   const [notice, setNotice] = useState<string | null>(null);
@@ -29,9 +31,10 @@ export function useReqDocs({ teamId, projectId, uid }: Ctx) {
 
   const reload = useCallback(async () => {
     if (!projectId) return;
-    const rows = await listDocs(projectId);
+    const [rows, an] = await Promise.all([listDocs(projectId), latestAnalyses(projectId)]);
     if (alive.current) {
       setDocs(rows);
+      setAnalyses(an);
       setLoading(false);
     }
   }, [projectId]);
@@ -52,13 +55,27 @@ export function useReqDocs({ teamId, projectId, uid }: Ctx) {
     return () => clearInterval(t);
   }, [reading, reload]);
 
+  /** التحليل لحاله (يقدر الطالب يعيده من زر «حلّل») */
+  const analyze = useCallback(
+    async (doc: Pick<ReqDoc, "id">) => {
+      setDocs((all) => all.map((d) => (d.id === doc.id ? { ...d, status: "processing", error_code: null, page_count: d.page_count ?? 0 } : d)));
+      const r = await analyzeDoc(doc.id);
+      if (r.error_code === "ai_limit") setNotice(tr("خلصت تحليلات هالشهر. تتجدد أول الشهر الجاي."));
+      await reload();
+      return r;
+    },
+    [reload],
+  );
+
+  /** القراءة ثم التحليل مباشرة (A: «Start the AI analysis automatically after upload») */
   const run = useCallback(
     async (doc: ReqDoc) => {
       setDocs((all) => all.map((d) => (d.id === doc.id ? { ...d, status: "processing", error_code: null } : d)));
-      await processDoc(doc.id);
+      const read = await processDoc(doc.id);
       await reload();
+      if (read.status === "read") await analyze(doc);
     },
-    [reload],
+    [reload, analyze],
   );
 
   const upload = useCallback(
@@ -144,5 +161,13 @@ export function useReqDocs({ teamId, projectId, uid }: Ctx) {
 
   const dismissPending = useCallback((key: string) => setPending((p) => p.filter((x) => x.key !== key)), []);
 
-  return { docs, pending, loading, notice, setNotice, lastRemoved, addFiles, replace, setType, remove, undoRemove, retry: run, dismissPending, reload };
+  const trySample = useCallback(async () => {
+    if (isSupabaseConfigured || !projectId) return;
+    const doc = ensureSampleRubric(projectId, uid ?? "demo");
+    setDocs((all) => (all.some((d) => d.id === doc.id) ? all : [doc, ...all]));
+    setNotice(tr("حطينا روبرك تجريبي عشان تشوفون التحليل. بالحساب الحقيقي نقرأ ملفكم."));
+    await run(doc);
+  }, [projectId, uid, run]);
+
+  return { docs, analyses, analyze, pending, loading, notice, setNotice, lastRemoved, addFiles, replace, setType, remove, undoRemove, retry: run, dismissPending, reload, trySample, demo: !isSupabaseConfigured };
 }

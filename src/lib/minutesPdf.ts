@@ -35,6 +35,9 @@ export function minutesPdfHtml(d: PdfData, opts: { pageFooter?: boolean } = {}):
     ? `<table><thead><tr><th>البند</th><th>المسؤول</th><th>الموعد</th></tr></thead><tbody>${d.actions.map((a) => `<tr><td>${esc(a.text)}</td><td>${esc(a.owner)}</td><td>${esc(a.due)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="muted">—</p>`;
   const open = d.open.length ? `${h3("رابعًا: مفتوح للاجتماع الجاي")}<ul class="disc">${d.open.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const logo = d.logoDataUrl && /^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i.test(d.logoDataUrl) && d.logoDataUrl.length < 1_500_000
+    ? d.logoDataUrl
+    : null;
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(`محضر ${d.title} · ${d.dateLabel}`)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -72,7 +75,7 @@ tr { break-inside: avoid; }
 @media print { .page { margin: 0; } }
 </style></head><body><div class="page">
 <div class="head">
-<div class="logo${d.logoDataUrl ? " has" : ""}">${d.logoDataUrl ? `<img src="${d.logoDataUrl}" alt="شعار الجامعة">` : "شعار<br>الجامعة"}</div>
+<div class="logo${logo ? " has" : ""}">${logo ? `<img src="${logo}" alt="شعار الجامعة">` : "شعار<br>الجامعة"}</div>
 <div class="ttl"><small>مشروع بحث التخرج</small><b>${esc(d.title)}</b></div>
 <div class="meta-r">رقم المحضر: ${esc(d.number)}<br>${esc(d.dateLabel)}${d.timeRange ? `<br><span dir="ltr">${esc(d.timeRange)}</span>` : ""}</div>
 </div>

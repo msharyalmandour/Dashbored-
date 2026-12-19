@@ -18,6 +18,11 @@ export default function DocumentsPage() {
   const { project } = useResearchProject();
   const api = useReqDocs({ teamId: team?.id, projectId: project?.id, uid: currentUser?.id });
   const s = summarize(api.docs);
+  // مجموع آخر تحليل لكل ملف موجود
+  const done = api.docs.map((d) => api.analyses[d.id]).filter((a) => a && a.status === "done");
+  const found = done.reduce((n, a) => n + a!.requirement_count, 0);
+  const needs = done.reduce((n, a) => n + Number(a!.summary?.needs_confirmation ?? 0), 0);
+  const conflicts = done.reduce((n, a) => n + a!.conflict_count, 0);
 
   return (
     <div className="rdoc">
@@ -43,7 +48,7 @@ export default function DocumentsPage() {
         <section className="rdoc-col rdoc-col--list" aria-label={tr("ملفات المتطلبات")}>
           <div className="rdoc-col__head">
             <h2>{tr("ملفاتك")}</h2>
-            <Link to="/project/requirements" className="rdoc-next">
+            <Link to="/requirements" className="rdoc-next">
               {tr("المتطلبات")}
               <Arrow size={16} aria-hidden="true" />
             </Link>
@@ -52,7 +57,19 @@ export default function DocumentsPage() {
             <DocList api={api} />
           </div>
           <TypeGuide className="rdoc-guide--phone" />
-          <p className="rdoc-foot">{tr("تحليل الروبرك واستخراج المتطلبات بمصدرها وصفحتها هو الخطوة الجاية.")}</p>
+          {found > 0 ? (
+            <Link to="/requirements" className="rdoc-result" data-testid="rdoc-result">
+              <span>
+                <b>{tr("{0} متطلب طلع من ملفاتك", found)}</b>
+                <span>
+                  {[needs ? tr("{0} تحتاج تأكيد", needs) : "", conflicts ? tr("{0} تعارض بين الملفات", conflicts) : "", tr("كل واحد معه ملفه وصفحته")].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <Arrow size={18} aria-hidden="true" />
+            </Link>
+          ) : (
+            <p className="rdoc-foot">{tr("ويسي يطلّع من كل ملف المتطلبات والدرجات والمواعيد، كل واحد بصفحته ونصه. ما يعتمد شي قبل تأكيدك.")}</p>
+          )}
         </section>
       </div>
       <DocToasts api={api} />

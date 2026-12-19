@@ -17,6 +17,7 @@
 import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clip, extractJson, mergeCandidates, searchOpenAlex, searchPubmed, type Candidate } from "./scholarly.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -38,10 +39,7 @@ const LIMIT_MESSAGES: Record<string, string> = {
 const AI_PLAN_REQUIRED_MESSAGE =
   "ويسي داخل اشتراك Wesync الشامل — أول دفعة من صفحة «الاشتراك» تفتحه لفريقكم كامل (السعر للطالب، والفريق أوفر من الطالب لحاله).";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const corsHeaders = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -413,7 +411,7 @@ Rules:
   * PASTED TEXT RULE (highest priority): when the user pastes or dictates a long text that contains several parts (the aim, the research questions, a gap statement...), save EVERYTHING the text contains, each part as its own action in the same reply: set_aim with the aim copied VERBATIM, add_questions with ALL the questions copied VERBATIM (every one, up to 10, in the same order), set_gap if a gap statement is included. NEVER skip a part, NEVER rewrite, shorten, translate or "improve" their wording, and NEVER add aim/questions of your own when they gave theirs. If a part is missing from their text (e.g. no aim), do not invent it: say in the answer exactly which part you did not find. Mention in the answer how many questions and whether an aim were prepared.
   * set_aim: when the user tells you what they want to study or asks you to write/save the aim. If they dictate the exact aim text, use their text verbatim (fix only typos). Otherwise one academic Arabic sentence starting with "يهدف هذا البحث إلى" built strictly from what THEY said plus the snapshot title/gap — do not add facts or variables they did not mention.
   * add_questions: when they want research questions saved/added. If they dictate the question, save their exact text (fix only typos, add "؟"). Otherwise 1-4 clear one-sentence research questions in academic Arabic that follow from what they said. Never duplicate snapshot.researchQuestions.
-  * add_task: a concrete task (title max 80 chars imperative Arabic, description one sentence, days 1-30 until due, priority low/medium/high). "assignee" = "me" or a member name EXACTLY as written in snapshot.members. Only the leader (snapshot.you.isLeader) can create tasks: if the user is not the leader, never set auto on add_task and tell them the leader has to create it. When the leader asks to distribute/split work ("وزّع المهام على الأعضاء"), create one add_task per member covering the work fairly (consider each member's open tasks in the snapshot). If the leader names someone who is not in snapshot.members, do not guess: ask who they mean.
+  * add_task: a concrete task (title max 80 chars imperative Arabic, description one sentence, days 1-30 until due, priority low/medium/high). "assignee" = "me" or a member name EXACTLY as written in snapshot.members. Any team member can create tasks, not only the leader. When someone asks to distribute/split work ("وزّع المهام على الأعضاء"), create one add_task per member covering the work fairly (consider each member's open tasks in the snapshot). If they name someone who is not in snapshot.members, do not guess: ask who they mean.
   * set_questions: REPLACE the whole research-question list — use it when the user asks to edit, reword, delete, merge or reorder existing questions. "texts" = the full final list (keep the untouched questions exactly as in snapshot.researchQuestions). Never use it to only add (use add_questions).
   * set_gap: when the user dictates or asks to save the research gap statement. "text" = their wording (fix only typos) or, if they ask you to draft it, 1-2 hedged Arabic sentences built only from snapshot.gap/evidence and what they said.
   * update_task: change a task's status when the user says they finished/started a task ("خلّصت مهمة المراجعة"). "ref" = the task ref from snapshot.tasks.open (e.g. "T3"), "status" = "todo" | "in-progress" | "done". If several tasks could match, ask which one instead of guessing. A member can only change their own tasks; the leader can change any.
@@ -940,7 +938,7 @@ async function handleAnalyze(body: Record<string, any>): Promise<any> {
   return { plan };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -963,7 +961,7 @@ Deno.serve(async (req: Request) => {
     // باقة AI (أو أيام التجربة) — القفل هنا بالسيرفر. لو فشلت قراءة الباقة نسمح.
     const { data: planRow, error: planError } = await supabase.from("teams").select("plan, on_trial").eq("id", teamId).single();
     if (planError) console.error("plan lookup failed", planError);
-    if (planRow && planRow.plan !== "ai" && !planRow.on_trial) {
+    if (!planRow || (planRow.plan !== "ai" && !planRow.on_trial)) {
       return json({ upgradeRequired: true, limitReached: true, message: AI_PLAN_REQUIRED_MESSAGE });
     }
 
@@ -1026,4 +1024,4 @@ Deno.serve(async (req: Request) => {
     console.error("project-agent error:", err instanceof Error ? err.message : err);
     return json({ error: "صار خطأ غير متوقع، حاولوا مرة ثانية" }, 500);
   }
-});
+}));

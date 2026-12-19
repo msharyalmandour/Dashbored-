@@ -14,6 +14,8 @@ const LandingV3 = lazyPage(() => import("./pages/LandingV3"));
 const LuxLanding = lazyPage(() => import("./pages/LuxLanding"));
 const BrightLanding = lazyPage(() => import("./pages/BrightLanding"));
 const WesyncLanding = lazyPage(() => import("./pages/WesyncLanding"));
+const GrokLanding = lazyPage(() => import("./pages/GrokLanding"));
+const PublicPricingPage = lazyPage(() => import("./pages/PublicPricingPage"));
 const MinutesNew = lazyPage(() => import("./pages/MinutesNew"));
 const MinutesLive = lazyPage(() => import("./pages/MinutesLive"));
 const MinutesDoc = lazyPage(() => import("./pages/MinutesDoc"));
@@ -21,6 +23,7 @@ import TopProgress from "./components/ui/TopProgress";
 import AppSplash from "./components/ui/AppSplash";
 import { useAuth } from "./context/AuthContext";
 import { isFemaleUser } from "./lib/gender";
+import { loggedOutRoute } from "./lib/publicPaths";
 const Overview = lazyPage(() => import("./pages/Overview"));
 const Proposal = lazyPage(() => import("./pages/Proposal"));
 const ResearchDesk = lazyPage(() => import("./pages/ResearchDesk"));
@@ -81,6 +84,10 @@ const FilesPlacePage = lazyPage(() => import("./pages/places/Places").then((m) =
 // تدفق الإعداد الواحد (المرحلة ٧)
 const SetupFlow = lazyPage(() => import("./pages/places/Setup"));
 const DocumentsPage = lazyPage(() => import("./pages/places/Documents"));
+const RequirementsReview = lazyPage(() => import("./pages/places/RequirementsReview"));
+const JourneyPlan = lazyPage(() => import("./pages/places/JourneyPlan"));
+const StagePage = lazyPage(() => import("./pages/places/StagePage"));
+const TeamContribution = lazyPage(() => import("./pages/places/TeamContribution"));
 const Pricing = lazyPage(() => import("./pages/Pricing"));
 import ResetPassword from "./pages/ResetPassword";
 const SupervisorLink = lazyPage(() => import("./pages/SupervisorLink"));
@@ -113,9 +120,12 @@ export default function App() {
     return <ResetPassword />;
   }
 
-  // الزائر الجديد على «/» ياخذ صفحة الهبوط بس — بدون ما ينزّل التطبيق كامل (Layout وكل اللي فيه)
-  if (pathname === "/" && (loading || !currentUser)) {
-    return <Suspense fallback={<AppSplash />}>{loading ? <AppSplash /> : <WesyncLanding />}</Suspense>;
+  // الزائر على «/» أو «/pricing» ياخذ الصفحات العامة بس — بدون ما ينزّل التطبيق كامل.
+  // المسجّل يكمّل: الرئيسية، أو صفحة الاشتراك الحالية (الدفع وحالة الفريق).
+  const entry = loggedOutRoute(pathname);
+  if ((loading || !currentUser) && entry !== "login") {
+    const Page = entry === "pricing" ? PublicPricingPage : GrokLanding;
+    return <Suspense fallback={<AppSplash />}>{loading ? <AppSplash /> : <Page />}</Suspense>;
   }
 
   return (
@@ -151,6 +161,9 @@ export default function App() {
         <Route path="/files-hub" element={<FilesPlacePage />} />
         <Route path="/setup" element={<SetupFlow />} />
         <Route path="/documents" element={<DocumentsPage />} />
+        <Route path="/requirements" element={<RequirementsReview />} />
+        <Route path="/journey/plan" element={<JourneyPlan />} />
+        <Route path="/journey/stage/:key" element={<StagePage />} />
         <Route path="/proposal" element={<Proposal />} />
         <Route path="/desk" element={<ResearchDesk />} />
         <Route path="/proposal/export" element={<FullDocumentExport />} />
@@ -172,6 +185,7 @@ export default function App() {
         <Route path="/glossary" element={<Glossary />} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/evidence" element={<EvidenceLibrary />} />
+        <Route path="/team/contribution" element={<TeamContribution />} />
         <Route path="/team" element={<Team />} />
         <Route path="/chat" element={<ChatRoute />} />
         <Route path="/receipts" element={<Receipts />} />

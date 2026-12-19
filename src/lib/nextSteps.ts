@@ -1,5 +1,6 @@
 import type { ProposalSectionRow, ResearchStageRow, Task } from "../data/types";
-import { tr } from "./i18n";
+import { isEn, tr } from "./i18n";
+import { pickCurrentKey, stageTitle } from "./journeyEngine";
 
 export interface NextStep {
   id: string;
@@ -105,10 +106,12 @@ export function computeNextSteps(input: {
     });
   }
 
-  const active = input.stages.find((s) => s.status === "active") ?? input.stages.find((s) => s.status === "upcoming");
+  const currentKey = pickCurrentKey(input.stages.map((s) => ({ key: s.stageKey, status: s.status })));
+  const active = currentKey ? input.stages.find((s) => s.stageKey === currentKey) : undefined;
   const action = active ? STAGE_ACTION[active.stageKey] : undefined;
   if (active && action && !input.stageReady) {
-    steps.push({ id: `stage-${active.stageKey}`, title: action.title, why: tr("{0} (مرحلتكم الحالية: {1})", action.why, active.titleAr), to: action.to, cta: action.cta, tone: "normal" });
+    const name = stageTitle(active.stageKey, isEn ? "en" : "ar");
+    steps.push({ id: `stage-${active.stageKey}`, title: action.title, why: tr("{0} (مرحلتكم الحالية: {1})", action.why, name), to: action.to, cta: action.cta, tone: "normal" });
   }
 
   const empty = input.sections.filter((s) => s.status === "not-started");

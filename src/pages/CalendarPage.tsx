@@ -15,11 +15,17 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import type { CalendarEventType } from "../data/types";
-import { formatDateLong, relativeDayLabel, toISODate } from "../lib/date";
-import { tr, trx } from "../lib/i18n";
+import { formatDateLong, relativeDayLabel, riyadhNow, riyadhTodayISO, submissionCountdown, toISODate } from "../lib/date";
+import { stageTitle } from "../lib/journeyEngine";
+import { getCurrentStage } from "../lib/progress";
+import { bookingsAsEvents, RIYADH_ZONE_LABEL } from "../lib/calendarSync";
+import { useResearchProject } from "../hooks/useResearchProject";
+import { useResearchStages } from "../hooks/useResearchStages";
+import { useMeetings } from "../hooks/useMeetings";
+import { isEn, tr, trx } from "../lib/i18n";
 
-/** بالحساب الحقيقي «اليوم» هو اليوم فعلًا؛ التاريخ الثابت للعرض التجريبي فقط */
-const today = isSupabaseConfigured ? new Date() : new Date(2026, 7, 22);
+/** اليوم بتوقيت الرياض، بالحساب الحقيقي والعرض التجريبي */
+const today = riyadhNow();
 
 const typeIcon: Record<CalendarEventType, typeof Users2> = {
   meeting: Users2,
@@ -45,7 +51,13 @@ const typeLabel: Record<CalendarEventType, string> = {
 export default function CalendarPage() {
   const { canWrite, currentUser, isLeader } = useAuth();
   const { showToast } = useToast();
-  const { events, loading, addEvent, deleteEvent } = useCalendarEvents();
+  const { events: stored, loading, addEvent, deleteEvent } = useCalendarEvents();
+  const { project } = useResearchProject();
+  const { stages } = useResearchStages();
+  const { bookings } = useMeetings();
+  const stage = getCurrentStage(stages);
+  const stageName = stage ? stageTitle(stage.stageKey, isEn ? "en" : "ar") : "";
+  const events = [...stored, ...bookingsAsEvents(bookings, project?.supervisorName ?? "")].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   const [saving, setSaving] = useState(false);
   const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const [selectedDate, setSelectedDate] = useState(toISODate(today));
@@ -84,19 +96,19 @@ export default function CalendarPage() {
   };
 
   const canDelete = (e: { id: string; createdById?: string }) =>
-    isSupabaseConfigured ? canWrite && (isLeader || e.createdById === currentUser?.id) : e.id.startsWith("local-");
+    e.id.startsWith("booking-") ? false : isSupabaseConfigured ? canWrite && (isLeader || e.createdById === currentUser?.id) : e.id.startsWith("local-");
 
   const removeEvent = async (id: string) => {
     const r = await deleteEvent(id);
     if (r.error) showToast({ title: tr("ما انحذف الموعد"), icon: X, tone: "rose" });
   };
 
-  const todayISO = toISODate(today);
+  const todayISO = riyadhTodayISO();
   const nextEvent = [...events]
     .filter((e) => e.date >= todayISO)
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
 
-  const todayStr = toISODate(new Date());
+  const todayStr = todayISO;
   const upcoming = [...events].filter((e) => e.date >= todayStr).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
   const daysTo = (d: string) => Math.round((new Date(`${d}T00:00`).getTime() - new Date(`${todayStr}T00:00`).getTime()) / 86400000);
 
@@ -107,6 +119,10 @@ export default function CalendarPage() {
         <div>
           <span className="tm-kick">{tr("الفريق")}</span>
           <h1>{tr("التقويم")}</h1>
+          <p className="tm-zone">
+            {[project?.title?.trim(), stageName, project?.targetSubmissionDate ? submissionCountdown(project.targetSubmissionDate) : ""].filter(Boolean).join(" · ")}
+          </p>
+          <p className="tm-zone">{RIYADH_ZONE_LABEL()}</p>
         </div>
         {canWrite && (
           <button type="button" onClick={() => setShowForm(true)} className="tm-add">

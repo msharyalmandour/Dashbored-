@@ -55,16 +55,19 @@ const ERROR_TEXT: Record<string, string> = {
   not_found: tr("ما لقينا الملف. ارفعه مرة ثانية."),
   upload: tr("انقطع الرفع. جرّب مرة ثانية."),
   failed: tr("صار خطأ بالقراءة. جرّب مرة ثانية."),
+  ai_limit: tr("خلصت تحليلات هالشهر. تتجدد أول الشهر الجاي."),
+  nothing_found: tr("ما لقينا متطلبات بهالملف."),
 };
 export const errorText = (code: string | null | undefined) => ERROR_TEXT[code ?? "failed"] ?? ERROR_TEXT.failed;
 
 /** وش نعرض للطالب عن حالة الملف (سطر واحد واضح) */
-export type DocView = "uploading" | "reading" | "ready" | "scanned" | "analyzed" | "failed";
+export type DocView = "uploading" | "reading" | "analyzing" | "ready" | "scanned" | "analyzed" | "failed";
 export function viewOf(d: Pick<ReqDoc, "status" | "page_count" | "mime" | "name">, uploading?: boolean): DocView {
   if (uploading) return "uploading";
   if (d.status === "failed") return "failed";
   if (d.status === "analyzed") return "analyzed";
-  if (d.status === "processing" || d.page_count == null) return "reading";
+  if (d.status === "processing") return d.page_count == null ? "reading" : "analyzing";
+  if (d.page_count == null) return "reading";
   if (/^image\//.test(d.mime) || /\.(jpe?g|png|webp|gif)$/i.test(d.name)) return "scanned";
   return "ready";
 }
@@ -82,8 +85,42 @@ export function precheck(file: File): string | null {
   return null;
 }
 
+/** ذاكرة العرض التجريبي: ملف محلي + تحليل مثال، بدون قاعدة */
+const demoDocs: ReqDoc[] = [];
+const demoAnalyses: Record<string, DocAnalysis> = {};
+
+function stamp(d: ReqDoc, patch: Partial<ReqDoc>): ReqDoc {
+  Object.assign(d, patch, { updated_at: new Date().toISOString() });
+  return d;
+}
+
+/** روبرك مثال واقعي يقدر الفريق يجرّبه بالعرض التجريبي بدل رسالة الخطأ */
+export function ensureSampleRubric(projectId: string, uid: string): ReqDoc {
+  const hit = demoDocs.find((d) => d.research_project_id === projectId && d.id.startsWith("demo-rubric") && d.status !== "removed");
+  if (hit) return hit;
+  const now = new Date().toISOString();
+  const doc: ReqDoc = {
+    id: `demo-rubric-${projectId}`,
+    research_project_id: projectId,
+    doc_type: "rubric",
+    name: "روبرك تجريبي — معايير بحث التخرج.pdf",
+    storage_path: null,
+    mime: "application/pdf",
+    page_count: null,
+    version: 1,
+    replaces_id: null,
+    status: "uploaded",
+    error_code: null,
+    uploaded_by: uid,
+    created_at: now,
+    updated_at: now,
+  };
+  demoDocs.unshift(doc);
+  return doc;
+}
+
 export async function listDocs(projectId: string): Promise<ReqDoc[]> {
-  if (!isSupabaseConfigured) return [];
+  if (!isSupabaseConfigured) return demoDocs.filter((d) => d.research_project_id === projectId && d.status !== "removed");
   const { data } = await supabase!
     .from("research_documents")
     .select("id, research_project_id, doc_type, name, storage_path, mime, page_count, version, replaces_id, status, error_code, uploaded_by, created_at, updated_at")
@@ -123,8 +160,35 @@ export interface UploadOpts {
 }
 
 export async function uploadDoc(file: File, o: UploadOpts): Promise<{ doc?: ReqDoc; error?: string }> {
-  if (!isSupabaseConfigured) return { error: tr("هذي الميزة تشتغل بحساب فريقكم الحقيقي.") };
   const bad = precheck(file);
+  if (!isSupabaseConfigured) {
+    if (bad) return { error: bad };
+    o.onProgress?.(60);
+    const now = new Date().toISOString();
+    if (o.replaces) {
+      const old = demoDocs.find((d) => d.id === o.replaces!.id);
+      if (old) stamp(old, { status: "removed" });
+    }
+    const doc: ReqDoc = {
+      id: `demo-${crypto.randomUUID()}`,
+      research_project_id: o.projectId,
+      doc_type: o.replaces?.doc_type ?? o.docType ?? guessFromName(file.name),
+      name: file.name.slice(0, 200),
+      storage_path: null,
+      mime: (file.type || "application/pdf").slice(0, 120),
+      page_count: null,
+      version: o.replaces ? o.replaces.version + 1 : 1,
+      replaces_id: o.replaces?.id ?? null,
+      status: "uploaded",
+      error_code: null,
+      uploaded_by: o.uid,
+      created_at: now,
+      updated_at: now,
+    };
+    demoDocs.unshift(doc);
+    o.onProgress?.(100);
+    return { doc };
+  }
   if (bad) return { error: bad };
   const { data: s } = await supabase!.auth.getSession();
   const token = s.session?.access_token;
@@ -155,14 +219,97 @@ export async function uploadDoc(file: File, o: UploadOpts): Promise<{ doc?: ReqD
 
 /** تبدأ المعالجة تلقائيًا بعد الرفع (A: «Start the AI analysis automatically after upload») */
 export async function processDoc(id: string): Promise<{ status?: string; error_code?: string; guessed?: DocType | null; scanned?: boolean }> {
-  if (!isSupabaseConfigured) return { error_code: "failed" };
+  if (!isSupabaseConfigured) {
+    const d = demoDocs.find((x) => x.id === id);
+    if (!d) return { error_code: "not_found" };
+    stamp(d, { page_count: 6, status: "processing", error_code: null });
+    return { status: "read", guessed: d.doc_type, scanned: false };
+  }
   const { data, error } = await supabase!.functions.invoke("doc-process", { body: { documentId: id } });
   if (error) return { error_code: "failed" };
   return data ?? {};
 }
 
+/** التحليل (المرحلة ٩): يطلّع المتطلبات بمصدرها وصفحتها ونصها الحرفي. يبدأ لحاله بعد القراءة */
+export interface AnalyzeResult {
+  status?: string;
+  error_code?: string;
+  requirements?: number;
+  needsConfirmation?: number;
+  chapters?: number;
+  conflicts?: number;
+  deadlines?: number;
+}
+export async function analyzeDoc(id: string): Promise<AnalyzeResult> {
+  if (!isSupabaseConfigured) {
+    const d = demoDocs.find((x) => x.id === id);
+    if (!d) return { error_code: "not_found" };
+    const now = new Date().toISOString();
+    stamp(d, { status: "analyzed", page_count: d.page_count ?? 6, error_code: null });
+    demoAnalyses[d.id] = {
+      id: `an-${d.id}`,
+      document_id: d.id,
+      status: "done",
+      requirement_count: 8,
+      conflict_count: 1,
+      summary: {
+        needs_confirmation: 2,
+        chapters: 5,
+        deadlines: ["2026-12-15"],
+        unclear: ["وزن الفصل الخامس مو مكتوب بالملف"],
+      },
+      created_at: now,
+    };
+    return { status: "done", requirements: 8, needsConfirmation: 2, chapters: 5, conflicts: 1, deadlines: 1 };
+  }
+  const { data, error } = await supabase!.functions.invoke("rubric-analyze", { body: { documentId: id } });
+  if (error) return { error_code: "failed" };
+  return data ?? {};
+}
+
+export interface DocAnalysis {
+  id: string;
+  document_id: string;
+  status: "running" | "done" | "failed";
+  requirement_count: number;
+  conflict_count: number;
+  summary: { needs_confirmation?: number; chapters?: number; deadlines?: unknown[]; unclear?: string[] } & Record<string, unknown>;
+  created_at: string;
+}
+/** آخر تحليل لكل ملف */
+export async function latestAnalyses(projectId: string): Promise<Record<string, DocAnalysis>> {
+  if (!isSupabaseConfigured) {
+    const ids = new Set(demoDocs.filter((d) => d.research_project_id === projectId).map((d) => d.id));
+    return Object.fromEntries(Object.entries(demoAnalyses).filter(([id]) => ids.has(id)));
+  }
+  const { data } = await supabase!
+    .from("document_analyses")
+    .select("id, document_id, status, requirement_count, conflict_count, summary, created_at")
+    .eq("research_project_id", projectId)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  const out: Record<string, DocAnalysis> = {};
+  for (const a of (data ?? []) as DocAnalysis[]) if (!out[a.document_id]) out[a.document_id] = a;
+  return out;
+}
+
+/** سطر نتيجة التحليل: «١٢ متطلب · ٣ تحتاج تأكيد · تعارض واحد» */
+export function analysisLine(a: Pick<DocAnalysis, "requirement_count" | "conflict_count" | "summary"> | undefined): string {
+  if (!a) return tr("تحلّل");
+  const parts = [tr("{0} متطلب", a.requirement_count)];
+  const needs = Number(a.summary?.needs_confirmation ?? 0);
+  if (needs) parts.push(tr("{0} تحتاج تأكيد", needs));
+  if (a.conflict_count) parts.push(tr("{0} تعارض", a.conflict_count));
+  return parts.join(" · ");
+}
+
 export async function updateDoc(id: string, patch: Partial<Pick<ReqDoc, "doc_type" | "status">>): Promise<boolean> {
-  if (!isSupabaseConfigured) return false;
+  if (!isSupabaseConfigured) {
+    const d = demoDocs.find((x) => x.id === id);
+    if (!d) return false;
+    stamp(d, patch);
+    return true;
+  }
   const { error } = await supabase!.from("research_documents").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id);
   return !error;
 }

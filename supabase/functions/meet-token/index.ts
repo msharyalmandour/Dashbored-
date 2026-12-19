@@ -12,12 +12,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { accessToken, cleanName, httpUrl, roomName } from "./lib.ts";
 import { callScript, dueMeetings, PHONE_AFTER_MS, PHONE_MONTHLY_PER_TEAM, PHONE_UNTIL_MS, phoneTargets, ringPush, twiml } from "./calls.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const LK_URL = Deno.env.get("LIVEKIT_URL") ?? "";
 const LK_KEY = Deno.env.get("LIVEKIT_API_KEY") ?? "";
 const LK_SECRET = Deno.env.get("LIVEKIT_API_SECRET") ?? "";
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digest-secret", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type, x-digest-secret", methods: "POST, OPTIONS" });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -192,7 +193,7 @@ async function cron() {
   return { scheduled, phoned };
 }
 
-Deno.serve(async (req) => {
+Deno.serve((req) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method" });
   if (!LK_URL || !LK_KEY || !LK_SECRET) return json(200, { configured: false });
@@ -243,4 +244,4 @@ Deno.serve(async (req) => {
     grant: { room: roomName(me.teamId), roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true, canUpdateOwnMetadata: true },
   });
   return json(200, { configured: true, url: LK_URL, token, room: roomName(me.teamId), identity: me.id });
-});
+}));

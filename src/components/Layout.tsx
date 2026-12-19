@@ -50,9 +50,11 @@ import "../styles/layers.css";
 import { clearDocCode, clearSignupRef, parseRef, storedDocCode, storedSignupRef } from "../lib/signupSource";
 import { supabase } from "../lib/supabaseClient";
 import { useUiV2 } from "../lib/uiFlag";
+import { loggedOutRoute } from "../lib/publicPaths";
 import ShellV2 from "./shell/ShellV2";
 
-const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
+const GrokLanding = lazyPage(() => import("../pages/GrokLanding"));
+const PublicPricingPage = lazyPage(() => import("../pages/PublicPricingPage"));
 // الرئيسية تبقى «تحت» دايمًا (طبقة الأساس) — الأقسام تنفتح فوقها بـ LayerHost وما تفقد حالتها
 const HomeBase = lazyPage(() => import("../pages/Overview"));
 // الرئيسية الجديدة «يومك» داخل ui_v2 (نموذج للمالك)
@@ -141,7 +143,9 @@ export default function Layout() {
   if (loading) return <AppSplash />;
 
   if (!currentUser) {
-    if (location.pathname === "/") return <Suspense fallback={<AppSplash />}><BrightLanding /></Suspense>;
+    const dest = loggedOutRoute(location.pathname);
+    if (dest === "landing") return <Suspense fallback={<AppSplash />}><GrokLanding /></Suspense>;
+    if (dest === "pricing") return <Suspense fallback={<AppSplash />}><PublicPricingPage /></Suspense>;
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 

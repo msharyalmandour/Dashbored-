@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crossrefToPaper, extractDois, extractTitleLines, scholarUrl, searchLogSummary } from "./scholarBridge";
+import { crossrefToPaper, extractDois, extractPmids, extractTitleLines, pubmedToPaper, scholarUrl, searchLogSummary } from "./scholarBridge";
 
 describe("scholarUrl", () => {
   it("يبني رابط بحث مشفّر مع سنة اختيارية", () => {
@@ -42,5 +42,20 @@ describe("searchLogSummary", () => {
       { database: "PubMed", query: "c", results: null, selected: null, by: "u", at: "" },
     ]);
     expect(s).toEqual([{ database: "Google Scholar", searches: 2, selected: 5 }, { database: "PubMed", searches: 1, selected: 0 }]);
+  });
+});
+
+describe("extractPmids / pubmedToPaper", () => {
+  it("يلقط PMID من رابط PubMed وPMID: فقط، بدون أرقام عابرة أو تكرار", () => {
+    const t = "https://pubmed.ncbi.nlm.nih.gov/38123456/ PMID: 38123456 pmid 29876543 سنة 2024 وعينة 150";
+    expect(extractPmids(t)).toEqual(["38123456", "29876543"]);
+  });
+  it("يحوّل esummary لدراسة مع DOI ورابط PubMed", () => {
+    const p = pubmedToPaper("38123456", { title: "Delirium detection in ICU.", authors: [{ name: "Devon HA" }], pubdate: "2024 Jan", fulljournalname: "J Nurs", articleids: [{ idtype: "doi", value: "10.1/AbC" }] });
+    expect(p).toMatchObject({ title: "Delirium detection in ICU", year: 2024, doi: "10.1/abc", pmid: "38123456", link: "https://pubmed.ncbi.nlm.nih.gov/38123456/" });
+  });
+  it("بدون عنوان = null، وسطر PMID لا يُعامل كعنوان", () => {
+    expect(pubmedToPaper("1", {})).toBeNull();
+    expect(extractTitleLines("PMID: 38123456")).toEqual([]);
   });
 });

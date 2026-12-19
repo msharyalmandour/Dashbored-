@@ -136,7 +136,8 @@ Deno.serve(async (req: Request) => {
 
     const { data: planRow, error: planError } = await supabase.from("teams").select("plan, on_trial").eq("id", teamId).single();
     if (planError) console.error("plan lookup failed", planError);
-    if (planRow && planRow.plan !== "ai" && !planRow.on_trial) {
+    // fail-closed: فشل قراءة الباقة ما يفتح AI مجانًا
+    if (!planRow || (planRow.plan !== "ai" && !planRow.on_trial)) {
       return json({ upgradeRequired: true, limitReached: true, message: AI_PLAN_REQUIRED_MESSAGE });
     }
 

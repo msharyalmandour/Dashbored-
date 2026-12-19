@@ -103,7 +103,9 @@ export function JourneyPage() {
   }, [project?.id]);
   const hasPlan = !!data?.stages.some((s) => s.due);
   const current = data ? currentStage(data.stages) : null;
-  const visible = JOURNEY_STAGES.filter((s) => s.id === "setup" || groupInfo(data, s.id)?.applies !== false);
+  // خريطة المالك النهائية 10 مراحل دائمًا (2026-12-19): ما نخفي مرحلة لأن الروبرك
+  // ما ذكرها — الرئيسية والخط الزمني يعرضان 10، فالرحلة تعرض نفس العشر بنفس الترتيب.
+  const visible = JOURNEY_STAGES;
   const today = new Date().toISOString().slice(0, 10);
   const late = data ? behind(data.stages.map((s) => ({ key: s.key, due: s.due, done: s.status === "done", kind: s.kind, applies: s.applies })), data.deadline, today) : null;
   return (
@@ -160,7 +162,10 @@ export function JourneyPage() {
               </ul>
             )}
             <ul className="pl-list">
-              {open.tools.map((t) => (
+              {open.tools
+                // لا تكرار: أداة بنفس اسم مرحلة دقيقة معروضة فوق (المقترح البحثي/المنهجية) تنحذف من قائمة الأدوات
+                .filter((t) => !(groupInfo(data, open.id)?.stages ?? []).some((st) => tr(STAGE_BY_KEY.get(st.key)?.ar ?? st.title) === t.label))
+                .map((t) => (
                 <li key={t.to}>
                   <button type="button" className="pl-row" onClick={() => navigate(t.to)}>
                     <b>{t.label}</b>

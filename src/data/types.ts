@@ -514,7 +514,8 @@ export interface EthicalApproval {
 }
 
 
-/** حالة اعتماد المشرفة للمحضر. «auto_approved» = ما ردّت خلال 48 ساعة (الصمت = موافقة، تُحسب عند القراءة) */
+/** حالة اعتماد المشرفة للمحضر — الاعتماد صريح منها بس؛ الصمت مو موافقة.
+    «auto_approved» قيمة قديمة (كانت تُحسب بعد 48 ساعة صمت) تبقى بالنوع للتوافق وتُعرض كانتظار. */
 export type ApprovalStatus = "none" | "pending" | "approved" | "changes_requested" | "auto_approved";
 
 export interface MinutesActionRow {

@@ -30,7 +30,7 @@
   .sv-kind { font-size: 12px; font-weight: 800; color: #6585FF; }
   .sv-kind span { color: #A1A1AA; font-weight: 600; }
   .sv-req-t { margin: 6px 0 0; font-size: 16px; font-weight: 800; line-height: 1.5; color: #F4F4F5; }
-  .sv-req-d { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: #A1A1AA; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .sv-req-d { margin: 4px 0 0; font-size: 14px; line-height: 1.6; color: #A1A1AA; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .sv-more { margin-top: 6px; min-height: 32px; font-size: 14px; font-weight: 700; color: #6585FF; display: inline-flex; align-items: center; gap: 4px; }
   .sv-detail { margin-top: 8px; padding: 12px; border-radius: var(--ws-r-s); background: rgba(0,0,0,.22); font-size: 14px; line-height: 1.8; color: #D4D4D8; white-space: pre-wrap; }
   .sv-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }

@@ -911,8 +911,13 @@ a:hover > .logo-tile, button:hover > .logo-tile { transform: scale(1.12); }
 }
 @keyframes sk-shimmer { to { transform: translateX(100%); } }
 
+/* هيكل التحميل السياقي (P2-B): ينتظر ١٥٠ms قبل ما يظهر — التحميل القصير ما يومض.
+   الأساس opacity:1، فإذا انطفأت الحركة (قلّل الحركة) يظهر على طول بدون ما يختفي. */
+.rf-in { animation: rf-in 0.2s ease-out 0.15s both; }
+@keyframes rf-in { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .agent-orb__body, .agent-orb__halo, .app-splash__ring, .app-splash__line, .skeleton::after { animation: none !important; }
+  .agent-orb__body, .agent-orb__halo, .app-splash__ring, .app-splash__line, .skeleton::after, .rf-in { animation: none !important; }
   .agent-orb__halo, .app-splash__ring { display: none; }
   .top-progress[data-phase="run"] .top-progress__bar { animation: none; width: 70%; }
 }
@@ -1506,7 +1511,7 @@ body{ overscroll-behavior-y:none }
 }
 .oh-modal-copy { direction: rtl; display: flex; flex-direction: column; gap: 14px; padding: 36px 32px; color: #fff; }
 .oh-modal-k { margin: 0; font-size: 14px; color: rgba(255,255,255,.55); }
-.oh-modal-copy h2 { margin: 0; font-size: clamp(26px, 3vw, 34px); font-weight: 500; line-height: 1.35; color: #fff; background: none; -webkit-text-fill-color: #fff; }
+.oh-modal-copy h2 { margin: 0; font-size: clamp(16px, 2vw, 18px); font-weight: 500; line-height: 1.6; color: #fff; background: none; -webkit-text-fill-color: #fff; overflow-wrap: anywhere; white-space: pre-wrap; max-height: 42vh; overflow-y: auto; }
 .oh-modal-copy p { margin: 0; color: rgba(255,255,255,.62); }
 .oh-modal-acts { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
 .oh-modal-b {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DecisionRequestRow, MinutesActionRow, Task } from "../data/types";
-import { actionProgress, buildReadiness, effectiveApproval, generateSlots, stageQuestions, supervisorLink } from "./meetings";
+import { actionProgress, approvalReminderDue, approvalWaitHours, buildReadiness, effectiveApproval, generateSlots, stageQuestions, supervisorLink } from "./meetings";
 
 const H = 3600_000;
 const now = new Date(2026, 9, 25, 9, 0); // الأحد 25 أكتوبر 2026، 9:00
@@ -14,8 +14,21 @@ describe("effectiveApproval", () => {
   it("stays pending inside the 48h window", () => {
     expect(effectiveApproval({ status: "pending", requestedAt: new Date(now.getTime() - 47 * H).toISOString() }, now.getTime())).toBe("pending");
   });
-  it("becomes auto_approved after 48h of silence", () => {
-    expect(effectiveApproval({ status: "pending", requestedAt: new Date(now.getTime() - 49 * H).toISOString() }, now.getTime())).toBe("auto_approved");
+  it("silence is never approval: still pending after 48h (and after a month)", () => {
+    expect(effectiveApproval({ status: "pending", requestedAt: new Date(now.getTime() - 49 * H).toISOString() }, now.getTime())).toBe("pending");
+    expect(effectiveApproval({ status: "pending", requestedAt: new Date(now.getTime() - 24 * 30 * H).toISOString() }, now.getTime())).toBe("pending");
+  });
+  it("legacy auto_approved reads back as pending, not approved", () => {
+    expect(effectiveApproval({ status: "auto_approved", requestedAt: new Date(now.getTime() - 99 * H).toISOString() }, now.getTime())).toBe("pending");
+  });
+  it("48h only makes a reminder due, with honest wait hours", () => {
+    const fresh = { status: "pending" as const, requestedAt: new Date(now.getTime() - 47 * H).toISOString() };
+    const stale = { status: "pending" as const, requestedAt: new Date(now.getTime() - 49 * H).toISOString() };
+    expect(approvalReminderDue(fresh, now.getTime())).toBe(false);
+    expect(approvalReminderDue(stale, now.getTime())).toBe(true);
+    expect(approvalWaitHours(stale, now.getTime())).toBe(49);
+    expect(approvalReminderDue({ status: "approved", requestedAt: stale.requestedAt }, now.getTime())).toBe(false);
+    expect(approvalReminderDue(undefined, now.getTime())).toBe(false);
   });
   it("keeps the supervisor's explicit decision", () => {
     expect(effectiveApproval({ status: "changes_requested", requestedAt: new Date(now.getTime() - 99 * H).toISOString() }, now.getTime())).toBe("changes_requested");

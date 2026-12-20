@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { AlertCircle, Check, Plus, Sparkles, X } from "lucide-react";
+import { AlertCircle, Check, Plus, X } from "lucide-react";
+import WMark from "../brand/WMark";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { useEvidencePapers } from "../../hooks/useEvidencePapers";
@@ -54,7 +55,7 @@ export default function ThemesTab() {
         <p className="pw-sub">{tr("بدل التصنيف الثابت: ويسي يقترح ثيمات تناسب موضوعكم من دراساتكم، وأنتم تعتمدون وتعدّلون.")}</p>
         <LocalNotice show={local} />
         <button type="button" className="pw-btn primary" disabled={busy || pool.length < 2 || !canWrite} onClick={() => void suggest()}>
-          <Sparkles size={16} aria-hidden /> {themes.length ? tr("اقترحوا ترتيب جديد") : tr("اقترحوا ثيمات")}
+          <WMark size={16} aria-hidden /> {themes.length ? tr("اقترحوا ترتيب جديد") : tr("اقترحوا ثيمات")}
         </button>
         {pool.length < 2 && <p className="pw-sub text-xs">{tr("تحتاجون دراستين على الأقل بالمكتبة.")}</p>}
         <form

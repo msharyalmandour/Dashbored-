@@ -131,7 +131,7 @@ export default function WesyNudges() {
   return (
     <div
       role="status"
-      className="fixed bottom-24 end-4 z-[90] w-[min(92vw,360px)] rounded-2xl border border-amber-accent-400/40 bg-[#0A0A0A] p-3 text-ws-text shadow-2xl shadow-black/50 animate-[page-in_0.35s_ease-out] md:bottom-6 print:hidden"
+      className="fixed bottom-32 end-4 z-[90] w-[min(92vw,360px)] rounded-2xl border border-amber-accent-400/40 bg-[#0A0A0A] p-3 text-ws-text shadow-2xl shadow-black/50 animate-[page-in_0.35s_ease-out] md:bottom-6 print:hidden"
     >
       <div className="flex items-start gap-3 pe-10">
         <WesyAvatar size={48} state="thinking" className="shrink-0" />

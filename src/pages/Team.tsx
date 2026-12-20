@@ -29,6 +29,7 @@ import ContributionCard from "../components/ContributionCard";
 import AlertsCard from "../components/PushToggle";
 import WhatsAppCard from "../components/WhatsAppCard";
 import { useTeamRoster } from "../hooks/useTeamRoster";
+import { useResearchProject } from "../hooks/useResearchProject";
 import { useTasksData } from "../hooks/useTasksData";
 import { useReferralStats } from "../hooks/useReferralStats";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
@@ -178,6 +179,8 @@ function UniversityField() {
 
 function SupervisorContactSection() {
   const { team, isLeader } = useAuth();
+  const { project } = useResearchProject();
+  const supFullName = project?.supervisorName?.trim() ?? "";
   const [copied, setCopied] = useState(false);
   const [reminderCopied, setReminderCopied] = useState(false);
   const [rotating, setRotating] = useState(false);
@@ -282,9 +285,9 @@ function SupervisorContactSection() {
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-accent-100 text-sky-accent-700">
               <GraduationCap size={18} />
             </span>
-            <div>
-              <p className="font-display font-bold text-brand-950">{tr("التواصل مع المشرف الأكاديمي")}</p>
-              <p className="text-xs text-brand-950/45">Academic Supervisor</p>
+            <div className="min-w-0">
+              <p className="break-words font-display font-bold text-brand-950">{supFullName ? tr("رابط {0} (المشرفة)", supFullName) : tr("رابط المشرفة الأكاديمية")}</p>
+              <p className="text-xs text-brand-950/45">{tr("بدون حساب — مجانًا، وما تنحسب من أعضاء الفريق")}</p>
             </div>
           </div>
           <p className="mt-3 text-sm text-brand-950/55">{tr("رابط واحد للدكتورة بدون حساب: تشوف تقدّمكم، وتردّ عليكم بقروب «مع الدكتورة»، وتعتمد المحاضر والمواعيد. ولو عندها فرق ثانية، كلها تطلع لها بلوحة وحدة.")}</p>
@@ -293,7 +296,7 @@ function SupervisorContactSection() {
             target="_blank"
             rel="noreferrer"
             dir="ltr"
-            title={tr("افتحوا لوحة الدكتورة")}
+            title={shareLink}
             className="mt-3 flex min-h-[44px] items-center gap-2 rounded-xl bg-surface-muted px-3 text-start text-xs text-brand-950/60 transition hover:text-brand-950/85"
           >
             <ExternalLink size={14} className="flex-none text-ws-accent3" aria-hidden />
@@ -399,11 +402,14 @@ function SupervisorContactSection() {
         </div>
 
         <div className="relative flex flex-col rounded-2xl bg-surface-muted p-4">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand-950/50">
-            <MessageSquareQuote size={13} className="text-sky-accent-600" />{tr("آخر ملاحظة من المشرف")}</p>
+          <p className="flex items-center gap-1.5 text-xs font-bold text-brand-950/50">
+            <MessageSquareQuote size={13} className="shrink-0 text-sky-accent-600" />
+            <span className="break-words">{supFullName ? tr("آخر ملاحظة من {0}", supFullName) : tr("آخر ملاحظة من المشرفة")}</span>
+          </p>
           {team.supervisorNote ? (
             <>
-              <p className="mt-3 line-clamp-6 flex-1 whitespace-pre-wrap text-sm leading-relaxed text-brand-950/80">{team.supervisorNote}</p>
+              {/* الملاحظة كاملة بلا قصّ */}
+              <p className="mt-3 flex-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-brand-950/80" dir="auto">{team.supervisorNote}</p>
               {team.supervisorNoteAt && (
                 <p className="mt-3 text-xs font-semibold text-sky-accent-700">{trx("{0} — قبل {1}", formatDateLong(team.supervisorNoteAt.slice(0, 10)), waitingDays === 0 ? tr("أقل من يوم") : `${waitingDays} ${waitingDays === 1 ? tr("يوم") : tr("أيام")}`)}</p>
               )}
@@ -548,8 +554,8 @@ function WorkloadBalance({ roster, tasks }: { roster: TeamMember[]; tasks: Task[
             <Avatar initials={member.initials} color={member.color} size="sm" />
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex items-center justify-between gap-2 text-sm">
-                <span className="truncate font-semibold text-brand-950">
-                  {member.name.split(" ")[0]}
+                <span className="min-w-0 break-words font-semibold text-brand-950" title={member.name}>
+                  {member.name}
                 </span>
                 <span className="shrink-0 text-xs font-bold text-brand-950/50">{trx("{0} مفتوحة{1}", open, overdue > 0 && <span className="text-rose-500">{trx(" · {0} متأخرة", overdue)}</span>)}</span>
               </div>
@@ -607,8 +613,9 @@ export default function Team() {
     return () => clearTimeout(t);
   }, [wantsInvite]);
   const founderN = useFounderNumber();
-  const { roster, removeMember } = useTeamRoster();
-  const { tasks } = useTasksData();
+  const { roster, loading: rosterLoading, removeMember } = useTeamRoster();
+  const { tasks, loading: tasksLoading } = useTasksData();
+  const teamLoading = rosterLoading || tasksLoading;
   const { isLeader, mode, currentUser } = useAuth();
   const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
 
@@ -634,23 +641,29 @@ export default function Team() {
         <FounderBadge n={founderN} />
       </header>
 
-      <div className="tm-stats">
-        <div className="tm-stat orange">
-          <b>{roster.length}</b>
-          <span>{tr("الأعضاء")}</span>
-        </div>
-        <div className="tm-stat yellow">
-          <b>{sum("total")}</b>
-          <span>{tr("المهام")}</span>
-        </div>
-        <div className="tm-stat mint">
-          <b>{sum("done")}</b>
-          <span>{tr("مكتملة")}</span>
-        </div>
-        <div className={`tm-stat ${sum("late") ? "late" : "sky"}`}>
-          <b>{sum("late")}</b>
-          <span>{tr("متأخرة")}</span>
-        </div>
+      <div className="tm-stats" aria-busy={teamLoading || undefined}>
+        {teamLoading ? (
+          <span className="tm-skel" role="status" aria-label={tr("نحمّل فريقكم…")}><i /><i /><i /><i /></span>
+        ) : (
+          <>
+            <div className="tm-stat orange">
+              <b>{roster.length}</b>
+              <span>{tr("الأعضاء")}</span>
+            </div>
+            <div className="tm-stat yellow">
+              <b>{sum("total")}</b>
+              <span>{tr("المهام")}</span>
+            </div>
+            <div className="tm-stat mint">
+              <b>{sum("done")}</b>
+              <span>{tr("مكتملة")}</span>
+            </div>
+            <div className={`tm-stat ${sum("late") ? "late" : "sky"}`}>
+              <b>{sum("late")}</b>
+              <span>{tr("متأخرة")}</span>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="tm-board">
@@ -661,6 +674,12 @@ export default function Team() {
               {tr("+ ادعوا عضوًا")}
             </button>
           </div>
+          {teamLoading ? (
+            <div className="tm-grid" aria-busy="true">
+              <span className="tm-skel card" role="status" aria-label={tr("نحمّل الأعضاء…")}><i /><i /><i /></span>
+              <span className="tm-skel card" aria-hidden><i /><i /><i /></span>
+            </div>
+          ) : (
           <div className="tm-grid">
             {roster.map((member, i) => {
               const { total, done, late, progress } = stat(member);
@@ -672,7 +691,7 @@ export default function Team() {
                       {member.initials || member.name.charAt(0)}
                     </i>
                     <div className="tm-who">
-                      <b>{member.name}</b>
+                      <b title={member.name}>{member.name}</b>
                       <small>
                         {member.role === "leader" && <ShieldCheck size={12} aria-hidden />} {member.title}
                       </small>
@@ -710,7 +729,7 @@ export default function Team() {
                     </span>
                   </div>
                   <div className="tm-foot">
-                    <a href={`mailto:${member.email}`}>
+                    <a href={`mailto:${member.email}`} title={member.email}>
                       <Mail size={12} aria-hidden /> {member.email}
                     </a>
                     <span>
@@ -721,7 +740,8 @@ export default function Team() {
               );
             })}
           </div>
-          <WorkloadBalance roster={roster} tasks={tasks} />
+          )}
+          {!teamLoading && <WorkloadBalance roster={roster} tasks={tasks} />}
           {mode === "mock" && <ActivityLog />}
         </section>
 
@@ -733,9 +753,10 @@ export default function Team() {
           {mode === "supabase" ? (
             <>
               <UniversityField />
+              {/* رابط المشرفة أولًا وبمكان بارز تحت خانات الدعوة مباشرة — هو أهم رابط بالصفحة */}
+              {isLeader && <SupervisorContactSection />}
               {/* رابط الفريق يقدر يرسله أي عضو (مو القائد بس) — كل زميل يجيب زميل */}
               <InviteCard />
-              {isLeader && <SupervisorContactSection />}
             </>
           ) : (
             <div className="tm-note" id="invite">

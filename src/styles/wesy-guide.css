@@ -29,6 +29,22 @@
   .wt-offer > .shrink-0:last-of-type { width: 100%; justify-content: flex-end; }
 }
 
+/* عرض الجولة داخل بطاقة «كمّل من وين وقفت» (P2-B): سطر واحد هادئ فوق فاصل،
+   نص داكن على الكريمي، أزرار بمساحة لمس كاملة، يلتف بدون تجاوز أفقي بالجوال. */
+.wt-inline {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(4, 16, 31, 0.16);
+}
+.wt-inline-t { flex: 1 1 180px; min-width: 0; margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.55; color: #0A0A0A; }
+.wt-inline-t span { display: block; font-size: 12px; font-weight: 400; color: rgba(4, 16, 31, 0.68); }
+.wt-inline-acts { display: flex; flex: none; align-items: center; gap: 6px; margin-inline-start: auto; }
+.wt-inline-go, .wt-inline-later {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.wt-inline-go { border: 0; background: #0A0A0A; color: #EFEDE6; }
+.wt-inline-later { border: 1px solid rgba(4, 16, 31, 0.28); background: transparent; color: #0A0A0A; }
+.wt-inline-go:focus-visible, .wt-inline-later:focus-visible { outline: 2px solid #3D5AFE; outline-offset: 2px; }
+
 /* ── الجولة ── */
 .wt-tour { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .wt-tour > * { pointer-events: auto; }

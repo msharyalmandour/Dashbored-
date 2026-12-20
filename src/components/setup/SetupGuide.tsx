@@ -11,7 +11,7 @@ import { startDriveConnect } from "../../lib/driveTeam";
 import { publicBase } from "../../lib/publicUrl";
 import { tr } from "../../lib/i18n";
 import { OPEN_SETUP, markSetupSeen, setupSeen, useSetup, type SetupId, type SetupStep } from "./useSetup";
-import "../../styles/setup.css";
+import "../../styles/setup-guide.css";
 
 /* «خلّوا ويسينك جاهز» — نافذة تجهيز بأسلوب Setup guide (مرجع Mobbin: Front / Navan):
    يمين قائمة الخطوات وشريط التقدّم، يسار الخطوة المفتوحة بصورة ويسي وشرح وزر واحد.

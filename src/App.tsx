@@ -21,6 +21,7 @@ const MinutesLive = lazyPage(() => import("./pages/MinutesLive"));
 const MinutesDoc = lazyPage(() => import("./pages/MinutesDoc"));
 import TopProgress from "./components/ui/TopProgress";
 import AppSplash from "./components/ui/AppSplash";
+import { PageFallback } from "./components/ui/RouteFallback";
 import { useAuth } from "./context/AuthContext";
 import { isFemaleUser } from "./lib/gender";
 import { loggedOutRoute } from "./lib/publicPaths";
@@ -125,30 +126,30 @@ export default function App() {
   const entry = loggedOutRoute(pathname);
   if ((loading || !currentUser) && entry !== "login") {
     const Page = entry === "pricing" ? PublicPricingPage : GrokLanding;
-    return <Suspense fallback={<AppSplash />}>{loading ? <AppSplash /> : <Page />}</Suspense>;
+    return <Suspense fallback={<PageFallback />}>{loading ? <AppSplash /> : <Page />}</Suspense>;
   }
 
   return (
     <>
     <TopProgress />
     <ConfirmHost />
-    <Suspense fallback={<AppSplash />}>
+    <Suspense fallback={<PageFallback />}>
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/brand" element={<BrandBoard />} />
       <Route path="/modals" element={<ModalGallery />} />
       <Route path="/legal/:doc" element={<Legal />} />
       {/* نفس صفحة الهبوط اللي على «/» — رابط قديم نخليه شغّال */}
-      <Route path="/welcome" element={<Suspense fallback={<AppSplash />}><WesyncLanding /></Suspense>} />
-      <Route path="/welcome-bright" element={<Suspense fallback={<AppSplash />}><BrightLanding /></Suspense>} />
+      <Route path="/welcome" element={<Suspense fallback={<PageFallback />}><WesyncLanding /></Suspense>} />
+      <Route path="/welcome-bright" element={<Suspense fallback={<PageFallback />}><BrightLanding /></Suspense>} />
       {/* الهبوط الداكن السابق — نخليه على رابط جانبي للمقارنة */}
-      <Route path="/welcome-lux" element={<Suspense fallback={<AppSplash />}><LuxLanding /></Suspense>} />
-      <Route path="/welcome-v3" element={<Suspense fallback={<AppSplash />}><LandingV3 /></Suspense>} />
+      <Route path="/welcome-lux" element={<Suspense fallback={<PageFallback />}><LuxLanding /></Suspense>} />
+      <Route path="/welcome-v3" element={<Suspense fallback={<PageFallback />}><LandingV3 /></Suspense>} />
       <Route path="/survey" element={<Survey />} />
       <Route path="/s/:token" element={<SurveyPublic />} />
       <Route path="/celebration" element={<Celebration />} />
       {/* رحلة البداية كلعبة (2026-12-09) — شاشة كاملة بدون الشريط */}
-      <Route path="/quest" element={<Suspense fallback={<AppSplash />}><Quest /></Suspense>} />
+      <Route path="/quest" element={<Suspense fallback={<PageFallback />}><Quest /></Suspense>} />
       <Route path="/supervisor" element={<SupervisorDash />} />
       <Route path="/supervisor-email/:action/:token" element={<SupervisorEmailAction />} />
       <Route path="/supervisor/:token" element={<SupervisorLink />} />

@@ -259,7 +259,7 @@ export default function Proposal() {
                 <section className="wx-block" aria-labelledby="wx-sec-title">
                   <WxSecHead
                     id="wx-sec-title"
-                    step={tr("القسم {0} من {1}", String(activeIdx + 1), String(ordered.length))}
+                    step={tr("القسم {0} من {1}", String(Math.min(activeIdx + 1, ordered.length)), String(ordered.length))}
                     title={bi(active.labelAr, active.labelEn)}
                     en={active.labelEn}
                     side={<WxMode paper={paper} onChange={setPaper} />}

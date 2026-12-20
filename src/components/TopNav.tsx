@@ -3,6 +3,7 @@ import { Menu, Search as SearchIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { tr } from "../lib/i18n";
 import Avatar from "./ui/Avatar";
+import WLogo from "./brand/WLogo";
 import { SetupChip } from "./setup/SetupGuide";
 import NotificationsBell from "./NotificationsBell";
 
@@ -24,9 +25,10 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
           <Menu size={18} aria-hidden />
           <span className="hidden sm:inline">{tr("الأقسام")}</span>
         </button>
-        <Link to="/" className="me-auto flex shrink-0 items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/90 text-[17px] font-black text-[#15100c]">و</span>
-          <b className="hidden text-[22px] font-black tracking-[0.3px] text-white sm:inline">Wesync</b>
+        {/* الشعار من ملفات المالك فقط (AGENTS §5) — كان حرف «و» مرسومًا بخط (P2-B) */}
+        <Link to="/" className="me-auto flex min-h-11 shrink-0 items-center gap-2.5" aria-label="Wesync">
+          <WLogo size={32} />
+          <b className="hidden text-[21px] font-extrabold text-white sm:inline" dir="ltr">Wesync</b>
         </Link>
 
 

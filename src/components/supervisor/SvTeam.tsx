@@ -618,7 +618,7 @@ export default function SvTeam({
                       {who && (
                         <>
                           <SvAvatar sm name={who} i={memberIndex.get(t.assigneeName ?? "") ?? 0} />
-                          <span>{who.split(/\s+/)[0]}</span>
+                          <span className="break-words">{who}</span>
                         </>
                       )}
                       {who && t.dueDate && <span aria-hidden>·</span>}
@@ -676,6 +676,13 @@ export default function SvTeam({
                 {board?.upcoming[0] && <> {trx("الاجتماع الجاي: {0} · {1}", formatDateFull(board.upcoming[0].date), <span key="t" className="sv-num">{board.upcoming[0].time}</span>)}</>}
               </p>
             ) : null}
+            {/* الاعتماد صريح: نوضّح وش ينتظر ردّها، وما فيه شي يُعتمد من نفسه */}
+            <p className="sv-foot m-0">
+              {waitingCount > 0
+                ? trx("ينتظر اعتمادكم الحين: {0} محضر · {1} قرار · {2} موعد — ما يُعتمد شي بدون ردّكم الصريح.", board?.waiting.minutes.length ?? 0, board?.waiting.decisions.length ?? 0, board?.waiting.bookings.length ?? 0)
+                : tr("ما فيه شي ينتظر اعتمادكم الحين ✓")}
+              {proposalWaiting ? <> {tr("وأقسام مكتملة بالمقترح تنتظر اعتمادكم من «المستندات» تحت.")}</> : null}
+            </p>
           </div>
         </section>
 

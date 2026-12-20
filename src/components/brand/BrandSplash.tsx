@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { tr } from "../../lib/i18n";
 import { splashCovers } from "../../lib/publicPaths";
+import { splashAutoCloseMs } from "../../lib/loadingGate";
+import { motionReduced } from "../../lib/motionPref";
 
 /* شاشة الترحيب (البرومبت v3 القسم ٢): خلفية صورة الفريق (Higgsfield، اختيار المالك ٢٠٢٦-١٢-١٦) مع تظليل،
    WE تدخل من جهة وSYNC من الثانية ويتلاقون بالنص بالأبيض (الفريق صار على نفس الإيقاع)،
@@ -9,7 +11,8 @@ import { splashCovers } from "../../lib/publicPaths";
    - الحركة كلها أقل من ثانيتين.
    - مرة وحدة بكل جلسة (sessionStorage).
    - «قلّل الحركة»: تطلع آخر لقطة على طول بدون حركة.
-   - تنقفل بالزر، أو بالضغط بأي مكان، أو Escape. ما توقف شغل أحد. */
+   - تنقفل لحالها بعد حركتها (P2-B: ما توقف أحد بانتظار ضغطة)، أو بالزر،
+     أو بالضغط بأي مكان، أو Escape. */
 
 const KEY = "wesync.splashSeen";
 
@@ -39,7 +42,11 @@ export default function BrandSplash() {
       if (e.key === "Escape" || e.key === "Enter") setClosed(true);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const auto = window.setTimeout(() => setClosed(true), splashAutoCloseMs(motionReduced()));
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.clearTimeout(auto);
+    };
   }, [open]);
 
   if (!open) return null;

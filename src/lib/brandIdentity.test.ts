@@ -60,6 +60,22 @@ describe("WE / SYNC identity", () => {
       expect(existsSync(join("public/brand", f)), f).toBe(true);
   });
 
+  it("uses no Sparkles/Star icons — WMark is the mark (owner 2026-12-09, P2-B)", () => {
+    const hits: string[] = [];
+    for (const f of files) {
+      if (!f.endsWith(".tsx")) continue;
+      const s = readFileSync(f, "utf8");
+      if (/import \{[^}]*\b(Sparkles|Star)\b[^}]*\} from "lucide-react"/.test(s)) hits.push(f);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("top bar logo comes from the owner's files, not a font-drawn letter (P2-B)", () => {
+    const top = readFileSync("src/components/TopNav.tsx", "utf8");
+    expect(top).toContain("WLogo");
+    expect(top).not.toContain(">و<");
+  });
+
   it("splits the motion parts from the owner's logo without changing its paths", () => {
     const paths = (s: string) => s.match(/<path [^>]*\/>/g) ?? [];
     const logo = paths(readFileSync("public/brand/wesync-logo-black.svg", "utf8"));

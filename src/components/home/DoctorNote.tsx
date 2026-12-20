@@ -8,8 +8,8 @@ export default function DoctorNote({ note, name }: { note?: string | null; name?
   const who = name?.trim() || tr("الدكتورة");
   return (
     <article className="hm-note" data-testid="doctor-note">
-      <h2>{tr("ملاحظة من {0}", who)}</h2>
-      <p dir="auto">{text}</p>
+      <h2 title={who}>{tr("ملاحظة من {0}", who)}</h2>
+      <p dir="auto" title={text}>{text}</p>
     </article>
   );
 }

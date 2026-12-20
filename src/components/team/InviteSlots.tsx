@@ -8,6 +8,8 @@ import { parseCharacter, type AvatarCharacter } from "../../lib/avatarCharacter"
 import { publicBase } from "../../lib/publicUrl";
 import { MAX_TEAM_MEMBERS } from "../../lib/plans";
 import { track } from "../../lib/analytics";
+import { supervisorInviteMessage, supervisorLink } from "../../lib/meetings";
+import { publicOrigin } from "../../lib/publicUrl";
 import { tr } from "../../lib/i18n";
 import type { TeamMember } from "../../data/types";
 import "../../styles/invite-slots.css";
@@ -27,9 +29,11 @@ function characterOf(m: TeamMember): AvatarCharacter {
 export default function InviteSlots({ projectTitle = "", source = "team" }: { projectTitle?: string; source?: string }) {
   const { team, currentUser } = useAuth();
   const { roster } = useTeamRoster();
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState<null | "team" | "supervisor">(null);
   const [copied, setCopied] = useState(false);
   const link = team ? `${publicBase()}#/login?team=${team.id}` : "";
+  const supLink = team?.shareToken ? supervisorLink(publicOrigin(), team.shareToken) : "";
+  const supMsg = supLink ? supervisorInviteMessage(supLink, projectTitle || undefined) : "";
   const msg = projectTitle
     ? tr("انضم لفريق بحثنا «{0}» على Wesync — كل شغل البحث بمكان واحد:\n{1}", projectTitle, link)
     : tr("انضم لفريق بحثنا على Wesync — كل شغل البحث بمكان واحد:\n{0}", link);
@@ -38,11 +42,14 @@ export default function InviteSlots({ projectTitle = "", source = "team" }: { pr
   const empty = Math.max(0, MAX_TEAM_MEMBERS - members.length);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
+  const isSup = sheet === "supervisor";
+  const activeLink = isSup ? supLink : link;
+  const activeMsg = isSup ? supMsg : msg;
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(activeLink);
       setCopied(true);
-      track("invite_slot", { via: "copy", source });
+      track("invite_slot", { via: "copy", source, kind: sheet ?? "team" });
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // المتصفح منع النسخ
@@ -50,8 +57,8 @@ export default function InviteSlots({ projectTitle = "", source = "team" }: { pr
   };
   const share = async () => {
     try {
-      await navigator.share({ title: "Wesync", text: msg });
-      track("invite_slot", { via: "share", source });
+      await navigator.share({ title: "Wesync", text: activeMsg });
+      track("invite_slot", { via: "share", source, kind: sheet ?? "team" });
     } catch {
       // سكّروا المشاركة
     }
@@ -68,7 +75,7 @@ export default function InviteSlots({ projectTitle = "", source = "team" }: { pr
               </span>
               {m.role === "leader" && <span className="lead">{tr("القائد")}</span>}
             </div>
-            <figcaption>{m.id === currentUser?.id ? tr("أنت") : m.name.split(" ")[0]}</figcaption>
+            <figcaption title={m.name}>{m.id === currentUser?.id ? tr("أنت") : m.name.split(" ")[0]}</figcaption>
           </figure>
         ))}
         {Array.from({ length: empty }, (_, i) => (
@@ -77,7 +84,7 @@ export default function InviteSlots({ projectTitle = "", source = "team" }: { pr
             type="button"
             className={`is-slot empty${i === 0 ? " next" : ""}`}
             onClick={() => {
-              setSheet(true);
+              setSheet("team");
               track("invite_slot", { via: "open", source });
             }}
             aria-label={tr("ادعوا عضو")}
@@ -89,21 +96,29 @@ export default function InviteSlots({ projectTitle = "", source = "team" }: { pr
           </figure>
         ))}
         <figure role="listitem" className="is-cell">
-          <Link to="/team" className="is-slot sup" aria-label={tr("الدكتورة — مجانًا")}>
+          <button
+            type="button"
+            className="is-slot sup"
+            aria-label={tr("رابط المشرفة — مجانًا وبدون حساب")}
+            onClick={() => {
+              setSheet("supervisor");
+              track("invite_slot", { via: "open_supervisor", source });
+            }}
+          >
             <GraduationCap size={28} aria-hidden />
             <span className="lead">{tr("مجانًا")}</span>
-          </Link>
-          <figcaption>{tr("الدكتورة")}</figcaption>
+          </button>
+          <figcaption>{tr("المشرفة")}</figcaption>
         </figure>
       </div>
 
       <p className="is-tip">
-        {tr("الفريق حتى {0} أعضاء، وكل واحد يشوف مهامه ومواعيده وخطوته الجاية. الدكتورة تتابعكم من لوحتها مجانًا وما تنحسب بالسعر.", String(MAX_TEAM_MEMBERS))}
+        {tr("اضغطوا خانة فاضية لدعوة زميل (حتى {0} أعضاء)، وخانة المشرفة لرابطها الخاص — مجانًا وبدون حساب وما تنحسب بالسعر.", String(MAX_TEAM_MEMBERS))}
       </p>
 
       {sheet && (
         <div className="is-sheet" role="dialog" aria-modal="true" aria-labelledby="is-h">
-          <button type="button" className="is-shade" aria-label={tr("سكّروا")} onClick={() => setSheet(false)} />
+          <button type="button" className="is-shade" aria-label={tr("سكّروا")} onClick={() => setSheet(null)} />
           <div className="is-panel">
             <span className="is-grab" aria-hidden />
             {/* مين بالفريق + الخانة الجاية (مثل «Invite friends» بسبوتيفاي) */}
@@ -117,17 +132,28 @@ export default function InviteSlots({ projectTitle = "", source = "team" }: { pr
                 <Plus size={26} />
               </span>
             </div>
-            <h3 id="is-h">{tr("ادعوا زميلكم")}</h3>
-            <p>{team?.name ? tr("يدخل من الرابط ويسجّل، وينضم لفريق «{0}» على طول.", team.name) : tr("يدخل من الرابط ويسجّل، وينضم لفريقكم على طول.")}</p>
+            <h3 id="is-h">{isSup ? tr("رابط المشرفة") : tr("ادعوا زميلكم")}</h3>
+            <p>
+              {isSup
+                ? tr("رابط خاص بالمشرفة بس: تشوف تقدّمكم وتعتمد المحاضر وتجاوب على أسئلتكم — بدون حساب وبدون ما تنحسب من الفريق. لا ترسلونه لأحد غيرها.")
+                : team?.name
+                  ? tr("يدخل من الرابط ويسجّل، وينضم لفريق «{0}» على طول.", team.name)
+                  : tr("يدخل من الرابط ويسجّل، وينضم لفريقكم على طول.")}
+            </p>
 
+            {isSup && !supLink ? (
+              <p>
+                {tr("رابط المشرفة ما جهز بعد بحسابكم.")} <Link to="/team">{tr("افتحوا صفحة الفريق")}</Link>
+              </p>
+            ) : (
             <div className="is-opts">
-              <a className="is-opt main" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" onClick={() => track("invite_slot", { via: "whatsapp", source })}>
+              <a className="is-opt main" href={`https://wa.me/?text=${encodeURIComponent(activeMsg)}`} target="_blank" rel="noreferrer" onClick={() => track("invite_slot", { via: "whatsapp", source, kind: sheet })}>
                 <i aria-hidden>
                   <MessageCircle size={20} />
                 </i>
                 <span>
                   <b>{tr("واتساب")}</b>
-                  <small>{tr("رسالة جاهزة فيها الرابط")}</small>
+                  <small>{isSup ? tr("رسالة مهذبة جاهزة تشرح لها الرابط") : tr("رسالة جاهزة فيها الرابط")}</small>
                 </span>
                 <ChevronLeft size={18} className="go" aria-hidden />
               </a>
@@ -135,7 +161,7 @@ export default function InviteSlots({ projectTitle = "", source = "team" }: { pr
                 <i aria-hidden>{copied ? <Check size={20} /> : <Link2 size={20} />}</i>
                 <span>
                   <b>{copied ? tr("تم النسخ") : tr("انسخوا الرابط")}</b>
-                  <small dir="ltr">{link.replace(/^https?:\/\//, "")}</small>
+                  <small dir="ltr">{activeLink.replace(/^https?:\/\//, "")}</small>
                 </span>
               </button>
               {canShare && (
@@ -151,7 +177,8 @@ export default function InviteSlots({ projectTitle = "", source = "team" }: { pr
                 </button>
               )}
             </div>
-            <button type="button" className="is-done" onClick={() => setSheet(false)}>
+            )}
+            <button type="button" className="is-done" onClick={() => setSheet(null)}>
               {tr("تم")}
             </button>
           </div>

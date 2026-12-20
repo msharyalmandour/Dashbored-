@@ -10,23 +10,46 @@ import type {
 import { addDaysISO, formatDateLong, parseDate } from "./date";
 import { tr } from "./i18n";
 
-/** الصمت = موافقة: لو المشرفة ما ردّت خلال هذي المدة يُحسب المحضر «معتمد تلقائيًا» (يطابق قاعدة البيانات) */
-export const AUTO_APPROVE_HOURS = 48;
+/** بعد هذي المدة بدون رد يحقّ تذكير المشرف/ة — بس الصمت مو موافقة:
+    الاعتماد الأكاديمي لازم يكون صريحًا منها، فالمحضر يبقى «بانتظار الاعتماد» مهما طال الانتظار. */
+export const APPROVAL_REMINDER_HOURS = 48;
 
 export function effectiveApproval(
-  a: Pick<MinutesApprovalRow, "status" | "requestedAt"> | undefined,
-  nowMs: number = Date.now(),
+  a: { status: ApprovalStatus; requestedAt: string } | undefined,
+  _nowMs: number = Date.now(),
 ): ApprovalStatus {
   if (!a) return "none";
-  if (a.status === "pending" && nowMs - new Date(a.requestedAt).getTime() >= AUTO_APPROVE_HOURS * 3600_000) return "auto_approved";
+  // «auto_approved» قيمة قديمة كانت تُحسب من الصمت — ما عادت اعتمادًا، ترجع لانتظار صريح
+  if (a.status === "auto_approved") return "pending";
   return a.status;
+}
+
+/** هل طال الانتظار لدرجة التذكير؟ (48 ساعة) — تذكير بس، مو اعتماد */
+export function approvalReminderDue(
+  a: { status: ApprovalStatus; requestedAt: string } | undefined,
+  nowMs: number = Date.now(),
+): boolean {
+  if (!a || effectiveApproval(a, nowMs) !== "pending") return false;
+  const waited = nowMs - new Date(a.requestedAt).getTime();
+  return Number.isFinite(waited) && waited >= APPROVAL_REMINDER_HOURS * 3600_000;
+}
+
+/** ساعات الانتظار من طلب الاعتماد (للعرض الصريح: «منذ X ساعة بانتظار الرد») */
+export function approvalWaitHours(
+  a: Pick<MinutesApprovalRow, "requestedAt"> | undefined,
+  nowMs: number = Date.now(),
+): number {
+  if (!a) return 0;
+  const waited = nowMs - new Date(a.requestedAt).getTime();
+  return Number.isFinite(waited) ? Math.max(0, Math.floor(waited / 3600_000)) : 0;
 }
 
 export const APPROVAL_LABEL: Record<ApprovalStatus, { label: string; tone: "muted" | "amber" | "green" | "rose" }> = {
   none: { label: tr("ما أُرسل للاعتماد"), tone: "muted" },
   pending: { label: tr("بانتظار اعتماد المشرف/ة"), tone: "amber" },
   approved: { label: tr("معتمد من المشرف/ة"), tone: "green" },
-  auto_approved: { label: tr("معتمد تلقائيًا (ما وصل اعتراض)"), tone: "green" },
+  // قديمة من لوحة قبل تحديث قاعدة البيانات — تُعرض كانتظار، مو كاعتماد
+  auto_approved: { label: tr("بانتظار اعتماد المشرف/ة (طال الانتظار)"), tone: "amber" },
   changes_requested: { label: tr("المشرف/ة طلب تعديل"), tone: "rose" },
 };
 

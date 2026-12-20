@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { AlertCircle, FileSpreadsheet, FileText, Presentation, Sparkles } from "lucide-react";
+import { AlertCircle, FileSpreadsheet, FileText, Presentation } from "lucide-react";
+import WMark from "../brand/WMark";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { useEvidencePapers } from "../../hooks/useEvidencePapers";
@@ -167,7 +168,7 @@ export default function OutputsTab() {
           ))}
         </ul>
         <p className="pw-note">
-          <Sparkles size={16} aria-hidden className="mt-0.5 flex-none" />
+          <WMark size={16} aria-hidden className="mt-0.5 flex-none" />
           <span>{tr("تقدرون تطلبونها من ويسي بالمحادثة: «سوّ لي عرض بوربوينت للمناقشة» أو «طلّع جدول الدراسات إكسل» — وتطلع هنا.")}</span>
         </p>
       </section>

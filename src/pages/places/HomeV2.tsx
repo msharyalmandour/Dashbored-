@@ -50,10 +50,10 @@ function greeting(): string {
 export default function HomeV2() {
   const { currentUser, team } = useAuth();
   const navigate = useNavigate();
-  const { tasks } = useTasksData();
-  const { stages } = useResearchStages();
-  const { papers } = useEvidencePapers();
-  const { roster } = useTeamRoster();
+  const { tasks, loading: tasksLoading } = useTasksData();
+  const { stages, loading: stagesLoading } = useResearchStages();
+  const { papers, loading: papersLoading } = useEvidencePapers();
+  const { roster, loading: rosterLoading } = useTeamRoster();
   const { project, loading: projectLoading } = useResearchProject();
   const me = currentUser?.id;
   const [setup, setSetup] = useState<SetupState | null>(null);
@@ -86,7 +86,7 @@ export default function HomeV2() {
   );
   const openTeam = listed.filter((t) => t.status !== "done").length;
   const stage = getCurrentStage(stages);
-  const stageName = stage ? stageTitle(stage.stageKey, isEn ? "en" : "ar") : tr("بداية الرحلة");
+  const stageName = stagesLoading ? tr("نحمّل مرحلتكم…") : stage ? stageTitle(stage.stageKey, isEn ? "en" : "ar") : tr("بداية الرحلة");
   const deadline = project?.targetSubmissionDate ?? null;
   const countdown = deadline ? submissionCountdown(deadline) : "";
   const cont = lastPlace();
@@ -98,7 +98,7 @@ export default function HomeV2() {
       <section className="hm-hero" style={{ backgroundImage: "url(/auth/team-line.webp)" }}>
         <span className="hm-shade" aria-hidden="true" />
         <div className="hm-hero__body">
-          {project?.title?.trim() && <p className="hm-hero__project">{project.title}</p>}
+          {project?.title?.trim() && <p className="hm-hero__project" title={project.title}>{project.title}</p>}
           <h1 className="hm-hero__title" data-own-color="">
             {greeting()}
             {firstName ? `، ${firstName}` : ""}
@@ -123,12 +123,12 @@ export default function HomeV2() {
         <Link to="/team-hub" className="hm-sec" style={{ backgroundImage: "url(/auth/community.webp)" }}>
           <span className="hm-shade" aria-hidden="true" />
           <b>{tr("الفريق")}</b>
-          <span>{roster.length ? tr("{0} أعضاء · {1} مهمة مفتوحة", roster.length, openTeam) : tr("ادعوا فريقكم")}</span>
+          <span>{rosterLoading || tasksLoading ? tr("نحمّل فريقكم…") : roster.length ? tr("{0} أعضاء · {1} مهمة مفتوحة", roster.length, openTeam) : tr("ادعوا فريقكم")}</span>
         </Link>
         <Link to="/files-hub" className="hm-sec" style={{ backgroundImage: "url(/auth/together.webp)" }}>
           <span className="hm-shade" aria-hidden="true" />
           <b>{tr("الملفات")}</b>
-          <span>{papers.length ? tr("{0} دراسة بالمكتبة", papers.length) : tr("ارموا أول ملف")}</span>
+          <span>{papersLoading ? tr("نحمّل مكتبتكم…") : papers.length ? tr("{0} دراسة بالمكتبة", papers.length) : tr("ارموا أول ملف")}</span>
         </Link>
         <button type="button" className="hm-sec hm-sec--wesy" onClick={() => openAgent()}>
           <WMark size={26} />
@@ -145,14 +145,16 @@ export default function HomeV2() {
             {tr("خطوتك اليوم")}
           </h2>
           <ol className="hm-path">
-            {now ? (
+            {tasksLoading ? (
+              <li className="hm-empty" role="status">{tr("نحمّل مهامكم…")}</li>
+            ) : now ? (
               [now, ...next.slice(0, 3)].map((t, i) => (
                 <li key={t.id} className={`hm-step ${i === 0 ? "is-now" : ""}`}>
                   <span className="hm-step__dot" aria-hidden="true">
                     <ListChecks size={16} />
                   </span>
                   <Link to="/tasks" className="hm-step__row">
-                    <span className="hm-step__title">{t.title}</span>
+                    <span className="hm-step__title" title={t.title}>{t.title}</span>
                     <span className="hm-step__when">{t.dueDate ? dueText(t.dueDate) : tr("بدون موعد")}</span>
                   </Link>
                 </li>
@@ -174,7 +176,7 @@ export default function HomeV2() {
           )}
           {cont ? (
             <Link to={cont.path} className="hm-cont">
-              <span className="hm-cont__v">{cont.label}</span>
+              <span className="hm-cont__v" title={cont.label}>{cont.label}</span>
               <Chev size={18} aria-hidden="true" />
             </Link>
           ) : (

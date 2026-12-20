@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attendanceSummary, buildMinutes, clock, forgotten, mentioned, ringPct } from "./minutesLive";
+import { attendanceSummary, buildMinutes, clock, dedupeActions, dedupeLines, forgotten, mentioned, ringPct } from "./minutesLive";
 
 describe("meeting mode", () => {
   it("clock and ring update per minute, capped", () => {
@@ -23,6 +23,25 @@ describe("meeting mode", () => {
     expect(m.tasks[0].assigneeId).toBe("r");
     expect(m.tasks[1].linkTaskId).toBe("t7");
     expect(m.open).toBe("MBI أو CBI؟");
+  });
+  it("minutes never repeat a line or an action for the same owner", () => {
+    const m = buildMinutes({
+      captures: [
+        { id: "1", at: "", by: "k", tag: "point", text: "العينة قليلة" },
+        { id: "2", at: "", by: "d", tag: "point", text: "العينة قليلة." },
+        { id: "3", at: "", by: "r", tag: "task", text: "إرسال المحضر للدكتورة" },
+        { id: "4", at: "", by: "r", tag: "task", text: "ارسال المحضر للدكتوره" },
+        { id: "5", at: "", by: "a", tag: "task", text: "إرسال المحضر للدكتورة" },
+        { id: "6", at: "", by: "d", tag: "decision", text: "نرفع العينة" },
+        { id: "7", at: "", by: "d", tag: "decision", text: "نرفع العينة" },
+      ],
+    });
+    expect(m.discussion).toBe("العينة قليلة");
+    expect(m.decisions).toBe("نرفع العينة");
+    // نفس البند لمالكين مختلفين يبقى بندين؛ لنفس المالك مرة وحدة
+    expect(m.tasks.map((t) => t.assigneeId)).toEqual(["r", "a"]);
+    expect(dedupeLines(["أ", "أ", "ب"])).toEqual(["أ", "ب"]);
+    expect(dedupeActions([{ text: "س", assigneeId: "r" }, { text: "س", assigneeId: "r" }])).toHaveLength(1);
   });
   it("finds supervisor requests the minutes forgot", () => {
     expect(mentioned("إرسال العينة النهائية قبل الخميس", "اتفقنا نرسل العينة النهائية للدكتورة قبل الخميس")).toBe(true);

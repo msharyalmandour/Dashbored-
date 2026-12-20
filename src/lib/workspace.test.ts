@@ -71,7 +71,7 @@ describe("المكتبة الذكية", () => {
   it("المراجع من الدراسات المستشهد فيها بس", () => {
     const refs = referencesFor([paper(), paper({ id: "p2", authors: "Brown C", title: "X" })], ["p2"]);
     expect(refs).toHaveLength(1);
-    expect(refs[0]).toContain("Brown C (2021)");
+    expect(refs[0]).toContain("Brown, C. (2021)");
   });
   it("مستند المتطلبات يجمع حسب النوع ويذكر المصدر", () => {
     const doc = requirementsDoc("بحث", [

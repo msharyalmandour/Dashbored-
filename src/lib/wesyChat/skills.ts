@@ -104,6 +104,8 @@ export const SKILLS: Skill[] = [
   { id: "write_results", group: "writing", label: tr("كتابة Results"), desc: tr("من أرقامكم الحقيقية فقط"), icon: FileBarChart, run: { kind: "chat", skill: "results" }, example: tr("اكتب النتائج من ملف البيانات") },
   { id: "write_discussion", group: "writing", label: tr("كتابة Discussion"), desc: tr("نتائجكم مقابل الدراسات"), icon: MessagesSquare, run: { kind: "ws", action: "write", section: "discussion" }, needs: "library", example: tr("اكتب المناقشة") },
   { id: "write_conclusion", group: "writing", label: tr("كتابة Conclusion"), desc: tr("خاتمة وتوصيات من بحثكم"), icon: FileCheck2, run: { kind: "chat", skill: "conclusion" }, example: tr("اكتب الخاتمة والتوصيات") },
+  { id: "appendix_draft", group: "writing", label: tr("صياغة بنية الأبندكس"), desc: tr("أداة ومعلومات مشارك وموافقة من سياق بحثكم — مسودة تراجعونها"), icon: Paperclip, run: { kind: "chat", skill: "appendix", mode: "think" }, example: tr("صغ لي بنية أبندكس الاستبيان والموافقة") },
+  { id: "survey_items", group: "writing", label: tr("صياغة بنود استبيان"), desc: tr("بنود من هدفكم ومتغيراتكم بمقياس واضح — مسودة للتجربة والتحقق"), icon: ClipboardCheck, run: { kind: "chat", skill: "survey_items", mode: "think" }, example: tr("صغ بنود استبيان لمتغيرات بحثنا") },
   { id: "rewrite", group: "writing", label: tr("إعادة الصياغة والتدقيق"), desc: tr("لغة أكاديمية بنفس المعنى والمصادر"), icon: Wand2, run: { kind: "chat", skill: "rewrite" }, example: tr("أعد صياغة هالفقرة أكاديميًا:") },
   // ── إدارة البحث ──
   { id: "supervisor", group: "manage", label: tr("تحليل تعليمات المشرف"), desc: tr("وش المطلوب بالضبط، بالملف والصفحة"), icon: ScrollText, run: { kind: "chat", skill: "supervisor", mode: "files" }, example: tr("حلّل تعليمات الدكتورة المرفقة") },
@@ -181,6 +183,8 @@ const RULES: Rule[] = [
   { id: "plan", test: (t) => re("خط(ة|ه)\\s*(ال)?(بحث|عمل|زمنية)|research\\s*plan|timeline|جدول\\s*زمني").test(t) },
   { id: "tasks", test: (t) => re("(وزّ?ع|نظّ?م|رتّ?ب|قسّ?م)[^.؟?\\n]{0,15}(ال)?مهام|assign\\s*tasks|organi[sz]e\\s*tasks").test(t) },
   { id: "references", test: (t) => re("(?:^|[\\s،,.])(?:ال)?مراجع(?:$|[\\s،,.؟?])|references|bibliography|citations?|\\bapa\\b|vancouver|harvard|ieee|\\bmla\\b|chicago|توثيق").test(t) },
+  { id: "survey_items", test: (t) => re("(صغ|صيغ|اكتب|جهّ?ز|سوّ?[يى]?|draft|write)[^.؟?\n]{0,30}(بنود|أسئلة|اسئلة|items|questions)[^.؟?\n]{0,20}(استبيان|questionnaire|survey)|(بنود|أسئلة)\\s*(ال)?استبيان|questionnaire\\s*items|survey\\s*items").test(t) },
+  { id: "appendix_draft", test: (t) => re("(صغ|صيغ|صياغة|بنية|هيكل|draft|structure)[^.؟?\n]{0,30}(أبندكس|ابندكس|ملحق|appendix)").test(t) },
   { id: "appendices", test: (t) => re("ملحق|ملاحق|appendix|appendices").test(t) },
   { id: "quality", test: (t) => re("(?:^|[\\s،,.])(?:ال)?جود(?:ة|ه)(?:$|[\\s،,.؟?])|جاهزي(ة|ه)|راجع\\s*(ال)?(بحث|مقترح)|quality|readiness|ready\\s*to\\s*submit").test(t) },
 ];
@@ -194,6 +198,7 @@ export function detectSkills(text: string, files: FileHints = { data: false, doc
   // تنظيف: الإحصاء يغني عن تحليل البيانات، والتصدير الصريح يغني عن الرسوم لو مو مطلوبة
   let out = hits.includes("statistics") ? hits.filter((h) => h !== "data_analysis") : hits;
   if (out.includes("requirements") && out.includes("supervisor")) out = out.filter((h) => h !== "supervisor");
+  if (out.includes("appendix_draft")) out = out.filter((h) => h !== "appendices");
   if (out.includes("write_lit")) out = out.filter((h) => h !== "review");
   if (out.includes("final")) out = out.filter((h) => !h.startsWith("make_"));
   // «سوّ عرض للمناقشة» = عرض تقديمي، مو كتابة قسم المناقشة

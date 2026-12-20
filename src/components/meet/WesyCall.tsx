@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Clock, Phone, PhoneOff } from "lucide-react";
+import { Clock, Phone, PhoneOff, X } from "lucide-react";
 import Wesy from "../brand/Wesy";
 import { useMeetCall, type MeetCall } from "../../hooks/useMeetCall";
 import { useTeamRoster } from "../../hooks/useTeamRoster";
 import { tr } from "../../lib/i18n";
+import { anotherModalOpen, callGateState, markCallShown, shouldShowCall, snoozeCall } from "../../lib/callGate";
 
 /** «ويسي يتصل»: شاشة مكالمة واردة لما الفريق يبدأ اجتماع — ادخل / بعد 5 دقايق / ما أقدر (والسبب يوصل للفريق وينكتب بالمحضر) */
 
@@ -58,25 +59,37 @@ export default function WesyCall() {
   const onMeet = pathname.startsWith("/meet") || pathname.startsWith("/meeting-minutes/live");
   const mine = answers.find((a) => a.profileId === me);
 
-  // مكالمة وصلت الحين، أو مكالمة قريبة ما رديت عليها (فتحت التطبيق بعدها)
+  // مكالمة وصلت الحين، أو قريبة ما رديت عليها — مرة وحدة لكل اجتماع/جلسة،
+  // وsnooze محفوظ يصمد التحديث، ولا تراكب فوق حوار ثاني (رسائل غير مقروءة وغيرها)
   useEffect(() => {
-    // معاينة للتطوير بس: ?demoCall=1
     if (import.meta.env.DEV && window.location.hash.includes("demoCall=1")) return setShow({ id: "demo", startedBy: null, source: "join", createdAt: new Date().toISOString() });
     if (onMeet) return setShow(null);
     const c = incoming ?? call;
     if (!c || c.startedBy === me) return;
-    const age = Date.now() - Date.parse(c.createdAt);
-    if (age > SHOW_WINDOW_MS) return;
+    if (Date.now() - Date.parse(c.createdAt) > SHOW_WINDOW_MS) return;
     if (mine && mine.answer !== "later") return;
-    if (mine?.answer === "later") {
-      // «بعد 5 دقايق»: نرجع نتصل
-      const wait = LATER_MS - (Date.now() - Date.parse(mine.updatedAt));
-      if (wait > 0) {
-        const t = setTimeout(() => setShow(c), wait);
-        return () => clearTimeout(t);
+    let wait = 0;
+    if (mine?.answer === "later") wait = Math.max(0, LATER_MS - (Date.now() - Date.parse(mine.updatedAt)));
+    const gate = callGateState();
+    if (gate.snoozeCallId === c.id) wait = Math.max(wait, gate.snoozeUntil - Date.now());
+    let cancelled = false;
+    let timer: number | undefined;
+    const tryShow = () => {
+      if (cancelled) return;
+      const g = callGateState();
+      if (!shouldShowCall({ callId: c.id, shownCallId: g.shownCallId, snoozeCallId: g.snoozeCallId, snoozeUntil: g.snoozeUntil, myAnswer: mine?.answer ?? null })) return;
+      if (anotherModalOpen()) {
+        timer = window.setTimeout(tryShow, 1500); // ننتظر الحوار الثاني يخلص بدل التراكب
+        return;
       }
-    }
-    setShow(c);
+      markCallShown(c.id);
+      setShow(c);
+    };
+    timer = window.setTimeout(tryShow, wait);
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
   }, [incoming, call, mine, me, onMeet]);
 
   useEffect(() => {
@@ -100,7 +113,12 @@ export default function WesyCall() {
     nav(`/meet?call=${show.id}`);
   };
   const later = async () => {
+    snoozeCall(show.id, LATER_MS);
     await answer("later", "", show.id);
+    close();
+  };
+  const dismiss = () => {
+    snoozeCall(show.id, 30 * 60_000);
     close();
   };
   const decline = async (r: string) => {
@@ -111,6 +129,9 @@ export default function WesyCall() {
   return createPortal(
     <div className="wc-scrim" role="dialog" aria-modal="true" aria-labelledby="wc-h">
       <section className="wc-card">
+        <button type="button" className="wc-x" onClick={dismiss} aria-label={tr("إغلاق وتأجيل التذكير")} style={{ position: "absolute", top: 10, insetInlineEnd: 10, width: 44, height: 44, display: "grid", placeItems: "center", borderRadius: "50%", background: "rgba(255,255,255,.08)", color: "inherit", border: 0, cursor: "pointer" }}>
+          <X size={18} aria-hidden />
+        </button>
         <div className="wc-face" aria-hidden>
           <Wesy head size={96} state="greet" />
         </div>

@@ -18,7 +18,10 @@ import type { CalendarEventType } from "../data/types";
 import { formatDateLong, relativeDayLabel, riyadhNow, riyadhTodayISO, submissionCountdown, toISODate } from "../lib/date";
 import { stageTitle } from "../lib/journeyEngine";
 import { getCurrentStage } from "../lib/progress";
-import { bookingsAsEvents, RIYADH_ZONE_LABEL } from "../lib/calendarSync";
+import { actionsAsEvents, bookingsAsEvents, decisionsAsEvents, isDerivedEvent, mergeCalendarEvents, minutesAsEvents, RIYADH_ZONE_LABEL, submissionAsEvent, tasksAsEvents } from "../lib/calendarSync";
+import { useTasksData } from "../hooks/useTasksData";
+import { useMeetingMinutes } from "../hooks/useMeetingMinutes";
+import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useResearchStages } from "../hooks/useResearchStages";
 import { useMeetings } from "../hooks/useMeetings";
@@ -54,10 +57,24 @@ export default function CalendarPage() {
   const { events: stored, loading, addEvent, deleteEvent } = useCalendarEvents();
   const { project } = useResearchProject();
   const { stages } = useResearchStages();
-  const { bookings } = useMeetings();
+  const { bookings, actions, decisions } = useMeetings();
+  const { tasks } = useTasksData();
+  const { minutes } = useMeetingMinutes();
+  const { roster } = useTeamRoster();
   const stage = getCurrentStage(stages);
   const stageName = stage ? stageTitle(stage.stageKey, isEn ? "en" : "ar") : "";
-  const events = [...stored, ...bookingsAsEvents(bookings, project?.supervisorName ?? "")].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  /* التقويم يتغذى من الشغل: مهام بمواعيد + اجتماعات (محاضر/حجوزات مشرفة) +
+     قرارات وبنود محاضر + موعد التسليم، فوق المواعيد اليدوية وبدون تكرار.
+     المشتق يتحدث وحده لما يتغير موعده بمصدره (بث المهام/الاجتماعات). */
+  const nameOf = (id: string) => roster.find((m) => m.id === id)?.name ?? "";
+  const events = mergeCalendarEvents(stored, [
+    ...bookingsAsEvents(bookings, project?.supervisorName ?? ""),
+    ...tasksAsEvents(tasks, nameOf),
+    ...minutesAsEvents(minutes),
+    ...decisionsAsEvents(decisions),
+    ...actionsAsEvents(actions, nameOf),
+    ...submissionAsEvent(project?.targetSubmissionDate),
+  ]);
   const [saving, setSaving] = useState(false);
   const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const [selectedDate, setSelectedDate] = useState(toISODate(today));
@@ -96,7 +113,7 @@ export default function CalendarPage() {
   };
 
   const canDelete = (e: { id: string; createdById?: string }) =>
-    e.id.startsWith("booking-") ? false : isSupabaseConfigured ? canWrite && (isLeader || e.createdById === currentUser?.id) : e.id.startsWith("local-");
+    isDerivedEvent(e.id) ? false : isSupabaseConfigured ? canWrite && (isLeader || e.createdById === currentUser?.id) : e.id.startsWith("local-");
 
   const removeEvent = async (id: string) => {
     const r = await deleteEvent(id);
@@ -123,6 +140,7 @@ export default function CalendarPage() {
             {[project?.title?.trim(), stageName, project?.targetSubmissionDate ? submissionCountdown(project.targetSubmissionDate) : ""].filter(Boolean).join(" · ")}
           </p>
           <p className="tm-zone">{RIYADH_ZONE_LABEL()}</p>
+          <p className="tm-zone">{tr("يتغذّى تلقائيًا من مهامكم واجتماعاتكم ومواعيدكم النهائية — والمواعيد اليدوية تبقى كما هي.")}</p>
         </div>
         {canWrite && (
           <button type="button" onClick={() => setShowForm(true)} className="tm-add">

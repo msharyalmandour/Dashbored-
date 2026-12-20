@@ -41,8 +41,10 @@ function kindTitle(kind: LoggedKind): string {
   return tr("ملاحظة");
 }
 
-function firstName(name: string) {
-  return name.trim().split(/\s+/)[0] || name;
+/* الاسم الكامل دايمًا: الاسم الأول وحده قصّ «اختبار القائدة» و«اختبار المشتت»
+   لنفس «اختبار» فما عاد ينعرف مين صاحب الشغل. */
+function fullName(name: string) {
+  return name.replace(/\s+/g, " ").trim() || name;
 }
 
 function Scale({ label, low, high, value, onChange }: { label: string; low: string; high: string; value: number; onChange: (n: number) => void }) {
@@ -88,7 +90,7 @@ export default function TeamContribution() {
 
   const reload = useCallback(async () => {
     if (!tid) return;
-    setPack(await loadContribution({ teamId: tid, projectId: project?.id ?? null, uid, period, memberIds: roster.map((m) => m.id) }));
+    setPack(await loadContribution({ teamId: tid, projectId: project?.id ?? null, uid, period, memberIds: roster.map((m) => m.id), members: roster.map((m) => ({ id: m.id, name: m.name })) }));
   }, [tid, project?.id, uid, period, roster]);
   useEffect(() => {
     void Promise.resolve().then(reload);
@@ -102,10 +104,10 @@ export default function TeamContribution() {
   const people = useMemo(() => [...roster].sort((a, b) => a.name.localeCompare(b.name, isEn ? "en" : "ar")), [roster]);
   const others = people.filter((m) => m.id !== uid);
   const facts = useMemo(
-    () => mergeFacts([taskFacts(tasks.map((t) => ({ id: t.id, assigneeId: t.assigneeId, title: t.title, status: t.status, completedAt: t.completedAt }))), pack?.extra ?? [], pack?.logged ?? []]),
+    () => mergeFacts([taskFacts(tasks.map((t) => ({ id: t.id, assigneeId: t.assigneeId, title: t.title, status: t.status, completedAt: t.completedAt, completedById: t.completedById }))), pack?.extra ?? [], pack?.logged ?? []]),
     [tasks, pack],
   );
-  const nameOf = useCallback((id: string) => firstName(people.find((m) => m.id === id)?.name ?? ""), [people]);
+  const nameOf = useCallback((id: string) => fullName(people.find((m) => m.id === id)?.name ?? ""), [people]);
   const digests = useMemo(() => memberDigest(people.map((m) => m.id), facts, today), [people, facts, today]);
   const reminders = useMemo(
     () => gentleReminders({ memberIds: people.map((m) => m.id), facts, today, peerEnabled: !!pack?.peerEnabled, myId: uid || null, myRatedIds: (pack?.myRatings ?? []).map((r) => r.aboutId) }),
@@ -220,6 +222,7 @@ export default function TeamContribution() {
         <div>
           <h1 data-own-color="">{tr("مساهمة الفريق")}</h1>
           <p>{tr("هذي حقائق انسجلت، مو درجة ولا ترتيب.")}</p>
+          <p>{tr("تُجمع تلقائيًا من شغلكم بالمنصة: مهام مكتملة، كتابة أقسام، دراسات مضافة، محاضر وحضور اجتماعات، ردود على المشرفة، ملفات ومتطلبات — وفوقها ما تسجّلونه يدويًا.")}</p>
         </div>
         <Button icon={<Plus size={18} />} onClick={() => { setKind("note"); setDay(today); setLogOpen(true); }}>
           {tr("سجّل شغل")}
@@ -259,14 +262,14 @@ export default function TeamContribution() {
                     <li key={d.memberId} className="tc-member">
                       <span className="tc-av" aria-hidden="true">{m.initials}</span>
                       <span>
-                        <b>{firstName(m.name)}</b>
+                        <b>{fullName(m.name)}</b>
                         <span className="tc-member__last">
                           {d.latest ? `${kindLabel(d.latest.kind, LANG)} · ${d.latest.summary}` : tr("ما انسجل شي باسمه بعد")}
                         </span>
                       </span>
                       <span className="tc-member__n">
-                        <b className="tc-num">{d.month}</b>
-                        <small>{tr("هذا الشهر")}</small>
+                        <b className="tc-num">{d.total}</b>
+                        <small>{tr("بالمجموع · {0} هذا الشهر", d.month)}</small>
                       </span>
                     </li>
                   );
@@ -323,7 +326,7 @@ export default function TeamContribution() {
                       const a = shown.find((x) => x.aboutId === m.id)!;
                       return (
                         <li key={m.id} className="tc-agg">
-                          <b>{firstName(m.name)}</b>
+                          <b>{fullName(m.name)}</b>
                           <span className="tc-num">{tr("وضوح {0} من ٥", a.clarity?.toFixed(1))} · {tr("شغل سوا {0} من ٥", a.together?.toFixed(1))} · {tr("من {0} زملاء", a.raters)}</span>
                         </li>
                       );
@@ -374,7 +377,7 @@ export default function TeamContribution() {
           <p className="tc-muted">{tr("اسمك ما ينحفظ مع المتوسط، وما أحد يشوف رقمك لحاله.")}</p>
           {others.map((m) => (
             <div key={m.id} className="tc-person">
-              <b>{firstName(m.name)}</b>
+              <b>{fullName(m.name)}</b>
               <Scale label={tr("وضوح الشغل لي")} low={tr("ما وصلني")} high={tr("واضح")} value={scores[m.id]?.clarity ?? 0} onChange={(n) => setScores((s) => ({ ...s, [m.id]: { clarity: n, together: s[m.id]?.together ?? 0 } }))} />
               <Scale label={tr("قدّيش اشتغلنا سوا")} low={tr("نادرًا")} high={tr("كثير")} value={scores[m.id]?.together ?? 0} onChange={(n) => setScores((s) => ({ ...s, [m.id]: { clarity: s[m.id]?.clarity ?? 0, together: n } }))} />
             </div>

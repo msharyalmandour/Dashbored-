@@ -17,6 +17,7 @@ interface TaskRow {
   priority: Task["priority"];
   section_key: string | null;
   completed_at?: string | null;
+  completed_by?: string | null;
   target_count?: number | null;
   drop_id?: string | null;
   source?: Task["source"];
@@ -34,6 +35,7 @@ function mapRow(row: TaskRow): Task {
     priority: row.priority,
     sectionKey: (row.section_key as Task["sectionKey"]) ?? undefined,
     completedAt: row.completed_at ?? null,
+    completedById: row.completed_by ?? null,
     targetCount: row.target_count ?? null,
     dropId: row.drop_id ?? null,
     source: row.source ?? null,

@@ -197,6 +197,7 @@ export default function Composer({ busy, disabled, mode, onMode, skill, onSkill,
         <label htmlFor="wc-input" className="sr-only">
           {tr("اكتبوا طلبكم لويسي")}
         </label>
+        <p className="wc-limits" role="note" style={{ fontSize: 12, lineHeight: 1.6, color: "#D4D4D8", margin: "0 2px 6px" }}>{tr("ويسي ذكاء اصطناعي: يصيغ بنية الأبندكس وبنود الاستبيان من سياق بحثكم كمسودة تراجعونها وتملكونها، ولا يكتب البحث عنكم ولا يخترع بيانات أو مراجع أو موافقات. راجعوا كل رد قبل الاعتماد.")}</p>
         <textarea
           id="wc-input"
           ref={ta}

@@ -85,7 +85,7 @@ describe("وثيقة Word الكاملة", () => {
     for (const needle of ["إقرار النزاهة الأكاديمية", "قائمة الجداول", "النتائج", "التوصيات", "APA"]) {
       expect(xml).toContain(needle);
     }
-    expect(xml.indexOf("Abel A")).toBeLessThan(xml.indexOf("Zed Z"));
+    expect(xml.indexOf("Abel, A.")).toBeLessThan(xml.indexOf("Zed, Z."));
   });
   it("بيانات فارغة تمامًا تنتج وثيقة ولا تنهار", async () => {
     const blob = await buildProposalWordDoc(input({ evidenceLibrary: [], teamNames: [], projectTitle: "" }), "official");

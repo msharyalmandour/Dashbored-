@@ -11,6 +11,10 @@ import {
   kindLabel,
   memberDigest,
   mergeFacts,
+  minutesFacts,
+  paperFacts,
+  supervisorReplyFacts,
+  writingFacts,
   periodOf,
   reminderLine,
   reportText,
@@ -51,8 +55,9 @@ describe("حقائق المساهمة", () => {
     const facts = [fact({ id: "1", actorId: "a", happenedOn: "2026-12-10" }), fact({ id: "2", actorId: "b", happenedOn: "2026-11-01" }), fact({ id: "3", actorId: "a", happenedOn: null })];
     const rows = memberDigest(["b", "a"], facts, today);
     expect(rows.map((r) => r.memberId)).toEqual(["b", "a"]);
-    expect(rows[1]).toMatchObject({ month: 1, recent: 1, undated: 1 });
-    expect(rows[0]).toMatchObject({ month: 0, recent: 0 });
+    expect(rows[1]).toMatchObject({ total: 2, month: 1, recent: 1, undated: 1 });
+    // شغل شهر سابق ما يطلع صفر بالمجموع
+    expect(rows[0]).toMatchObject({ total: 1, month: 0, recent: 0 });
   });
 });
 
@@ -149,5 +154,51 @@ describe("تذكير هادي وتقرير", () => {
     expect(sql).not.toMatch(/drop table|delete from|truncate/);
     const css = readFileSync("src/styles/team-contribution.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}|!important|letter-spacing/);
+  });
+});
+
+describe("مساهمة من أحداث حقيقية (P1-B)", () => {
+  it("دراسة مضافة وكتابة قسم ورد مشرفة تصير حقائق بأصحابها", () => {
+    const papers = paperFacts([{ id: "p1", actorId: "a", title: "Tabatabaee 2024", at: "2026-12-19T08:00:00Z" }, { id: "p2", actorId: null, title: "بدون صاحب", at: null }]);
+    expect(papers).toHaveLength(1);
+    expect(papers[0]).toMatchObject({ kind: "paper_added", actorId: "a", happenedOn: "2026-12-19" });
+    const writing = writingFacts([{ id: "s1", actorId: "b", summary: "الخلفية (بمسؤوليته)", at: "2026-12-18T20:00:00Z" }]);
+    expect(writing[0]).toMatchObject({ kind: "writing", actorId: "b" });
+    const replies = supervisorReplyFacts([{ id: "m1", actorId: "c", body: "  عدّلنا   معايير الاشتمال  ", at: "2026-12-19T09:00:00Z" }]);
+    expect(replies[0]).toMatchObject({ kind: "supervisor_reply", summary: "عدّلنا معايير الاشتمال" });
+  });
+
+  it("محضر: الكاتب والحاضرون المعروفون، واسم غريب أو مكرر ما ينحسب", () => {
+    const members = [
+      { id: "a", name: "اختبار القائدة" },
+      { id: "b", name: "اختبار المشتت" },
+      { id: "c", name: "سارة العتيبي" },
+    ];
+    const facts = minutesFacts(
+      [{ id: "mm", date: "2026-12-19", agenda: "توزيع المهام", attendees: ["اختبار القائدة", "اختبار المشتت", "سارة", "شخص غريب", "اختبار المشتت"], createdById: "a" }],
+      members,
+      { minutes: "محضر اجتماع", attended: "حضور اجتماع" },
+    );
+    // الكاتبة حقيقة محضر وحدة (ما تتكرر كحاضرة)، والمشتت وسارة حضور، والغريب برا
+    expect(facts.map((f) => f.actorId).sort()).toEqual(["a", "b", "c"]);
+    expect(facts.find((f) => f.actorId === "a")?.summary).toContain("محضر اجتماع");
+    expect(facts.find((f) => f.actorId === "b")?.summary).toContain("حضور اجتماع");
+  });
+
+  it("اسم أول مكرر بالفريق ما يُنسب لأحد بالحضور", () => {
+    const members = [
+      { id: "a", name: "اختبار القائدة" },
+      { id: "b", name: "اختبار المشتت" },
+    ];
+    const facts = minutesFacts([{ id: "mm", date: "2026-12-19", agenda: "", attendees: ["اختبار"], createdById: null }], members, { minutes: "محضر", attended: "حضور" });
+    expect(facts).toEqual([]);
+  });
+
+  it("المهمة المكتملة لمن أكملها فعلًا لو انحفظ، وإلا للمسندة له", () => {
+    const rows = taskFacts([
+      { id: "1", assigneeId: "a", completedById: "b", title: "مهمة", status: "done", completedAt: "2026-12-19T08:00:00Z" },
+      { id: "2", assigneeId: "a", title: "مهمة ثانية", status: "done", completedAt: null },
+    ]);
+    expect(rows.map((r) => r.actorId)).toEqual(["b", "a"]);
   });
 });

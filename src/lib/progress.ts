@@ -11,6 +11,7 @@ import type {
 import { pickCurrentKey, type StageGroup } from "./journeyEngine";
 import { OWNER_STAGES } from "./stageMap";
 import { ethicsStepsDone, methodologyReadyCount } from "./writeProgress";
+import { dualEthicsGranted } from "./ethicsDual";
 
 /** ========================================================================
     طبقة حساب التقدم — مصدر الحقيقة الوحيد لأي نسبة تقدّم بالتطبيق.
@@ -132,7 +133,7 @@ export function getStageAutoProgress(
  */
 export function getEthicsProgress(ea: EthicalApproval | null | undefined): number | null {
   if (!ea) return null;
-  if (ea.outcome === "granted") return 100;
+  if (dualEthicsGranted(ea)) return 100;
   return Math.round((ethicsStepsDone(ea).filter(Boolean).length / 4) * 75);
 }
 
@@ -193,7 +194,7 @@ export function getCurrentStage(
   data: AutoProgressInputs = {},
 ): ResearchStageRow | undefined {
   const collecting = (data.dataCollection?.collected ?? 0) > 0;
-  const ethicsGranted = data.ethicalApproval?.outcome === "granted";
+  const ethicsGranted = dualEthicsGranted(data.ethicalApproval);
   const gatePassed = collecting || ethicsGranted;
   // مراحل تجاوزتها البوابة فعليًا — ما عادت «الحالية» مهما قال status
   // (نسبها تبقى جزئية بصدق؛ اللي يتقدم مؤشر المرحلة الحالية بس)

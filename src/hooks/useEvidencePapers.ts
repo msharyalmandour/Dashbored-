@@ -18,6 +18,10 @@ interface PaperRowDb {
   link: string | null;
   doi?: string | null;
   pmid?: string | null;
+  journal?: string | null;
+  volume?: string | null;
+  issue?: string | null;
+  pages?: string | null;
   country?: string | null;
   aim?: string | null;
   sample?: string | null;
@@ -40,6 +44,10 @@ function mapRow(row: PaperRowDb): EvidencePaper {
     link: row.link ?? undefined,
     doi: row.doi ?? "",
     pmid: row.pmid ?? "",
+    journal: row.journal ?? "",
+    volume: row.volume ?? "",
+    issue: row.issue ?? "",
+    pages: row.pages ?? "",
     country: row.country ?? "",
     aim: row.aim ?? "",
     sample: row.sample ?? "",
@@ -61,6 +69,10 @@ export interface NewEvidencePaper {
   link?: string;
   doi?: string;
   pmid?: string;
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
   country?: string;
   aim?: string;
   sample?: string;
@@ -71,7 +83,7 @@ export interface NewEvidencePaper {
 export async function insertEvidencePaper(input: NewEvidencePaper): Promise<{ error?: string; id?: string }> {
   if (!isSupabaseConfigured) return { error: "demo" };
   const { data: projectId } = await supabase!.rpc("my_research_project_id");
-  const { data, error } = await supabase!.from("evidence_papers").insert({
+  const row = {
     research_project_id: projectId,
     title: input.title,
     authors: input.authors,
@@ -89,7 +101,20 @@ export async function insertEvidencePaper(input: NewEvidencePaper): Promise<{ er
     aim: input.aim ?? "",
     sample: input.sample ?? "",
     data_collection: input.dataCollection ?? "",
-  }).select("id").single();
+  };
+  // أعمدة التوثيق (journal/volume/issue/pages) بملف PENDING للمالك: قبل تشغيله
+  // نحاول بها، ولو القاعدة رفضتها لعدم وجود العمود نعيد بدونها — الإضافة ما تنكسر
+  const biblio = {
+    journal: (input.journal ?? "").trim(),
+    volume: (input.volume ?? "").trim(),
+    issue: (input.issue ?? "").trim(),
+    pages: (input.pages ?? "").trim(),
+  };
+  const hasBiblio = Object.values(biblio).some(Boolean);
+  let { data, error } = await supabase!.from("evidence_papers").insert(hasBiblio ? { ...row, ...biblio } : row).select("id").single();
+  if (error && hasBiblio && /journal|volume|issue|pages|PGRST204|42703|schema cache/i.test(error.message)) {
+    ({ data, error } = await supabase!.from("evidence_papers").insert(row).select("id").single());
+  }
   if (!error) refreshDoors(); // أول دراسة تفتح باب «أكتب»
   return { error: error?.message, id: (data as { id: string } | null)?.id };
 }

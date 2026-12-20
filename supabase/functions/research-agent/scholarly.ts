@@ -17,6 +17,10 @@ export interface Candidate {
   pubTypes: string[];
   isJournal: boolean;
   citedBy: number | null;
+  /** بيانات التوثيق الكامل إن أعطاها المصدر — فارغة يعني غير مذكورة، لا تُخترع */
+  volume: string;
+  issue: string;
+  pages: string;
 }
 
 type FetchFn = (url: string) => Promise<{ ok: boolean; status: number; text(): Promise<string> }>;
@@ -36,7 +40,7 @@ const stripTags = (s: string) => decodeEntities(s.replace(/<[^>]+>/g, "")).repla
 function joinAuthors(names: string[]): string {
   const clean = names.filter(Boolean);
   if (clean.length === 0) return "";
-  return clean.length > 6 ? `${clean.slice(0, 6).join(", ")}, et al.` : clean.join(", ");
+  return clean.join(", ");
 }
 
 function urlFor(doi: string | null, pmid: string | null, fallback: string): string {
@@ -82,6 +86,9 @@ export function parsePubmedXml(xml: string): Candidate[] {
       })
       .filter(Boolean);
     const doi = art.match(/<ArticleId IdType="doi">([^<]+)<\/ArticleId>/)?.[1]?.trim() ?? null;
+    const volume = stripTags(art.match(/<JournalIssue[^>]*>[\s\S]*?<Volume>([^<]+)<\/Volume>/)?.[1] ?? "");
+    const issue = stripTags(art.match(/<JournalIssue[^>]*>[\s\S]*?<Issue>([^<]+)<\/Issue>/)?.[1] ?? "");
+    const pages = stripTags(art.match(/<MedlinePgn>([^<]+)<\/MedlinePgn>/)?.[1] ?? art.match(/<ELocationID EIdType="pii"[^>]*>([^<]+)<\/ELocationID>/)?.[1] ?? "");
     const pubTypes = [...art.matchAll(/<PublicationType[^>]*>([^<]+)<\/PublicationType>/g)].map((m) => stripTags(m[1]));
 
     out.push({
@@ -97,6 +104,9 @@ export function parsePubmedXml(xml: string): Candidate[] {
       pubTypes,
       isJournal: true,
       citedBy: null,
+      volume,
+      issue,
+      pages,
     });
   }
   return out;
@@ -114,6 +124,8 @@ export function parseOpenAlex(json: any): Candidate[] {
       ? w.authorships.map((a: { author?: { display_name?: string } }) => a?.author?.display_name ?? "")
       : [];
     const src = w?.primary_location?.source;
+    const biblio = w?.biblio ?? {};
+    const pmidRaw = typeof w?.ids?.pmid === "string" ? w.ids.pmid.match(/(\d+)\/?$/)?.[1] : null;
     out.push({
       source: "openalex",
       title,
@@ -121,12 +133,15 @@ export function parseOpenAlex(json: any): Candidate[] {
       year: typeof w.publication_year === "number" ? w.publication_year : null,
       journal: String(src?.display_name ?? ""),
       doi,
-      pmid: null,
-      url: urlFor(doi, null, String(w.id ?? "")),
+      pmid: pmidRaw ?? null,
+      url: urlFor(doi, pmidRaw ?? null, String(w.id ?? "")),
       abstract: reconstructAbstract(w.abstract_inverted_index),
       pubTypes: w.type ? [String(w.type)] : [],
       isJournal: src?.type === "journal",
       citedBy: typeof w.cited_by_count === "number" ? w.cited_by_count : null,
+      volume: String(biblio.volume ?? ""),
+      issue: String(biblio.issue ?? ""),
+      pages: biblio.first_page ? (biblio.last_page && biblio.last_page !== biblio.first_page ? `${biblio.first_page}-${biblio.last_page}` : String(biblio.first_page)) : "",
     });
   }
   return out;
@@ -157,6 +172,12 @@ export function mergeCandidates(lists: Candidate[][], limit: number): Candidate[
           pubTypes: prev.pubTypes.length ? prev.pubTypes : c.pubTypes,
           citedBy: prev.citedBy ?? c.citedBy,
           isJournal: prev.isJournal || c.isJournal,
+          journal: prev.journal || c.journal,
+          volume: prev.volume || c.volume,
+          issue: prev.issue || c.issue,
+          pages: prev.pages || c.pages,
+          year: prev.year ?? c.year,
+          authors: prev.authors || c.authors,
         };
         merged.url = urlFor(merged.doi, merged.pmid, merged.url);
         byKey.set(existingKey, merged);
@@ -211,6 +232,9 @@ export function parseCrossref(json: any): Candidate[] {
       pubTypes: w.type ? [String(w.type)] : [],
       isJournal: w.type === "journal-article",
       citedBy: typeof w["is-referenced-by-count"] === "number" ? w["is-referenced-by-count"] : null,
+      volume: String(w.volume ?? ""),
+      issue: String(w.issue ?? ""),
+      pages: String(w.page ?? w["article-number"] ?? ""),
     });
   }
   return out;
@@ -240,6 +264,9 @@ export function parseSemanticScholar(json: any): Candidate[] {
       pubTypes: types,
       isJournal: types.includes("JournalArticle") || types.includes("Review"),
       citedBy: typeof w.citationCount === "number" ? w.citationCount : null,
+      volume: String(w?.journal?.volume ?? ""),
+      issue: "",
+      pages: String(w?.journal?.pages ?? ""),
     });
   }
   return out;
@@ -275,6 +302,9 @@ export function parseGoogleScholar(json: any): Candidate[] {
       pubTypes: [],
       isJournal: !!journal,
       citedBy: typeof w?.inline_links?.cited_by?.total === "number" ? w.inline_links.cited_by.total : null,
+      volume: "",
+      issue: "",
+      pages: "",
     });
   }
   return out;
@@ -306,7 +336,7 @@ export async function searchOpenAlex(
   fetchFn: FetchFn,
   contact?: string,
 ): Promise<Candidate[]> {
-  const select = "id,doi,title,publication_year,authorships,primary_location,abstract_inverted_index,cited_by_count,type";
+  const select = "id,doi,ids,title,publication_year,authorships,primary_location,abstract_inverted_index,cited_by_count,type,biblio";
   // فلتر title_and_abstract بدل search العام (اللي يبحث بالنص الكامل ويطلّع نتائج بعيدة).
   // الفاصلة والنقطتين تكسر صيغة الفلاتر، فننظّف الاستعلام ونقصّه لأهم ٦ كلمات
   const clean = query.replace(/[,:|"()]/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 6).join(" ");
@@ -333,7 +363,7 @@ export async function searchCrossref(
   const url =
     `https://api.crossref.org/works?rows=${rows}&query.bibliographic=${encodeURIComponent(clean)}` +
     `&filter=type:journal-article,from-pub-date:2010-01-01,has-abstract:true` +
-    `&select=DOI,title,abstract,author,issued,container-title,is-referenced-by-count,type,URL` +
+    `&select=DOI,title,abstract,author,issued,container-title,is-referenced-by-count,type,URL,volume,issue,page,article-number` +
     (contact ? `&mailto=${encodeURIComponent(contact)}` : "");
   const r = await fetchFn(url);
   if (!r.ok) throw new Error(`crossref ${r.status}`);
@@ -370,7 +400,7 @@ export async function enrichFromCrossref(list: Candidate[], fetchFn: FetchFn, co
     try {
       const url =
         `https://api.crossref.org/works?rows=1&query.bibliographic=${encodeURIComponent(c.title)}` +
-        `&select=DOI,title,abstract,author,issued,container-title,is-referenced-by-count,type,URL` +
+        `&select=DOI,title,abstract,author,issued,container-title,is-referenced-by-count,type,URL,volume,issue,page,article-number` +
         (contact ? `&mailto=${encodeURIComponent(contact)}` : "");
       const r = await fetchFn(url);
       if (!r.ok) return c;
@@ -382,6 +412,9 @@ export async function enrichFromCrossref(list: Candidate[], fetchFn: FetchFn, co
         url: urlFor(c.doi ?? hit.doi, null, c.url),
         abstract: hit.abstract.length > c.abstract.length ? hit.abstract : c.abstract,
         journal: c.journal || hit.journal,
+        volume: c.volume || hit.volume,
+        issue: c.issue || hit.issue,
+        pages: c.pages || hit.pages,
         year: c.year ?? hit.year,
         authors: hit.authors || c.authors,
         isJournal: c.isJournal || hit.isJournal,

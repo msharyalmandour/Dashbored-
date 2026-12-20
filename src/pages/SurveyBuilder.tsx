@@ -32,7 +32,7 @@ import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useSurveyResponses, useSurveys, type Survey } from "../hooks/useSurveys";
 import { useEthicalApproval } from "../hooks/useEthicalApproval";
-import { ethicsGate } from "../lib/kauFields";
+import { dualEthicsGate } from "../lib/ethicsDual";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { sampleSizeProportion } from "../lib/stats";
 import { alphaLabel, downloadText, likertAlpha, summarize, toCsv, toTsv } from "../lib/surveyResults";
@@ -243,7 +243,7 @@ export default function SurveyBuilder() {
   const link = `${publicBase()}#/s/${s.publicToken}`;
   const canOpen = s.title.trim() && s.questions.length > 0 && s.consentText.trim() && s.questions.every((q) => q.text.trim());
   // بوابة الأخلاقيات: الفتح للمشاركين جمع فعلي — ممنوع قبل موافقة ممنوحة (الحقيقي بس؛ التجريبي ما يجمع)
-  const gate = ethicsGate(ethicalApproval.outcome);
+  const gate = dualEthicsGate(ethicalApproval);
   const ethicsBlocked = isSupabaseConfigured && !ethicsLoading && !gate.allowed;
   const openSurvey = async () => {
     const r = await update(s.id, { status: "open" });
@@ -642,12 +642,16 @@ export default function SurveyBuilder() {
                       <Download size={13} />{tr("تنزيل CSV (إكسل)")}</button>
                     <button
                       disabled={responses.length === 0}
+                      onClick={() => nav(`/stats?survey=${s.id}`)}
+                      className="rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-600 disabled:opacity-40"
+                    >{tr("حلّلوا الردود في الإحصاء")}</button>
+                    <button
+                      disabled={responses.length === 0}
                       onClick={async () => {
                         await navigator.clipboard.writeText(toTsv(s.questions, responses));
-                        nav("/stats");
                       }}
                       className="rounded-xl border border-brand-200 px-3 py-1.5 text-xs font-bold text-brand-800 hover:bg-surface-muted disabled:opacity-40"
-                    >{tr("انسخوها لاستوديو الإحصاء")}</button>
+                    >{tr("نسخ الجدول")}</button>
                   </div>
                 </div>
                 {s.targetN ? (

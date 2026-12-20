@@ -17,6 +17,7 @@ import { useTeamRoster } from "../hooks/useTeamRoster";
 import { buildEthicalApprovalDoc } from "../lib/ethicalApprovalExport";
 import { downloadWordDoc } from "../lib/wordExport";
 import { PRINCIPLE_KEYS, ethicsStepsDone, principlesAnswered } from "../lib/writeProgress";
+import { dualEthicsGate, siteEthicsOf } from "../lib/ethicsDual";
 import type { EthicalAttachments, EthicalApproval, EthicalPrincipleAnswer, EthicalPrinciples, PiType } from "../data/types";
 import { isEn, tr } from "../lib/i18n";
 
@@ -321,9 +322,13 @@ export default function EthicalApprovalPage() {
                         </li>
                       ))}
                     </ul>
+                    <p className="wx-note" role="note">
+                      {tr("NURM 410 يطلب موافقتين: كلية التمريض + جهة البحث (المستشفى/المركز اللي تجمعون منه). جمع البيانات ما يفتح إلا باكتمالهما، أو بتوثيق إن جهة البحث لا تنطبق.")}
+                    </p>
+                    <h3 style={{ fontSize: 15, margin: "10px 0 4px" }}>{tr("١) موافقة كلية التمريض")}</h3>
                     <div className="wx-cols3">
                       <label className="wx-fld">
-                        <span>{tr("النتيجة")}</span>
+                        <span>{tr("نتيجة الكلية")}</span>
                         <select value={ea.outcome} onChange={(e) => updateEthicalApproval({ outcome: e.target.value as typeof ea.outcome })} className="wx-sel">
                           {Object.entries(outcomeLabel).map(([value, l]) => (
                             <option key={value} value={value}>
@@ -353,6 +358,65 @@ export default function EthicalApprovalPage() {
                         <ExternalLink size={12} aria-hidden /> {tr("شوف كل الملفات")}
                       </Link>
                     </div>
+                    <h3 style={{ fontSize: 15, margin: "16px 0 4px" }}>{tr("٢) موافقة جهة البحث")}</h3>
+                    {(() => {
+                      const site = siteEthicsOf(ea);
+                      const gate = dualEthicsGate(ea);
+                      return (
+                        <>
+                          <div className="wx-opts" role="group" aria-label={tr("هل تنطبق جهة بحث خارج الكلية؟")}>
+                            <button type="button" className={site.applies === true ? "wx-btn white" : "wx-btn sm"} aria-pressed={site.applies === true} onClick={() => updateEthicalApproval({ siteApplies: true })}>
+                              {tr("تنطبق — نجمع من جهة خارج الكلية")}
+                            </button>
+                            <button type="button" className={site.applies === false ? "wx-btn white" : "wx-btn sm"} aria-pressed={site.applies === false} onClick={() => updateEthicalApproval({ siteApplies: false })}>
+                              {tr("لا تنطبق")}
+                            </button>
+                          </div>
+                          {site.applies === null && <p className="wx-note">{tr("لسا ما تقرر. اختاروا وحدة — القرار نفسه جزء من توثيق الأخلاقيات، وبدونه ما يفتح جمع البيانات.")}</p>}
+                          {site.applies === false && (
+                            <WxField label={tr("ليش لا تنطبق؟ (سبب موثّق، مثل: الجمع داخل الكلية فقط)")} value={site.naReason} onSave={(v) => updateEthicalApproval({ siteNaReason: v })} />
+                          )}
+                          {site.applies === true && (
+                            <>
+                              <div className="wx-cols3">
+                                <WxField label={tr("اسم جهة البحث")} value={site.orgName} onSave={(v) => updateEthicalApproval({ siteOrgName: v })} />
+                                <label className="wx-fld">
+                                  <span>{tr("نتيجة جهة البحث")}</span>
+                                  <select value={site.outcome} onChange={(e) => updateEthicalApproval({ siteOutcome: e.target.value as typeof site.outcome })} className="wx-sel">
+                                    {Object.entries(outcomeLabel).map(([value, l]) => (
+                                      <option key={value} value={value}>
+                                        {tr(l)}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                <WxField label={tr("الرقم المرجعي عند الجهة")} value={site.refNumber ?? ""} onSave={(v) => updateEthicalApproval({ siteRefNumber: v || null })} />
+                                <WxField label={tr("تاريخ التقديم للجهة")} type="date" value={site.submittedDate ?? ""} onSave={(v) => updateEthicalApproval({ siteSubmittedDate: v || null })} />
+                                <WxField label={tr("تاريخ قرار الجهة")} type="date" value={site.decisionDate ?? ""} onSave={(v) => updateEthicalApproval({ siteDecisionDate: v || null })} />
+                              </div>
+                              <div className="wx-opts" style={{ alignItems: "center" }}>
+                                {site.letterFileId ? (
+                                  <span className="wx-file">
+                                    <Check size={14} aria-hidden /> {tr("خطاب موافقة جهة البحث مرفوع")}
+                                  </span>
+                                ) : (
+                                  <FileAttach
+                                    category="ethical-approval"
+                                    label={tr("ارفع خطاب موافقة جهة البحث لما يوصل")}
+                                    onAttach={(meta) => {
+                                      if (meta.fileRowId) updateEthicalApproval({ siteLetterFileId: meta.fileRowId });
+                                    }}
+                                  />
+                                )}
+                              </div>
+                            </>
+                          )}
+                          <p className="wx-note" role="status">
+                            {gate.allowed ? tr("الموافقتان مكتملتان — جمع البيانات مفتوح.") : gate.message}
+                          </p>
+                        </>
+                      );
+                    })()}
                   </>
                 )}
               </div>

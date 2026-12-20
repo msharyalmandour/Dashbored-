@@ -182,6 +182,11 @@ function ResultCard({
       addedById,
       link: result.url,
       doi: result.doi || undefined,
+      pmid: result.pmid || undefined,
+      journal: result.journal || undefined,
+      volume: result.volume || undefined,
+      issue: result.issue || undefined,
+      pages: result.pages || undefined,
     });
     setAdding(false);
     if (!error) {

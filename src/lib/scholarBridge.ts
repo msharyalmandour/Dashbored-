@@ -40,6 +40,9 @@ export interface ResolvedPaper {
   authors: string;
   year: number;
   journal: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
   doi: string;
   pmid?: string;
   link: string;
@@ -51,22 +54,29 @@ interface CrossrefWork {
   issued?: { "date-parts"?: number[][] };
   "container-title"?: string[];
   DOI?: string;
+  volume?: string;
+  issue?: string;
+  page?: string;
+  "article-number"?: string;
 }
 
 const strip = (s: string) => s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
-/** «Family G» لكل مؤلف (أول 6 ثم et al.) */
+/** «Family G» لكل مؤلف — بدون قصّ: APA يحتاج حتى ٢٠ مؤلفًا */
 export function crossrefToPaper(w: CrossrefWork): ResolvedPaper | null {
   const title = strip(w.title?.[0] ?? "");
   if (!title) return null;
   const names = (w.author ?? []).map((a) => `${a.family ?? ""}${a.given ? " " + a.given.split(/\s+/).map((g) => g[0]).join("") : ""}`.trim()).filter(Boolean);
-  const authors = names.length > 6 ? `${names.slice(0, 6).join(", ")}, et al.` : names.join(", ");
+  const authors = names.join(", ");
   const doi = (w.DOI ?? "").toLowerCase();
   return {
     title,
     authors,
     year: w.issued?.["date-parts"]?.[0]?.[0] ?? new Date().getFullYear(),
     journal: strip(w["container-title"]?.[0] ?? ""),
+    volume: String(w.volume ?? ""),
+    issue: String(w.issue ?? ""),
+    pages: String(w.page ?? w["article-number"] ?? ""),
     doi,
     link: doi ? `https://doi.org/${doi}` : "",
   };
@@ -126,6 +136,9 @@ interface PubmedSummary {
   pubdate?: string;
   fulljournalname?: string;
   source?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
   articleids?: { idtype?: string; value?: string }[];
 }
 
@@ -134,10 +147,10 @@ export function pubmedToPaper(pmid: string, w: PubmedSummary): ResolvedPaper | n
   const title = strip(w.title ?? "").replace(/\.$/, "");
   if (!title) return null;
   const names = (w.authors ?? []).map((a) => (a.name ?? "").trim()).filter(Boolean);
-  const authors = names.length > 6 ? `${names.slice(0, 6).join(", ")}, et al.` : names.join(", ");
+  const authors = names.join(", ");
   const doi = (w.articleids?.find((a) => a.idtype === "doi")?.value ?? "").toLowerCase();
   const year = Number((w.pubdate ?? "").match(/\d{4}/)?.[0]) || new Date().getFullYear();
-  return { title, authors, year, journal: strip(w.fulljournalname ?? w.source ?? ""), doi, pmid, link: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` };
+  return { title, authors, year, journal: strip(w.fulljournalname ?? w.source ?? ""), volume: String(w.volume ?? ""), issue: String(w.issue ?? ""), pages: String(w.pages ?? ""), doi, pmid, link: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` };
 }
 
 export async function resolvePmid(pmid: string): Promise<ResolvedPaper | null> {

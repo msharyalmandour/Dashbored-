@@ -59,7 +59,7 @@ const ethics = (outcome: EthicalApproval["outcome"]): EthicalApproval => ({
     safeDataStorage: "yes", willPublish: "no",
   },
   attachments: { protocolOrProposal: true, participantInfoSheet: true, consentForm: true, studyTools: true, otherSupportiveDocs: true },
-  outcome, refNumber: null, meetingDate: null, approvalLetterFileId: null, updatedAt: "",
+  outcome, refNumber: null, meetingDate: null, approvalLetterFileId: null, siteApplies: false, siteNaReason: "الجمع داخل الكلية فقط", updatedAt: "",
 });
 
 describe("progress counters — تقدم من بيانات حقيقية", () => {
@@ -108,6 +108,8 @@ describe("اشتقاق التقدم من المحتوى الحقيقي — لا 
   it("المنهجية من أجزاء الجاهزية المملوءة، والأخلاقيات من الموافقة", () => {
     expect(getStageAutoProgress("methodology", { methodology })).toBe(100);
     expect(getEthicsProgress(ethics("granted"))).toBe(100);
+    // كلية ممنوحة بدون قرار جهة بحث = ما اكتملت (مزدوجة)
+    expect(getEthicsProgress({ ...ethics("granted"), siteApplies: null, siteNaReason: "" })).toBe(75);
     expect(getEthicsProgress(ethics("pending"))).toBe(75);
     expect(getEthicsProgress(null)).toBeNull();
   });

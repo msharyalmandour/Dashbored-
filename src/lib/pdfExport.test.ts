@@ -55,7 +55,7 @@ describe("HTML وثيقة PDF الكاملة", () => {
       "أظهرت النتائج كذا.",
       "10. التوصيات",
       "قائمة المراجع (APA)",
-      "Zed Z",
+      "Zed, Z. (2022). Study a.",
       "الملاحق — Appendices",
       "Appendix A: Survey Instrument",
       "سؤال أول؟",

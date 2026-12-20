@@ -48,7 +48,7 @@ const SERPAPI_KEY = Deno.env.get("SERPAPI_KEY") || "";
 // نفسه (مثل النسخة القديمة)، والباقي من agent_runs
 const MONTHLY_LIMITS: Record<string, number> = { search: 2, tools: 1, strategy: 1, ask: 10 };
 const LIMIT_MESSAGES: Record<string, string> = {
-  search: "وصلتوا للحد الشهري لعمليات البحث (عمليتين) — يتجدد أول الشهر الجاي. تقدرون ترجعون لعمليات البحث السابقة بالأسفل.",
+  search: "وصلتوا للحد الشهري لبحث ويسي الملخّص بالذكاء (عمليتين) — يتجدد أول الشهر الجاي. البحث الأكاديمي المباشر بمكتبة الأدلة (PubMed/OpenAlex/Crossref) بدون حد، وعمليات بحثكم السابقة بالأسفل.",
   tools: "وصلتوا للحد الشهري لبحث أدوات القياس (عملية وحدة) — يتجدد أول الشهر الجاي.",
   strategy: "وصلتوا للحد الشهري لبناء استراتيجية البحث (عملية وحدة) — يتجدد أول الشهر الجاي.",
   ask: "وصلتوا للحد الشهري لأسئلة الدراسات (١٠ أسئلة) — يتجدد أول الشهر الجاي.",
@@ -218,6 +218,10 @@ async function handleSearch(topic: string): Promise<any> {
       year: c.year,
       journal: c.journal,
       doi: c.doi,
+      pmid: c.pmid,
+      volume: c.volume,
+      issue: c.issue,
+      pages: c.pages,
       source: c.source,
       sourceType: c.isJournal ? "peer-reviewed" : "other",
       summaryAr: str(p.summaryAr, 600) || "لا يتوفر ملخص لهذي الدراسة.",

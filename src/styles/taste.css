@@ -234,3 +234,13 @@
   border-color: rgba(91,157,255,.35);
 }
 [data-sec] .ds-next .ws-btn-primary { min-height: 52px; font-size: 17px; }
+
+/* أزرار: أساسي واضح، ثانوي هادئ، ضغطة ناعمة ورد فعل فوري */
+[data-sec] button:not(:disabled), .sd-main button:not(:disabled) {
+  transition: transform .15s cubic-bezier(.2,.8,.2,1), filter .15s ease, background-color .15s ease, border-color .15s ease;
+}
+[data-sec] button:not(:disabled):active, .sd-main button:not(:disabled):active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  [data-sec] button:not(:disabled), .sd-main button:not(:disabled) { transition: none; }
+  [data-sec] button:not(:disabled):active, .sd-main button:not(:disabled):active { transform: none; }
+}

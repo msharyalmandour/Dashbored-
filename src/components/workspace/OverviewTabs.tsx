@@ -158,7 +158,7 @@ export function WesyTab() {
             {threads.map((t) => (
               <li key={t.id}>
                 <button type="button" className="pw-item w-full text-start" onClick={() => openAgent(undefined, { thread: t.id })}>
-                  <MessagesSquare size={18} aria-hidden className="mt-0.5 flex-none text-[#6585FF]" />
+                  <MessagesSquare size={18} aria-hidden className="mt-0.5 flex-none text-[#5B9DFF]" />
                   <span className="min-w-0 flex-1">
                     <span className="t block truncate" dir="auto">
                       {t.title}
@@ -195,7 +195,7 @@ export function MembersTab() {
           const late = mine.filter((t) => t.status === "overdue" || (t.status !== "done" && t.dueDate < new Date().toISOString().slice(0, 10)));
           return (
             <li key={m.id} className="pw-item">
-              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#3D5AFE] text-sm text-white">{m.initials}</span>
+              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-[#2F6BFF] text-sm text-white">{m.initials}</span>
               <div className="min-w-0 flex-1">
                 <div className="t">
                   {m.name} {m.role === "leader" && <span className="pw-chip mut ms-1">{tr("القائد")}</span>}

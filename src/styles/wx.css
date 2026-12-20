@@ -1,16 +1,16 @@
 /* ═══ قسم «أكتب» الجديد (2026-12-09) — wx- ═══
    طلب المالك: قسم جديد بالكامل، فخم ومرتب، العنوان فوق الكرت مو داخله، والكروت واضحة.
-   قانون اللون (AGENTS.md §5): أسود #0A0A0A/#0A0A0A · أزرق #2C46EC/#3D5AFE/#6585FF/#6585FF · أبيض · شرح #A1A1AA.
+   قانون اللون (AGENTS.md §5): أسود #050608/#050608 · أزرق #123A7A/#2F6BFF/#5B9DFF/#5B9DFF · أبيض · شرح #A1A1AA.
    العناوين بيضاء وزن 400. زر واحد واضح بكل كرت. */
 
 .wx {
-  --bg: #0A0A0A;
-  --card: #0A0A0A;
-  --navy: #2C46EC;
-  --deep: #3D5AFE;
-  --blue: #6585FF;
-  --sky: #6585FF;
-  --ink: #0A0A0A;
+  --bg: #050608;
+  --card: #050608;
+  --navy: #123A7A;
+  --deep: #2F6BFF;
+  --blue: #5B9DFF;
+  --sky: #5B9DFF;
+  --ink: #050608;
   --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.08);
   --line2: rgba(255, 255, 255, 0.14);
@@ -64,7 +64,7 @@
 
 .wx-card { position: relative; min-width: 0; padding: 22px; border: 1px solid var(--line); border-radius: 26px; background: var(--card); }
 .wx-card.blue { border-color: transparent; background: var(--deep); }
-.wx-card.navy { border-color: rgba(101, 133, 255, 0.18); background: var(--navy); }
+.wx-card.navy { border-color: rgba(91, 157, 255, 0.18); background: var(--navy); }
 .wx-card.flat { padding: 0; overflow: hidden; }
 .wx-card + .wx-card { margin-top: 0; }
 
@@ -112,7 +112,7 @@
 .wx-btn:disabled { opacity: 0.45; cursor: default; }
 .wx-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .wx-btn.white { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
-.wx-btn.white:hover:not(:disabled) { box-shadow: 0 0 0 5px rgba(101, 133, 255, 0.22); }
+.wx-btn.white:hover:not(:disabled) { box-shadow: 0 0 0 5px rgba(91, 157, 255, 0.22); }
 .wx-btn.sky { border-color: transparent; background: var(--sky); color: var(--ink); }
 .wx-btn.sm { min-height: 38px; padding: 0 14px; font-size: 13.5px; }
 .wx-btn.full { width: 100%; }
@@ -150,14 +150,14 @@
 .wx-ta { display: block; min-height: 120px; padding: 14px 16px; line-height: 1.95; resize: vertical; }
 .wx-ta.big { min-height: 340px; padding: 22px 24px; font-size: 16.5px; line-height: 2.05; border-radius: 20px; }
 .wx-ta.mid { min-height: 190px; }
-.wx-in:focus, .wx-ta:focus, .wx-sel:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(101, 133, 255, 0.18); }
+.wx-in:focus, .wx-ta:focus, .wx-sel:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(91, 157, 255, 0.18); }
 .wx-in::placeholder, .wx-ta::placeholder { color: rgba(174, 184, 201, 0.6); }
 /* وضع الورقة: ورقة بيضاء وحبر كحلي */
 /* index.css يفرض خلفية الحقول بـ!important بالوضع الأسود — نغلبها هنا بس داخل وضع الورقة */
 .wx .wx-paper .wx-ta, .wx .wx-paper .wx-in, .wx .wx-paper .wx-sel { border-color: transparent !important; background: var(--ws-btn-bg) !important; color: var(--ws-btn-ink); color-scheme: light; }
 .wx-paper .wx-ta.big, .wx-paper .wx-ta.mid { box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4); }
 .wx-paper .wx-ta::placeholder, .wx-paper .wx-in::placeholder { color: rgba(4, 16, 31, 0.4); }
-.wx-paper .wx-ta:focus, .wx-paper .wx-in:focus, .wx-paper .wx-sel:focus { box-shadow: 0 0 0 4px rgba(101, 133, 255, 0.35); }
+.wx-paper .wx-ta:focus, .wx-paper .wx-in:focus, .wx-paper .wx-sel:focus { box-shadow: 0 0 0 4px rgba(91, 157, 255, 0.35); }
 
 .wx-fld { display: grid; gap: 8px; min-width: 0; }
 .wx-fld > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13.5px; color: var(--mut); }
@@ -191,7 +191,7 @@
 .wx-thread { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .wx-th { min-width: 0; padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); }
 .wx-th.gap { border-color: transparent; background: var(--deep); }
-.wx-th.aim { border-style: dashed; border-color: rgba(101, 133, 255, 0.45); }
+.wx-th.aim { border-style: dashed; border-color: rgba(91, 157, 255, 0.45); }
 .wx-th small { display: block; font-size: 12px; color: var(--mut); }
 .wx-th.gap small { color: rgba(255, 255, 255, 0.72); }
 .wx-th p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
@@ -247,7 +247,7 @@
 /* ── «ويسي يكتب» ── */
 .wx-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .wx-act { display: grid; gap: 6px; align-content: start; min-height: 120px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: #fff; font: inherit; text-align: start; text-decoration: none; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-.wx-act:hover { border-color: rgba(101, 133, 255, 0.4); background: rgba(61, 90, 254, 0.25); }
+.wx-act:hover { border-color: rgba(91, 157, 255, 0.4); background: rgba(47, 107, 255, 0.25); }
 .wx-act:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .wx-act svg { color: var(--sky); }
 .wx-act b { margin-top: 6px; font-weight: 400; font-size: 15.5px; }
@@ -297,12 +297,12 @@
 .fit > .wx-head .wx-chips { margin-top: 8px; gap: 6px; }
 .fit > .wx-head .wx-chip { min-height: 28px; padding: 0 11px; font-size: 12px; }
 .fit > .wx-head .wx-wesy img { width: 54px; }
-.fit > .wx-head .wx-say { max-width: 280px; padding: 10px 14px; border-radius: 16px 16px 6px 16px; background: #EFEDE6; color: #0A0A0A; font-size: 13px; line-height: 1.6; }
-.fit > .wx-head .wx-say button { margin-top: 4px; color: #0A0A0A; text-decoration: underline; }
+.fit > .wx-head .wx-say { max-width: 280px; padding: 10px 14px; border-radius: 16px 16px 6px 16px; background: #EFEDE6; color: #050608; font-size: 13px; line-height: 1.6; }
+.fit > .wx-head .wx-say button { margin-top: 4px; color: #050608; text-decoration: underline; }
 .fit > .wx-nav { flex: none; margin: 12px 0 14px; padding: 4px; }
 .fit > .wx-nav a,
 .fit > .wx-nav span { min-height: 38px; font-size: 13.5px; }
-.fit > .wx-nav a[aria-current="page"] { background: #D4D4D8; color: #0A0A0A; }
+.fit > .wx-nav a[aria-current="page"] { background: #D4D4D8; color: #050608; }
 .fit > .wx-grid { flex: 1; min-height: 0; align-items: stretch; gap: 22px; }
 .fit > .wx-grid > .wx-main,
 .fit > .wx-grid > .wx-side { min-height: 0; overflow-y: auto; align-content: start; gap: 22px; padding-inline-end: 4px; padding-bottom: 8px; scrollbar-width: thin; }

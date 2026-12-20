@@ -65,11 +65,11 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   }
 
   // Obsidian × Ember: أسود مع توهّج برتقالي من فوق
-  ctx.fillStyle = "#0A0A0A";
+  ctx.fillStyle = "#050608";
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W * 0.5, H * 0.3, 30, W * 0.5, H * 0.3, W * 0.95);
-  glow.addColorStop(0, "rgba(101, 133, 255,0.50)");
-  glow.addColorStop(0.4, "rgba(101, 133, 255,0.16)");
+  glow.addColorStop(0, "rgba(91, 157, 255,0.50)");
+  glow.addColorStop(0.4, "rgba(91, 157, 255,0.16)");
   glow.addColorStop(1, "rgba(8,8,8,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
@@ -87,14 +87,14 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
     ctx.font = "800 34px 'IBM Plex Sans Arabic', sans-serif";
     const t = tr("فريق مؤسس #{0}", founder);
     const tw = ctx.measureText(t).width + 56;
-    ctx.fillStyle = "rgba(101, 133, 255,0.12)";
-    ctx.strokeStyle = "rgba(101, 133, 255,0.55)";
+    ctx.fillStyle = "rgba(91, 157, 255,0.12)";
+    ctx.strokeStyle = "rgba(91, 157, 255,0.55)";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(W / 2 - tw / 2, 246, tw, 62, 31);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#6585FF";
+    ctx.fillStyle = "#5B9DFF";
     ctx.fillText(t, W / 2, 289);
   }
 
@@ -102,19 +102,19 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   const cx = W / 2;
   const cy = 600;
   const seal = ctx.createRadialGradient(cx - 50, cy - 60, 20, cx, cy, 190);
-  seal.addColorStop(0, "#6585FF");
-  seal.addColorStop(0.45, "#6585FF");
+  seal.addColorStop(0, "#5B9DFF");
+  seal.addColorStop(0.45, "#5B9DFF");
   seal.addColorStop(1, "#EFEDE6");
   ctx.fillStyle = seal;
   ctx.beginPath();
   ctx.arc(cx, cy, 170, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "rgba(101, 133, 255,0.35)";
+  ctx.strokeStyle = "rgba(91, 157, 255,0.35)";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(cx, cy, 205, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.strokeStyle = "#0A0A0A";
+  ctx.strokeStyle = "#050608";
   ctx.lineWidth = 26;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -125,7 +125,7 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   ctx.stroke();
 
   // الكيكر
-  ctx.fillStyle = "#6585FF";
+  ctx.fillStyle = "#5B9DFF";
   ctx.font = "800 44px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr("إنجاز جديد"), W / 2, 930);
 
@@ -136,7 +136,7 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   lines.forEach((l, i) => ctx.fillText(l, W / 2, 1060 + i * 120));
   const afterTitle = 1060 + (lines.length - 1) * 120;
 
-  ctx.fillStyle = "#6585FF";
+  ctx.fillStyle = "#5B9DFF";
   ctx.font = "500 50px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(sub, W / 2, afterTitle + 100);
 
@@ -149,7 +149,7 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
     for (let i = 0; i < 10; i++) {
       // RTL: أول خطوة على اليمين
       const x = W / 2 + total / 2 - (i + 1) * segW - i * gap;
-      ctx.fillStyle = i < step ? "#6585FF" : "rgba(255,255,255,0.10)";
+      ctx.fillStyle = i < step ? "#5B9DFF" : "rgba(255,255,255,0.10)";
       ctx.beginPath();
       ctx.roundRect(x, y, segW, 10, 5);
       ctx.fill();
@@ -167,11 +167,11 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   const lw = ctx.measureText(label).width;
   const total = 120 + 24 + lw;
   const right = W / 2 + total / 2;
-  ctx.fillStyle = "#6585FF";
+  ctx.fillStyle = "#5B9DFF";
   ctx.beginPath();
   ctx.roundRect(right - 120, by - 60, 120, 120, 34);
   ctx.fill();
-  ctx.strokeStyle = "#6585FF";
+  ctx.strokeStyle = "#5B9DFF";
   ctx.lineWidth = 3;
   ctx.stroke();
   if (head) {
@@ -187,7 +187,7 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   ctx.fillText(label, right - 144, by + 14);
   ctx.textAlign = "center";
 
-  ctx.fillStyle = "#6585FF";
+  ctx.fillStyle = "#5B9DFF";
   ctx.font = "700 42px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr(CATCHPHRASE), W / 2, H - 190);
   ctx.fillStyle = "#EFEDE6";

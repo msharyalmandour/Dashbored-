@@ -156,7 +156,7 @@ export default function MinutesNew() {
                 <span
                   className={clsx(
                     "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-bold transition-colors",
-                    on ? "border-transparent bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#0A0A0A]" : done ? "border-ws-accent3/60 bg-ws-accent3/15 text-ws-accent3" : "border-white/20 text-ws-muted",
+                    on ? "border-transparent bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#050608]" : done ? "border-ws-accent3/60 bg-ws-accent3/15 text-ws-accent3" : "border-white/20 text-ws-muted",
                   )}
                 >
                   {done ? <Check size={15} strokeWidth={3} /> : n}
@@ -234,7 +234,7 @@ export default function MinutesNew() {
                 <button
                   type="button"
                   onClick={() => setAgenda(readiness.agendaText)}
-                  className="rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-bold text-[#0A0A0A]"
+                  className="rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-bold text-[#050608]"
                 >{tr("نعم، عبّوها")}</button>
                 <button type="button" onClick={() => setDismissedHint(true)} className="text-xs text-ws-muted hover:text-ws-text">{tr("لا، شكراً")}</button>
               </div>
@@ -314,7 +314,7 @@ export default function MinutesNew() {
               type="button"
               disabled={!canNext}
               onClick={() => setStep((s) => s + 1)}
-              className="inline-flex items-center justify-center rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 py-2.5 text-sm font-bold text-[#0A0A0A] shadow-[0_8px_28px_-8px_#3D5AFE] transition hover:brightness-110 disabled:opacity-50"
+              className="inline-flex items-center justify-center rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 py-2.5 text-sm font-bold text-[#050608] shadow-[0_8px_28px_-8px_#2F6BFF] transition hover:brightness-110 disabled:opacity-50"
             >{tr("التالي")}</button>
           ) : (
             <LoadingButton loading={saving} error={failed} loadingText={tr("جاري الحفظ…")} onClick={submit} disabled={!discussion.trim() || !!dateProblem}>{tr("حفظ المحضر")}</LoadingButton>

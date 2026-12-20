@@ -88,22 +88,22 @@ export function ExtCard({ ext, team, token, name, primary, onDone }: { ext: Dash
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
         <Hourglass className="sd-ext-obj" />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#6585FF" }}>{tr("طلب تمديد · {0}", team)}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#5B9DFF" }}>{tr("طلب تمديد · {0}", team)}</div>
           <div className="sd-ttl" style={{ fontSize: 24, lineHeight: 1.3 }}>
             {ext.taskTitle}
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 14 }}>
-            <span className="sup-av" style={{ width: 26, height: 26, background: "#6585FF" }} aria-hidden>
+            <span className="sup-av" style={{ width: 26, height: 26, background: "#5B9DFF" }} aria-hidden>
               {avatarLetter(ext.requestedBy)}
             </span>
             <span>
-              {ext.requestedBy} · {tr("طلب")} <b style={{ color: "#6585FF" }}>{n ? `+${dayCount(n)}` : ""}</b> · {tr("من {0} ← {1}", dayLabel(ext.currentDue), dayLabel(ext.requestedDue))}
+              {ext.requestedBy} · {tr("طلب")} <b style={{ color: "#5B9DFF" }}>{n ? `+${dayCount(n)}` : ""}</b> · {tr("من {0} ← {1}", dayLabel(ext.currentDue), dayLabel(ext.requestedDue))}
             </span>
           </div>
         </div>
       </div>
       <div className="sd-why">
-        <span style={{ color: "#6585FF" }}>
+        <span style={{ color: "#5B9DFF" }}>
           {tr("السبب:")} {reasonLabel(ext.reason)}
           {ext.note ? " ·" : ""}
         </span>{" "}
@@ -123,7 +123,7 @@ export function ExtCard({ ext, team, token, name, primary, onDone }: { ext: Dash
         </div>
       )}
       {err && (
-        <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#6585FF" }}>
+        <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#5B9DFF" }}>
           {err}
         </p>
       )}
@@ -181,7 +181,7 @@ export function logText(l: Pick<DashLog, "action" | "taskTitle" | "from" | "to" 
       return tr("رجوع من «مو متاح/ة»");
   }
 }
-const LOG_DOT: Record<string, string> = { requested: "#6585FF", approved: "#6585FF", countered: "#6585FF", due_changed: "#6585FF", deadline_changed: "#6585FF" };
+const LOG_DOT: Record<string, string> = { requested: "#5B9DFF", approved: "#5B9DFF", countered: "#5B9DFF", due_changed: "#5B9DFF", deadline_changed: "#5B9DFF" };
 
 export function TimeLog({ log, title = tr("السجل"), limit = 8, showTeam }: { log: (DashLog & { team?: string })[]; title?: string; limit?: number; showTeam?: boolean }) {
   return (
@@ -245,7 +245,7 @@ export function DeadlinesSheet({ token, team, dash, name, onClose, onSaved }: { 
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <Hourglass px={72} />
         <div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#6585FF" }}>{team}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#5B9DFF" }}>{team}</div>
           <div id={hid} className="sd-ttl" style={{ fontSize: 24 }}>
             {tr("المواعيد بيدكم")}
           </div>
@@ -273,7 +273,7 @@ export function DeadlinesSheet({ token, team, dash, name, onClose, onSaved }: { 
         <div key={t.id} className="sup-row" style={{ alignItems: "center" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14, fontWeight: 700 }}>{t.title}</div>
-            <div style={{ fontSize: 12, color: t.dueDate && t.dueDate < dash.today ? "#6585FF" : "#A1A1AA" }}>{t.assigneeName ?? ""}</div>
+            <div style={{ fontSize: 12, color: t.dueDate && t.dueDate < dash.today ? "#5B9DFF" : "#A1A1AA" }}>{t.assigneeName ?? ""}</div>
           </div>
           <label className="sd-field" style={{ flex: "none", width: 168, minHeight: 44 }}>
             <input
@@ -288,7 +288,7 @@ export function DeadlinesSheet({ token, team, dash, name, onClose, onSaved }: { 
         </div>
       ))}
       {err && (
-        <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#6585FF" }}>
+        <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#5B9DFF" }}>
           {err}
         </p>
       )}
@@ -356,7 +356,7 @@ export function AwaySheet({
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <Hourglass px={84} />
         <div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#6585FF" }}>{tr("إجازة · مؤتمر · ضغط")}</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#5B9DFF" }}>{tr("إجازة · مؤتمر · ضغط")}</div>
           <div className="sd-ttl" style={{ fontSize: 24 }}>
             {tr("مو متاح/ة لفترة؟")}
           </div>
@@ -401,7 +401,7 @@ export function AwaySheet({
         <Switch on={message} onChange={setMessage} label={tr("رسالة للطلاب")} />
       </div>
       {err && (
-        <p role="alert" style={{ margin: "8px 0 0", fontSize: 14, color: "#6585FF" }}>
+        <p role="alert" style={{ margin: "8px 0 0", fontSize: 14, color: "#5B9DFF" }}>
           {err}
         </p>
       )}

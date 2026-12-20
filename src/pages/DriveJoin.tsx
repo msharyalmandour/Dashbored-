@@ -73,7 +73,7 @@ export default function DriveJoin() {
       </ul>
       <span className="min-h-8 flex-1 md:flex-none" />
       {err && (
-        <p className="m-0 mb-3 text-center text-sm text-[#6585FF]" role="alert">
+        <p className="m-0 mb-3 text-center text-sm text-[#5B9DFF]" role="alert">
           {err}
         </p>
       )}

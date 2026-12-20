@@ -3,7 +3,7 @@
 
 .su, .tour { display: flex; flex-direction: column; gap: var(--ds-4); color: var(--ds-text); }
 .su--loading { min-block-size: 60vh; }
-.su-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, 0.7) 100%); }
+.su-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 6, 8, 0) 40%, rgba(5, 6, 8, 0.7) 100%); }
 .su-photo, .tour-photo { position: relative; min-block-size: 160px; border-radius: var(--ds-r-l); overflow: hidden; background: center 35% / cover no-repeat var(--ds-surface-2); }
 
 .su-panel { display: flex; flex-direction: column; gap: var(--ds-4); min-block-size: 0; padding: var(--ds-5); border-radius: var(--ds-r-l); background: var(--ds-surface); border: 1px solid var(--ds-line); }

@@ -37,7 +37,7 @@ export default function AgentOrb({
       {size < 90 ? <WesyAvatar size={size} state={ws} formal={formal} /> : <Wesy size={size} state={ws} formal={formal} shadow={false} />}
       {symbol !== undefined && typeof symbol !== "object" && (
         <span
-          className="absolute -bottom-1 -end-1 flex items-center justify-center rounded-full bg-ws-accent3 font-extrabold text-[#0A0A0A] ring-2 ring-[#0A0A0A]"
+          className="absolute -bottom-1 -end-1 flex items-center justify-center rounded-full bg-ws-accent3 font-extrabold text-[#050608] ring-2 ring-[#050608]"
           style={{ minWidth: Math.max(22, size * 0.26), height: Math.max(22, size * 0.26), fontSize: Math.max(12, size * 0.14) }}
         >
           {symbol}

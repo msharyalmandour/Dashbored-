@@ -6,7 +6,7 @@
   .lv-sec { position: relative; margin-top: 84px; }
   @media (min-width: 768px) { .lv-sec { margin-top: 140px; } }
 
-  .lv-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #6585FF; padding: 5px 14px; border-radius: 999px; background: rgba(101, 133, 255,.08); box-shadow: inset 0 0 0 1px rgba(101, 133, 255,.22); }
+  .lv-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #5B9DFF; padding: 5px 14px; border-radius: 999px; background: rgba(91, 157, 255,.08); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.22); }
   .lv-title { font-family: var(--ws-font); font-weight: 800; font-size: 32px; line-height: 1.3; letter-spacing: -.01em; color: #F4F4F5; margin: 14px 0 0; }
   @media (min-width: 768px) { .lv-title { font-size: 46px; line-height: 1.25; } }
   .lv-desc { color: #A1A1AA; font-size: 18px; line-height: 1.7; margin: 12px auto 0; max-width: 56ch; }
@@ -34,40 +34,40 @@
     .lv-b-2x1 { grid-column: span 2; }
   }
   .lv-bcard { padding: 22px; display: flex; flex-direction: column; }
-  .lv-bk { font-size: 14px; font-weight: 700; color: #6585FF; }
+  .lv-bk { font-size: 14px; font-weight: 700; color: #5B9DFF; }
   .lv-bt { font-family: var(--ws-font); font-weight: 800; font-size: 21px; line-height: 1.45; color: #F4F4F5; margin-top: 6px; }
   @media (min-width: 1024px) { .lv-bt { font-size: 24px; } }
   .lv-gauge { position: absolute; left: 50%; bottom: -30px; width: min(78%, 400px); transform: translateX(-50%); border-radius: var(--ws-r-l); padding: 18px 18px 44px; }
-  .lv-coach { background: linear-gradient(165deg, #2C46EC 0%, #2C46EC 55%, #0A0A0A 100%); box-shadow: inset 0 1px 0 rgba(255,220,190,.28), 0 40px 80px rgba(0,0,0,.45); }
+  .lv-coach { background: linear-gradient(165deg, #123A7A 0%, #123A7A 55%, #050608 100%); box-shadow: inset 0 1px 0 rgba(255,220,190,.28), 0 40px 80px rgba(0,0,0,.45); }
   .lv-coach-box { margin-top: auto; border-radius: var(--ws-r-m); padding: 14px 16px; background: linear-gradient(180deg, rgba(60,22,18,.5), rgba(30,10,10,.68)); box-shadow: inset 0 1px 0 rgba(255,225,205,.3), inset 0 0 0 1px rgba(255,210,190,.16); }
   .lv-bubble { border-radius: 18px 18px 18px 6px; padding: 12px 14px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); font-size: 14px; line-height: 1.6; color: #F4F4F5; }
   [dir="rtl"] .lv-bubble { border-radius: 18px 18px 6px 18px; }
-  .lv-white-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #F4F4F5; color: #0A0A0A; font-weight: 800; font-size: 14px; }
+  .lv-white-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #F4F4F5; color: #050608; font-weight: 800; font-size: 14px; }
 
   /* ── المشاكل ── */
   .lv-pain {
     position: relative; overflow: hidden; border-radius: var(--ws-r-l); padding: 26px 24px 22px; background: #140E0B; box-shadow: inset 0 0 0 1px rgba(255,240,225,.07);
   }
-  .lv-pain::before { content: ""; position: absolute; top: -90px; right: -90px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(closest-side, rgba(101, 133, 255,.55), transparent); filter: blur(6px); pointer-events: none; }
+  .lv-pain::before { content: ""; position: absolute; top: -90px; right: -90px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(closest-side, rgba(91, 157, 255,.55), transparent); filter: blur(6px); pointer-events: none; }
   .lv-pain > * { position: relative; }
   .lv-pain-n { font-family: var(--ws-font); font-weight: 800; font-size: 54px; line-height: 1; color: #EFEDE6; direction: ltr; display: inline-block; }
   .lv-pain-t { font-family: var(--ws-font); font-weight: 700; font-size: 20px; line-height: 1.5; color: #F4F4F5; margin-top: 14px; }
-  .lv-pain-fix { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,240,225,.08); color: #6585FF; font-size: 16px; line-height: 1.7; display: flex; gap: 8px; align-items: flex-start; }
+  .lv-pain-fix { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,240,225,.08); color: #5B9DFF; font-size: 16px; line-height: 1.7; display: flex; gap: 8px; align-items: flex-start; }
 
   /* ── يشتغل مع أدواتكم ── */
-  .lv-orb { display: grid; place-items: center; border-radius: 50%; font-family: var(--ws-font); font-weight: 800; color: #0A0A0A;
-    background: radial-gradient(circle at 50% 38%, #F4F4F5 0, #6585FF 26%, #6585FF 58%, #2C46EC 88%);
-    box-shadow: 0 0 0 10px rgba(101, 133, 255,.08), 0 0 80px rgba(101, 133, 255,.55), inset 0 2px 0 rgba(255,245,220,.6); }
+  .lv-orb { display: grid; place-items: center; border-radius: 50%; font-family: var(--ws-font); font-weight: 800; color: #050608;
+    background: radial-gradient(circle at 50% 38%, #F4F4F5 0, #5B9DFF 26%, #5B9DFF 58%, #123A7A 88%);
+    box-shadow: 0 0 0 10px rgba(91, 157, 255,.08), 0 0 80px rgba(91, 157, 255,.55), inset 0 2px 0 rgba(255,245,220,.6); }
   .lv-int { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--ws-r-m); box-sizing: border-box; }
-  .lv-int-logo { width: 48px; height: 48px; flex: none; border-radius: var(--ws-r-s); display: grid; place-items: center; background: #F4F4F5; box-shadow: 0 6px 18px rgba(0,0,0,.35); color: #0A0A0A; }
+  .lv-int-logo { width: 48px; height: 48px; flex: none; border-radius: var(--ws-r-s); display: grid; place-items: center; background: #F4F4F5; box-shadow: 0 6px 18px rgba(0,0,0,.35); color: #050608; }
   .lv-int b { display: block; font-size: 16px; color: #F4F4F5; }
   .lv-int span { display: block; font-size: 14px; line-height: 1.5; color: #A1A1AA; }
   .lv-int-map { position: relative; height: 560px; border-radius: var(--ws-r-l); }
   .lv-int-map .lv-int { position: absolute; width: 220px; }
-  .lv-dash { stroke: rgba(101, 133, 255,.65); stroke-width: 2.5; stroke-dasharray: 0.5 9; stroke-linecap: round; fill: none; }
+  .lv-dash { stroke: rgba(91, 157, 255,.65); stroke-width: 2.5; stroke-dasharray: 0.5 9; stroke-linecap: round; fill: none; }
   .ld-in .lv-dash { animation: lvDash 1.2s ease .3s both; }
   @keyframes lvDash { from { opacity: 0; } to { opacity: 1; } }
-  .lv-soon { font-size: 12px; font-weight: 800; color: #0A0A0A; background: #6585FF; border-radius: 999px; padding: 1px 8px; }
+  .lv-soon { font-size: 12px; font-weight: 800; color: #050608; background: #5B9DFF; border-radius: 999px; padding: 1px 8px; }
 
   /* ── الأسعار ── */
   .lv-seg { display: flex; padding: 5px; gap: 4px; border-radius: 999px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); width: 100%; }
@@ -75,44 +75,44 @@
   .lv-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #A1A1AA; white-space: nowrap; transition: background .25s, color .25s; }
   .lv-seg button b { font-family: var(--ws-font); font-weight: 800; }
   @media (min-width: 768px) { .lv-seg button { padding: 0 18px; font-size: 16px; gap: 7px; } }
-  .lv-seg button[aria-pressed="true"] { background: #F4F4F5; color: #0A0A0A; }
+  .lv-seg button[aria-pressed="true"] { background: #F4F4F5; color: #050608; }
   .lv-price-card { border-radius: var(--ws-r-l); padding: 26px 22px; }
   @media (min-width: 768px) { .lv-price-card { padding: 34px; } }
   .lv-price { font-family: var(--ws-font); font-weight: 800; font-size: 84px; line-height: .95; letter-spacing: -.03em; direction: ltr; display: inline-block; }
   @media (min-width: 768px) { .lv-price { font-size: 104px; } }
-  .lv-gold-num { background: linear-gradient(180deg, #6585FF, #6585FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lv-green-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--ws-r-s); font-size: 14px; color: #6585FF; background: rgba(101, 133, 255,.08); box-shadow: inset 0 0 0 1px rgba(101, 133, 255,.25); }
+  .lv-gold-num { background: linear-gradient(180deg, #5B9DFF, #5B9DFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lv-green-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--ws-r-s); font-size: 14px; color: #5B9DFF; background: rgba(91, 157, 255,.08); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.25); }
   .lv-ghost-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #F4F4F5; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); transition: background .2s, transform .2s; }
   .lv-ghost-btn:hover { background: rgba(255,255,255,.1); transform: translateY(-1px); }
-  .lv-cream-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #0A0A0A; background: linear-gradient(180deg, #6585FF, #6585FF); box-shadow: 0 14px 40px rgba(101, 133, 255,.35), inset 0 1px 0 #fff; transition: transform .2s; }
+  .lv-cream-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #050608; background: linear-gradient(180deg, #5B9DFF, #5B9DFF); box-shadow: 0 14px 40px rgba(91, 157, 255,.35), inset 0 1px 0 #fff; transition: transform .2s; }
   .lv-cream-btn:hover { transform: translateY(-1px); }
   .lv-feat { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.7; color: #F4F4F5; }
-  .lv-feat i { width: 22px; height: 22px; flex: none; margin-top: 2px; border-radius: 50%; display: grid; place-items: center; background: rgba(101, 133, 255,.12); color: #EFEDE6; box-shadow: inset 0 0 0 1px rgba(101, 133, 255,.3); }
+  .lv-feat i { width: 22px; height: 22px; flex: none; margin-top: 2px; border-radius: 50%; display: grid; place-items: center; background: rgba(91, 157, 255,.12); color: #EFEDE6; box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.3); }
   .lv-ai-card {
     position: relative; border-radius: var(--ws-r-l); padding: 62px 22px 26px; border: 1.5px solid transparent;
     background:
-      radial-gradient(520px 300px at 50% -60px, rgba(101, 133, 255,.42), transparent 70%) padding-box,
-      linear-gradient(180deg, #0A0A0A, #140B07) padding-box,
-      conic-gradient(from 210deg, #6585FF, #EFEDE6 25%, rgba(255,255,255,.08) 45%, rgba(255,255,255,.06) 60%, #EFEDE6 80%, #6585FF) border-box;
-    box-shadow: 0 50px 110px rgba(101, 133, 255,.18);
+      radial-gradient(520px 300px at 50% -60px, rgba(91, 157, 255,.42), transparent 70%) padding-box,
+      linear-gradient(180deg, #050608, #140B07) padding-box,
+      conic-gradient(from 210deg, #5B9DFF, #EFEDE6 25%, rgba(255,255,255,.08) 45%, rgba(255,255,255,.06) 60%, #EFEDE6 80%, #5B9DFF) border-box;
+    box-shadow: 0 50px 110px rgba(91, 157, 255,.18);
   }
   @media (min-width: 768px) { .lv-ai-card { padding: 34px; } }
-  .lv-popular { position: absolute; top: 20px; inset-inline-start: 22px; border-radius: 999px; padding: 5px 14px; font-size: 14px; font-weight: 800; background: #F4F4F5; color: #0A0A0A; }
+  .lv-popular { position: absolute; top: 20px; inset-inline-start: 22px; border-radius: 999px; padding: 5px 14px; font-size: 14px; font-weight: 800; background: #F4F4F5; color: #050608; }
   @media (min-width: 768px) { .lv-popular { inset-inline-start: auto; inset-inline-end: 24px; top: 24px; } }
-  .lv-founders { border-radius: var(--ws-r-m); padding: 14px 16px; background: rgba(101, 133, 255,.08); box-shadow: inset 0 0 0 1px rgba(101, 133, 255,.3); }
+  .lv-founders { border-radius: var(--ws-r-m); padding: 14px 16px; background: rgba(91, 157, 255,.08); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.3); }
   .lv-fbar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
-  .lv-fbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #EFEDE6, #6585FF); transform-origin: right; }
+  .lv-fbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #EFEDE6, #5B9DFF); transform-origin: right; }
   [dir="ltr"] .lv-fbar i { transform-origin: left; }
   .ld-in .lv-fbar i { animation: lvGrow 1.2s cubic-bezier(.2,.8,.2,1) .5s both; }
   @keyframes lvGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  .lv-free-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; border-radius: var(--ws-r-l); padding: 16px 20px; background: rgba(101, 133, 255,.06); box-shadow: inset 0 0 0 1px rgba(101, 133, 255,.22); }
+  .lv-free-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; border-radius: var(--ws-r-l); padding: 16px 20px; background: rgba(91, 157, 255,.06); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.22); }
 
   /* ── الأسئلة ── */
   .lv-faq-word { font-family: var(--ws-font); font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -.02em; color: #F4F4F5; }
   @media (min-width: 768px) { .lv-faq-word { font-size: 110px; } }
   .lv-q { position: relative; overflow: hidden; border-radius: var(--ws-r-m); background: #140E0B; box-shadow: inset 0 0 0 1px rgba(255,190,140,.12); }
   .lv-q::before { content: ""; position: absolute; top: 50%; right: -120px; width: 240px; height: 240px; transform: translateY(-50%); border-radius: 50%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(101, 133, 255,.95), rgba(101, 133, 255,.45) 45%, rgba(82, 82, 91,.12) 75%, transparent); filter: blur(10px); opacity: .55; }
+    background: radial-gradient(closest-side, rgba(91, 157, 255,.95), rgba(91, 157, 255,.45) 45%, rgba(82, 82, 91,.12) 75%, transparent); filter: blur(10px); opacity: .55; }
   @media (min-width: 768px) { .lv-q::before { width: 380px; height: 380px; right: -200px; } }
   .lv-q > * { position: relative; }
   .lv-q-btn { display: flex; width: 100%; align-items: center; gap: 16px; padding: 20px 20px; text-align: start; font-weight: 800; font-size: 18px; line-height: 1.5; color: #F4F4F5; min-height: 64px; }

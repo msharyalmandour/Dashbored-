@@ -1,5 +1,5 @@
 /* ═══ مهارات ويسي (AgentSkills.tsx) — skl- ═══ قانون اللون (AGENTS.md §5) */
-.skl { --card: #0A0A0A; --deep: #3D5AFE; --navy: #2C46EC; --sky: #6585FF; --blue: #6585FF; --ink: #0A0A0A; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.08); color: #fff; }
+.skl { --card: #050608; --deep: #2F6BFF; --navy: #123A7A; --sky: #5B9DFF; --blue: #5B9DFF; --ink: #050608; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.08); color: #fff; }
 .skl h1, .skl h2, .skl h3 { color: #fff; -webkit-text-fill-color: #fff; background: none; font-weight: 400; margin: 0; }
 .skl-kick { font-size: 13.5px; color: var(--sky); }
 .skl-head h1 { margin-top: 6px; font-size: clamp(30px, 5vw, 44px); line-height: 1.2; }
@@ -19,9 +19,9 @@
 .skl-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .skl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .skl-err { margin-top: 12px; font-size: 14px; color: var(--sky); }
-.skl-ta { width: 100%; min-height: 180px; margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: #0A0A0A; color: #fff; font: inherit; font-size: 14.5px; line-height: 1.8; resize: vertical; outline: none; }
-.skl-ta:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(101, 133, 255, 0.18); }
-.skl-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #0A0A0A; }
+.skl-ta { width: 100%; min-height: 180px; margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: #050608; color: #fff; font: inherit; font-size: 14.5px; line-height: 1.8; resize: vertical; outline: none; }
+.skl-ta:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(91, 157, 255, 0.18); }
+.skl-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #050608; }
 .skl-seg button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--mut); font: inherit; font-size: 13.5px; cursor: pointer; }
 .skl-seg button[aria-pressed="true"] { background: var(--ws-btn-bg); color: var(--ws-btn-ink); }
 

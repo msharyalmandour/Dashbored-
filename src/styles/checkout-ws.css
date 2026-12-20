@@ -1,16 +1,16 @@
 /* ═══ نافذة الدفع (CheckoutModal) — ck- ═══
    بأسلوب صفحات الاشتراك الفخمة: خلفية زرقاء تدور ببطء، اسم الباقة كبير، تبويبات المدة، جدول «الحين ← بعد الاشتراك»،
    بطاقات «عن مين»، زر أبيض كبير، وبعدها نموذج Moyasar وشاشة النجاح.
-   قانون اللون (AGENTS.md §5): أسود #0A0A0A/#0A0A0A · أزرق #2C46EC/#3D5AFE/#6585FF/#6585FF · أبيض · شرح #A1A1AA. */
+   قانون اللون (AGENTS.md §5): أسود #050608/#050608 · أزرق #123A7A/#2F6BFF/#5B9DFF/#5B9DFF · أبيض · شرح #A1A1AA. */
 
 .ck {
-  --black: #0A0A0A;
-  --card: #0A0A0A;
-  --navy: #2C46EC;
-  --deep: #3D5AFE;
-  --blue: #6585FF;
-  --sky: #6585FF;
-  --ink: #0A0A0A;
+  --black: #050608;
+  --card: #050608;
+  --navy: #123A7A;
+  --deep: #2F6BFF;
+  --blue: #5B9DFF;
+  --sky: #5B9DFF;
+  --ink: #050608;
   --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.08);
   position: fixed;
@@ -38,8 +38,8 @@
   margin: -550px 0 0 -550px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 50%, #0A0A0A 0 9%, transparent 22%),
-    conic-gradient(from 0deg, #2C46EC, #3D5AFE 12%, #0A0A0A 24%, #2C46EC 38%, #6585FF 46%, #0A0A0A 58%, #3D5AFE 72%, #2C46EC 86%, #2C46EC);
+    radial-gradient(circle at 50% 50%, #050608 0 9%, transparent 22%),
+    conic-gradient(from 0deg, #123A7A, #2F6BFF 12%, #050608 24%, #123A7A 38%, #5B9DFF 46%, #050608 58%, #2F6BFF 72%, #123A7A 86%, #123A7A);
   filter: blur(46px);
   opacity: 0.85;
   animation: ck-spin 60s linear infinite;
@@ -51,12 +51,12 @@
   background:
     radial-gradient(1px 1px at 12% 20%, #fff 50%, transparent 51%),
     radial-gradient(1px 1px at 78% 14%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 32% 62%, #6585FF 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 32% 62%, #5B9DFF 50%, transparent 51%),
     radial-gradient(1px 1px at 88% 48%, #fff 50%, transparent 51%),
     radial-gradient(1px 1px at 56% 30%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 18% 82%, #6585FF 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 18% 82%, #5B9DFF 50%, transparent 51%),
     radial-gradient(1px 1px at 66% 76%, #fff 50%, transparent 51%),
-    linear-gradient(180deg, transparent 55%, #0A0A0A 100%);
+    linear-gradient(180deg, transparent 55%, #050608 100%);
   opacity: 0.85;
 }
 @keyframes ck-spin { to { transform: rotate(360deg); } }
@@ -185,7 +185,7 @@
   cursor: pointer;
   transition: box-shadow 0.2s, transform 0.2s;
 }
-.ck-cta:hover { box-shadow: 0 0 0 6px rgba(101, 133, 255, 0.22); }
+.ck-cta:hover { box-shadow: 0 0 0 6px rgba(91, 157, 255, 0.22); }
 .ck-cta:active { transform: scale(0.99); }
 .ck-cta:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 .ck-fine { margin-top: 14px; text-align: center; font-size: 12.5px; line-height: 1.8; color: var(--mut); }

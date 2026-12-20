@@ -27,7 +27,7 @@ export function relTime(iso: string | null | undefined): string {
   return formatDateShort(iso.slice(0, 10));
 }
 
-const AV_BG = ["linear-gradient(135deg,#6585FF,#6585FF)", "linear-gradient(135deg,#6585FF,#6585FF)", "linear-gradient(135deg,#6585FF,#EFEDE6)", "linear-gradient(135deg,#F4F4F5,#A1A1AA)"];
+const AV_BG = ["linear-gradient(135deg,#5B9DFF,#5B9DFF)", "linear-gradient(135deg,#5B9DFF,#5B9DFF)", "linear-gradient(135deg,#5B9DFF,#EFEDE6)", "linear-gradient(135deg,#F4F4F5,#A1A1AA)"];
 export function SvAvatar({ name, initials, i, active, sm }: { name: string; initials?: string; i: number; active?: boolean | null; sm?: boolean }) {
   const letter = avatarLetter(name || initials);
   return (
@@ -309,7 +309,7 @@ function DigestChoice({ token }: { token: string }) {
             ["weekly", tr("ملخص الخميس بس"), tr("إيميل واحد مرتب كل أسبوع")],
           ] as const
         ).map(([k, t, d]) => (
-          <button key={k} type="button" role="radio" aria-checked={mode === k} disabled={mode === null} onClick={() => pick(k)} className={`rounded-2xl p-3 text-start ${mode === k ? "bg-ws-text text-[#0A0A0A]" : "bg-white/[0.04] text-ws-text shadow-[inset_0_0_0_1px_rgba(255,240,225,.12)]"}`}>
+          <button key={k} type="button" role="radio" aria-checked={mode === k} disabled={mode === null} onClick={() => pick(k)} className={`rounded-2xl p-3 text-start ${mode === k ? "bg-ws-text text-[#050608]" : "bg-white/[0.04] text-ws-text shadow-[inset_0_0_0_1px_rgba(255,240,225,.12)]"}`}>
             <span className="block text-sm font-extrabold">{t}</span>
             <span className={`block text-xs ${mode === k ? "text-[#52525B]" : "text-ws-muted"}`}>{d}</span>
           </button>
@@ -400,7 +400,7 @@ export function SvSetupSheet({
                       </option>
                     ))}
                   </select>
-                  <button onClick={() => setWindows((x) => x.filter((y) => y.key !== w.key))} aria-label={tr("حذف")} className="grid h-11 w-11 place-items-center rounded-full text-ws-muted hover:text-[#6585FF]">
+                  <button onClick={() => setWindows((x) => x.filter((y) => y.key !== w.key))} aria-label={tr("حذف")} className="grid h-11 w-11 place-items-center rounded-full text-ws-muted hover:text-[#5B9DFF]">
                     <Trash2 size={16} />
                   </button>
                   <input type="time" value={w.start} onChange={(e) => setWindows((x) => x.map((y) => (y.key === w.key ? { ...y, start: e.target.value } : y)))} aria-label={tr("من")} className="sv-in !px-2.5" />

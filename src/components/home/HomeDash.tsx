@@ -40,7 +40,7 @@ interface DayItem {
 }
 
 /** ألوان الفريق — بدون وردي ولا بنفسجي (منع المالك 2026-12-09)، البرتقالي يكسر اللون */
-const TEAM_TONES = ["#EFEDE6", "#6585FF", "#D4D4D8", "#6585FF", "#6585FF", "#ffffff"];
+const TEAM_TONES = ["#EFEDE6", "#5B9DFF", "#D4D4D8", "#5B9DFF", "#5B9DFF", "#ffffff"];
 
 const first = (n: string) => n.trim().split(" ")[0] ?? "";
 const WEEK_AR = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];

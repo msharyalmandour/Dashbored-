@@ -14,9 +14,9 @@ import { useEffect, useState } from "react";
 export const WAVE = "M22 70 C 44 70 42 138 64 138 C 86 138 84 86 100 86 C 116 86 114 138 136 138 C 158 138 156 70 178 70";
 
 /** ألوان الشعار المسموحة (CLAUDE.md / AGENTS.md §5): أسود، أبيض، أزرق ويسنك */
-export const W_INK = "#0A0A0A";
+export const W_INK = "#050608";
 export const W_CREAM = "#FFFFFF";
-export const W_BLUE = "#3D5AFE";
+export const W_BLUE = "#2F6BFF";
 
 /** نسبة الشعار (عرض ÷ ارتفاع) من ملف المالك: 3814 × 3670 */
 export const MARK_RATIO = 3814 / 3670;

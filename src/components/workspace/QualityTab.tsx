@@ -212,7 +212,7 @@ export default function QualityTab() {
                   const I = Icon[lv];
                   return (
                     <li key={`${lv}-${i}`} className={`pw-item${lv === "ok" ? " dim" : ""}`}>
-                      <I size={18} aria-hidden className={`mt-0.5 flex-none ${lv === "fix" ? "text-white" : "text-[#6585FF]"}`} />
+                      <I size={18} aria-hidden className={`mt-0.5 flex-none ${lv === "fix" ? "text-white" : "text-[#5B9DFF]"}`} />
                       <div className="min-w-0 flex-1">
                         <div className="t">{c.text}</div>
                         <div className="d">{c.area}</div>

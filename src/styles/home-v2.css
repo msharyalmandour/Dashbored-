@@ -3,7 +3,7 @@
    الجوال: تحت بعض ويتمرّر. الآيباد والكمبيوتر (٧٦٨+): شاشة وحدة بدون سكرول. */
 
 .hm { display: flex; flex-direction: column; gap: var(--ds-4); color: var(--ds-text); }
-.hm-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0.1) 0%, rgba(10, 10, 10, 0.55) 55%, rgba(10, 10, 10, 0.9) 100%); pointer-events: none; }
+.hm-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 6, 8, 0.1) 0%, rgba(5, 6, 8, 0.55) 55%, rgba(5, 6, 8, 0.9) 100%); pointer-events: none; }
 
 /* ١) الهيرو */
 .hm-hero {

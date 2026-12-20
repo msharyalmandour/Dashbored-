@@ -154,7 +154,7 @@ export default function WesyMe() {
             <div className="wx-card navy">
               <p className="wx-muted" style={{ color: "#fff" }}>
                 {tr("ويسي يساعد بالبحث، بس مو بديل عن مختص. الإرشاد الطلابي بجامعتك موجود، وخط الاستشارات النفسية المجاني:")}{" "}
-                <a href={`tel:${SUPPORT_LINE}`} dir="ltr" style={{ color: "#6585FF" }}>
+                <a href={`tel:${SUPPORT_LINE}`} dir="ltr" style={{ color: "#5B9DFF" }}>
                   {SUPPORT_LINE}
                 </a>
               </p>

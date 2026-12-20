@@ -279,7 +279,7 @@ export default function Drop() {
         <section className="dr-card dr-in flex flex-col items-center rounded-3xl p-[18px] text-center">
           <div className="relative">
             <Vessel size={190} state="dim" scene />
-            <span className="absolute bottom-[18px] left-1/2 -translate-x-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-[#52525B] text-ws-accent3 shadow-[inset_0_0_0_1px_rgba(101, 133, 255,0.35)]" aria-hidden>
+            <span className="absolute bottom-[18px] left-1/2 -translate-x-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-[#52525B] text-ws-accent3 shadow-[inset_0_0_0_1px_rgba(91, 157, 255,0.35)]" aria-hidden>
               {e.icon}
             </span>
           </div>
@@ -393,7 +393,7 @@ export default function Drop() {
     return (
       <div className="dr-page" role="status">
         <div className="mb-4 hidden lg:block">
-          <div className="text-lg text-[#6585FF]">{tr("ارموا أي شي")}</div>
+          <div className="text-lg text-[#5B9DFF]">{tr("ارموا أي شي")}</div>
           <h1 className="dr-title text-[52px] leading-[1.1]">{tr("انحطّت {0} أشياء", n)}</h1>
         </div>
         <div className="mx-auto flex max-w-md flex-col gap-3 lg:grid lg:max-w-none lg:grid-cols-[1fr_1.2fr] lg:items-start lg:gap-[18px]">
@@ -401,7 +401,7 @@ export default function Drop() {
             <div className="-mb-4 flex justify-center">
               <Vessel size={190} state="done" className="lg:!h-[300px] lg:!w-[300px]" scene />
             </div>
-            <div className="dr-stamp dr-pop mx-auto mb-2 h-[52px] w-[52px] shadow-[0_0_0_8px_rgba(101, 133, 255,0.1)]" aria-hidden>
+            <div className="dr-stamp dr-pop mx-auto mb-2 h-[52px] w-[52px] shadow-[0_0_0_8px_rgba(91, 157, 255,0.1)]" aria-hidden>
               <Check size={24} strokeWidth={3} />
             </div>
             <h1 className="dr-title text-[30px] lg:hidden">{tr("انحطّت {0} أشياء", n)}</h1>
@@ -471,7 +471,7 @@ export default function Drop() {
         {/* الديسكتوب */}
         <div className="hidden lg:block">
           <div className="mb-4">
-            <div className="text-lg text-[#6585FF]">{tr("ارموا أي شي")}</div>
+            <div className="text-lg text-[#5B9DFF]">{tr("ارموا أي شي")}</div>
             <h1 className="dr-title text-[52px] leading-[1.1]">{tr("تأكدوا قبل لا نحطها")}</h1>
           </div>
           <div className="grid grid-cols-[380px_1fr] items-start gap-[18px]">
@@ -589,16 +589,16 @@ export default function Drop() {
           <svg className="dp-rings" viewBox="0 0 390 420">
             <defs>
               <linearGradient id="dpm-g" x1="0" x2="1">
-                <stop offset="0" stopColor="#6585FF" stopOpacity="0" />
-                <stop offset=".5" stopColor="#6585FF" stopOpacity=".7" />
-                <stop offset="1" stopColor="#6585FF" stopOpacity="0" />
+                <stop offset="0" stopColor="#5B9DFF" stopOpacity="0" />
+                <stop offset=".5" stopColor="#5B9DFF" stopOpacity=".7" />
+                <stop offset="1" stopColor="#5B9DFF" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <ellipse cx="195" cy="176.4" rx="152" ry="200" fill="none" stroke="rgba(101, 133, 255,0.07)" />
+            <ellipse cx="195" cy="176.4" rx="152" ry="200" fill="none" stroke="rgba(91, 157, 255,0.07)" />
             <ellipse className="dp-ring" pathLength={100} cx="195" cy="176.4" rx="112" ry="148" fill="none" stroke="url(#dpm-g)" strokeWidth="1.4" />
-            <ellipse cx="195" cy="176.4" rx="176" ry="231" fill="none" stroke="rgba(101, 133, 255,0.05)" strokeDasharray="2 10" />
+            <ellipse cx="195" cy="176.4" rx="176" ry="231" fill="none" stroke="rgba(91, 157, 255,0.05)" strokeDasharray="2 10" />
             {M_CHIPS.map((c) => (
-              <path key={c.d} className="dp-li" d={c.curve} fill="none" stroke="rgba(101, 133, 255,.16)" strokeWidth="1.2" strokeDasharray="3 7" />
+              <path key={c.d} className="dp-li" d={c.curve} fill="none" stroke="rgba(91, 157, 255,.16)" strokeWidth="1.2" strokeDasharray="3 7" />
             ))}
           </svg>
           {M_CHIPS.map((c, i) => {
@@ -648,16 +648,16 @@ export default function Drop() {
             <svg className="dp-rings" viewBox="0 0 1096 560" aria-hidden>
               <defs>
                 <linearGradient id="dp-g" x1="0" x2="1">
-                  <stop offset="0" stopColor="#6585FF" stopOpacity="0" />
-                  <stop offset=".5" stopColor="#6585FF" stopOpacity=".7" />
-                  <stop offset="1" stopColor="#6585FF" stopOpacity="0" />
+                  <stop offset="0" stopColor="#5B9DFF" stopOpacity="0" />
+                  <stop offset=".5" stopColor="#5B9DFF" stopOpacity=".7" />
+                  <stop offset="1" stopColor="#5B9DFF" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <ellipse cx="548" cy="235.2" rx="473" ry="218" fill="none" stroke="rgba(101, 133, 255,0.07)" />
+              <ellipse cx="548" cy="235.2" rx="473" ry="218" fill="none" stroke="rgba(91, 157, 255,0.07)" />
               <ellipse className="dp-ring" pathLength={100} cx="548" cy="235.2" rx="351" ry="161" fill="none" stroke="url(#dp-g)" strokeWidth="1.4" />
-              <ellipse cx="548" cy="235.2" rx="548" ry="252" fill="none" stroke="rgba(101, 133, 255,0.05)" strokeDasharray="2 10" />
+              <ellipse cx="548" cy="235.2" rx="548" ry="252" fill="none" stroke="rgba(91, 157, 255,0.05)" strokeDasharray="2 10" />
               {D_CHIPS.map((c) => (
-                <path key={c.d} className="dp-li" d={c.curve} fill="none" stroke="rgba(101, 133, 255,.16)" strokeWidth="1.2" strokeDasharray="3 7" />
+                <path key={c.d} className="dp-li" d={c.curve} fill="none" stroke="rgba(91, 157, 255,.16)" strokeWidth="1.2" strokeDasharray="3 7" />
               ))}
             </svg>
             {D_CHIPS.map((c, i) => {

@@ -188,7 +188,7 @@ export default function BrightLanding() {
             <div className="p2 bl-pop" style={{ animationDelay: "1.1s" }}>
               <div className="bl-fl" style={{ animationDelay: "1.4s" }}><MeetCard /></div>
             </div>
-            <svg className="bl-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#6585FF" strokeWidth="8" strokeDasharray="40 12" /></svg>
+            <svg className="bl-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#5B9DFF" strokeWidth="8" strokeDasharray="40 12" /></svg>
           </div>
         </header>
 
@@ -343,7 +343,7 @@ export default function BrightLanding() {
         target="_blank"
         rel="noreferrer"
         aria-label={tr("تواصلوا معنا عبر واتساب")}
-        className="fixed bottom-6 start-6 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#3D5AFE] shadow-[0_12px_30px_rgba(101, 133, 255,0.35)] transition-[opacity,transform] duration-200"
+        className="fixed bottom-6 start-6 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#2F6BFF] shadow-[0_12px_30px_rgba(91, 157, 255,0.35)] transition-[opacity,transform] duration-200"
       >
         <MessageCircle size={26} className="text-[#06210F]" strokeWidth={2} />
       </a>

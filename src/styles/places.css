@@ -2,7 +2,7 @@
    الجوال يتمرّر. الآيباد والكمبيوتر (٧٦٨+): شاشة وحدة بدون سكرول. */
 
 .pl { display: flex; flex-direction: column; gap: var(--ds-4); color: var(--ds-text); }
-.pl-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0.1) 0%, rgba(10, 10, 10, 0.55) 55%, rgba(10, 10, 10, 0.9) 100%); pointer-events: none; }
+.pl-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 6, 8, 0.1) 0%, rgba(5, 6, 8, 0.55) 55%, rgba(5, 6, 8, 0.9) 100%); pointer-events: none; }
 
 /* الهيرو */
 .pl-hero {
@@ -41,7 +41,7 @@
 .pl-stage { position: relative; overflow: hidden; }
 .pl-stage > :not(.pl-shade) { position: relative; }
 .pl-stage--photo { justify-content: flex-end; background: center / cover no-repeat var(--ds-surface); color: var(--wx-white); }
-.pl-stage--photo .pl-stage__n { background: rgba(10, 10, 10, 0.55); border-color: rgba(255, 255, 255, 0.35); color: var(--wx-white); position: absolute; inset-block-start: var(--ds-2); inset-inline-start: var(--ds-2); }
+.pl-stage--photo .pl-stage__n { background: rgba(5, 6, 8, 0.55); border-color: rgba(255, 255, 255, 0.35); color: var(--wx-white); position: absolute; inset-block-start: var(--ds-2); inset-inline-start: var(--ds-2); }
 .pl-stage--photo .pl-stage__why { color: var(--wx-white); opacity: 0.85; }
 .pl-stage__n { display: grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: var(--ds-r-pill); background: var(--ds-surface-2); border: 1px solid var(--ds-line-strong); font-size: var(--ds-fs-xs); font-weight: 600; margin-block-end: var(--ds-1); }
 .pl-stage b { font: 600 14px/1.45 var(--ds-font-title); overflow-wrap: anywhere; }
@@ -86,7 +86,7 @@
 .pl-row--info span { color: var(--ds-text-2); font-size: var(--ds-fs-xs); }
 .pl-stage__due {
   position: absolute; inset-block-start: var(--ds-3); inset-inline-end: var(--ds-3); padding: 2px var(--ds-2); border-radius: var(--ds-r-pill);
-  background: rgba(10, 10, 10, 0.6); color: var(--wx-white); font-size: var(--ds-fs-xs); font-weight: 600;
+  background: rgba(5, 6, 8, 0.6); color: var(--wx-white); font-size: var(--ds-fs-xs); font-weight: 600;
 }
 .pl-stage__due.is-official { background: var(--ds-accent); }
 .pl-row__due { margin-inline-start: auto; font-size: var(--ds-fs-xs); color: var(--ds-text-2); font-weight: 500; }

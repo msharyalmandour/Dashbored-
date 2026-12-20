@@ -17,7 +17,7 @@ export const ghostPill = "ws-btn-secondary";
 
 /** حقل بكبسولة زجاجية */
 export const pillField =
-  "w-full rounded-full border border-[rgba(101, 133, 255,.4)] bg-white/[0.07] px-5 py-2.5 text-sm text-ws-text outline-none transition placeholder:text-[#8F8378] focus:border-ws-accent2 focus:shadow-[0_0_0_4px_rgba(101, 133, 255,.14)]";
+  "w-full rounded-full border border-[rgba(91, 157, 255,.4)] bg-white/[0.07] px-5 py-2.5 text-sm text-ws-text outline-none transition placeholder:text-[#8F8378] focus:border-ws-accent2 focus:shadow-[0_0_0_4px_rgba(91, 157, 255,.14)]";
 
 /** عنوان الصفحة مرة وحدة: كبير بخط كوفي، وتحته سطر شرح، والزر الرئيسي بالطرف الثاني */
 export function ResearchHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
@@ -54,7 +54,7 @@ export function FilterPill({ active, count, children, onClick }: { active: boole
 
 /** شارة المصدر — كلها بلون الهوية (الذهبي)، والتفريق بالاسم */
 export function SourceBadge({ children }: { children: ReactNode }) {
-  return <span className="rounded-full bg-ws-accent3 px-2.5 py-0.5 text-xs font-bold text-[#0A0A0A]">{children}</span>;
+  return <span className="rounded-full bg-ws-accent3 px-2.5 py-0.5 text-xs font-bold text-[#050608]">{children}</span>;
 }
 
 /** نص المصدر من رابط الدراسة (ما عندنا حقل مصدر محفوظ بالمكتبة) */

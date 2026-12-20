@@ -25,12 +25,12 @@ export default class AppErrorBoundary extends Component<{ children: ReactNode },
           <p style={{ color: "#A1A1AA", fontSize: 16, lineHeight: 1.7, margin: "0 0 16px" }}>
             حدّثوا الصفحة. لو تكرر، صوّروا هالشاشة وأرسلوها لنا عشان نصلّحه بسرعة.
           </p>
-          <pre dir="ltr" style={{ textAlign: "left", whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: 12, color: "#6585FF", background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.09)", borderRadius: 14, padding: 12, margin: "0 0 18px" }}>
+          <pre dir="ltr" style={{ textAlign: "left", whiteSpace: "pre-wrap", wordBreak: "break-word", fontSize: 12, color: "#5B9DFF", background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.09)", borderRadius: 14, padding: 12, margin: "0 0 18px" }}>
             {String(error.message || error)}
             {where ? `\n${where}` : ""}
           </pre>
           <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-            <button type="button" onClick={() => window.location.reload()} style={{ minHeight: 44, padding: "0 22px", borderRadius: 999, border: 0, fontWeight: 800, fontSize: 16, background: "linear-gradient(90deg,#3D5AFE,#6585FF)", color: "#0A0A0A", cursor: "pointer" }}>
+            <button type="button" onClick={() => window.location.reload()} style={{ minHeight: 44, padding: "0 22px", borderRadius: 999, border: 0, fontWeight: 800, fontSize: 16, background: "linear-gradient(90deg,#2F6BFF,#5B9DFF)", color: "#050608", cursor: "pointer" }}>
               حدّث الصفحة
             </button>
             <button

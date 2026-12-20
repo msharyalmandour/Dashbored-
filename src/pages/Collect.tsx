@@ -236,8 +236,8 @@ export default function Collect() {
                   ...rise(i + 1),
                   ...(now
                     ? {
-                        borderColor: "rgba(101, 133, 255,.55)",
-                        background: "linear-gradient(170deg,rgba(101, 133, 255,.24),rgba(255,255,255,.03)), rgba(14,10,8,.72)",
+                        borderColor: "rgba(91, 157, 255,.55)",
+                        background: "linear-gradient(170deg,rgba(91, 157, 255,.24),rgba(255,255,255,.03)), rgba(14,10,8,.72)",
                       }
                     : {}),
                 }}
@@ -248,7 +248,7 @@ export default function Collect() {
                 </div>
                 <span
                   className="grid h-11 w-11 place-items-center rounded-xl sm:h-[46px] sm:w-[46px]"
-                  style={now ? { background: "linear-gradient(90deg,#3D5AFE,#6585FF)", color: "#0A0A0A" } : { background: "rgba(255,255,255,.07)", color: "var(--ws-c-text)" }}
+                  style={now ? { background: "linear-gradient(90deg,#2F6BFF,#5B9DFF)", color: "#050608" } : { background: "rgba(255,255,255,.07)", color: "var(--ws-c-text)" }}
                 >
                   <Icon size={21} aria-hidden />
                 </span>
@@ -308,8 +308,8 @@ export default function Collect() {
                       style={{
                         ...({ ["--v3-d" as string]: i } as CSSProperties),
                         ...(filled
-                          ? { background: "linear-gradient(135deg,#6585FF,#6585FF)", color: "#0A0A0A" }
-                          : { border: `1.5px dashed ${next ? "rgba(101, 133, 255,.7)" : "rgba(255,255,255,.2)"}`, color: next ? "#6585FF" : "var(--ws-c-muted)" }),
+                          ? { background: "linear-gradient(135deg,#5B9DFF,#5B9DFF)", color: "#050608" }
+                          : { border: `1.5px dashed ${next ? "rgba(91, 157, 255,.7)" : "rgba(255,255,255,.2)"}`, color: next ? "#5B9DFF" : "var(--ws-c-muted)" }),
                       }}
                     >
                       {perDot === 1 ? num(i + 1) : ""}
@@ -368,7 +368,7 @@ export default function Collect() {
 
         <aside className="flex min-w-0 flex-col gap-4">
           {/* المحلل */}
-          <section className="v3-g v3-hover v3-rise flex flex-col gap-2.5 p-[18px]" style={{ ...rise(6), borderColor: "rgba(101, 133, 255,.3)" }} aria-labelledby="analyst-title">
+          <section className="v3-g v3-hover v3-rise flex flex-col gap-2.5 p-[18px]" style={{ ...rise(6), borderColor: "rgba(91, 157, 255,.3)" }} aria-labelledby="analyst-title">
             <div className="flex items-center gap-2.5">
               <span className="v3-orb h-[30px] w-[30px]" aria-hidden />
               <div>
@@ -420,7 +420,7 @@ export default function Collect() {
                       style={{
                         ...({ ["--v3-i" as string]: i } as CSSProperties),
                         height: `${Math.max(6, (b.n / themeMax) * 100)}%`,
-                        background: i === themeBars.length - 1 ? "linear-gradient(180deg,#F4F4F5,#3D5AFE)" : "rgba(101, 133, 255,.4)",
+                        background: i === themeBars.length - 1 ? "linear-gradient(180deg,#F4F4F5,#2F6BFF)" : "rgba(91, 157, 255,.4)",
                       }}
                     />
                   ))}
@@ -453,7 +453,7 @@ export default function Collect() {
                       style={{
                         ...({ ["--v3-i" as string]: i } as CSSProperties),
                         height: `${Math.max(6, (c.total / chartMax) * 100)}%`,
-                        background: i === chart.length - 1 ? "linear-gradient(180deg,#F4F4F5,#3D5AFE)" : "rgba(101, 133, 255,.4)",
+                        background: i === chart.length - 1 ? "linear-gradient(180deg,#F4F4F5,#2F6BFF)" : "rgba(91, 157, 255,.4)",
                       }}
                     />
                   ))}

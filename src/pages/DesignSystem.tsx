@@ -38,9 +38,9 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 }
 
 const SWATCHES: [string, string, string][] = [
-  ["--wx-black", "#0A0A0A", "الأسود"],
-  ["--wx-blue", "#3D5AFE", "أزرق ويسنك"],
-  ["--wx-blue-text", "#6585FF", "أزرق النص على الأسود"],
+  ["--wx-black", "#050608", "الأسود"],
+  ["--wx-blue", "#2F6BFF", "أزرق ويسنك"],
+  ["--wx-blue-text", "#5B9DFF", "أزرق النص على الأسود"],
   ["--wx-cream", "#EFEDE6", "الكريمي"],
   ["--wx-white", "#FFFFFF", "الأبيض"],
   ["--ds-surface", "#141416", "سطح"],

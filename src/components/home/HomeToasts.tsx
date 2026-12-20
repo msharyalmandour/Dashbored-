@@ -229,7 +229,7 @@ export default function HomeToasts() {
   if (current.kind === "supervisor" && latest) {
     body = (
       <>
-        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#0A0A0A]" aria-hidden>
+        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#050608]" aria-hidden>
           {/* بدون اسم حقيقي ما نعرض حرفًا مضلّلًا («م») — أيقونة المشرفة أوضح */}
           {supFullName ? initial(supFullName) : <GraduationCap size={22} />}
         </div>

@@ -114,3 +114,11 @@ textarea.rqv-input { resize: vertical; line-height: 1.6; }
 @media (max-width: 767px) {
   .rqv-head, [dir="ltr"] .rqv-head { background: linear-gradient(rgba(10, 10, 10, 0.86), rgba(10, 10, 10, 0.92)), center / cover no-repeat url("/ph/s2.webp"), var(--ds-surface); }
 }
+
+/* لوحة الروبريك الموزون (P1-C) */
+.rqv-board { display: grid; gap: 6px; margin: 10px 0; padding: 12px 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; font-size: 13.5px; line-height: 1.7; }
+.rqv-board p { margin: 0; }
+.rqv-board__missing { color: #F4F4F5; font-weight: 700; }
+.rqv-ev { font-weight: 700; }
+.rqv-ev--missing { color: #6585FF; }
+.rqv-ev--done { color: #F4F4F5; }

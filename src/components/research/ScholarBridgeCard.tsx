@@ -85,6 +85,10 @@ export default function ScholarBridgeCard({ suggestions }: { suggestions: string
         link: p.link || undefined,
         doi: p.doi || undefined,
         pmid: p.pmid || undefined,
+        journal: p.journal || undefined,
+        volume: p.volume || undefined,
+        issue: p.issue || undefined,
+        pages: p.pages || undefined,
       });
       if (!error) n++;
     }

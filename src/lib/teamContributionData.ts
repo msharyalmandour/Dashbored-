@@ -1,9 +1,14 @@
 import { isSupabaseConfigured, supabase } from "./supabaseClient";
+import { isEn, tr } from "./i18n";
 import {
   fileFacts,
   isLoggedKind,
+  minutesFacts,
+  paperFacts,
   requirementFacts,
+  supervisorReplyFacts,
   viewFor,
+  writingFacts,
   type Fact,
   type FactKind,
   type LoggedKind,
@@ -61,16 +66,80 @@ function nid(): string {
   return globalThis.crypto?.randomUUID?.() ?? `e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-async function extraFacts(projectId: string | null): Promise<Fact[]> {
+/* حقائق مشتقة من شغل المنصة الحقيقي — كل مصدر مستقل: لو جدول/عمود لسه
+   ما انبنى (SQL المالك) يرجع فاضي وباقي المصادر تشتغل. ما نخترع نسبة:
+   الكتابة لآخر معدّل لو انحفظ وإلا لمسؤول القسم مع التصريح بالملخص. */
+async function extraFacts(projectId: string | null, teamId: string, members: { id: string; name: string }[]): Promise<Fact[]> {
   if (!isSupabaseConfigured || !projectId) return [];
   const db = supabase!;
-  const [docs, reqs] = await Promise.all([
+  const sectionsQuery = async () => {
+    const withAuthor = await db
+      .from("proposal_sections")
+      .select("id, label_ar, label_en, content, owner_id, updated_by, updated_at")
+      .eq("research_project_id", projectId)
+      .limit(60);
+    if (!withAuthor.error) return withAuthor;
+    return db.from("proposal_sections").select("id, label_ar, label_en, content, owner_id, updated_at").eq("research_project_id", projectId).limit(60);
+  };
+  const repliesQuery = async () => {
+    const withDeleted = await db
+      .from("supervisor_messages")
+      .select("id, body, created_by, created_at, deleted_at")
+      .eq("team_id", teamId)
+      .eq("sender", "team")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (!withDeleted.error) return withDeleted;
+    return db.from("supervisor_messages").select("id, body, created_by, created_at").eq("team_id", teamId).eq("sender", "team").order("created_at", { ascending: false }).limit(200);
+  };
+  const [docs, reqs, papers, sections, minutes, replies] = await Promise.all([
     db.from("research_documents").select("id, name, uploaded_by, created_at, status").eq("research_project_id", projectId).neq("status", "removed").limit(200),
     db.from("project_requirements").select("id, title, completed_by, completed_at").eq("research_project_id", projectId).not("completed_by", "is", null).limit(200),
+    db.from("evidence_papers").select("id, title, added_by, created_at").eq("research_project_id", projectId).limit(400),
+    sectionsQuery(),
+    db.from("meeting_minutes").select("id, meeting_date, agenda, attendees, created_by").eq("research_project_id", projectId).limit(200),
+    teamId ? repliesQuery() : Promise.resolve({ data: [], error: null }),
   ]);
+  type SectionRow = { id: string; label_ar: string; label_en: string; content: string | null; owner_id: string | null; updated_by?: string | null; updated_at: string | null };
   return [
     ...(docs.error ? [] : fileFacts(((docs.data ?? []) as { id: string; name: string; uploaded_by: string | null; created_at: string | null }[]).map((d) => ({ id: d.id, actorId: d.uploaded_by, name: d.name, at: d.created_at })))),
     ...(reqs.error ? [] : requirementFacts(((reqs.data ?? []) as { id: string; title: string; completed_by: string | null; completed_at: string | null }[]).map((r) => ({ id: r.id, actorId: r.completed_by, title: r.title, at: r.completed_at })))),
+    ...(papers.error ? [] : paperFacts(((papers.data ?? []) as { id: string; title: string; added_by: string | null; created_at: string | null }[]).map((p) => ({ id: p.id, actorId: p.added_by, title: p.title, at: p.created_at })))),
+    ...(sections.error
+      ? []
+      : writingFacts(
+          ((sections.data ?? []) as SectionRow[])
+            .filter((s) => (s.content ?? "").trim().length > 0)
+            .map((s) => {
+              const label = (isEn ? s.label_en || s.label_ar : s.label_ar || s.label_en) || tr("قسم");
+              return {
+                id: s.id,
+                actorId: s.updated_by ?? s.owner_id,
+                summary: s.updated_by ? label : tr("{0} (بمسؤوليته)", label),
+                at: s.updated_at,
+              };
+            }),
+        )),
+    ...(minutes.error
+      ? []
+      : minutesFacts(
+          ((minutes.data ?? []) as { id: string; meeting_date: string; agenda: string | null; attendees: string[] | null; created_by: string | null }[]).map((m) => ({
+            id: m.id,
+            date: m.meeting_date,
+            agenda: m.agenda ?? "",
+            attendees: Array.isArray(m.attendees) ? m.attendees : [],
+            createdById: m.created_by,
+          })),
+          members,
+          { minutes: tr("محضر اجتماع"), attended: tr("حضور اجتماع") },
+        )),
+    ...(replies.error
+      ? []
+      : supervisorReplyFacts(
+          ((replies.data ?? []) as { id: string; body: string; created_by: string | null; created_at: string | null; deleted_at?: string | null }[])
+            .filter((r) => !r.deleted_at)
+            .map((r) => ({ id: r.id, actorId: r.created_by, body: r.body, at: r.created_at })),
+        )),
   ];
 }
 
@@ -80,7 +149,7 @@ function fromDevice(teamId: string, uid: string, period: string, memberIds: stri
   return { logged: bag.events, extra, peerEnabled: bag.peerEnabled, myRatings: view.myRatings, aggregates: view.aggregates, source: "device", pendingSql };
 }
 
-export async function loadContribution(input: { teamId: string; projectId: string | null; uid: string; period: string; memberIds: string[] }): Promise<ContribData> {
+export async function loadContribution(input: { teamId: string; projectId: string | null; uid: string; period: string; memberIds: string[]; members?: { id: string; name: string }[] }): Promise<ContribData> {
   const { teamId, uid, period, memberIds } = input;
   if (!teamId) return empty(false);
   try {
@@ -90,9 +159,9 @@ export async function loadContribution(input: { teamId: string; projectId: strin
   }
 }
 
-async function loadContributionInner(input: { teamId: string; projectId: string | null; uid: string; period: string; memberIds: string[] }): Promise<ContribData> {
+async function loadContributionInner(input: { teamId: string; projectId: string | null; uid: string; period: string; memberIds: string[]; members?: { id: string; name: string }[] }): Promise<ContribData> {
   const { teamId, projectId, uid, period, memberIds } = input;
-  const extra = await extraFacts(projectId).catch(() => []);
+  const extra = await extraFacts(projectId, teamId, input.members ?? memberIds.map((id) => ({ id, name: "" }))).catch(() => []);
   if (!isSupabaseConfigured) return fromDevice(teamId, uid, period, memberIds, extra, false);
   const db = supabase!;
   const [ev, teamRow, rpc, mine] = await Promise.all([

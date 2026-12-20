@@ -3,7 +3,8 @@ import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { useAuth } from "../context/AuthContext";
 import type { Question } from "../lib/surveyCoach";
 import { tr } from "../lib/i18n";
-import { ethicsGate, surveyPatchOpensCollection } from "../lib/kauFields";
+import { surveyPatchOpensCollection } from "../lib/kauFields";
+import { dualEthicsGate, mergeSiteLocal } from "../lib/ethicsDual";
 
 export interface Survey {
   id: string;
@@ -140,8 +141,15 @@ export function useSurveys() {
       التحرير والحفظ والإغلاق ما تنمنع. الوضع التجريبي محلي وما يجمع شي فما ينطبق عليه. */
   const update = async (id: string, patch: Partial<Survey>): Promise<{ error?: string }> => {
     if (surveyPatchOpensCollection(patch) && isSupabaseConfigured) {
-      const { data } = await supabase!.from("ethical_approval").select("outcome").single();
-      const gate = ethicsGate((data as { outcome?: string } | null)?.outcome);
+      const { data } = await supabase!.from("ethical_approval").select("*").single();
+      const row = (data ?? {}) as Record<string, unknown>;
+      const gate = dualEthicsGate(mergeSiteLocal({
+        researchProjectId: String(row.research_project_id ?? ""),
+        outcome: row.outcome as never,
+        siteApplies: (row.site_applies as boolean | null) ?? null,
+        siteOutcome: (row.site_outcome as never) ?? "pending",
+        siteNaReason: String(row.site_na_reason ?? ""),
+      }));
       if (!gate.allowed) return { error: gate.message };
     }
     setSurveys((prev) => {

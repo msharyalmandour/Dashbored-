@@ -9,6 +9,7 @@ import { rememberPlace } from "../../lib/lastPlace";
 import WLogo from "../brand/WLogo";
 import WMark from "../brand/WMark";
 import Avatar from "../ui/Avatar";
+import NotificationsBell from "../NotificationsBell";
 import { Button, Sheet, WesyPanel } from "../ds";
 import "../../styles/shell.css";
 
@@ -168,6 +169,7 @@ export default function ShellV2({ children, banners }: { children: ReactNode; ba
             <WLogo tone="bare" size={30} />
           </Link>
           <span className="sh-top__spacer" />
+          <NotificationsBell />
           <AccountMenu />
         </header>
         {banners}

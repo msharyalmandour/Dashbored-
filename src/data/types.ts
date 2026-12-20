@@ -169,6 +169,8 @@ export interface Task {
   sectionKey?: string;
   /** وقت الإكمال (من القاعدة) — لقياس المساهمة والتقرير الأسبوعي */
   completedAt?: string | null;
+  /** مين أكملها فعلًا (عمود PENDING؛ قبله undefined ونرجع للمسندة له) */
+  completedById?: string | null;
   /** العدد المطلوب للإثبات (مثل 5 دراسات) — من القاعدة، وإلا يُستنتج من العنوان */
   targetCount?: number | null;
   /** «من رمية»: الرمية اللي طلعت منها المهمة */
@@ -250,6 +252,12 @@ export interface EvidencePaper {
   /** معرّفات موثقة (أعمدة evidence_papers بعد SQL المالك 2026-12-19) */
   doi?: string;
   pmid?: string;
+  /** بيانات ببليوغرافية للتوثيق الكامل (APA/Vancouver) — أعمدة PENDING للمالك؛
+      قبل تشغيله تُحفظ الدراسة بدونها ولا تنكسر الإضافة */
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
   addedById: string;
 }
 
@@ -369,6 +377,10 @@ export interface ResearchSearchResult {
   /** الحقول التالية تجي من وكيل المصادر الحقيقية (PubMed/OpenAlex/Crossref) — اختيارية عشان نتائج بحث الويب القديمة تبقى تشتغل */
   journal?: string;
   doi?: string | null;
+  pmid?: string | null;
+  volume?: string;
+  issue?: string;
+  pages?: string;
   source?: "pubmed" | "openalex" | "crossref" | "semanticscholar" | "googlescholar" | "web";
   /** عدد مرات الاقتباس (من Google Scholar أو OpenAlex أو Crossref) */
   citedBy?: number | null;
@@ -489,6 +501,15 @@ export interface EthicalApproval {
   refNumber: string | null;
   meetingDate: string | null;
   approvalLetterFileId: string | null;
+  /** مسار جهة البحث (P1-C) — اختيارية: قبل SQL المالك تنحفظ على الجهاز */
+  siteApplies?: boolean | null;
+  siteOrgName?: string;
+  siteOutcome?: EthicalOutcome;
+  siteRefNumber?: string | null;
+  siteSubmittedDate?: string | null;
+  siteDecisionDate?: string | null;
+  siteNaReason?: string;
+  siteLetterFileId?: string | null;
   updatedAt: string;
 }
 

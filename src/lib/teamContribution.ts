@@ -7,10 +7,12 @@ import { riyadhDay } from "./contribution";
 
 export const PEER_MIN = 3;
 export const LOGGED_KINDS = ["meeting", "writing", "file_added", "requirement", "note"] as const;
-export const FACT_KINDS = ["task_done", ...LOGGED_KINDS] as const;
+/* أنواع مشتقة تلقائيًا من شغل حقيقي بالمنصة (ما تنسجل يدويًا ولا تنحفظ
+   بـcontribution_events): مهمة مكتملة، دراسة مضافة، رد على المشرفة. */
+export const FACT_KINDS = ["task_done", "paper_added", "supervisor_reply", ...LOGGED_KINDS] as const;
 export type LoggedKind = (typeof LOGGED_KINDS)[number];
 export type FactKind = (typeof FACT_KINDS)[number];
-export type FactSource = "task" | "file" | "requirement" | "logged";
+export type FactSource = "task" | "file" | "requirement" | "logged" | "paper" | "writing" | "minutes" | "supervisor";
 
 export interface Fact {
   id: string;
@@ -108,17 +110,103 @@ export function cleanRatings(fromId: string, memberIds: string[], drafts: Rating
   return out.length ? out : null;
 }
 
-export function taskFacts(tasks: { id: string; assigneeId: string; title: string; status: string; completedAt?: string | null }[]): Fact[] {
+export function taskFacts(tasks: { id: string; assigneeId: string; title: string; status: string; completedAt?: string | null; completedById?: string | null }[]): Fact[] {
   return tasks
-    .filter((t) => t.status === "done" && t.assigneeId && t.title.trim())
+    .filter((t) => t.status === "done" && (t.completedById || t.assigneeId) && t.title.trim())
     .map((t) => ({
       id: `task:${t.id}`,
-      actorId: t.assigneeId,
+      /* مين أكملها فعلًا لو انحفظ (PENDING SQL) وإلا صاحبها المسندة له */
+      actorId: t.completedById || t.assigneeId,
       kind: "task_done" as const,
       summary: t.title.trim(),
       happenedOn: t.completedAt ? riyadhDay(t.completedAt) : null,
       source: "task" as const,
     }));
+}
+
+/** دراسات أضافها العضو للمكتبة (evidence_papers.added_by) */
+export function paperFacts(rows: { id: string; actorId: string | null; title: string; at: string | null }[]): Fact[] {
+  return rows
+    .filter((r) => r.actorId && r.title.trim())
+    .map((r) => ({
+      id: `paper:${r.id}`,
+      actorId: r.actorId as string,
+      kind: "paper_added" as const,
+      summary: r.title.trim(),
+      happenedOn: r.at ? riyadhDay(r.at) : null,
+      source: "paper" as const,
+    }));
+}
+
+/** أقسام مقترح مكتوبة فعلًا. actorId = آخر من عدّل المحتوى (updated_by بعد
+    SQL المالك) وإلا مسؤول القسم — والملخص يصرّح بأيّهما عشان ما نخترع نسبة. */
+export function writingFacts(rows: { id: string; actorId: string | null; summary: string; at: string | null }[]): Fact[] {
+  return rows
+    .filter((r) => r.actorId && r.summary.trim())
+    .map((r) => ({
+      id: `writing:${r.id}`,
+      actorId: r.actorId as string,
+      kind: "writing" as const,
+      summary: r.summary.trim(),
+      happenedOn: r.at ? riyadhDay(r.at) : null,
+      source: "writing" as const,
+    }));
+}
+
+const normName = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+
+/** محاضر اجتماعات: كاتب المحضر حقيقة، وكل حاضر معروف بالاسم الكامل
+    (أو الاسم الأول لو وحيد بالفريق) حقيقة حضور. اسم ما يطابق عضوًا ما ينحسب. */
+export function minutesFacts(
+  rows: { id: string; date: string; agenda: string; attendees: string[]; createdById: string | null }[],
+  members: { id: string; name: string }[],
+  labels: { minutes: string; attended: string },
+): Fact[] {
+  const byFull = new Map(members.map((m) => [normName(m.name), m.id]));
+  const firstCount = new Map<string, number>();
+  for (const m of members) {
+    const f = normName(m.name).split(" ")[0];
+    firstCount.set(f, (firstCount.get(f) ?? 0) + 1);
+  }
+  const resolve = (name: string): string | null => {
+    const n = normName(name);
+    if (byFull.has(n)) return byFull.get(n)!;
+    if (!n.includes(" ") && firstCount.get(n) === 1) return members.find((m) => normName(m.name).split(" ")[0] === n)?.id ?? null;
+    return null;
+  };
+  const out: Fact[] = [];
+  for (const r of rows) {
+    const day = /^\d{4}-\d{2}-\d{2}/.test(r.date) ? r.date.slice(0, 10) : null;
+    const topic = r.agenda.trim();
+    if (r.createdById) {
+      out.push({ id: `minutes:${r.id}`, actorId: r.createdById, kind: "meeting", summary: topic ? `${labels.minutes}: ${topic}` : labels.minutes, happenedOn: day, source: "minutes" });
+    }
+    const seen = new Set<string>();
+    for (const name of r.attendees ?? []) {
+      const id = resolve(name);
+      if (!id || id === r.createdById || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ id: `attend:${r.id}:${id}`, actorId: id, kind: "meeting", summary: topic ? `${labels.attended}: ${topic}` : labels.attended, happenedOn: day, source: "minutes" });
+    }
+  }
+  return out;
+}
+
+/** ردود الفريق على المشرفة (supervisor_messages من جهة الفريق وبكاتب معروف) */
+export function supervisorReplyFacts(rows: { id: string; actorId: string | null; body: string; at: string | null }[]): Fact[] {
+  return rows
+    .filter((r) => r.actorId && r.body.trim())
+    .map((r) => {
+      const text = r.body.replace(/\s+/g, " ").trim();
+      return {
+        id: `svreply:${r.id}`,
+        actorId: r.actorId as string,
+        kind: "supervisor_reply" as const,
+        summary: text.length > 90 ? `${text.slice(0, 90)}…` : text,
+        happenedOn: r.at ? riyadhDay(r.at) : null,
+        source: "supervisor" as const,
+      };
+    });
 }
 
 export function fileFacts(rows: { id: string; actorId: string | null; name: string; at: string | null }[]): Fact[] {
@@ -155,6 +243,9 @@ export function mergeFacts(groups: Fact[][]): Fact[] {
 
 export interface MemberDigest {
   memberId: string;
+  /** كل الحقائق المسجلة باسمه — الرقم البارز، عشان شغل شهر سابق أو بدون
+      تاريخ ما يطلع «صفر» وهو اشتغل فعلًا */
+  total: number;
   month: number;
   recent: number;
   undated: number;
@@ -168,6 +259,7 @@ export function memberDigest(memberIds: string[], facts: Fact[], today: string):
     const dated = mine.filter((f) => f.happenedOn).sort((a, b) => b.happenedOn!.localeCompare(a.happenedOn!) || b.id.localeCompare(a.id));
     return {
       memberId,
+      total: mine.length,
       month: mine.filter((f) => inMonth(f.happenedOn, today)).length,
       recent: mine.filter((f) => isRecent(f.happenedOn, today, 14)).length,
       undated: mine.filter((f) => !f.happenedOn).length,
@@ -231,6 +323,8 @@ export function gentleReminders(input: { memberIds: string[]; facts: Fact[]; tod
 
 const KIND: Record<FactKind, Record<Lang, string>> = {
   task_done: { ar: "مهمة مكتملة", en: "Completed task" },
+  paper_added: { ar: "دراسة مضافة", en: "Paper added" },
+  supervisor_reply: { ar: "رد على المشرفة", en: "Reply to supervisor" },
   meeting: { ar: "اجتماع", en: "Meeting" },
   writing: { ar: "كتابة", en: "Writing" },
   file_added: { ar: "ملف", en: "File" },
@@ -301,7 +395,7 @@ export function reportText(input: ReportInput): string {
     const mine = facts.filter((f) => f.actorId === m.id).sort((a, b) => (b.happenedOn ?? "").localeCompare(a.happenedOn ?? ""));
     const month = mine.filter((f) => inMonth(f.happenedOn, today)).length;
     const recent = mine.filter((f) => isRecent(f.happenedOn, today, 14)).length;
-    lines.push(lang === "en" ? `${m.name}: ${month} this month, ${recent} in the last two weeks.` : `${m.name}: ${month} هذا الشهر، ${recent} بآخر أسبوعين.`);
+    lines.push(lang === "en" ? `${m.name}: ${mine.length} in total, ${month} this month, ${recent} in the last two weeks.` : `${m.name}: ${mine.length} بالمجموع، ${month} هذا الشهر، ${recent} بآخر أسبوعين.`);
     const shown = mine.slice(0, 8);
     for (const f of shown) {
       const when = f.happenedOn ? ltr(f.happenedOn) : lang === "en" ? "no date" : "بدون تاريخ";

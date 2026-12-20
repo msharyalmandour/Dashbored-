@@ -590,6 +590,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                       <Send size={18} className="rtl:-scale-x-100" />
                     </button>
                   </div>
+                <p className="ag-limits" role="note" style={{ fontSize: 12, lineHeight: 1.6, color: "#D4D4D8", margin: "6px 2px 0" }}>{tr("ويسي ذكاء اصطناعي: يصيغ بنية الأبندكس وبنود الاستبيان من سياق بحثكم كمسودة تراجعونها وتملكونها، ولا يكتب البحث عنكم ولا يخترع بيانات أو مراجع أو موافقات. راجعوا كل رد قبل الاعتماد.")}</p>
                 </form>
               </>
             )}

@@ -22,11 +22,14 @@ export default function LiteratureReview() {
   const collected = papers.length;
   const pct = collected > 0 ? Math.round((reviewed / collected) * 100) : 0;
 
-  // المحاور اللي فيها دراسات فقط، بنفس الترتيب القديم
-  const themes = themeOrder
-    .map((theme) => ({ theme, studies: papers.filter((p) => p.theme === theme) }))
-    .filter((t) => t.studies.length > 0);
-  const [picked, setPicked] = useState<LiteratureTheme | null>(null);
+  // المحاور اللي فيها دراسات فقط، بنفس الترتيب القديم — ودراسات «عام»
+  // (يدوية/مستوردة بلا محور هذيان قديم) بمجموعة أخيرة بدل ما تختفي الصفحة
+  const general = papers.filter((p) => !themeOrder.includes(p.theme));
+  const themes = [
+    ...themeOrder.map((theme) => ({ theme: theme as string, studies: papers.filter((p) => p.theme === theme) })),
+    ...(general.length ? [{ theme: "عام", studies: general }] : []),
+  ].filter((t) => t.studies.length > 0);
+  const [picked, setPicked] = useState<string | null>(null);
   const [studyId, setStudyId] = useState<string | null>(null);
   const current = themes.find((t) => t.theme === picked) ?? themes[0];
 
@@ -50,13 +53,13 @@ export default function LiteratureReview() {
   return (
     <div className="rv" dir="rtl">
       <p className="rv-k">{tre("مراجعة بحثكم")}</p>
-      <h1>{themeLabelAr[current.theme]}</h1>
+      <h1>{themeLabelAr[current.theme as LiteratureTheme] ?? tre("دراساتكم")}</h1>
       <p className="rv-sub">{tre("{0} من {1} دراسة راجعتوها", reviewed, collected)}</p>
       <i className="rv-line" style={{ width: `${pct}%` }} />
       <div className="rv-themes">
         {themes.map(({ theme, studies }) => (
           <button key={theme} type="button" className={theme === current.theme ? "on" : ""} onClick={() => { setPicked(theme); setStudyId(null); }}>
-            {themeLabelAr[theme]}
+            {themeLabelAr[theme as LiteratureTheme] ?? tre("دراساتكم")}
             <span>{studies.length}</span>
           </button>
         ))}

@@ -105,3 +105,40 @@ export async function saveNotificationPrefs(userId: string, prefs: NotificationP
   });
   return !error;
 }
+
+/** منع التكرار بمركز الإشعارات: إشعار محفوظ يطابق عنصرًا مشتقًا (مهمة/رسالة مشرفة)
+    بنفس الرابط أو العنوان ما ينعرض مرتين — المحفوظ يبقى (هو اللي له حالة قراءة). */
+export function dedupeSaved<T extends Pick<SavedNotification, "id" | "title" | "link">>(saved: T[]): T[] {
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+  const seen = new Set<string>();
+  return saved.filter((n) => {
+    const key = `${norm(n.title)}|${n.link}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** العناصر المشتقة اللي ما لها نسخة محفوظة (نفس الرابط أو العنوان) */
+export function derivedNotSaved<D extends { title: string; link?: string }>(
+  derived: D[],
+  saved: Pick<SavedNotification, "title" | "link">[],
+): D[] {
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+  const links = new Set(saved.map((n) => n.link).filter(Boolean));
+  const titles = new Set(saved.map((n) => norm(n.title)));
+  return derived.filter((d) => !(d.link && links.has(d.link)) && !titles.has(norm(d.title)));
+}
+
+/** عدّاد الجرس: غير المقروء المحفوظ + المشتق غير المكرر، ويُكتم بساعات الهدوء
+    أو لو الإشعارات داخل التطبيق مطفية بالتفضيلات (القائمة تبقى متاحة). */
+export function bellBadge(opts: {
+  savedUnread: number;
+  derivedUnread: number;
+  prefs: NotificationPrefs;
+  now?: Date;
+}): number {
+  if (!opts.prefs.inApp) return 0;
+  if (inQuietHours(opts.prefs, opts.now)) return 0;
+  return opts.savedUnread + opts.derivedUnread;
+}

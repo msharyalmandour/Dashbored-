@@ -28,6 +28,11 @@ export interface ReviewReq {
   chapter_id: string | null;
   document_id: string | null;
   order_index: number;
+  progress_status?: string;
+  reviewed_at?: string | null;
+  /** آخر ملاحظة مشرفة على البند (من سجل النشاط) */
+  supervisor_note?: string;
+  supervisor_name?: string;
 }
 export interface ReviewChapter {
   id: string;
@@ -66,7 +71,7 @@ export interface ReviewData {
 }
 
 const REQ_COLS =
-  "id, title, detail, kind, status, classification, confidence, priority, weight, weight_value, weight_type, due_date, source_file, source_page, source_quote, section_heading, category, chapter_id, document_id, order_index";
+  "id, title, detail, kind, status, classification, confidence, priority, weight, weight_value, weight_type, due_date, source_file, source_page, source_quote, section_heading, category, chapter_id, document_id, order_index, progress_status, reviewed_at";
 
 export async function loadReview(projectId: string): Promise<ReviewData> {
   const empty: ReviewData = { reqs: [], chapters: [], conflicts: [], deadlines: [], unclear: [], rules: [], confirmedAt: null };
@@ -97,8 +102,21 @@ export async function loadReview(projectId: string): Promise<ReviewData> {
       for (const t of Array.isArray(s[key]) ? s[key] : []) if (t) rules.push({ kind, text: String(t), file });
   }
   deadlines.sort((x, y) => x.date.localeCompare(y.date));
+  // ملاحظات المشرفة على البنود من سجل النشاط (أحدث ملاحظة لكل بند)
+  const notes = new Map<string, { note: string; name: string }>();
+  const { data: noteRows } = await db
+    .from("activity_log")
+    .select("entity_id, details, created_at")
+    .eq("research_project_id", projectId)
+    .in("action", ["requirement.supervisor_approved", "requirement.supervisor_revision"])
+    .order("created_at", { ascending: false })
+    .limit(100);
+  for (const n of (noteRows ?? []) as { entity_id: string; details: { note?: string; supervisor_name?: string } }[]) {
+    if (n.entity_id && !notes.has(n.entity_id) && n.details?.note)
+      notes.set(n.entity_id, { note: n.details.note, name: n.details.supervisor_name ?? "" });
+  }
   return {
-    reqs: (r.data ?? []) as ReviewReq[],
+    reqs: ((r.data ?? []) as ReviewReq[]).map((x) => ({ ...x, supervisor_note: notes.get(x.id)?.note, supervisor_name: notes.get(x.id)?.name })),
     chapters: (c.data ?? []) as ReviewChapter[],
     conflicts: (k.data ?? []) as ReviewConflict[],
     deadlines,
@@ -222,7 +240,11 @@ export interface ReqEdit {
 export async function editReq(id: string, patch: ReqEdit, uid: string): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
   const extra: Record<string, unknown> = {};
-  if ("weight_value" in patch) extra.weight = patch.weight_value == null ? "" : String(patch.weight_value);
+  if ("weight_value" in patch) {
+    extra.weight = patch.weight_value == null ? "" : String(patch.weight_value);
+    // الوزن اليدوي مئوي (الواجهة تسميه كذا) — بدون النوع بوابة ١٠٠٪ ما تحسبه أصلًا
+    extra.weight_type = patch.weight_value == null ? null : "percentage";
+  }
   const { error } = await supabase!.from("project_requirements").update({ ...patch, ...extra, status: "approved", verified: true, approved_by: uid, updated_at: now() }).eq("id", id);
   return !error;
 }
@@ -240,6 +262,7 @@ export async function addReq(projectId: string, uid: string, r: { title: string;
       chapter_id: r.chapter_id,
       due_date: r.due_date,
       weight_value: r.weight_value,
+      weight_type: r.weight_value == null ? null : "percentage",
       weight: r.weight_value == null ? "" : String(r.weight_value),
       status: "approved",
       verified: true,

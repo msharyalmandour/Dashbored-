@@ -8,7 +8,11 @@ export interface RefEntry {
   authors: string;
   year: number | null;
   journal: string;
+  volume: string;
+  issue: string;
+  pages: string;
   doi: string;
+  pmid: string;
   url: string;
 }
 
@@ -44,7 +48,7 @@ export function normalizeAuthors(raw: string, sep: "and" | "lines" = "and"): str
           .join("");
     return initials ? `${family} ${initials}` : family;
   });
-  return out.length > 6 ? `${out.slice(0, 6).join(", ")}, et al.` : out.join(", ");
+  return out.join(", "); // بدون قصّ عند ٦ — APA يحتاج حتى ٢٠ مؤلفًا
 }
 
 const yearOf = (s: string): number | null => {
@@ -103,7 +107,7 @@ export function parseBibtex(text: string): RefEntry[] {
     }
     const f = bibFields(text.slice(re.lastIndex, k - 1));
     const title = clean(f.title ?? "");
-    if (title) entries.push({ title, authors: normalizeAuthors(f.author ?? ""), year: yearOf(f.year ?? f.date ?? ""), journal: clean(f.journal ?? f.booktitle ?? ""), doi: clean(f.doi ?? "").replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""), url: clean(f.url ?? "") });
+    if (title) entries.push({ title, authors: normalizeAuthors(f.author ?? ""), year: yearOf(f.year ?? f.date ?? ""), journal: clean(f.journal ?? f.booktitle ?? ""), volume: clean(f.volume ?? ""), issue: clean(f.number ?? f.issue ?? ""), pages: clean(f.pages ?? "").replace(/--/g, "-"), doi: clean(f.doi ?? "").replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""), pmid: clean(f.pmid ?? "").replace(/\D/g, ""), url: clean(f.url ?? "") });
     re.lastIndex = k;
   }
   return entries;
@@ -121,7 +125,11 @@ export function parseRis(text: string): RefEntry[] {
           authors: normalizeAuthors(cur.au.join("\n"), "lines"),
           year: yearOf(cur.f.PY ?? cur.f.Y1 ?? cur.f.DA ?? ""),
           journal: clean(cur.f.JO ?? cur.f.JF ?? cur.f.T2 ?? ""),
+          volume: clean(cur.f.VL ?? ""),
+          issue: clean(cur.f.IS ?? ""),
+          pages: [clean(cur.f.SP ?? ""), clean(cur.f.EP ?? "")].filter(Boolean).join("-"),
           doi: clean(cur.f.DO ?? "").replace(/^https?:\/\/(dx\.)?doi\.org\//i, ""),
+          pmid: clean(cur.f.AN ?? "").replace(/^PMID:?\s*/i, "").replace(/\D/g, ""),
           url: clean(cur.f.UR ?? ""),
         });
     }
@@ -155,7 +163,7 @@ export function firstSurname(authors: string): string {
   return (authors.split(/,|;| and /i)[0] ?? "").trim().split(/\s+/)[0]?.toLowerCase().replace(/[^a-z؀-ۿ'-]/g, "") ?? "";
 }
 
-export const sameStudy = (a: RefEntry, b: Pick<EvidencePaper, "title" | "authors" | "year">) =>
+export const sameStudy = (a: Pick<RefEntry, "title" | "authors" | "year"> & Partial<RefEntry>, b: Pick<EvidencePaper, "title" | "authors" | "year">) =>
   a.title.toLowerCase().replace(/\W+/g, " ").trim() === b.title.toLowerCase().replace(/\W+/g, " ").trim() || (!!a.year && keyOf({ authors: a.authors, year: a.year, title: a.title }) === keyOf(b) && firstSurname(a.authors) !== "");
 
 /** «Devon HA» ← «Devon, HA» (الصيغة اللي تفهمها مديرات المراجع) */
@@ -177,7 +185,8 @@ export function toBibtex(papers: EvidencePaper[]): string {
         .filter(Boolean)
         .map(familyComma)
         .join(" and ");
-      return `@article{${bibKey(p, i)},\n  title = {${p.title}},\n  author = {${authors}},\n  year = {${p.year}}${doi ? `,\n  doi = {${doi}}` : p.link ? `,\n  url = {${p.link}}` : ""}${p.pmid ? `,\n  pmid = {${p.pmid}}` : ""}\n}`;
+      const extra = [p.journal ? `  journal = {${p.journal}}` : "", p.volume ? `  volume = {${p.volume}}` : "", p.issue ? `  number = {${p.issue}}` : "", p.pages ? `  pages = {${p.pages.replace(/-/g, "--")}}` : "", doi ? `  doi = {${doi}}` : p.link ? `  url = {${p.link}}` : "", p.pmid ? `  pmid = {${p.pmid}}` : ""].filter(Boolean);
+      return `@article{${bibKey(p, i)},\n  title = {${p.title}},\n  author = {${authors}},\n  year = {${p.year}}${extra.length ? `,\n${extra.join(",\n")}` : ""}\n}`;
     })
     .join("\n\n");
 }
@@ -192,7 +201,8 @@ export function toRis(papers: EvidencePaper[]): string {
         .map((a) => a.trim())
         .filter(Boolean)
         .map((a) => `AU  - ${familyComma(a)}`);
-      return ["TY  - JOUR", ...au, `TI  - ${p.title}`, `PY  - ${p.year}`, ...(doi ? [`DO  - ${doi}`] : p.link ? [`UR  - ${p.link}`] : []), ...(p.pmid ? [`AN  - PMID:${p.pmid}`] : []), "ER  - "].join("\n");
+      const [sp, ep] = (p.pages ?? "").split(/[-–]/);
+      return ["TY  - JOUR", ...au, `TI  - ${p.title}`, `PY  - ${p.year}`, ...(p.journal ? [`JO  - ${p.journal}`] : []), ...(p.volume ? [`VL  - ${p.volume}`] : []), ...(p.issue ? [`IS  - ${p.issue}`] : []), ...(sp ? [`SP  - ${sp.trim()}`] : []), ...(ep ? [`EP  - ${ep.trim()}`] : []), ...(doi ? [`DO  - ${doi}`] : p.link ? [`UR  - ${p.link}`] : []), ...(p.pmid ? [`AN  - PMID:${p.pmid}`] : []), "ER  - "].join("\n");
     })
     .join("\n\n");
 }

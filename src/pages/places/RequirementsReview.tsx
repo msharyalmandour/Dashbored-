@@ -27,6 +27,14 @@ import {
   type ReviewReq,
 } from "../../lib/reqReview";
 import { Button, EmptyState, Sheet, Tabs, Toast } from "../../components/ds";
+import { NURM410_KNOWN, NURM410_UNSPECIFIED, checkWeights, evidenceFor, missingItems, type RubricFacts } from "../../lib/rubricBoard";
+import { useProposal } from "../../hooks/useProposal";
+import { useEvidencePapers } from "../../hooks/useEvidencePapers";
+import { useMethodology } from "../../hooks/useMethodology";
+import { useEthicalApproval } from "../../hooks/useEthicalApproval";
+import { useSurveys } from "../../hooks/useSurveys";
+import { methodologyReadyCount } from "../../lib/writeProgress";
+import { siteState, siteEthicsOf } from "../../lib/ethicsDual";
 import "../../styles/req-review.css";
 
 /* «متطلبات بحثك جاهزة» (المرحلة ١٠، القسم ٦). شاشة وحدة على الآيباد: رأس بالعدادات والقرار،
@@ -40,7 +48,8 @@ const CLASS_SHORT: Record<string, string> = {
   unverified: "غير متحقق",
 };
 
-function ReqTile({ r, conflict, onOpen, onApprove }: { r: ReviewReq; conflict: boolean; onOpen: () => void; onApprove: () => void }) {
+function ReqTile({ r, conflict, facts, onOpen, onApprove }: { r: ReviewReq; conflict: boolean; facts: RubricFacts; onOpen: () => void; onApprove: () => void }) {
+  const ev = evidenceFor(r, facts);
   const ok = r.status === "approved";
   return (
     <li className={`rqv-tile ${ok ? "is-ok" : ""}`} data-testid="rqv-tile">
@@ -56,7 +65,11 @@ function ReqTile({ r, conflict, onOpen, onApprove }: { r: ReviewReq; conflict: b
         </span>
         <b className="rqv-tile__title">{r.title}</b>
         <span className="rqv-tile__meta">
-          {[r.weight_value != null ? tr("الوزن {0}", r.weight || r.weight_value) : "", r.due_date ? tr("الموعد {0}", r.due_date) : "", r.classification === "best_practice" ? tr("مو مكتوب بملفاتك") : r.source_file ? `${r.source_file}${r.source_page ? ` · ${tr("ص {0}", r.source_page)}` : ""}` : tr("أضفته أنت")]
+          <span className={`rqv-ev rqv-ev--${ev.state}`}>{ev.state === "missing" ? tr("ناقص: {0}", ev.label) : ev.label}</span>
+          {r.supervisor_note && <span>{tr("ملاحظة المشرفة: {0}", r.supervisor_note)}</span>}
+        </span>
+        <span className="rqv-tile__meta">
+          {[r.weight_value != null ? tr("الوزن {0}٪", r.weight_value) : tr("بلا وزن"), r.due_date ? tr("الموعد {0}", r.due_date) : "", r.classification === "best_practice" ? tr("مو مكتوب بملفاتك") : r.source_file ? `${r.source_file}${r.source_page ? ` · ${tr("ص {0}", r.source_page)}` : ""}` : tr("أضفته أنت")]
             .filter(Boolean)
             .join(" · ")}
         </span>
@@ -120,6 +133,26 @@ interface Draft {
 export default function RequirementsReview() {
   const { currentUser } = useAuth();
   const { project } = useResearchProject();
+  const { sections, aim, questions } = useProposal();
+  const { papers } = useEvidencePapers();
+  const { methodology } = useMethodology();
+  const { ethicalApproval } = useEthicalApproval();
+  const { surveys } = useSurveys();
+  const surveyQuestions = surveys.reduce((n, x) => n + x.questions.length, 0);
+  const facts: RubricFacts = {
+    title: project?.title ?? "",
+    aim: aim.statement,
+    questionsCount: questions.filter((q) => q.text.trim()).length,
+    sectionsWritten: sections.filter((x) => x.content?.trim() || x.status === "done").length,
+    sectionsTotal: sections.length,
+    appendixWritten: surveyQuestions > 0,
+    papersCount: papers.length,
+    referencesCount: papers.length,
+    methodologyFilled: methodology ? methodologyReadyCount(methodology) : 0,
+    ethicsCollege: ethicalApproval.outcome,
+    ethicsSite: siteState(siteEthicsOf(ethicalApproval)),
+    surveyQuestions,
+  };
   const navigate = useNavigate();
   const uid = currentUser?.id ?? "";
   const pid = project?.id ?? "";
@@ -241,14 +274,33 @@ export default function RequirementsReview() {
     openAgent(tr("وضّح لي هالمتطلب من الروبرك: «{0}». النص: «{1}» ({2}{3}). وش المطلوب بالضبط؟", r.title, r.source_quote || r.detail, r.source_file, r.source_page ? ` ص ${r.source_page}` : ""));
   };
 
-  if (!data || !c) return <div className="rqv rqv--loading" aria-busy="true" />;
 
-  if (!c.total)
-    return (
-      <div className="rqv">
-        <EmptyState icon={FileText} title={tr("ما فيه متطلبات للحين")} why={tr("ارفع الروبرك أو إرشادات البحث، وويسي يطلّع منها المتطلبات بمصدرها وصفحتها.")} action={tr("ارفع ملفات المتطلبات")} onAction={() => navigate("/documents")} />
-      </div>
-    );
+  const wc = checkWeights(data?.reqs ?? []);
+  const missing = missingItems(data?.reqs ?? [], facts);
+  const board = (
+    <div className="rqv-board" aria-label={tr("لوحة الروبريك الموزون")}>
+      <p className="rqv-board__official">
+        <b>{tr("أوزان NURM 410 الرسمية المعروفة من المنهج:")}</b>{" "}
+        {NURM410_KNOWN.map((c) => `${tr(c.labelAr)} ${c.weight}٪`).join(" · ")}
+        {" · "}
+        {tr("الباقي {0}٪ غير مذكور بالمصدر المتاح — ما نخترع توزيعه، أضيفوه من روبريككم الرسمي.", NURM410_UNSPECIFIED)}
+      </p>
+      <p className="rqv-board__weights" role="status">
+        {wc.total > 0
+          ? wc.balanced
+            ? tr("مجموع أوزان بنودكم {0}٪ — مكتمل.", wc.total)
+            : tr("مجموع أوزان بنودكم {0}٪ من ١٠٠٪{1} — الاعتماد النهائي ما يمشي إلا بمجموع ١٠٠٪.", wc.total, wc.remaining > 0 ? tr("، باقي {0}٪", wc.remaining) : tr("، زايد {0}٪", -wc.remaining))
+          : tr("بنودكم بلا أوزان مئوية بعد — هيّئوا وزن كل بند ٪ ومجموعها لازم ١٠٠٪.")}
+        {wc.unweighted > 0 && tr(" {0} بند معتمد بلا وزن.", wc.unweighted)}
+      </p>
+      {missing.length > 0 && (
+        <p className="rqv-board__missing" role="alert">
+          <AlertTriangle size={15} aria-hidden="true" /> {tr("ناقص ({0}): {1}", missing.length, missing.slice(0, 4).map((m) => `${m.item.title} — ${m.why}`).join("؛ "))}
+        </p>
+      )}
+    </div>
+  );
+  if (!data || !c) return <div className="rqv rqv--loading" aria-busy="true" />;
 
   const clearIds = data.reqs.filter((r) => r.status === "suggested" && !needsDecision(r, conflictIds)).map((r) => r.id);
   const pending = c.decide + c.clear;
@@ -271,7 +323,7 @@ export default function RequirementsReview() {
           <input className="rqv-input" type="date" value={draft.due} onChange={(e) => setDraft({ ...draft, due: e.target.value })} />
         </label>
         <label>
-          <span>{tr("الوزن (اتركه فاضي لو مو مذكور)")}</span>
+          <span>{tr("الوزن ٪ (اتركه فاضي لو مو مذكور بالروبريك)")}</span>
           <input className="rqv-input" inputMode="decimal" value={draft.weight} onChange={(e) => setDraft({ ...draft, weight: e.target.value })} />
         </label>
       </div>
@@ -305,6 +357,27 @@ export default function RequirementsReview() {
     </div>
   );
 
+  if (!c.total)
+    return (
+      <div className="rqv">
+        {board}
+        <EmptyState icon={FileText} title={tr("ما فيه بنود روبريك للحين")} why={tr("ارفع الروبرك أو إرشادات البحث وويسي يطلّع البنود بمصدرها، أو هيّئوا البنود وأوزانها ٪ يدويًا ومجموعها ١٠٠٪.")} action={tr("ارفع ملفات المتطلبات")} onAction={() => navigate("/documents")} />
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 12 }}>
+          <Button variant="secondary" icon={<Plus size={18} />} onClick={() => (setDraft({ title: "", detail: "", due: "", weight: "", chapter: "", priority: "" }), setAdding(true))}>
+            {tr("هيّئ بندًا بوزنه يدويًا")}
+          </Button>
+        </div>
+        <Sheet open={adding} onClose={() => setAdding(false)} title={tr("أضف بند روبريك")} footer={<Button loading={busy} icon={<Plus size={18} />} onClick={saveNew}>{tr("أضف")}</Button>}>
+          {form}
+        </Sheet>
+        {toast && (
+          <div className="rqv-toast">
+            <Toast icon={Check} title={toast.text} undo={toast.undo} />
+          </div>
+        )}
+      </div>
+    );
+
   return (
     <div className="rqv">
       <header className="rqv-head">
@@ -319,6 +392,7 @@ export default function RequirementsReview() {
             <i style={{ inlineSize: `${Math.round((c.approved / Math.max(1, c.total)) * 100)}%` }} />
           </div>
         </div>
+        {board}
         <div className="rqv-head__acts">
           <Button variant="quiet" icon={<Plus size={18} />} onClick={() => (setDraft({ title: "", detail: "", due: "", weight: "", chapter: "", priority: "" }), setAdding(true))}>
             {tr("أضف متطلب")}
@@ -364,7 +438,7 @@ export default function RequirementsReview() {
                 <ConflictCard key={cf.id} c={cf} reqs={byId} onResolve={(ch) => resolve(cf, ch)} />
               ))}
               {decide.map((r) => (
-                <ReqTile key={r.id} r={r} conflict={conflictIds.has(r.id)} onOpen={() => openReq(r)} onApprove={() => approve([r.id])} />
+                <ReqTile key={r.id} r={r} conflict={conflictIds.has(r.id)} facts={facts} onOpen={() => openReq(r)} onApprove={() => approve([r.id])} />
               ))}
             </ul>
           ) : (
@@ -380,7 +454,7 @@ export default function RequirementsReview() {
               </h2>
               <ul className="rqv-list">
                 {g.reqs.map((r) => (
-                  <ReqTile key={r.id} r={r} conflict={conflictIds.has(r.id)} onOpen={() => openReq(r)} onApprove={() => approve([r.id])} />
+                  <ReqTile key={r.id} r={r} conflict={conflictIds.has(r.id)} facts={facts} onOpen={() => openReq(r)} onApprove={() => approve([r.id])} />
                 ))}
               </ul>
             </div>
@@ -481,6 +555,11 @@ export default function RequirementsReview() {
               <p className="rqv-warn">
                 <AlertTriangle size={16} aria-hidden="true" />{" "}
                 {open.classification === "best_practice" ? tr("هذي ممارسة أكاديمية مستحسنة، مو مكتوبة بملفاتك. قرر إذا تبيها.") : tr("ما لقينا نص يدعمه بالملف. تأكد منه مع المشرف.")}
+              </p>
+            )}
+            {open.supervisor_note && (
+              <p className="rqv-warn" role="note">
+                {tr("ملاحظة المشرفة{0}: {1}", open.supervisor_name ? ` (${open.supervisor_name})` : "", open.supervisor_note)}
               </p>
             )}
             {form}

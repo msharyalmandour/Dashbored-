@@ -1,3 +1,4 @@
+import { dualEthicsGranted } from "../lib/ethicsDual";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { BarChart3, ChevronLeft, ClipboardList, FileSignature, FolderOpen, Library, Mic, ShieldCheck, Users } from "lucide-react";
@@ -95,7 +96,7 @@ export default function Collect() {
     researchType,
     hasInstrument: !!main && main.questions.length > 0,
     toolChecked: !!checklist.tool,
-    ethicsGranted: ethicalApproval.outcome === "granted",
+    ethicsGranted: dualEthicsGranted(ethicalApproval),
     consentChecked: !!checklist.consent,
     collected,
     target,

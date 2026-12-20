@@ -19,6 +19,11 @@ type Add = (p: {
   addedById: string;
   link?: string;
   doi?: string;
+  pmid?: string;
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
 }) => Promise<{ error?: string }>;
 
 function download(name: string, text: string) {
@@ -75,6 +80,11 @@ export default function ReferencesToolsCard({ papers, addPaper }: { papers: Evid
         addedById: currentUser.id,
         link: e.doi ? `https://doi.org/${e.doi}` : e.url || undefined,
         doi: e.doi || undefined,
+        pmid: e.pmid || undefined,
+        journal: e.journal || undefined,
+        volume: e.volume || undefined,
+        issue: e.issue || undefined,
+        pages: e.pages || undefined,
       });
       if (!error) n++;
     }

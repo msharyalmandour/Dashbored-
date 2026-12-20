@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import { Bell, Menu, Search as SearchIcon } from "lucide-react";
+import { Menu, Search as SearchIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { tr } from "../lib/i18n";
 import Avatar from "./ui/Avatar";
 import { SetupChip } from "./setup/SetupGuide";
+import NotificationsBell from "./NotificationsBell";
 
 /** الشريط العلوي (2026-12-09): زر «كل الأقسام» بالزاوية يفتح القائمة الجانبية، وكل قسم ينفتح كطبقة فوق الرئيسية.
     أزرار الأبواب انشالت من هنا وصارت كلها بالقائمة (نفس المسارات بالضبط). */
@@ -37,12 +38,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
           >
             <SearchIcon size={17} />
           </button>
-          <button
-            aria-label="الإشعارات"
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.07] text-white/85 transition-colors hover:bg-white/15"
-          >
-            <Bell size={17} />
-          </button>
+          <NotificationsBell />
           <SetupChip />
           {currentUser && <Avatar initials={currentUser.initials} color={currentUser.color} size="sm" />}
         </div>

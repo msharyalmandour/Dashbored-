@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { useSupervisorMessages } from "../../hooks/useSupervisorMessages";
@@ -24,7 +24,15 @@ export default function StudToast() {
   const nav = useNavigate();
   const [done, setDone] = useState<string[]>(doneIds);
   const m = [...messages].reverse().find((x) => x.sender === "supervisor" && x.kind === "meeting" && !rsvps[x.id] && !done.includes(x.id) && Date.now() - Date.parse(x.createdAt) < 7 * 864e5);
-  if (!m) return null;
+  // ما نراكب فوق نافذة مكالمة الاجتماع — ننتظرها تخلص
+  const [callOpen, setCallOpen] = useState(false);
+  useEffect(() => {
+    const check = () => setCallOpen(!!document.querySelector(".wc-scrim"));
+    check();
+    const t = setInterval(check, 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (!m || callOpen) return null;
   const p = m.payload as { date?: string; time?: string; place?: string };
   const finish = () => {
     const next = [...done, m.id].slice(-40);

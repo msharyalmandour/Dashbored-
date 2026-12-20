@@ -4,8 +4,10 @@ import { lazyPage } from "./lib/lazyPage";
 import { Route, Routes, useLocation } from "react-router-dom";
 const Layout = lazyPage(() => import("./components/Layout"));
 const Quest = lazyPage(() => import("./pages/Quest"));
-import Login from "./pages/Login";
-import NotFound from "./pages/NotFound";
+// الدخول/404/استعادة كلمة المرور كسولة بعد: زائر الهبوط ما ينزّلها،
+// وصفحة الاستعادة نادرة. (كانت آخر صفحات مستوردة مباشرة بالحزمة الأولى)
+const Login = lazyPage(() => import("./pages/Login"));
+const NotFound = lazyPage(() => import("./pages/NotFound"));
 // كل الصفحات تتحمّل وقت الحاجة (2026-11-26): صفحة الهبوط كانت تنزّل التطبيق كامل (~650KB) قبل ما تطلع
 const BrandBoard = lazyPage(() => import("./pages/BrandBoard"));
 const ModalGallery = lazyPage(() => import("./pages/ModalGallery"));
@@ -90,7 +92,7 @@ const JourneyPlan = lazyPage(() => import("./pages/places/JourneyPlan"));
 const StagePage = lazyPage(() => import("./pages/places/StagePage"));
 const TeamContribution = lazyPage(() => import("./pages/places/TeamContribution"));
 const Pricing = lazyPage(() => import("./pages/Pricing"));
-import ResetPassword from "./pages/ResetPassword";
+const ResetPassword = lazyPage(() => import("./pages/ResetPassword"));
 const SupervisorLink = lazyPage(() => import("./pages/SupervisorLink"));
 const SupervisorReport = lazyPage(() => import("./pages/SupervisorReport"));
 const SupervisorDash = lazyPage(() => import("./pages/SupervisorDash"));
@@ -118,7 +120,11 @@ export default function App() {
   // فبدل ما نعتمد على مسار مخصص، نلتقط حالة "استعادة" من AuthContext ونعرض
   // شاشة تعيين كلمة المرور فوق أي مسار كان المستخدم واقف عليه
   if (passwordRecovery) {
-    return <ResetPassword />;
+    return (
+      <Suspense fallback={<PageFallback />}>
+        <ResetPassword />
+      </Suspense>
+    );
   }
 
   // الزائر على «/» أو «/pricing» ياخذ الصفحات العامة بس — بدون ما ينزّل التطبيق كامل.

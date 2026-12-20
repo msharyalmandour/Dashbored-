@@ -263,7 +263,7 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
           <div className="t">{isEn ? d.toLocaleDateString("en", { weekday: "long" }) : weekdayAr(d)}</div>
           <div className="b">
             <div className="lux-num text-[42px]">{d.getDate()}</div>
-            <div className="mt-1 text-xs text-[#52525B]">{isEn ? d.toLocaleDateString("en", { month: "long" }) : arabicMonths[d.getMonth()]}</div>
+            <div className="mt-1 text-xs text-[#A1A1AA]">{isEn ? d.toLocaleDateString("en", { month: "long" }) : arabicMonths[d.getMonth()]}</div>
           </div>
         </div>
         <div className="min-w-[200px] flex-1">

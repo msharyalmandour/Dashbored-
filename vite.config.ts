@@ -19,6 +19,17 @@ export default defineConfig(({ mode }) => ({
       ? {
           rolldownOptions: {
             output: {
+              // حزمة docx كانت تطلع باسم dist-* العام؛ نسمّيها باسمها عشان
+              // استبعادها من precache (تحت) يكون دقيقًا وما يطال غيرها.
+              codeSplitting: {
+                groups: [
+                  { name: 'docx', test: /node_modules[\\/]docx[\\/]/ },
+                  // vendor ثابت بين النشرات: كودنا يتغيّر كل نشر، وReact/Supabase
+                  // لا — فصلهم يخلي المتصفح يحتفظ بهم بالكاش بدل إعادة تنزيلهم.
+                  { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+                  { name: 'vendor-supabase', test: /node_modules[\\/]@supabase[\\/]/ },
+                ],
+              },
               minify: {
                 mangle: true,
                 compress: {
@@ -60,11 +71,33 @@ export default defineConfig(({ mode }) => ({
                   handler: 'NetworkFirst',
                   options: { cacheName: 'wesync-pages', networkTimeoutSeconds: 4 },
                 },
+                {
+                  // الحزم الثقيلة عند الطلب (تصدير/اجتماع/3D): تنزّل أول مرة تُستخدم
+                  // ثم تنحفظ بالجهاز — أسماؤها فيها بصمة المحتوى فـ CacheFirst آمن.
+                  urlPattern: /\/assets\/(exceljs\.min|pptxgen\.es|livekit-client\.esm|VesselCanvas|pdf|docx|jszip\.min)-[^/]+\.js$/,
+                  handler: 'CacheFirst',
+                  options: {
+                    cacheName: 'wesync-heavy',
+                    expiration: { maxEntries: 16, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                    cacheableResponse: { statuses: [0, 200] },
+                  },
+                },
               ],
-              // مكتبة الاجتماعات كبيرة وما يحتاجها إلا اللي يدخل اجتماع: ما نخزّنها مسبقًا
+              // مكتبات كبيرة ما يحتاجها إلا اللي يصدّر/يدخل اجتماع/يفتح مشهد 3D:
+              // ما نخزّنها مسبقًا عند التثبيت (كانت ~2.5MB من أصل ~6.7MB precache)،
+              // وتنحفظ وقت أول استخدام فعلي من runtimeCaching فوق.
               // index.html ما يتخزّن مسبقًا: لو تخزّن، الصفحة تطلع من المخزّن قبل النت (نسخة قديمة لين تتحدث الخدمة).
               // كذا كل فتح يجيب الصفحة من النت (NetworkFirst تحت)، والمخزّن بس لما ما فيه نت.
-              globIgnores: ['**/livekit-client*.js', 'index.html'],
+              globIgnores: [
+                '**/livekit-client*.js',
+                '**/exceljs.min-*.js',
+                '**/pptxgen.es-*.js',
+                '**/VesselCanvas-*.js',
+                '**/pdf-*.js',
+                '**/docx-*.js',
+                '**/jszip.min-*.js',
+                'index.html',
+              ],
             },
             manifest: {
               name: 'Wesync — منصة إدارة أبحاث التخرج',

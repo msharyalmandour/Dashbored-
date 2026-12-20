@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, MoreVertical, PlusSquare, Share, X } from "lucide-react";
 import { useInstallApp } from "../hooks/useInstallApp";
@@ -27,6 +27,12 @@ function Step({ n, icon: Icon, children }: { n: number; icon: typeof Share; chil
 export default function InstallAppButton({ variant = "dark", className = "" }: { variant?: Variant; className?: string }) {
   const { mode, install } = useInstallApp();
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   if (mode === "installed") return null;
 
@@ -47,6 +53,9 @@ export default function InstallAppButton({ variant = "dark", className = "" }: {
         createPortal(
           <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center" onClick={() => setOpen(false)}>
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={tr("Wesync على شاشتكم الرئيسية")}
               dir="rtl"
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-sm animate-[panel-in_0.3s_ease-out] rounded-3xl border border-white/20 bg-[#0b1116] p-6 shadow-2xl"

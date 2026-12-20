@@ -311,7 +311,7 @@ function DigestChoice({ token }: { token: string }) {
         ).map(([k, t, d]) => (
           <button key={k} type="button" role="radio" aria-checked={mode === k} disabled={mode === null} onClick={() => pick(k)} className={`rounded-2xl p-3 text-start ${mode === k ? "bg-ws-text text-[#050608]" : "bg-white/[0.04] text-ws-text shadow-[inset_0_0_0_1px_rgba(255,240,225,.12)]"}`}>
             <span className="block text-sm font-extrabold">{t}</span>
-            <span className={`block text-xs ${mode === k ? "text-[#52525B]" : "text-ws-muted"}`}>{d}</span>
+            <span className={`block text-xs ${mode === k ? "text-[#A1A1AA]" : "text-ws-muted"}`}>{d}</span>
           </button>
         ))}
       </div>

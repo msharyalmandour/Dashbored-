@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { WSpin } from "./brand/WLogo";
 import { useLocation } from "react-router-dom";
 import { Lightbulb, Send, X } from "lucide-react";
@@ -15,6 +15,13 @@ export default function IdeaButton() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   if (!isSupabaseConfigured || !currentUser) return null;
 
@@ -42,11 +49,11 @@ export default function IdeaButton() {
         <Lightbulb size={14} />{tr("اقترحوا ميزة أو قولوا لنا وش يوقفكم")}</button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setOpen(false)}>
-          <div className="w-full max-w-md space-y-3 rounded-3xl border border-brand-100/60 bg-paper p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div role="dialog" aria-modal="true" aria-label={tr("وش أصعب شي ببحثكم؟")} className="w-full max-w-md space-y-3 rounded-3xl border border-brand-100/60 bg-paper p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <p className="flex items-center gap-2 text-base font-extrabold text-brand-950">
                 <Lightbulb size={18} className="text-brand-500" />{tr(" وش أصعب شي ببحثكم؟")}</p>
-              <button onClick={() => setOpen(false)} className="rounded-xl p-1.5 text-brand-950/40 hover:bg-surface-muted">
+              <button onClick={() => setOpen(false)} aria-label={tr("إغلاق")} className="rounded-xl p-1.5 text-brand-950/40 hover:bg-surface-muted">
                 <X size={18} />
               </button>
             </div>
@@ -57,6 +64,7 @@ export default function IdeaButton() {
               rows={4}
               maxLength={600}
               autoFocus
+              aria-label={tr("اكتبوا اقتراحكم")}
               className="w-full rounded-xl border border-brand-100 bg-surface-muted px-3 py-2 text-sm outline-none focus:border-brand-300 focus:bg-paper"
             />
             <button

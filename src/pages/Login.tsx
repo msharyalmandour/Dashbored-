@@ -274,7 +274,7 @@ export default function Login() {
                     />
                   </label>
                 </div>
-                {resetError && <p className="au2-err">{resetError}</p>}
+                {resetError && <p className="au2-err" role="alert">{resetError}</p>}
                 <button type="submit" disabled={resetSubmitting} className="au2-cta">
                   {resetSubmitting ? "..." : tr("إرسال رابط إعادة التعيين")}
                 </button>
@@ -370,7 +370,7 @@ export default function Login() {
                   </label>
                 )}
               </div>
-              {error && <p className="au2-err">{error}</p>}
+              {error && <p className="au2-err" role="alert">{error}</p>}
               <button type="submit" disabled={submitting} className="au2-cta">
                 {submitting ? "..." : isSignUp ? tr("أنشئ حسابي") : tr("تسجيل الدخول")}
               </button>
@@ -406,7 +406,7 @@ export default function Login() {
                     <input required type="password" value={mockPassword} onChange={(e) => setMockPassword(e.target.value)} placeholder="••••••••" dir="ltr" />
                   </label>
                 </div>
-                {mockError && <p className="au2-err">{mockError}</p>}
+                {mockError && <p className="au2-err" role="alert">{mockError}</p>}
                 <button type="submit" className="au2-cta">
                   {tr("تسجيل الدخول")}
                 </button>

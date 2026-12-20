@@ -238,6 +238,14 @@ export default function Layout() {
   return (
     <ResearchAgentProvider>
     <div className="relative flex min-h-screen overflow-x-clip bg-surface">
+      {/* رابط تخطٍّ لقارئ الشاشة ولوحة المفاتيح — HashRouter فما نغيّر الرابط، ننقل التركيز بس */}
+      <a
+        href="#main-content"
+        onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-black"
+      >
+        {tr("تخطَّ إلى المحتوى")}
+      </a>
       {/* فقاعات ضوء موزّعة على طول الصفحة كاملة (absolute على الحاوية
           الخارجية اللي طولها = طول المحتوى الفعلي، مو fixed على الشاشة
           فقط) — عشان تأثير الزجاج (backdrop-blur) بالبطاقات يبين بأي
@@ -262,7 +270,7 @@ export default function Layout() {
         {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
         <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
         <TopNav onMenuClick={() => setMobileNavOpen(true)} />
-        <main className="flex-1 px-4 py-6 pb-40 sm:px-8 md:px-6 md:pb-6">
+        <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 pb-40 outline-none sm:px-8 md:px-6 md:pb-6">
           <div className="space-y-6">
             {bannersEl}
             {/* الأساس: الرئيسية دايمًا هنا (حتى لو فيه قسم مفتوح فوقها) */}

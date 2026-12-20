@@ -1,9 +1,9 @@
 /* ═══ النمو: شريط «مقاعد فريقكم» (InviteSeats) — كريمي، مو برتقالي (البرتقالي للزر الأساسي بالصفحة) ═══ */
-.gs-seats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 18px; border-radius: var(--ws-r-m); background: linear-gradient(90deg, rgba(101, 133, 255,.10), rgba(255, 255, 255,.04)); border: 1px solid rgba(101, 133, 255,.22); }
+.gs-seats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 18px; border-radius: var(--ws-r-m); background: linear-gradient(90deg, rgba(91, 157, 255,.10), rgba(255, 255, 255,.04)); border: 1px solid rgba(91, 157, 255,.22); }
 .gs-faces { display: flex; align-items: center; padding-inline-start: 10px; }
 .gs-faces > * { margin-inline-start: -10px; }
-.gs-slot { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #6585FF; background: #120C09; border: 1.5px dashed rgba(190,214,250,.4); }
-.gs-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--ws-r-m); font-size: 14px; font-weight: 800; color: #0A0A0A; background: #F4F4F5; }
+.gs-slot { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #5B9DFF; background: #120C09; border: 1.5px dashed rgba(190,214,250,.4); }
+.gs-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--ws-r-m); font-size: 14px; font-weight: 800; color: #050608; background: #F4F4F5; }
 .gs-btn:hover { background: #fff; }
 .gs-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #A1A1AA; }
 .gs-icon:hover { color: #F4F4F5; background: rgba(255, 255, 255,.06); }

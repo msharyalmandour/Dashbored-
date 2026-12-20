@@ -65,7 +65,7 @@ export default function TasksKanban({
             className={clsx(
               "flex min-h-[160px] flex-col gap-2 rounded-3xl border border-dashed p-3 transition-colors",
               dragOverCol === col.id
-                ? "border-[rgba(101, 133, 255,.6)] bg-white/[0.07]"
+                ? "border-[rgba(91, 157, 255,.6)] bg-white/[0.07]"
                 : "border-white/10 bg-white/[0.04]",
             )}
           >

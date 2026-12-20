@@ -174,7 +174,7 @@ export default function WhatsAppCard() {
       )}
 
       {err && (
-        <p className="m-0 mt-2 ps-12 text-sm text-[#6585FF]" role="alert">
+        <p className="m-0 mt-2 ps-12 text-sm text-[#5B9DFF]" role="alert">
           {err}
         </p>
       )}

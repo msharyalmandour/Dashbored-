@@ -8,9 +8,9 @@
 .rqv-head {
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--ds-3) var(--ds-4);
   padding: var(--ds-5) var(--ds-6); border-radius: var(--ds-r-l); overflow: hidden; color: var(--wx-white); box-shadow: var(--ds-shadow);
-  background: linear-gradient(to left, rgba(10, 10, 10, 0.94) 0%, rgba(10, 10, 10, 0.7) 50%, rgba(10, 10, 10, 0.3) 100%), center 40% / cover no-repeat url("/ph/s2.webp"), var(--ds-surface);
+  background: linear-gradient(to left, rgba(5, 6, 8, 0.94) 0%, rgba(5, 6, 8, 0.7) 50%, rgba(5, 6, 8, 0.3) 100%), center 40% / cover no-repeat url("/ph/s2.webp"), var(--ds-surface);
 }
-[dir="ltr"] .rqv-head { background: linear-gradient(to right, rgba(10, 10, 10, 0.94) 0%, rgba(10, 10, 10, 0.7) 50%, rgba(10, 10, 10, 0.3) 100%), center 40% / cover no-repeat url("/ph/s2.webp"), var(--ds-surface); }
+[dir="ltr"] .rqv-head { background: linear-gradient(to right, rgba(5, 6, 8, 0.94) 0%, rgba(5, 6, 8, 0.7) 50%, rgba(5, 6, 8, 0.3) 100%), center 40% / cover no-repeat url("/ph/s2.webp"), var(--ds-surface); }
 .rqv-head .rqv-sub, .rqv-head .rqv-why { color: var(--wx-grey-300); }
 .rqv-head .rqv-title { color: var(--wx-white); }
 .rqv-head .rqv-bar { background: rgba(255, 255, 255, 0.18); }
@@ -112,7 +112,7 @@ textarea.rqv-input { resize: vertical; line-height: 1.6; }
   .rqv-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 767px) {
-  .rqv-head, [dir="ltr"] .rqv-head { background: linear-gradient(rgba(10, 10, 10, 0.86), rgba(10, 10, 10, 0.92)), center / cover no-repeat url("/ph/s2.webp"), var(--ds-surface); }
+  .rqv-head, [dir="ltr"] .rqv-head { background: linear-gradient(rgba(5, 6, 8, 0.86), rgba(5, 6, 8, 0.92)), center / cover no-repeat url("/ph/s2.webp"), var(--ds-surface); }
 }
 
 /* لوحة الروبريك الموزون (P1-C) */
@@ -120,5 +120,5 @@ textarea.rqv-input { resize: vertical; line-height: 1.6; }
 .rqv-board p { margin: 0; }
 .rqv-board__missing { color: #F4F4F5; font-weight: 700; }
 .rqv-ev { font-weight: 700; }
-.rqv-ev--missing { color: #6585FF; }
+.rqv-ev--missing { color: #5B9DFF; }
 .rqv-ev--done { color: #F4F4F5; }

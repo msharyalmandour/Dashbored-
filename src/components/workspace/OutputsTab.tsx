@@ -185,7 +185,7 @@ export default function OutputsTab() {
               const isRecipe = (o.spec as { type?: string }).type === "recipe";
               return (
                 <li key={o.id} className="pw-item">
-                  <Icon size={20} aria-hidden className="mt-0.5 flex-none text-[#6585FF]" />
+                  <Icon size={20} aria-hidden className="mt-0.5 flex-none text-[#5B9DFF]" />
                   <div className="min-w-0 flex-1">
                     <div className="t" dir="auto">
                       {o.title}

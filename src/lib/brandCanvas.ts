@@ -1,7 +1,7 @@
 import { W_INK } from "../components/brand/WLogo";
 import { MARK_H, MARK_PATHS, MARK_W } from "../components/brand/markPaths";
 
-const GRAD = ["#A9C4FF", "#6585FF", "#3D5AFE", "#2C46EC"] as const;
+const GRAD = ["#9CC4FF", "#5B9DFF", "#2F6BFF", "#123A7A"] as const;
 const STOPS = [0, 0.45, 0.75, 1] as const;
 
 /** أيقونة WE / SYNC على كانفس (بطاقات الستوري والمشاركة) = public/brand/wesync-app-icon.svg:

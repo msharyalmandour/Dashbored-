@@ -32,7 +32,7 @@ html[data-reduce-motion="true"] .wl-sync .wl-p-we, html[data-reduce-motion="true
 /* ويسي */
 .wesy { display: inline-block; flex: none; }
 .wesy > svg { display: block; animation: wl-fade 200ms ease-out both; }
-.wesy-av { display: inline-flex; flex: none; overflow: hidden; border-radius: 28%; background: #6585FF; box-shadow: 0 0 0 1.5px #6585FF; }
+.wesy-av { display: inline-flex; flex: none; overflow: hidden; border-radius: 28%; background: #5B9DFF; box-shadow: 0 0 0 1.5px #5B9DFF; }
 
 
 /* ── شاشة الترحيب (BrandSplash): صورة الفريق من Higgsfield (اختيار المالك ٢٠٢٦-١٢-١٦) مع تظليل أسود،
@@ -41,7 +41,7 @@ html[data-reduce-motion="true"] .wl-sync .wl-p-we, html[data-reduce-motion="true
 .bs {
   position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 22px; padding: 24px; overflow: hidden; cursor: pointer; color: var(--wx-white);
-  background: linear-gradient(180deg, rgba(10, 10, 10, 0.45) 0%, rgba(10, 10, 10, 0.6) 55%, rgba(10, 10, 10, 0.88) 100%),
+  background: linear-gradient(180deg, rgba(5, 6, 8, 0.45) 0%, rgba(5, 6, 8, 0.6) 55%, rgba(5, 6, 8, 0.88) 100%),
     url("/brand/splash-team.webp") center 35% / cover no-repeat var(--wx-black);
 }
 .bs-mark { position: relative; width: min(46vw, 210px); aspect-ratio: 3814 / 3670; }

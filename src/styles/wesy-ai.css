@@ -15,7 +15,7 @@
   height: 460px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(101, 133, 255,0.4), rgba(101, 133, 255,0) 68%);
+  background: radial-gradient(circle, rgba(91, 157, 255,0.4), rgba(91, 157, 255,0) 68%);
   pointer-events: none;
   animation: wa-glow 4s ease-in-out infinite;
 }
@@ -35,7 +35,7 @@
   font-weight: 700;
   font-size: clamp(32px, 5vw, 54px);
   line-height: 1.2;
-  background: linear-gradient(180deg, #F4F4F5 35%, #6585FF 100%);
+  background: linear-gradient(180deg, #F4F4F5 35%, #5B9DFF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -55,8 +55,8 @@
   border: 1px solid transparent;
   background:
     linear-gradient(180deg, #160c07, #0d0705) padding-box,
-    linear-gradient(135deg, rgba(101, 133, 255, 0.6), rgba(101, 133, 255,0.12) 40%, rgba(101, 133, 255,0.4)) border-box;
-  box-shadow: 0 30px 80px -30px rgba(101, 133, 255,0.5);
+    linear-gradient(135deg, rgba(91, 157, 255, 0.6), rgba(91, 157, 255,0.12) 40%, rgba(91, 157, 255,0.4)) border-box;
+  box-shadow: 0 30px 80px -30px rgba(91, 157, 255,0.5);
 }
 .wa-box textarea {
   width: 100%;
@@ -93,10 +93,10 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #3D5AFE;
+  background: #2F6BFF;
 }
 .wa-dot.g {
-  background: #6585FF;
+  background: #5B9DFF;
 }
 .wa-dot.c {
   background: #F4F4F5;
@@ -118,11 +118,11 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 .wa-send {
-  background: linear-gradient(180deg, #5F9AF8, #3D5AFE);
-  color: #0A0A0A;
+  background: linear-gradient(180deg, #5F9AF8, #2F6BFF);
+  color: #050608;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 10px 24px -10px rgba(101, 133, 255,0.9);
+    0 10px 24px -10px rgba(91, 157, 255,0.9);
 }
 .wa-ctx {
   margin-top: 14px;
@@ -151,7 +151,7 @@
   margin: 0 0 4px;
   font-size: 14px;
   font-weight: 700;
-  color: #6585FF;
+  color: #5B9DFF;
 }
 .wa-sugg {
   width: 100%;
@@ -168,7 +168,7 @@
   cursor: pointer;
 }
 .wa-sugg:hover b {
-  color: #6585FF;
+  color: #5B9DFF;
 }
 .wa-sugg b {
   display: block;
@@ -187,9 +187,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(101, 133, 255,0.12);
+  background: rgba(91, 157, 255,0.12);
   border: 1px solid rgba(95,154,248,0.3);
-  color: #6585FF;
+  color: #5B9DFF;
   font-weight: 900;
 }
 .wa-foot {

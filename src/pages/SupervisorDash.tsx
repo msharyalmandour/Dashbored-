@@ -21,7 +21,7 @@ import { lastActivity, loadTeam, proofProgress, radarOf, requestChips, teamStatu
 
 type View = "home" | "chat" | "teams" | "requests" | "meetings" | "reports" | "settings";
 const NAME_KEY = "wesync-supervisor-name";
-const AV = ["#6585FF", "#6585FF", "#F4F4F5", "#6585FF"];
+const AV = ["#5B9DFF", "#5B9DFF", "#F4F4F5", "#5B9DFF"];
 const dateFmt = new Intl.DateTimeFormat(isEn ? "en-GB" : "ar-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long" });
 const todayISO = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 
@@ -267,7 +267,7 @@ export default function SupervisorDash() {
                 </div>
               )}
             </div>
-            <span style={{ fontSize: 14, color: "#6585FF" }}>{last ? relTime(last) : "—"}</span>
+            <span style={{ fontSize: 14, color: "#5B9DFF" }}>{last ? relTime(last) : "—"}</span>
             <div style={{ display: "grid", gap: 6 }}>
               <button type="button" className="sd-open" onClick={() => openTeam(t.token)}>
                 {tr("افتحوا")}
@@ -301,7 +301,7 @@ export default function SupervisorDash() {
                 <span className="sd-bar">
                   <span style={{ width: `${prog?.pct ?? 0}%` }} />
                 </span>
-                <span style={{ fontSize: 12, color: "#6585FF", whiteSpace: "nowrap" }}>{t.dash?.project?.deadline ? tr("تسليم {0}", formatDateShort(t.dash.project.deadline)) : tr("بدون موعد")}</span>
+                <span style={{ fontSize: 12, color: "#5B9DFF", whiteSpace: "nowrap" }}>{t.dash?.project?.deadline ? tr("تسليم {0}", formatDateShort(t.dash.project.deadline)) : tr("بدون موعد")}</span>
               </div>
             </button>
             {full && t.dash && (
@@ -355,10 +355,10 @@ export default function SupervisorDash() {
       </div>
       <div className="sd-legend">
         <span>
-          <i style={{ width: 10, height: 4, background: "#6585FF" }} /> {tr("اللي راح من الوقت")}
+          <i style={{ width: 10, height: 4, background: "#5B9DFF" }} /> {tr("اللي راح من الوقت")}
         </span>
         <span>
-          <i style={{ width: 10, height: 4, background: "repeating-linear-gradient(90deg,#6585FF 0 3px,transparent 3px 5px)" }} /> {tr("التوقع بسرعتهم")}
+          <i style={{ width: 10, height: 4, background: "repeating-linear-gradient(90deg,#5B9DFF 0 3px,transparent 3px 5px)" }} /> {tr("التوقع بسرعتهم")}
         </span>
         <span>
           <i style={{ width: 2, height: 10, background: "#F4F4F5" }} /> {tr("الموعد")}
@@ -369,7 +369,7 @@ export default function SupervisorDash() {
         .filter((r) => r.radar)
         .map(({ t, radar }, i) => {
           const r = radar!;
-          const color = r.tone === "late" ? "#6585FF" : r.tone === "orange" ? "#6585FF" : "#6585FF";
+          const color = r.tone === "late" ? "#5B9DFF" : r.tone === "orange" ? "#5B9DFF" : "#5B9DFF";
           const f = r.pos.finish;
           return (
             <div key={t.token} style={{ padding: "10px 0", borderTop: i ? "1px solid rgba(255,255,255,0.06)" : undefined }}>
@@ -379,7 +379,7 @@ export default function SupervisorDash() {
               </div>
               <div className="sd-radar" role="img" aria-label={`${t.name}: ${r.label}`}>
                 <span style={{ top: 9, insetInline: 0, height: 4, borderRadius: 99, background: "rgba(255,255,255,0.07)" }} />
-                <span style={{ top: 9, insetInlineStart: 0, width: `${r.pos.today}%`, height: 4, borderRadius: 99, background: "linear-gradient(90deg,#6585FF,#6585FF)" }} />
+                <span style={{ top: 9, insetInlineStart: 0, width: `${r.pos.today}%`, height: 4, borderRadius: 99, background: "linear-gradient(90deg,#5B9DFF,#5B9DFF)" }} />
                 {f !== null && f > r.pos.today && <span style={{ top: 9, insetInlineStart: `${r.pos.today}%`, width: `${f - r.pos.today}%`, height: 4, background: `repeating-linear-gradient(90deg, ${color} 0 6px, transparent 6px 10px)`, opacity: 0.8 }} />}
                 {r.pos.deadline !== null && <span title={tr("الموعد")} style={{ top: 0, insetInlineStart: `${r.pos.deadline}%`, width: 2, height: 22, background: "#F4F4F5" }} />}
                 {f !== null && <span style={{ top: 4, insetInlineStart: `calc(${f}% - 7px)`, width: 14, height: 14, borderRadius: "50%", background: color, boxShadow: "0 0 0 4px rgba(0,0,0,.4)" }} />}
@@ -406,11 +406,11 @@ export default function SupervisorDash() {
         <b id="sd-inv-h" style={{ fontSize: 20 }}>
           {tr("عندكم فرق ثانية؟")}
         </b>
-        <p style={{ margin: "4px 0 0", fontSize: 14, color: "#6585FF" }}>{tr("أرسلوا لهم رابطكم، وكل فريق يسجّل منه يطلع عندكم بلوحة وحدة.")}</p>
+        <p style={{ margin: "4px 0 0", fontSize: 14, color: "#5B9DFF" }}>{tr("أرسلوا لهم رابطكم، وكل فريق يسجّل منه يطلع عندكم بلوحة وحدة.")}</p>
         <p className="si-msg" dir="auto">
           {inviteMsg}
         </p>
-        {docJoined > 0 && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#6585FF", fontWeight: 800 }}>{docJoined === 1 ? tr("فريق سجّل من رابطكم ✓") : tr("{0} فرق سجّلت من رابطكم ✓", docJoined)}</p>}
+        {docJoined > 0 && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#5B9DFF", fontWeight: 800 }}>{docJoined === 1 ? tr("فريق سجّل من رابطكم ✓") : tr("{0} فرق سجّلت من رابطكم ✓", docJoined)}</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
           <a className="dc-send" style={{ textDecoration: "none" }} href={`https://wa.me/?text=${encodeURIComponent(inviteMsg)}`} target="_blank" rel="noreferrer">
             <MessageCircle size={16} aria-hidden />
@@ -462,7 +462,7 @@ export default function SupervisorDash() {
           ))}
         </section>
       )}
-      {needsSql && <p className="sd-glass" style={{ margin: 0, fontSize: 14, color: "#6585FF" }}>{tr("طلبات التمديد تشتغل بعد تحديث قاعدة البيانات.")}</p>}
+      {needsSql && <p className="sd-glass" style={{ margin: 0, fontSize: 14, color: "#5B9DFF" }}>{tr("طلبات التمديد تشتغل بعد تحديث قاعدة البيانات.")}</p>}
       <div className="sd-bottom" style={{ gridTemplateColumns: undefined }}>
         <div style={{ display: "grid", gap: 18 }}>
           {pendingExt.length === 0 && !needsSql && (
@@ -562,7 +562,7 @@ export default function SupervisorDash() {
             <WLogo size={34} />
             <div style={{ lineHeight: 1.2 }}>
               <b style={{ fontSize: 20 }}>Wesync</b>
-              <div style={{ fontSize: 12, color: "#6585FF" }}>{tr("بوابة المشرف/ة")}</div>
+              <div style={{ fontSize: 12, color: "#5B9DFF" }}>{tr("بوابة المشرف/ة")}</div>
             </div>
           </div>
           {navBtns}
@@ -603,7 +603,7 @@ export default function SupervisorDash() {
                 {dn || tr("أهلًا بكم")}
               </h1>
               {!dn && (
-                <button type="button" onClick={() => go("settings")} style={{ background: "none", border: 0, padding: "4px 0", minHeight: 44, color: "#6585FF", font: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
+                <button type="button" onClick={() => go("settings")} style={{ background: "none", border: 0, padding: "4px 0", minHeight: 44, color: "#5B9DFF", font: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
                   {tr("أضيفوا اسمكم عشان يظهر للطلاب")}
                 </button>
               )}

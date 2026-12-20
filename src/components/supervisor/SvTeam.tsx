@@ -97,8 +97,8 @@ function Ring({ pct }: { pct: number }) {
       <svg viewBox="0 0 96 96" aria-hidden>
         <defs>
           <linearGradient id="svRingG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#6585FF" />
-            <stop offset="1" stopColor="#3D5AFE" />
+            <stop offset="0" stopColor="#5B9DFF" />
+            <stop offset="1" stopColor="#2F6BFF" />
           </linearGradient>
         </defs>
         <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="9" />
@@ -391,7 +391,7 @@ export default function SvTeam({
       <div style={{ display: "grid", gap: 18 }}>
         {backBtn}
         <section className="sd-glass" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(101, 133, 255,.12)] text-[#6585FF]">
+          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(91, 157, 255,.12)] text-[#5B9DFF]">
             <AlertTriangle size={22} />
           </span>
           <p className="m-0 text-base font-bold text-ws-text-accent">{error}</p>
@@ -515,7 +515,7 @@ export default function SvTeam({
               <div className="mt-3 flex flex-wrap gap-2">
                 {typeLabel && <span className="sv-chip">{trx("بحث {0}", typeLabel)}</span>}
                 {daysLeft !== null && (
-                  <span className="sv-chip" style={{ color: daysLeft < 0 ? "#6585FF" : "#6585FF" }}>
+                  <span className="sv-chip" style={{ color: daysLeft < 0 ? "#5B9DFF" : "#5B9DFF" }}>
                     {daysLeft < 0 ? tr("فات موعد التسليم") : trx("التسليم بعد {0} يوم", <span key="d" className="sv-num">{daysLeft}</span>)}
                   </span>
                 )}
@@ -794,7 +794,7 @@ function SvMeetCard({ token }: { token: string }) {
       </span>
       <div style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}>
         <b style={{ display: "block", fontSize: 16 }}>{live ? tr("الفريق في اجتماع الحين") : tr("اجتماع فيديو مع الفريق")}</b>
-        <span style={{ fontSize: 12, color: "#6585FF" }}>{live ? tr("{0} داخلين", s!.names.filter(Boolean).slice(0, 3).join(tr("، ")) || s!.count) : tr("تدخلون برابطكم بدون حساب، وما ينسجل فيديو.")}</span>
+        <span style={{ fontSize: 12, color: "#5B9DFF" }}>{live ? tr("{0} داخلين", s!.names.filter(Boolean).slice(0, 3).join(tr("، ")) || s!.count) : tr("تدخلون برابطكم بدون حساب، وما ينسجل فيديو.")}</span>
       </div>
       <Link to={`/supervisor/${token}/meet`} className="sup-btn-cream" style={{ display: "flex", alignItems: "center", padding: "0 16px", minHeight: 44, flex: "none" }}>
         {tr("ادخلوا")}

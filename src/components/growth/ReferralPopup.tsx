@@ -82,10 +82,10 @@ export default function ReferralPopup({ daysToDeadline }: { daysToDeadline: numb
     <section
       role="complementary"
       aria-label={tr("أرسل لأصحابك واكسب")}
-      className="fixed inset-x-4 bottom-4 z-[44] mx-auto max-w-[520px] rounded-3xl border border-white/10 bg-[#0A0A0A] p-4 shadow-[0_18px_50px_rgba(0,0,0,.55)] md:inset-x-auto md:end-6 md:mx-0 md:w-[420px]"
+      className="fixed inset-x-4 bottom-4 z-[44] mx-auto max-w-[520px] rounded-3xl border border-white/10 bg-[#050608] p-4 shadow-[0_18px_50px_rgba(0,0,0,.55)] md:inset-x-auto md:end-6 md:mx-0 md:w-[420px]"
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ws-accent3 text-[#0A0A0A]" aria-hidden>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ws-accent3 text-[#050608]" aria-hidden>
           <Gift size={20} />
         </span>
         <div className="min-w-0 flex-1">
@@ -105,7 +105,7 @@ export default function ReferralPopup({ daysToDeadline }: { daysToDeadline: numb
           target="_blank"
           rel="noreferrer"
           onClick={() => track("referral_popup", { via: "whatsapp" })}
-          className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#EFEDE6] px-4 text-sm font-bold text-[#0A0A0A] hover:bg-white"
+          className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#EFEDE6] px-4 text-sm font-bold text-[#050608] hover:bg-white"
         >
           <MessageCircle size={15} aria-hidden />
           {tr("أرسلوها بواتساب")}

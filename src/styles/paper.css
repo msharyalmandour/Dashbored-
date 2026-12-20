@@ -27,12 +27,12 @@
 .ws-write.is-paper {
   border-radius: var(--ws-r-s) !important;
   border-color: transparent !important;
-  background: #6585FF !important;
+  background: #5B9DFF !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   color: var(--ws-paper-ink);
   /* رزمة أوراق تحتها */
-  box-shadow: 0 1px 0 #6585FF inset, 0 0 0 1px #6585FF, 0 3px 0 #6585FF, 0 6px 0 #6585FF, 0 34px 70px rgba(0, 0, 0, .5) !important;
+  box-shadow: 0 1px 0 #5B9DFF inset, 0 0 0 1px #5B9DFF, 0 3px 0 #5B9DFF, 0 6px 0 #5B9DFF, 0 34px 70px rgba(0, 0, 0, .5) !important;
   padding: 40px 22px 28px 22px !important;
   padding-inline-start: 58px !important;
 }
@@ -60,22 +60,22 @@
 }
 .ws-write.is-paper .v3-field::placeholder { color: #A1A1AA; }
 .ws-write.is-paper .v3-field:focus { box-shadow: none; outline: none; }
-.ws-write.is-paper .v3-field:focus-visible { box-shadow: 0 2px 0 rgba(101, 133, 255, .35); }
+.ws-write.is-paper .v3-field:focus-visible { box-shadow: 0 2px 0 rgba(91, 157, 255, .35); }
 .ws-write.is-paper .v3-select { background: rgba(82, 82, 91, .08); border-color: rgba(82, 82, 91, .3); color: var(--ws-paper-ink); }
 
 /* شرايح بني شفاف فوق النص */
-.ws-paper-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 4px 12px; border-radius: 999px; background: rgba(82, 82, 91, .12); color: #2C46EC; border: 1px solid rgba(82, 82, 91, .2); }
-.ws-paper-chip.warn { background: rgba(101, 133, 255, .12); color: #2C46EC; font-weight: 700; border-color: rgba(101, 133, 255, .25); }
+.ws-paper-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 4px 12px; border-radius: 999px; background: rgba(82, 82, 91, .12); color: #123A7A; border: 1px solid rgba(82, 82, 91, .2); }
+.ws-paper-chip.warn { background: rgba(91, 157, 255, .12); color: #123A7A; font-weight: 700; border-color: rgba(91, 157, 255, .25); }
 
 /* أزرار الورقة: «اكتب لي مسودة» بإطار بني، و«علّمه خلص» بني غامق */
 .ws-write.is-paper .v3-bd { background: transparent; border-color: rgba(82, 82, 91, .4); color: #52525B; }
 .ws-write.is-paper .v3-bd:hover { background: rgba(82, 82, 91, .08); }
-.ws-write.is-paper .v3-bw { background: #52525B; color: #6585FF; box-shadow: none; }
-.ws-write.is-paper .v3-bw:hover { background: #0A0A0A; }
-.ws-write.is-paper .v3-link { color: #2C46EC; }
-.ws-write.is-paper .v3-st { background: rgba(82, 82, 91, .12); color: #2C46EC; }
+.ws-write.is-paper .v3-bw { background: #52525B; color: #5B9DFF; box-shadow: none; }
+.ws-write.is-paper .v3-bw:hover { background: #050608; }
+.ws-write.is-paper .v3-link { color: #123A7A; }
+.ws-write.is-paper .v3-st { background: rgba(82, 82, 91, .12); color: #123A7A; }
 .ws-write.is-paper .v3-g2 { background: rgba(82, 82, 91, .06); border-color: rgba(82, 82, 91, .2); }
-.ws-write.is-paper .v3-saved { color: #3D5AFE !important; }
+.ws-write.is-paper .v3-saved { color: #2F6BFF !important; }
 /* السطر تحت النص: خط منقّط */
 .ws-write.is-paper .ws-write-foot { border-top: 1px dashed rgba(82, 82, 91, .35); padding-top: 16px; margin-top: 18px; color: #52525B; }
 /* المحتوى فوق طبقة الورقة */

@@ -1,6 +1,6 @@
 import { isSupabaseConfigured, supabase } from "./supabaseClient";
 
-/* المحضر الرسمي (MinPDF): A4 على ورق كريمي #6585FF→#6585FF ولون #2C46EC. مكان شعار الجامعة فاضي لين الفريق يرفع شعاره
+/* المحضر الرسمي (MinPDF): A4 على ورق كريمي #5B9DFF→#5B9DFF ولون #123A7A. مكان شعار الجامعة فاضي لين الفريق يرفع شعاره
    (ما نخترع شعار). نفس الـHTML يتحول PDF بالسيرفر (Chromium) — وإذا السيرفر ما رد، المتصفح يطبعه. */
 
 export interface PdfData {
@@ -44,10 +44,10 @@ export function minutesPdfHtml(d: PdfData, opts: { pageFooter?: boolean } = {}):
 <style>
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: #6585FF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color: #0A0A0A; }
-.page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 56px 64px 90px; position: relative; background: linear-gradient(180deg, #6585FF, #6585FF); display: flex; flex-direction: column; }
-.head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid #2C46EC; }
+html, body { margin: 0; background: #5B9DFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color: #050608; }
+.page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 56px 64px 90px; position: relative; background: linear-gradient(180deg, #5B9DFF, #5B9DFF); display: flex; flex-direction: column; }
+.head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid #123A7A; }
 .logo { width: 64px; height: 64px; flex: none; border-radius: 12px; border: 1.5px dashed #A1A1AA; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #52525B; text-align: center; line-height: 1.3; overflow: hidden; }
 .logo img { width: 100%; height: 100%; object-fit: contain; }
 .logo.has { border: 0; }
@@ -57,20 +57,20 @@ body { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; colo
 .meta-r { font-size: 12px; color: #52525B; line-height: 1.7; text-align: left; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; margin: 18px 0; font-size: 13px; }
 .grid span { color: #52525B; }
-h3 { margin: 18px 0 6px; font-size: 16px; color: #2C46EC; break-after: avoid; }
+h3 { margin: 18px 0 6px; font-size: 16px; color: #123A7A; break-after: avoid; }
 .disc { margin: 0; padding: 0 18px 0 0; font-size: 13px; line-height: 1.9; }
-.dec { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #6585FF; font-size: 13px; line-height: 1.7; break-inside: avoid; }
-.dec b { color: #2C46EC; font-size: 16px; width: 18px; flex: none; }
+.dec { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid #5B9DFF; font-size: 13px; line-height: 1.7; break-inside: avoid; }
+.dec b { color: #123A7A; font-size: 16px; width: 18px; flex: none; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: start; padding: 6px; border-bottom: 1.5px solid #0A0A0A; color: #52525B; font-weight: 700; }
-td { padding: 8px 6px; border-bottom: 1px solid #6585FF; }
+th { text-align: start; padding: 6px; border-bottom: 1.5px solid #050608; color: #52525B; font-weight: 700; }
+td { padding: 8px 6px; border-bottom: 1px solid #5B9DFF; }
 tr { break-inside: avoid; }
 .muted { margin: 0; font-size: 13px; color: #52525B; }
 .sign { margin-top: auto; padding-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; font-size: 13px; break-inside: avoid; }
 .sign span { color: #52525B; }
 .sign b { display: block; font-weight: 800; margin-top: 4px; }
-.sign i { display: block; border-bottom: 1px solid #0A0A0A; height: 34px; }
-.stamp { position: absolute; top: -26px; left: 0; width: 86px; height: 86px; border-radius: 50%; border: 2px solid #2C46EC; color: #2C46EC; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; font-weight: 800; line-height: 1.3; transform: rotate(-12deg); opacity: .85; }
+.sign i { display: block; border-bottom: 1px solid #050608; height: 34px; }
+.stamp { position: absolute; top: -26px; left: 0; width: 86px; height: 86px; border-radius: 50%; border: 2px solid #123A7A; color: #123A7A; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; font-weight: 800; line-height: 1.3; transform: rotate(-12deg); opacity: .85; }
 .foot { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 12px; color: #52525B; }
 @media print { .page { margin: 0; } }
 </style></head><body><div class="page">

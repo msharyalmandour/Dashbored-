@@ -37,7 +37,7 @@ const I = {
     </svg>
   ),
   check: (
-    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#050608" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   ),
@@ -79,7 +79,7 @@ export function DocBubble({ name, body, time }: { name: string; body: string; ti
       <div className="sup-docmsg">
         <div className="flex items-center gap-1.5">
           <b className="text-sm text-ws-accent3">{name}</b>
-          <span className="rounded-full px-2 py-px text-xs font-bold text-ws-accent3" style={{ background: "rgba(101, 133, 255,0.16)" }}>
+          <span className="rounded-full px-2 py-px text-xs font-bold text-ws-accent3" style={{ background: "rgba(91, 157, 255,0.16)" }}>
             {tr("الدكتورة")}
           </span>
         </div>
@@ -100,12 +100,12 @@ export function Thread() {
     <svg aria-hidden="true" width="40" height="44" viewBox="0 0 40 44" className="-mb-1 -mt-2 ms-1 block md:hidden">
       <defs>
         <linearGradient id="sup-gth" x1="0" x2="1">
-          <stop offset="0" stopColor="#6585FF" />
-          <stop offset="1" stopColor="#6585FF" />
+          <stop offset="0" stopColor="#5B9DFF" />
+          <stop offset="1" stopColor="#5B9DFF" />
         </linearGradient>
       </defs>
       <path className="sup-thread" style={{ ["--len" as string]: 50 }} d="M 20 4 C 20 20, 20 26, 20 42" fill="none" stroke="url(#sup-gth)" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="20" cy="4" r="3.5" fill="#6585FF" />
+      <circle cx="20" cy="4" r="3.5" fill="#5B9DFF" />
     </svg>
   );
 }
@@ -117,11 +117,11 @@ export function SideThread() {
       <path className="sup-thread" style={{ ["--len" as string]: 160 }} d="M 28 4 C 28 70, 6 96, 6 146" fill="none" stroke="url(#sup-gth2)" strokeWidth="2" strokeLinecap="round" />
       <defs>
         <linearGradient id="sup-gth2" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#6585FF" />
-          <stop offset="1" stopColor="#6585FF" />
+          <stop offset="0" stopColor="#5B9DFF" />
+          <stop offset="1" stopColor="#5B9DFF" />
         </linearGradient>
       </defs>
-      <circle cx="28" cy="4" r="3.5" fill="#6585FF" />
+      <circle cx="28" cy="4" r="3.5" fill="#5B9DFF" />
     </svg>
   );
 }
@@ -196,7 +196,7 @@ export function RequestCard({
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           {owner && (
             <span className="flex items-center gap-1.5">
-              <Avatar initials="" name={owner.name} avatar={owner.avatar ?? undefined} px={24} ring="#0A0A0A" />
+              <Avatar initials="" name={owner.name} avatar={owner.avatar ?? undefined} px={24} ring="#050608" />
               {first(owner.name)}
             </span>
           )}
@@ -254,7 +254,7 @@ export function RequestCard({
       <div className="mt-1 flex flex-wrap gap-1.5" role="group" aria-labelledby={`who-${c.id}`}>
         {members.map((m) => (
           <button key={m.id} type="button" className="sup-who" aria-pressed={who === m.id} disabled={!isLeader || !canWrite} onClick={() => setWho(who === m.id ? null : m.id)}>
-            <Avatar initials="" name={m.name} avatar={m.avatar ?? undefined} px={28} ring="#0A0A0A" />
+            <Avatar initials="" name={m.name} avatar={m.avatar ?? undefined} px={28} ring="#050608" />
             {first(m.name)}
           </button>
         ))}
@@ -353,7 +353,7 @@ export function Ledger({ rows, docName, action, viewer = "team" }: { rows: Ledge
         <b id="sup-ledger-h" className="flex-1 text-lg">
           {tr("سجل الوعود")}
         </b>
-        <span className="rounded-full px-2.5 py-[3px] text-xs font-extrabold text-ws-accent3" style={{ background: "rgba(101, 133, 255,0.14)" }}>
+        <span className="rounded-full px-2.5 py-[3px] text-xs font-extrabold text-ws-accent3" style={{ background: "rgba(91, 157, 255,0.14)" }}>
           {tr("{0} طلبات · {1} وعود", reqs.length, proms.length)}
         </span>
       </div>
@@ -373,10 +373,10 @@ export function Ledger({ rows, docName, action, viewer = "team" }: { rows: Ledge
                 <span className="min-w-0 flex-1 text-sm font-bold" dir="auto">
                   {r.title}
                 </span>
-                <span className="whitespace-nowrap text-xs font-bold" style={{ color: s.tone === "gold" ? "#6585FF" : s.tone === "warm" ? "#6585FF" : "#A1A1AA" }}>
+                <span className="whitespace-nowrap text-xs font-bold" style={{ color: s.tone === "gold" ? "#5B9DFF" : s.tone === "warm" ? "#5B9DFF" : "#A1A1AA" }}>
                   {s.text}
                 </span>
-                {r.owner ? <Avatar initials="" name={r.owner.name} avatar={r.owner.avatar ?? undefined} px={24} ring="#0A0A0A" /> : <span style={{ width: 24 }} aria-hidden />}
+                {r.owner ? <Avatar initials="" name={r.owner.name} avatar={r.owner.avatar ?? undefined} px={24} ring="#050608" /> : <span style={{ width: 24 }} aria-hidden />}
                 {action?.(r)}
               </div>
             );
@@ -449,7 +449,7 @@ export function ReceiptCard({
           </div>
         </div>
         <div className="-mt-2 text-xs font-bold tracking-[.06em] text-ws-accent3">{tr("إيصال إنجاز · {0}", teamName)}</div>
-        <h2 id="sup-rcpt-h" className="mb-0.5 mt-1 bg-gradient-to-b from-[#F4F4F5] to-[#6585FF] bg-clip-text text-[30px] font-extrabold text-transparent">
+        <h2 id="sup-rcpt-h" className="mb-0.5 mt-1 bg-gradient-to-b from-[#F4F4F5] to-[#5B9DFF] bg-clip-text text-[30px] font-extrabold text-transparent">
           {tr("طلبك خلص ✓")}
         </h2>
         <p className="m-0 text-base text-ws-text" dir="auto">
@@ -459,7 +459,7 @@ export function ReceiptCard({
       </div>
       {file && (
         <div className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5" style={{ background: "rgba(0,0,0,0.25)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)" }}>
-          <span aria-hidden className="relative flex h-[35px] w-[30px] flex-none items-end justify-center rounded-xl pb-[5px] text-xs font-extrabold text-[#0A0A0A]" style={{ background: "linear-gradient(180deg,#6585FF,#D4D4D8)", boxShadow: "0 6px 14px rgba(0,0,0,0.4)" }} dir="ltr">
+          <span aria-hidden className="relative flex h-[35px] w-[30px] flex-none items-end justify-center rounded-xl pb-[5px] text-xs font-extrabold text-[#050608]" style={{ background: "linear-gradient(180deg,#5B9DFF,#D4D4D8)", boxShadow: "0 6px 14px rgba(0,0,0,0.4)" }} dir="ltr">
             {(file.name.split(".").pop() || "FILE").slice(0, 4).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1 leading-[1.35]">
@@ -520,7 +520,7 @@ export function ImpactCard({ docName, label, comment, before, after }: { docName
         <b className="flex-1 text-lg">{tr("أثر ملاحظتك")}</b>
         <span className="text-xs text-ws-muted">{label}</span>
       </div>
-      <div className="mt-2.5 flex items-start gap-2 rounded-xl px-3 py-2.5" style={{ background: "rgba(101, 133, 255,0.07)" }}>
+      <div className="mt-2.5 flex items-start gap-2 rounded-xl px-3 py-2.5" style={{ background: "rgba(91, 157, 255,0.07)" }}>
         <DocAvatar name={docName} px={24} />
         <span className="text-sm text-ws-text" dir="auto">
           «{comment}»
@@ -533,7 +533,7 @@ export function ImpactCard({ docName, label, comment, before, after }: { docName
             <Parts parts={d.before} />
           </p>
         </div>
-        <div className="rounded-2xl p-3" style={{ background: "rgba(101, 133, 255,0.05)", boxShadow: "inset 0 0 0 1px rgba(101, 133, 255,0.2)" }}>
+        <div className="rounded-2xl p-3" style={{ background: "rgba(91, 157, 255,0.05)", boxShadow: "inset 0 0 0 1px rgba(91, 157, 255,0.2)" }}>
           <div className="mb-1.5 text-xs font-bold text-ws-accent3">{tr("بعد · تعدّل النص ✓")}</div>
           <p className="m-0 whitespace-pre-wrap text-sm leading-[1.8] text-ws-text" dir="auto">
             <Parts parts={d.after} />

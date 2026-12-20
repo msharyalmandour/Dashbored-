@@ -42,7 +42,7 @@ export default function Dialog({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl border border-[rgba(101, 133, 255,.3)] bg-[rgba(24,16,8,.96)] p-6 text-ws-text shadow-[0_40px_120px_rgba(0,0,0,.6)] outline-none backdrop-blur-[18px] sm:rounded-3xl"
+        className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl border border-[rgba(91, 157, 255,.3)] bg-[rgba(24,16,8,.96)] p-6 text-ws-text shadow-[0_40px_120px_rgba(0,0,0,.6)] outline-none backdrop-blur-[18px] sm:rounded-3xl"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-kufi text-xl font-extrabold">{title}</h2>

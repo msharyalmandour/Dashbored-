@@ -431,7 +431,7 @@ export default function Proposal() {
                 }
                 sub={tr("تكتبونه آخر شي، بعد ما تخلص الأقسام")}
                 meta={
-                  <span style={{ color: absOk ? "#6585FF" : undefined }}>
+                  <span style={{ color: absOk ? "#5B9DFF" : undefined }}>
                     <b className="num">{abstractWords}</b> / <span className="num">150–250</span>
                   </span>
                 }

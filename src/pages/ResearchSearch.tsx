@@ -267,7 +267,7 @@ function ResultCard({
               value={theme}
               onChange={(e) => setTheme(e.target.value as LiteratureTheme)}
               disabled={added}
-              className="rounded-full border border-[rgba(101, 133, 255,.4)] bg-white/[0.07] px-3 py-1.5 text-xs text-ws-text outline-none focus:border-ws-accent2 disabled:opacity-50"
+              className="rounded-full border border-[rgba(91, 157, 255,.4)] bg-white/[0.07] px-3 py-1.5 text-xs text-ws-text outline-none focus:border-ws-accent2 disabled:opacity-50"
             >
               {themeOptions.map((t) => (
                 <option key={t.value} value={t.value}>

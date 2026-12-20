@@ -20,7 +20,7 @@ export default function ThemeSwitcher({ up = false }: { up?: boolean } = {}) {
     setCalm(next);
     setReduceMotion(currentUser?.id, next);
   };
-  const basicSwatch = isFemaleUser(currentUser) ? "#3D5AFE" : "#7f8c36";
+  const basicSwatch = isFemaleUser(currentUser) ? "#2F6BFF" : "#7f8c36";
 
   return (
     <div className="relative">
@@ -93,7 +93,7 @@ export default function ThemeSwitcher({ up = false }: { up?: boolean } = {}) {
               <span
                 aria-hidden
                 className="relative h-7 w-12 shrink-0 rounded-full transition-colors"
-                style={{ background: calm ? "linear-gradient(90deg,#3D5AFE,#6585FF)" : "rgba(255,255,255,.14)" }}
+                style={{ background: calm ? "linear-gradient(90deg,#2F6BFF,#5B9DFF)" : "rgba(255,255,255,.14)" }}
               >
                 <span
                   className="absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow transition-[inset-inline-start]"

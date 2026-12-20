@@ -46,7 +46,7 @@ import { publicBase } from "../lib/publicUrl";
 import { RENEW_OPTIONS, daysLeft, linkState } from "../lib/supervisorLink";
 
 /** ألوان الأعضاء — بدون وردي ولا بنفسجي (2026-12-09) */
-const TM_TONES = ["#EFEDE6", "#6585FF", "#D4D4D8", "#6585FF", "#6585FF", "#ffffff"];
+const TM_TONES = ["#EFEDE6", "#5B9DFF", "#D4D4D8", "#5B9DFF", "#5B9DFF", "#ffffff"];
 
 function daysAgo(iso: string): number {
   const diff = Date.now() - new Date(iso).getTime();

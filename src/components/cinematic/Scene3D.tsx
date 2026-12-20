@@ -10,16 +10,16 @@ import { CatmullRomCurve3, TubeGeometry, Vector3, type Mesh } from "three";
 export function LocalEnvironment() {
   return (
     <Environment resolution={256} frames={1}>
-      <Lightformer intensity={5} color="#3D5AFE" position={[0, 3, -4]} scale={[9, 4, 1]} />
-      <Lightformer intensity={3} color="#6585FF" position={[-5, 1, 3]} scale={[5, 5, 1]} rotation={[0, Math.PI / 2, 0]} />
+      <Lightformer intensity={5} color="#2F6BFF" position={[0, 3, -4]} scale={[9, 4, 1]} />
+      <Lightformer intensity={3} color="#5B9DFF" position={[-5, 1, 3]} scale={[5, 5, 1]} rotation={[0, Math.PI / 2, 0]} />
       <Lightformer intensity={3} color="#ffffff" position={[5, -1, 3]} scale={[5, 5, 1]} rotation={[0, -Math.PI / 2, 0]} />
       <Lightformer intensity={2} color="#ffffff" position={[0, -5, 2]} scale={[6, 3, 1]} rotation={[Math.PI / 2, 0, 0]} />
     </Environment>
   );
 }
 
-export const GOLD = "#3D5AFE";
-export const GOLD_LIGHT = "#6585FF";
+export const GOLD = "#2F6BFF";
+export const GOLD_LIGHT = "#5B9DFF";
 
 /** منحنى رمز اللانهاية (∞) نفسه المستخدم بشعار Wesync — عشان أي مشهد
     ثلاثي الأبعاد بالتطبيق (تسجيل الدخول، الهيرو، شعار المرشد الصوتي)

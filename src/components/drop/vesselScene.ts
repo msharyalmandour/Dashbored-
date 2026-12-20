@@ -50,7 +50,7 @@ async function loadVesselGlb(url: string): Promise<{ name: string; geometry: Buf
 }
 
 /* الوعاء الـ 3D (design-reference/3d/README.md):
-   Obsidian #090706 خشونة .38 + clearcoat .6 · EmberInner #0A0A0A يضيء #EFEDE6 (1 → 2.2) · MoltenCore يضيء #6585FF حسب glow.
+   Obsidian #090706 خشونة .38 + clearcoat .6 · EmberInner #050608 يضيء #EFEDE6 (1 → 2.2) · MoltenCore يضيء #5B9DFF حسب glow.
    ضوء دافي 2700K من فوق يمين 35° · حافة برتقالية #EFEDE6 من ورا · ambient .08 · ظل تلامس مزيف ·
    كاميرا FOV 30° ارتفاع 22° · ACES + sRGB + خلفية شفافة · parallax ±3° (lerp .08) بس مع وجود المؤشر، بدون دوران تلقائي.
    يرسم بس لما فيه تغيير، ويوقف لما يطلع من الشاشة أو التبويب مخفي. */
@@ -133,8 +133,8 @@ export class VesselScene {
   private scene = new Scene();
   private camera = new PerspectiveCamera(30, 1, 0.01, 10);
   private rig = new Group();
-  private ember = new MeshStandardMaterial({ color: new Color("#0A0A0A"), roughness: 0.55, emissive: new Color("#EFEDE6"), emissiveIntensity: 1, side: DoubleSide });
-  private core = new MeshStandardMaterial({ color: new Color("#0A0A0A"), roughness: 0.9, emissive: new Color("#6585FF"), emissiveIntensity: 1, side: DoubleSide });
+  private ember = new MeshStandardMaterial({ color: new Color("#050608"), roughness: 0.55, emissive: new Color("#EFEDE6"), emissiveIntensity: 1, side: DoubleSide });
+  private core = new MeshStandardMaterial({ color: new Color("#050608"), roughness: 0.9, emissive: new Color("#5B9DFF"), emissiveIntensity: 1, side: DoubleSide });
   private obsidian = new MeshPhysicalMaterial({ color: new Color("#090706"), roughness: 0.38, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.25 });
   private uGlow = { value: GLOW.idle };
   private plume = new SpriteMaterial({ map: plumeTexture(), color: new Color("#EFEDE6"), blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 });
@@ -203,7 +203,7 @@ export class VesselScene {
     this.camera.lookAt(0, 0.052, 0);
 
     this.scene.add(new AmbientLight(0xffffff, 0.08));
-    const key = new DirectionalLight(new Color("#6585FF"), 3.6); // ≈ 2700K
+    const key = new DirectionalLight(new Color("#5B9DFF"), 3.6); // ≈ 2700K
     key.position.set(Math.cos(35 * DEG), Math.sin(35 * DEG) * 1.4, 0.6);
     this.scene.add(key);
     const rim = new DirectionalLight(new Color("#EFEDE6"), 3.2);

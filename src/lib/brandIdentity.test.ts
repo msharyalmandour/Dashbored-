@@ -14,7 +14,7 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const OLD = ["#0D131B", "#192E79", "#3250A9", "#5488BF", "#9DB4FF", "#ff6a00", "#ff8a24", "#ffb547", "#05060c"];
+const OLD = ["#0D131B", "#192E79", "#3250A9", "#5488BF", "#9DB4FF", "#ff6a00", "#ff8a24", "#ffb547", "#05060c", "#3D5AFE", "#6585FF", "#A9C4FF", "#2C46EC"];
 
 describe("WE / SYNC identity", () => {
   const files = walk("src");
@@ -30,10 +30,12 @@ describe("WE / SYNC identity", () => {
 
   it("defines the identity tokens", () => {
     const t = readFileSync("src/styles/tokens.css", "utf8");
-    expect(t).toContain("--wx-black: #0A0A0A");
-    expect(t).toContain("--wx-blue: #3D5AFE");
-    expect(t).toContain("--wx-cream: #EFEDE6");
-    expect(t).toContain("linear-gradient(135deg, #A9C4FF 0%, #6585FF 45%, #3D5AFE 75%, #2C46EC 100%)");
+    expect(t).toContain("--wx-black: #050608");
+    expect(t).toContain("--wx-blue: #2F6BFF");
+    expect(t).toContain("--wx-cream: #FFFFFF");
+    expect(t).toContain("--ds-surface: #0B1A33");
+    expect(t).toContain("--ds-r-m: 14px");
+    expect(t).toContain("linear-gradient(135deg, #9CC4FF 0%, #5B9DFF 45%, #2F6BFF 75%, #123A7A 100%)");
   });
 
   it("self-hosts the fonts (no Google Fonts, no Tajawal in the app shell)", () => {

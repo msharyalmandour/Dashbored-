@@ -22,7 +22,7 @@ export default function GrowingPlant({ className }: { className?: string }) {
         {/* الساق */}
         <path
           d="M60 116 C 58 96 62 78 60 58"
-          stroke="#6585FF"
+          stroke="#5B9DFF"
           strokeWidth="3.5"
           strokeLinecap="round"
           fill="none"
@@ -35,7 +35,7 @@ export default function GrowingPlant({ className }: { className?: string }) {
         >
           <path
             d="M60 96 C 40 92 26 78 24 62 C 46 64 60 78 60 96 Z"
-            fill="#6585FF"
+            fill="#5B9DFF"
             opacity="0.85"
           />
         </g>
@@ -47,7 +47,7 @@ export default function GrowingPlant({ className }: { className?: string }) {
         >
           <path
             d="M60 76 C 78 72 92 60 95 46 C 74 47 60 60 60 76 Z"
-            fill="#6585FF"
+            fill="#5B9DFF"
             opacity="0.85"
           />
         </g>

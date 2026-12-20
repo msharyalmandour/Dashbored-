@@ -15,7 +15,7 @@
 .rdoc-hero__stats { position: relative; display: flex; gap: var(--ds-2); flex-wrap: wrap; }
 .rdoc-hero__stats span {
   display: inline-flex; align-items: center; gap: var(--ds-1); min-block-size: 32px; padding-inline: var(--ds-3);
-  border-radius: var(--ds-r-pill); background: rgba(10, 10, 10, 0.55); border: 1px solid var(--ds-line); font-size: var(--ds-fs-xs);
+  border-radius: var(--ds-r-pill); background: rgba(5, 6, 8, 0.55); border: 1px solid var(--ds-line); font-size: var(--ds-fs-xs);
 }
 .rdoc-hero__stats b { font-size: var(--ds-fs-m); }
 .rdoc-hero__stats .is-ok { background: var(--wx-cream); color: var(--wx-black); border-color: transparent; font-weight: 600; }
@@ -109,7 +109,7 @@
   .rdoc-zone__icon { display: none; }
 }
 @media (max-width: 767px) {
-  .rdoc-hero .pl-shade { background: linear-gradient(180deg, rgba(10, 10, 10, 0.1) 0%, rgba(10, 10, 10, 0.7) 45%, rgba(10, 10, 10, 0.92) 100%); }
+  .rdoc-hero .pl-shade { background: linear-gradient(180deg, rgba(5, 6, 8, 0.1) 0%, rgba(5, 6, 8, 0.7) 45%, rgba(5, 6, 8, 0.92) 100%); }
 }
 .rdoc-result {
   display: flex; align-items: center; justify-content: space-between; gap: var(--ds-3); padding: var(--ds-3) var(--ds-4);

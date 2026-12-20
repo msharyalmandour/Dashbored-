@@ -37,8 +37,11 @@
   display: block; inline-size: 100%; text-align: start; color: var(--ds-text); font: inherit;
   background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-r-m); padding: var(--ds-4);
 }
-.ds-card--press { cursor: pointer; transition: border-color var(--ds-fast) var(--ds-ease), background-color var(--ds-fast) var(--ds-ease); }
-.ds-card--press:hover { border-color: var(--ds-line-strong); background: var(--ds-surface-2); }
+.ds-card { animation: ds-card-in 420ms var(--ds-ease) both; }
+@keyframes ds-card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ds-card--press { cursor: pointer; transition: border-color var(--ds-base) var(--ds-ease), background-color var(--ds-base) var(--ds-ease), transform var(--ds-base) var(--ds-ease), box-shadow var(--ds-base) var(--ds-ease); }
+.ds-card--press:hover { border-color: rgba(91, 157, 255, 0.45); background: var(--ds-surface-2); transform: translateY(-2px); box-shadow: 0 10px 28px -14px rgba(47, 107, 255, 0.55); }
+.ds-card--press:active { transform: translateY(0); }
 
 /* ── نصوص مشتركة ── */
 .ds-display { margin: 0; font: 700 var(--ds-fs-xl)/1.25 var(--ds-font-display); color: var(--ds-text); }

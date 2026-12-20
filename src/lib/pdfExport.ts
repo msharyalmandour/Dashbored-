@@ -118,13 +118,13 @@ ${timeline.length
 * { box-sizing: border-box; }
 html, body { margin: 0; background: #FFFFFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* الحشوة الجانبية هنا لا بهامش الصفحة: الخادم يرسم بهامش يمين/يسار صفر */
-body { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color: #0A0A0A; font-size: 13.5px; line-height: 1.9; padding: 0 16mm 24px; }
+body { font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; color: #050608; font-size: 13.5px; line-height: 1.9; padding: 0 16mm 24px; }
 .cover { text-align: center; padding: 72px 0 40px; break-after: page; }
 .kicker { color: #52525B; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
 .title { font-size: 28px; font-weight: 800; line-height: 1.5; margin: 18px 0 8px; }
 .title-en { font-size: 17px; font-weight: 700; color: #52525B; }
 .meta { margin: 4px 0; }
-h1 { font-size: 17px; font-weight: 800; margin: 30px 0 8px; padding-bottom: 5px; border-bottom: 2px solid #0A0A0A; break-after: avoid; }
+h1 { font-size: 17px; font-weight: 800; margin: 30px 0 8px; padding-bottom: 5px; border-bottom: 2px solid #050608; break-after: avoid; }
 h2 { font-size: 15px; font-weight: 700; margin: 20px 0 6px; break-after: avoid; }
 h3 { font-size: 13.5px; font-weight: 700; margin: 14px 0 2px; break-after: avoid; }
 p { margin: 0 0 8px; }
@@ -134,7 +134,7 @@ li { margin-bottom: 3px; }
 .muted { color: #A1A1AA; font-style: italic; }
 .refs p { text-align: left; padding-left: 24px; text-indent: -24px; margin-bottom: 10px; line-height: 1.7; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th { text-align: start; padding: 6px 8px; border-bottom: 1.5px solid #0A0A0A; color: #52525B; }
+th { text-align: start; padding: 6px 8px; border-bottom: 1.5px solid #050608; color: #52525B; }
 td { padding: 6px 8px; border-bottom: 1px solid #D4D4D8; vertical-align: top; }
 tr { break-inside: avoid; }
 </style></head><body>${body}</body></html>`;

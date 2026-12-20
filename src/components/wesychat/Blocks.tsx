@@ -479,7 +479,7 @@ function ReqsBlock({ b, api }: { b: Extract<Block, { t: "reqs" }>; api: BlockApi
                 {it.detail && <small dir="auto">{it.detail}</small>}
                 <small className="wc-mut" dir="auto">
                   {it.sourceFile}
-                  {it.sourcePage ? ` · ${tr("ص{0}", it.sourcePage)}` : ""} {it.verified ? <ShieldCheck size={12} className="inline text-[#6585FF]" aria-label={tr("الاقتباس موجود فعلًا بالصفحة")} /> : null}
+                  {it.sourcePage ? ` · ${tr("ص{0}", it.sourcePage)}` : ""} {it.verified ? <ShieldCheck size={12} className="inline text-[#5B9DFF]" aria-label={tr("الاقتباس موجود فعلًا بالصفحة")} /> : null}
                   {it.quote ? ` — «${it.quote.slice(0, 140)}»` : ""}
                 </small>
               </span>

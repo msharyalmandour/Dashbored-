@@ -1,28 +1,28 @@
 /* ألوان البرومبت (٢٠٢٦-١٢-١٢): الأساس أسود صافي، والتدرّج الأزرق لمسة خفيفة تحت بس. التخطيط نفسه. */
 :root[data-theme="black"] {
-  --ws-bg: #0A0A0A;
+  --ws-bg: #050608;
   --ws-surface: rgba(8, 12, 24, 0.62);
-  --ws-orange: #6585FF;
-  --ws-ember: #6585FF;
-  --ws-amber: #6585FF;
+  --ws-orange: #5B9DFF;
+  --ws-ember: #5B9DFF;
+  --ws-amber: #5B9DFF;
   --ws-text: #ffffff;
   --ws-muted: #A1A1AA;
-  --sec: #3D5AFE;
-  --lh-gold: #6585FF;
-  --lh-o: #3D5AFE;
-  --lh-o2: #6585FF;
+  --sec: #2F6BFF;
+  --lh-gold: #5B9DFF;
+  --lh-o: #2F6BFF;
+  --lh-o2: #5B9DFF;
   --color-surface: transparent;
   --color-paper: rgba(255, 255, 255, 0.06);
   --color-surface-muted: rgba(255, 255, 255, 0.04);
-  --color-brand-400: #6585FF;
-  --color-brand-500: #3D5AFE;
-  --color-brand-600: #6585FF;
+  --color-brand-400: #5B9DFF;
+  --color-brand-500: #2F6BFF;
+  --color-brand-600: #5B9DFF;
   --color-brand-950: #ffffff;
   --color-ink: #ffffff;
 }
 
 :root[data-theme="black"] body {
-  background: #0A0A0A !important;
+  background: #050608 !important;
   color: #fff;
 }
 
@@ -33,8 +33,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(80% 45% at 50% 120%, rgba(61, 90, 254, 0.55), transparent 70%),
-    linear-gradient(180deg, #0A0A0A 0%, #0A0A0A 45%, #0A0A0A 78%, #2C46EC 100%) !important;
+    radial-gradient(80% 45% at 50% 120%, rgba(47, 107, 255, 0.55), transparent 70%),
+    linear-gradient(180deg, #050608 0%, #050608 45%, #050608 78%, #123A7A 100%) !important;
   background-size: 140% 160% !important;
   animation: ws-blue-drift 28s ease-in-out infinite;
 }
@@ -62,7 +62,7 @@
 }
 
 :root[data-theme="black"] .lx-link.on {
-  background: rgba(61, 90, 254, 0.45) !important;
+  background: rgba(47, 107, 255, 0.45) !important;
   color: #fff !important;
 }
 
@@ -81,7 +81,7 @@
 :root[data-theme="black"] .lh-act {
   background: rgba(8, 12, 22, 0.55) !important;
   color: #fff !important;
-  border: 1px solid rgba(101, 133, 255, 0.16) !important;
+  border: 1px solid rgba(91, 157, 255, 0.16) !important;
   box-shadow: none !important;
   --c: transparent !important;
 }
@@ -99,7 +99,7 @@
 
 :root[data-theme="black"] .lh-gold,
 :root[data-theme="black"] .lh-eyebrow {
-  color: #6585FF !important;
+  color: #5B9DFF !important;
 }
 
 :root[data-theme="black"] .lh-btn,
@@ -135,7 +135,7 @@
 :root[data-theme="black"] .lx-kick,
 :root[data-theme="black"] .lh-eyebrow,
 :root[data-theme="black"] .lh-gold {
-  color: #6585FF !important;
+  color: #5B9DFF !important;
   font-weight: 500 !important;
   letter-spacing: 0;
 }
@@ -170,7 +170,7 @@
   padding: 28px !important;
   border: 0 !important;
   border-radius: 28px !important;
-  background: linear-gradient(160deg, #3d6fe0 0%, #3D5AFE 48%, #2C46EC 100%) !important;
+  background: linear-gradient(160deg, #3d6fe0 0%, #2F6BFF 48%, #123A7A 100%) !important;
   box-shadow: none !important;
 }
 
@@ -253,7 +253,7 @@
 
 :root[data-theme="black"] [data-sec] .lx-seg-b.on,
 :root[data-theme="black"] .lx-seg-b.on {
-  background: #3D5AFE !important;
+  background: #2F6BFF !important;
   color: #fff !important;
 }
 

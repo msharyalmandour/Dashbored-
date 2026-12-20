@@ -1,15 +1,15 @@
 /* ═══ صفحة الهبوط الجديدة (WesyncLanding) — wsl- ═══
-   قانون اللون (AGENTS.md §5): أسود #0A0A0A/#0A0A0A · أزرق #2C46EC/#3D5AFE/#6585FF/#6585FF · أبيض · شرح #A1A1AA.
+   قانون اللون (AGENTS.md §5): أسود #050608/#050608 · أزرق #123A7A/#2F6BFF/#5B9DFF/#5B9DFF · أبيض · شرح #A1A1AA.
    العناوين بيضاء وزن 400، الزوايا كبيرة، الفراغ واسع. الصور اللي فيها ناس بألوانها الطبيعية. */
 
 .wsl {
-  --black: #0A0A0A;
-  --card: #0A0A0A;
-  --navy: #2C46EC;
-  --deep: #3D5AFE;
-  --blue: #6585FF;
-  --sky: #6585FF;
-  --ink: #0A0A0A;
+  --black: #050608;
+  --card: #050608;
+  --navy: #123A7A;
+  --deep: #2F6BFF;
+  --blue: #5B9DFF;
+  --sky: #5B9DFF;
+  --ink: #050608;
   --mut: #A1A1AA;
   --line: rgba(255, 255, 255, 0.09);
   min-height: 100dvh;
@@ -64,7 +64,7 @@
 .wsl-btn:active { transform: scale(0.98); }
 .wsl-btn:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 .wsl-btn.white { border-color: transparent; background: var(--ws-btn-bg); color: var(--ws-btn-ink); font-weight: 600; }
-.wsl-btn.white:hover { box-shadow: 0 0 0 5px rgba(101, 133, 255, 0.22); }
+.wsl-btn.white:hover { box-shadow: 0 0 0 5px rgba(91, 157, 255, 0.22); }
 .wsl-btn.lg { min-height: 56px; padding: 0 30px; font-size: 16.5px; }
 
 /* ── الهيرو ── */
@@ -85,8 +85,8 @@
   inset: -10%;
   z-index: -2;
   background:
-    radial-gradient(70% 55% at 50% 115%, rgba(61, 90, 254, 0.95), transparent 70%),
-    linear-gradient(180deg, #0A0A0A 0%, #0A0A0A 45%, #2C46EC 80%, #3D5AFE 100%);
+    radial-gradient(70% 55% at 50% 115%, rgba(47, 107, 255, 0.95), transparent 70%),
+    linear-gradient(180deg, #050608 0%, #050608 45%, #123A7A 80%, #2F6BFF 100%);
   background-size: 140% 160%;
   animation: wsl-drift 26s ease-in-out infinite;
 }
@@ -98,7 +98,7 @@
 .wsl-bokeh i {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(101, 133, 255, 0.55), rgba(101, 133, 255, 0) 70%);
+  background: radial-gradient(circle, rgba(91, 157, 255, 0.55), rgba(91, 157, 255, 0) 70%);
   filter: blur(2px);
   animation: wsl-float 14s ease-in-out infinite;
 }
@@ -111,9 +111,9 @@
   align-items: center;
   gap: 10px;
   padding: 7px 8px 7px 16px;
-  border: 1px solid rgba(101, 133, 255, 0.35);
+  border: 1px solid rgba(91, 157, 255, 0.35);
   border-radius: 999px;
-  background: rgba(44, 70, 236, 0.55);
+  background: rgba(18, 58, 122, 0.55);
   color: #fff;
   font: inherit;
   font-size: 14px;
@@ -121,7 +121,7 @@
   transition: background 0.2s;
 }
 [dir="rtl"] .wsl-offer { padding: 7px 16px 7px 8px; }
-.wsl-offer:hover { background: rgba(61, 90, 254, 0.75); }
+.wsl-offer:hover { background: rgba(47, 107, 255, 0.75); }
 .wsl-offer b { padding: 4px 10px; border-radius: 999px; background: var(--ws-btn-bg); color: var(--ws-btn-ink); font-weight: 600; font-size: 12.5px; }
 .wsl-h1 {
   margin-top: 26px !important;
@@ -164,7 +164,7 @@
   cursor: text;
 }
 [dir="rtl"] .wsl-ask button.box { padding: 0 18px 0 10px; }
-.wsl-ask .typed { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #0A0A0A; opacity: 0.6; }
+.wsl-ask .typed { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #050608; opacity: 0.6; }
 .wsl-ask .typed::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-inline-start: 2px; vertical-align: -0.2em; background: var(--blue); animation: wsl-caret 1s steps(1) infinite; }
 @keyframes wsl-caret { 50% { opacity: 0; } }
 .wsl-ask .go { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: #fff; }
@@ -190,7 +190,7 @@
   overflow: hidden;
   transition: transform 0.3s, border-color 0.3s;
 }
-.wsl-svc:hover { transform: translateY(-4px); border-color: rgba(101, 133, 255, 0.3); }
+.wsl-svc:hover { transform: translateY(-4px); border-color: rgba(91, 157, 255, 0.3); }
 .wsl-svc.blue { background: var(--deep); border-color: transparent; }
 .wsl-svc .pic { position: relative; aspect-ratio: 16 / 11; overflow: hidden; }
 .wsl-svc .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s; }

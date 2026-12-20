@@ -516,8 +516,8 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
       const base = `${site}/#/supervisor/${team.share_token}`;
       const { data: proj } = await admin.from("research_projects").select("id").eq("team_id", sub.team_id).order("created_at").limit(1).maybeSingle();
       const [apprs, decs, books, done, due, papers, msgs] = await Promise.all([
-        // اللي عدّى 48 ساعة انحسب معتمد تلقائيًا — ما نقول لها «بانتظار اعتمادكم»
-        admin.from("minutes_approvals").select("minutes_id, requested_at").eq("team_id", sub.team_id).eq("status", "pending").gte("requested_at", new Date(Date.now() - 48 * 3600e3).toISOString()),
+        // الصمت مو موافقة: كل محضر pending ينتظر اعتمادها الصريح مهما طال — الملخص الأسبوعي هو التذكير
+        admin.from("minutes_approvals").select("minutes_id, requested_at").eq("team_id", sub.team_id).eq("status", "pending"),
         admin.from("decision_requests").select("id, question").eq("team_id", sub.team_id).eq("status", "open"),
         admin.from("meeting_bookings").select("id, booking_date, booking_time").eq("team_id", sub.team_id).eq("status", "pending").gte("booking_date", today),
         admin.from("tasks").select("title").eq("team_id", sub.team_id).eq("status", "done").gte("completed_at", weekAgo).limit(50),

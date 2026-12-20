@@ -16,7 +16,7 @@ import { notifySupervisor } from "../lib/supervisorNotify";
 import { toISODate } from "../lib/date";
 import { tr } from "../lib/i18n";
 import { canTranscribeLive, extractVoice, listen } from "../lib/voice";
-import { buildMinutes, clock, emptyDraft, forgotten, loadDraft, ringPct, saveDraft, tagFromKind, TAGS, type Capture, type LiveDraft, type Tag } from "../lib/minutesLive";
+import { buildMinutes, clock, emptyDraft, forgotten, loadDraft, ringPct, saveDraft, tagFromKind, textKey, TAGS, type Capture, type LiveDraft, type Tag } from "../lib/minutesLive";
 
 /* وضع الاجتماع — القيم منقولة من design-reference/supervisor (MinLiveD/M، SupForgotM، MinSpec):
    حلقة وقت ذهبية تمتلي مرة وتتحدث كل دقيقة (بدون نبض)، «اللي انقال» سطر بسطر بوسمه، و«المحضر يتكوّن» يتجمع لحاله */
@@ -165,9 +165,9 @@ export default function MinutesLive() {
   const allText = useMemo(() => d.captures.map((c) => c.text).join(" "), [d.captures]);
   const openReqs = useMemo(() => forgotten(commitments, allText), [commitments, allText]);
 
-  // «خلّصنا»: نحفظ المحضر أول (ما يضيع)، وبعدها «نسيتوا شي؟»
+  // «خلّصنا»: نحفظ المحضر أول (ما يضيع)، وبعدها «نسيتوا شي؟» — مرة وحدة بس، إعادة الضغط ما تكرر المحضر
   const finish = async () => {
-    if (!currentUser || busy) return;
+    if (!currentUser || busy || ending) return;
     stopMic.current?.();
     stopMic.current = null;
     setMicOn(false);
@@ -198,15 +198,22 @@ export default function MinutesLive() {
     setEnding({ minutesId: row.id });
   };
 
-  const addForgot = (c: (typeof commitments)[number]) => add({ by: c.assignee_id, tag: "task", text: c.title, linkTaskId: c.created_task_id });
+  const addForgot = (c: (typeof commitments)[number]) => {
+    if (d.captures.some((x) => textKey(x.text) === textKey(c.title))) return; // موجودة بالمحضر — ما تتكرر
+    add({ by: c.assignee_id, tag: "task", text: c.title, linkTaskId: c.created_task_id });
+  };
 
+  const sentRef = useRef(false);
   const send = async () => {
-    if (!ending || busy) return;
+    if (!ending || busy || sentRef.current) return;
+    sentRef.current = true;
     setBusy(true);
     const fresh = buildMinutes(d);
     const toCreate = fresh.tasks.filter((t) => !t.linkTaskId);
     const due = toISODate(new Date(Date.now() + 3 * 864e5));
-    if (toCreate.length) await meetings.createActions(ending.minutesId, toCreate.map((t) => ({ text: t.text, assigneeId: t.assigneeId ?? currentUser?.id ?? "", dueDate: t.dueDate ?? due })));
+    // مالك البند عضو فريق فعليًا بس («الدكتورة»/الصوت مو مالكين)؛ غير كذا كاتب المحضر
+    const ownerOf = (id: string | null) => (id && roster.some((m) => m.id === id) ? id : (currentUser?.id ?? ""));
+    if (toCreate.length) await meetings.createActions(ending.minutesId, toCreate.map((t) => ({ text: t.text, assigneeId: ownerOf(t.assigneeId), dueDate: t.dueDate ?? due })));
     // آخر تحديث للسطور (لو أضافوا من «نسيتوا شي؟»)
     if (isSupabaseConfigured) await supabase!.from("meeting_minutes").update({ captures: d.captures, action_items: fresh.tasks.map((t) => t.text).join("\n") }).eq("id", ending.minutesId).then(() => {}, () => {});
     const r = await meetings.requestApproval(ending.minutesId);

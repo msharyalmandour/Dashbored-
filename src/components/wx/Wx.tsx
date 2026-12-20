@@ -12,6 +12,7 @@ import { TYPE_LABEL } from "../v3/WriteHeader";
 import { daysUntil } from "../../lib/date";
 import { openAgent } from "../../lib/agentBus";
 import { isEn, tr } from "../../lib/i18n";
+import { clampCount } from "../../lib/displayCounters";
 import "../../styles/wx.css";
 
 /* قسم «أكتب» الجديد (2026-12-09): قطع مشتركة لصفحاته الأربع.
@@ -27,17 +28,22 @@ type Live = { proposal?: number; methodology?: number; ethics?: number };
 function WxNav({ live }: { live?: Live }) {
   const { pathname } = useLocation();
   const doors = useDoors();
-  const { sections } = useProposal();
-  const { methodology } = useMethodology();
-  const { ethicalApproval } = useEthicalApproval();
+  const { sections, loading: proposalLoading } = useProposal();
+  const { methodology, loading: methodologyLoading } = useMethodology();
+  const { ethicalApproval, loading: ethicsLoading } = useEthicalApproval();
   const activeRef = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     activeRef.current?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [pathname]);
+  // قبل التحميل: لا عدّاد (مو صفر كاذب) — وبعده البسط مثبّت عند المقام
+  const tab = (to: string, label: string, n: number, of: number, loading: boolean) => {
+    const c = clampCount(n, of);
+    return { to, label, n: loading ? null : (c.done as number | null), of: c.total };
+  };
   const tabs = [
-    { to: "/proposal", label: tr("المقترح البحثي"), n: live?.proposal ?? sections.filter((s) => s.status === "done").length, of: sections.length || 7 },
-    { to: "/methodology", label: tr("المنهجية"), n: live?.methodology ?? methodologyReadyCount(methodology), of: 7 },
-    { to: "/ethical-approval", label: tr("الموافقة الأخلاقية"), n: live?.ethics ?? principlesAnswered(ethicalApproval.principles), of: PRINCIPLE_KEYS.length },
+    tab("/proposal", tr("المقترح البحثي"), live?.proposal ?? sections.filter((s) => s.status === "done").length, sections.length || 7, proposalLoading && !sections.length),
+    tab("/methodology", tr("المنهجية"), live?.methodology ?? methodologyReadyCount(methodology), 7, methodologyLoading),
+    tab("/ethical-approval", tr("الموافقة الأخلاقية"), live?.ethics ?? principlesAnswered(ethicalApproval.principles), PRINCIPLE_KEYS.length, ethicsLoading),
     { to: "/desk", label: tr("ويسي يكتب"), n: null as number | null, of: 0 },
   ];
   const visible = tabs.filter((t) => doors.isOpen(PAGE_DOOR[t.to]) || pathname.startsWith(t.to));

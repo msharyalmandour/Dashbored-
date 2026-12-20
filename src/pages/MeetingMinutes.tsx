@@ -13,7 +13,8 @@ import { useMinutesActions } from "../hooks/useMinutesActions";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useTasksData } from "../hooks/useTasksData";
 import { driveReturnMessage } from "../lib/driveTeam";
-import { APPROVAL_LABEL, actionProgress, approvalRequestMessage, effectiveApproval, isActionDone, whatsappUrl } from "../lib/meetings";
+import { APPROVAL_LABEL, actionProgress, approvalReminderDue, approvalRequestMessage, approvalWaitHours, effectiveApproval, isActionDone, whatsappUrl } from "../lib/meetings";
+import { dedupeLines } from "../lib/minutesLive";
 import { formatDateFull, formatDateShort, formatHijri, relativeDayLabel } from "../lib/date";
 import { downloadIcs } from "../lib/ics";
 import { meetStatus, type MeetStatus } from "../lib/meet";
@@ -70,7 +71,7 @@ const BOOKING_PILL: Record<MeetingBookingRow["status"], { label: string; cls: st
   declined: { label: tr("اعتذرت"), cls: "warn" },
   cancelled: { label: tr("ملغي"), cls: "" },
 };
-const approvalPill = (s: ReturnType<typeof effectiveApproval>) => (s === "approved" || s === "auto_approved" ? "ok" : s === "pending" ? "wait" : s === "changes_requested" ? "warn" : "");
+const approvalPill = (s: ReturnType<typeof effectiveApproval>) => (s === "approved" ? "ok" : s === "pending" || s === "auto_approved" ? "wait" : s === "changes_requested" ? "warn" : "");
 
 export default function MeetingMinutes() {
   const { currentUser, isLeader, canWrite, team } = useAuth();
@@ -159,10 +160,9 @@ export default function MeetingMinutes() {
   const mActions = m ? meetings.actions.filter((x) => x.minutesId === m.id) : [];
   const prog = actionProgress(mActions, a.tasks);
   const [sending, setSending] = useState(false);
-  const approvedCount = a.minutes.filter((x) => {
-    const s = effectiveApproval(meetings.approvals.find((y) => y.minutesId === x.id));
-    return s === "approved" || s === "auto_approved";
-  }).length;
+  // المعتمد = اعتماد صريح من المشرف/ة بس؛ طول الانتظار ما يحوّله لمعتمد
+  const approvedCount = a.minutes.filter((x) => effectiveApproval(meetings.approvals.find((y) => y.minutesId === x.id)) === "approved").length;
+  const pendingCount = a.minutes.filter((x) => effectiveApproval(meetings.approvals.find((y) => y.minutesId === x.id)) === "pending").length;
   const delMinutes = async (row: MeetingMinutesRow) => {
     const ok = await askConfirm({ title: tr("نحذف المحضر؟"), sub: formatDateFull(row.meetingDate), confirmLabel: tr("احذفوه"), cancelLabel: tr("لا"), danger: true });
     if (ok) void a.deleteMinutes(row.id);
@@ -176,7 +176,7 @@ export default function MeetingMinutes() {
       const path = await uploadVoice(team.id, file);
       const text = path ? await transcribeServer(path) : null;
       const pulled = text ? await extractVoice(text) : null;
-      const lines = (pulled?.items ?? []).map((i) => i.title).filter(Boolean);
+      const lines = dedupeLines((pulled?.items ?? []).map((i) => i.title).filter(Boolean));
       setHearing(false);
       if (lines.length) setAfter(lines);
       else openAgent(text ? tr("هذا تفريغ اجتماع. استخرج المحضر والمهام والقرارات واقترحها، ولا تنفّذ شيء إلا بعد موافقتنا.\n\n{0}", text.slice(0, 4000)) : tr("ما قدرنا نفرّغ التسجيل."));
@@ -452,6 +452,7 @@ export default function MeetingMinutes() {
             a.minutes.length > 0 ? (
               <>
                 <b className="num">{a.minutes.length}</b> {tr("محضر")} · <b className="num">{approvedCount}</b> {tr("معتمد")}
+                {pendingCount > 0 && <> · <b className="num">{pendingCount}</b> {tr("بانتظار اعتماد المشرف/ة")}</>}
               </>
             ) : undefined
           }
@@ -509,6 +510,17 @@ export default function MeetingMinutes() {
                     <div className="mx-alert" role="note">
                       <b>{tr("{0} طلب تعديل:", approval.supervisorName || tr("المشرف/ة"))}</b>
                       <span dir="auto">{approval.note}</span>
+                    </div>
+                  )}
+
+                  {status === "pending" && approval && (
+                    <div className="mx-alert" role="note">
+                      <b>{tr("بانتظار اعتماد {0}", supName || tr("المشرف/ة"))}</b>
+                      <span>
+                        {approvalReminderDue(approval)
+                          ? tr("مرّت {0} ساعة بدون رد — المحضر مو معتمد بعد، والصمت ما يُحسب موافقة. ذكّروها بلطف من زر الواتساب تحت.", String(approvalWaitHours(approval)))
+                          : tr("أُرسل للاعتماد وينتظر ردّها الصريح — ما يُعتمد من نفسه مع الوقت.")}
+                      </span>
                     </div>
                   )}
 

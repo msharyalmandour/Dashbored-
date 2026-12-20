@@ -5,6 +5,7 @@ import { PartyPopper } from "lucide-react";
 import Dialog from "../components/ui/Dialog";
 import NotificationsBell from "../components/NotificationsBell";
 import HomeToasts from "../components/home/HomeToasts";
+import ReferralPopup from "../components/growth/ReferralPopup";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -13,6 +14,7 @@ import { STAGE_CATALOG, stageTitle } from "../lib/journeyEngine";
 import DoctorNote from "../components/home/DoctorNote";
 import { useResearchStages } from "../hooks/useResearchStages";
 import HomeDash from "../components/home/HomeDash";
+import WesyTourOffer from "../components/home/WesyTourOffer";
 import { readQuest } from "../lib/quest";
 import { BreakerRow, TeamHint, WesyHomeCard } from "../components/wesy/WesyKnows";
 import { strictReview } from "../lib/taskLinks";
@@ -34,6 +36,7 @@ import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { splitReminders } from "../lib/taskReminders";
 import { teamWeeks } from "../lib/homeCalm";
 import { supabase } from "../lib/supabaseClient";
+import { clampStep } from "../lib/displayCounters";
 import { isEn, tr } from "../lib/i18n";
 
 // «اليوم» بتوقيت الرياض بالحساب الحقيقي والعرض التجريبي
@@ -50,12 +53,12 @@ export default function Overview() {
   const onHome = useLocation().pathname === "/";
   const { stage: teamStage, loaded: stageLoaded } = useTeamStage(team?.id);
   const { showToast } = useToast();
-  const { stages } = useResearchStages();
+  const { stages, loading: stagesLoading } = useResearchStages();
   const { papers, loading: papersLoading } = useEvidencePapers();
   const { sections, gap, aim, questions } = useProposal();
   const { ethicalApproval } = useEthicalApproval();
   const { methodology } = useMethodology();
-  const { tasks: allTasks } = useTasksData();
+  const { tasks: allTasks, loading: tasksLoading } = useTasksData();
   const { roster, loading: rosterLoading } = useTeamRoster();
   const rosterReady = !rosterLoading && roster.length > 0;
   const { project, updateProject } = useResearchProject();
@@ -173,6 +176,10 @@ export default function Overview() {
       <ErrorBoundary>
         <HomeToasts />
       </ErrorBoundary>
+      {/* تسويق مهذب: ما يطلع وقت موعد تسليم قريب ولا بعد إغلاقه لفترة */}
+      <ErrorBoundary>
+        <ReferralPopup daysToDeadline={daysLeft} />
+      </ErrorBoundary>
 
       <HomeDash
         firstName={firstName}
@@ -193,6 +200,9 @@ export default function Overview() {
         streakOk={streakOk}
         stagesDone={stagesDone}
         stagesTotal={stages.length}
+        stagesLoading={stagesLoading}
+        rosterLoading={rosterLoading}
+        tasksLoading={tasksLoading}
         canWrite={canWrite}
         onSetDeadline={openDeadlineEditor}
         project={project ? { id: project.id, title: project.title } : null}
@@ -202,7 +212,8 @@ export default function Overview() {
             const bt = STAGE_CATALOG.findIndex((s) => s.key === b.stageKey);
             return (at < 0 ? 99 : at) - (bt < 0 ? 99 : bt);
           })
-          .map((s) => ({ title: stageTitle(s.stageKey, isEn ? "en" : "ar"), status: s.status }))}
+          .map((s) => ({ title: stageTitle(s.stageKey, isEn ? "en" : "ar"), status: isStageDerivedDone(s, progressData) ? "done" : s.status }))}
+        guide={onHome ? <WesyTourOffer firstName={firstName} inline /> : null}
         wesy={<WesyHomeCard />}
         breaker={<BreakerRow tasks={tasks} meId={currentUser?.id ?? ""} todayIso={todayIso} />}
         teamHint={<TeamHint tasks={tasks} roster={roster} isLeader={isLeader} />}
@@ -278,7 +289,7 @@ function QuestResume({ uid }: { uid: string }) {
   return (
     <Link to="/quest" className="ox-quest">
       <b>{tr("كمّلوا تجهيز مساحتكم")}</b>
-      <span>{q.v === 2 ? tr("الخطوة {0} من 3", String(Math.max(1, q.level))) : tr("باقي خطوات قليلة")}</span>
+      <span>{q.v === 2 ? tr("الخطوة {0} من 3", String(clampStep(q.level, 3))) : tr("باقي خطوات قليلة")}</span>
       <i aria-hidden>←</i>
     </Link>
   );

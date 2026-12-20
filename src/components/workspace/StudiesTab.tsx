@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { AlertCircle, Check, Copy, Download, Filter, Search, Sparkles } from "lucide-react";
+import { AlertCircle, Check, Copy, Download, Filter, Search } from "lucide-react";
+import WMark from "../brand/WMark";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -271,7 +272,7 @@ export default function StudiesTab() {
           </div>
           <div className="pw-row">
             <button type="button" className="pw-btn primary" disabled={!!busy || !canWrite || (!incText.trim() && !excText.trim())} onClick={() => void runScreen()}>
-              <Sparkles size={16} aria-hidden /> {tr("افحصوا الدراسات")}
+              <WMark size={16} aria-hidden /> {tr("افحصوا الدراسات")}
             </button>
             <span className="pw-sub text-xs">{tr("يفحص اللي ما انفحصت (حتى 30 كل مرة)")}</span>
           </div>
@@ -415,7 +416,7 @@ export default function StudiesTab() {
           <div className="pw-row between">
             <h2>{tr("الاتفاق والتعارض والفجوات")}</h2>
             <button type="button" className="pw-btn primary" disabled={!!busy || papers.length < 2 || !canWrite} onClick={() => void runGaps()}>
-              <Sparkles size={16} aria-hidden /> {gaps ? tr("حدّثوها") : tr("قارنوا الدراسات")}
+              <WMark size={16} aria-hidden /> {gaps ? tr("حدّثوها") : tr("قارنوا الدراسات")}
             </button>
           </div>
           <p className="pw-sub">{tr("كل جملة مربوطة بدراسات من مكتبتكم. اضغطوا على الدراسة تشوفونها.")}</p>

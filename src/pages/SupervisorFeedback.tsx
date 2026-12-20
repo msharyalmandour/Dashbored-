@@ -171,7 +171,7 @@ export default function SupervisorFeedback() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-extrabold text-brand-950">{tr("ملاحظات المشرف")}</h1>
+        <h1 className="break-words text-xl font-extrabold text-brand-950">{supervisorName.trim() ? tr("ملاحظات {0}", supervisorName.trim()) : tr("ملاحظات المشرفة")}</h1>
         <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("ملاحظات المشرفة غالبًا تجي بشكل كلام طويل وتضيع. هنا تحوّلونها لقائمة مهام صغيرة، كل وحدة تنحل وتنعلّم، وتشوفون وين وقفتوا.")}</p>
       </div>
 
@@ -240,8 +240,8 @@ export default function SupervisorFeedback() {
                         fromSup ? "bg-[rgba(101, 133, 255,.10)] text-brand-950 ring-1 ring-[rgba(101, 133, 255,.22)]" : "border border-brand-100 bg-surface-muted text-brand-950"
                       }`}
                     >
-                      <p className="text-xs font-bold text-brand-950/45">
-                        {fromSup ? m.senderName || tr("المشرفة") : m.senderName ? tr("أنتم — {0}", m.senderName) : tr("أنتم")}
+                      <p className="break-words text-xs font-bold text-brand-950/45">
+                        {fromSup ? m.senderName?.trim() || supervisorName.trim() || tr("المشرفة") : m.senderName ? tr("أنتم — {0}", m.senderName) : tr("أنتم")}
                         <span className="ms-2 font-medium">{formatDateLong(m.createdAt.slice(0, 10))}</span>
                       </p>
                       <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{m.body}</p>

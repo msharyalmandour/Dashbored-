@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, Check, Download, FileText, Sparkles } from "lucide-react";
+import { AlertCircle, Check, Download, FileText } from "lucide-react";
+import WMark from "../brand/WMark";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -215,7 +216,7 @@ export default function WritingTab() {
             </div>
           )}
           <button type="button" className="pw-btn primary" disabled={busy || !canWrite} onClick={() => void makeDraft()}>
-            <Sparkles size={16} aria-hidden /> {tr("جهّزوا مسودة")}
+            <WMark size={16} aria-hidden /> {tr("جهّزوا مسودة")}
           </button>
           {busy && <Busy label={tr("ويسي يكتب من دراساتكم…")} />}
           {draft && (

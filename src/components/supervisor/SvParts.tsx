@@ -113,12 +113,13 @@ export function SvWaiting({ board, busy, error, leaving, respond }: WaitingProps
         </p>
       )}
       {minutes.map((m) => {
-        const hours = Math.max(0, Math.ceil((new Date(m.autoApprovesAt).getTime() - Date.now()) / 3600_000));
+        // الصمت مو موافقة: المحضر ينتظر اعتمادًا صريحًا، وبعد 48 ساعة يصير «تذكير» بس
+        const waitedH = Math.max(0, Math.floor((Date.now() - new Date(m.requestedAt).getTime()) / 3600_000));
         const commenting = noteFor === m.id;
         return (
           <article key={m.id} id={`sv-open-minutes-${m.id}`} className={`sv-req${leaving.includes(m.id) ? " leaving" : ""}`}>
             <p className="sv-kind m-0">
-              {tr("محضر اجتماع")} <span>· {trx("يُعتمد تلقائيًا بعد {0} ساعة", hours)}</span>
+              {tr("محضر اجتماع")} <span>· {waitedH >= 48 ? trx("ينتظر اعتمادكم من {0} ساعة — ما يُعتمد بدون ردّكم", waitedH) : tr("ينتظر اعتمادكم الصريح")}</span>
             </p>
             <h3 className="sv-req-t">{trx("اجتماع {0}", formatDateFull(m.meetingDate))}</h3>
             <p className="sv-req-d">{m.discussion}</p>

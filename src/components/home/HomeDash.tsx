@@ -12,6 +12,7 @@ import { useAcademicCalendar } from "../../hooks/useAcademicCalendar";
 import { daysUntil, formatDateShort, getGreeting, submissionCountdown, toISODate } from "../../lib/date";
 import { dateAt, useUpcoming } from "./TeamMeetLux";
 import { isEn, tr } from "../../lib/i18n";
+import { clampCount, countPct } from "../../lib/displayCounters";
 import "../../styles/lux-home.css"; // نافذة ملاحظة الدكتورة (oh-modal)
 import "../../styles/ox.css";
 
@@ -83,10 +84,16 @@ export default function HomeDash(props: {
   streakOk: boolean | null;
   stagesDone: number;
   stagesTotal: number;
+  /** قبل وصول البيانات: هيكل تحميل بدل صفر كاذب/فراغ وميضي */
+  stagesLoading?: boolean;
+  rosterLoading?: boolean;
+  tasksLoading?: boolean;
   canWrite: boolean;
   onSetDeadline: () => void;
   top?: ReactNode;
   aside?: ReactNode;
+  /** إرشاد أول دخول (عرض جولة قابل للتخطي) — داخل بطاقة الخطوة نفسها، تحت زرها (P2-B) */
+  guide?: ReactNode;
   /** بطاقة ويسي الصغيرة (كيف حالك / بطاقة أسلوبك) بآخر العمود */
   wesy?: ReactNode;
   /** «كاسر التأجيل» تحت «الحين» */
@@ -167,7 +174,7 @@ export default function HomeDash(props: {
   // ── الفريق: كل عضو كم مهمة مفتوحة وكم متأخرة ──
   const team = roster.map((m) => {
     const mine = tasks.filter((t) => t.assigneeId === m.id && t.status !== "done");
-    return { id: m.id, name: first(m.name), open: mine.length, late: mine.filter((t) => t.dueDate && t.dueDate < todayIso).length };
+    return { id: m.id, name: first(m.name), fullName: m.name, open: mine.length, late: mine.filter((t) => t.dueDate && t.dueDate < todayIso).length };
   });
 
   // ── شاشة وحدة: لوحة بارتفاع اللي باقي من الشاشة (الكمبيوتر)، والجوال ينزل عادي ──
@@ -203,6 +210,8 @@ export default function HomeDash(props: {
   // قائمة صغيرة: آخر مرحلة خلصت + الحالية
   const curIdx = curStage ? stageList.indexOf(curStage) : stageList.length;
   const stageWindow = stageList.slice(Math.max(0, curIdx - 1), Math.max(0, curIdx - 1) + 2);
+  const stageCount = clampCount(stagesDone, stagesTotal);
+  const pctShown = Math.max(0, Math.min(100, Math.round(pct)));
   const lateCount = tasks.filter((t) => t.status !== "done" && t.dueDate && t.dueDate < todayIso).length;
   const hello = firstName ? tr("{0} يا {1}", getGreeting(now).text, firstName) : getGreeting(now).text;
   const W = isEn ? WEEK_EN : WEEK_AR;
@@ -215,9 +224,12 @@ export default function HomeDash(props: {
       <div className="ox-board">
         {/* ── الحين: الترحيب + الخطوة الجاية + البصرية الوحيدة ── */}
         <section className="ox-now" aria-labelledby="ox-now-h">
-          <span className="ox-kick">{hello}</span>
+          <span className="ox-kick">
+            {hello}
+            {step ? <span className="ox-resume">{tr("كمّل من وين وقفت")}</span> : null}
+          </span>
           <h1 id="ox-now-h">{step ? step.title : tr("يومكم واضح. كمّلوا بهدوء.")}</h1>
-          {step?.why ? <p className="ox-why">{step.why}</p> : null}
+          {step?.why ? <p className="ox-why" title={step.why}>{step.why}</p> : null}
           <div className="ox-now-foot">
             {step ? (
               <Link to={step.to} className="ox-btn white">
@@ -225,27 +237,32 @@ export default function HomeDash(props: {
                 {step.cta}
               </Link>
             ) : null}
-            <span className="ox-sum">
-              {lateCount ? tr("{0} متأخرة · {1} بنود هالأسبوع", String(lateCount), String(weekCount)) : weekCount ? tr("{0} بنود هالأسبوع", String(weekCount)) : tr("أسبوع هادي")}
+            <span className="ox-sum" aria-busy={props.tasksLoading || undefined}>
+              {props.tasksLoading ? tr("نجهّز أسبوعكم…") : lateCount ? tr("{0} متأخرة · {1} بنود هالأسبوع", String(lateCount), String(weekCount)) : weekCount ? tr("{0} بنود هالأسبوع", String(weekCount)) : tr("أسبوع هادي")}
             </span>
           </div>
+          {props.guide}
           {aside ? <div className="ox-aside">{aside}</div> : null}
         </section>
 
         {/* ── تقدّم البحث ── */}
         <section className="ox-block ox-a-prog" aria-labelledby="ox-prog">
           <h2 id="ox-prog">{tr("تقدّم البحث")}</h2>
-          <div className="ox-card ox-prog">
-            <div className="ox-ring" role="img" aria-label={tr("{0}٪ من البحث", String(Math.round(pct)))} style={{ ["--v" as string]: Math.max(0, Math.min(100, pct)) }}>
+          <div className="ox-card ox-prog" aria-busy={props.stagesLoading || undefined}>
+            {props.stagesLoading ? (
+              <span className="ox-skel" role="status" aria-label={tr("نحمّل تقدّم بحثكم…")}><i /><i /><i /></span>
+            ) : (
+            <>
+            <div className="ox-ring" role="img" aria-label={tr("{0}٪ من البحث", String(pctShown))} style={{ ["--v" as string]: pctShown }}>
               <svg viewBox="0 0 120 120" aria-hidden>
                 <circle cx="60" cy="60" r="52" className="tr" />
                 <circle cx="60" cy="60" r="52" className="fl" pathLength={100} />
               </svg>
-              <b>{Math.round(pct)}%</b>
+              <b>{pctShown}%</b>
             </div>
             <div className="ox-pinfo">
               <span className="now">{curStage ? curStage.title : tr("خلصت المراحل")}</span>
-              <span className="m">{tr("{0} من {1} مراحل", String(stagesDone), String(stagesTotal))}</span>
+              <span className="m">{tr("{0} من {1} مراحل", String(stageCount.done), String(stageCount.total))}</span>
               {stageList.length > 0 && (
                 <span className="ox-segs" aria-hidden>
                   {stageList.map((st, i) => (
@@ -268,24 +285,30 @@ export default function HomeDash(props: {
                 </span>
                 {props.hasSurvey && (
                   <span>
-                    <b>{props.target ? `${props.collected}/${props.target}` : props.collected}</b> {tr("رد")}
+                    <b>{props.target ? `${clampCount(props.collected, props.target).done}/${props.target}` : props.collected}</b> {tr("رد")}
                   </span>
                 )}
               </span>
             </div>
+            </>
+            )}
           </div>
         </section>
 
         {/* ── بحثكم (الغلاف) ── */}
         <section className="ox-block ox-a-proj" aria-labelledby="ox-proj">
           <h2 id="ox-proj">{tr("بحثكم")}</h2>
-          <Link to="/proposal" className="ox-card ox-proj">
+          <Link to="/proposal" className="ox-card ox-proj" title={props.project?.title?.trim() || undefined} aria-busy={props.stagesLoading || undefined}>
             <span className="t" dir="auto">
               {props.project?.title?.trim() || tr("سمّوا بحثكم")}
             </span>
-            <span className="m">{tr("خلص {0}/{1}", String(stagesDone), String(stagesTotal))}</span>
+            {props.stagesLoading ? (
+              <span className="ox-skel light" role="status" aria-label={tr("نحمّل مراحل بحثكم…")}><i /><i /></span>
+            ) : (
+            <>
+            <span className="m">{tr("خلص {0}/{1}", String(stageCount.done), String(stageCount.total))}</span>
             <span className="bar" aria-hidden>
-              <i style={{ width: `${stagesTotal ? (stagesDone / stagesTotal) * 100 : 0}%` }} />
+              <i style={{ width: `${countPct(stagesDone, stagesTotal)}%` }} />
             </span>
             <ul className="chk">
               {stageWindow.map((st) => (
@@ -295,6 +318,8 @@ export default function HomeDash(props: {
                 </li>
               ))}
             </ul>
+            </>
+            )}
           </Link>
         </section>
 
@@ -303,7 +328,7 @@ export default function HomeDash(props: {
           <div className="ox-bh">
             <h2 id="ox-cal">{tr("أسبوعكم")}</h2>
             <span>
-              {weekCount ? tr("{0} بنود هالأسبوع", String(weekCount)) : tr("أسبوع هادي")} ·{" "}
+              {props.tasksLoading ? tr("نحمّل…") : weekCount ? tr("{0} بنود هالأسبوع", String(weekCount)) : tr("أسبوع هادي")} ·{" "}
               <Link to="/calendar" className="ox-link">
                 {tr("التقويم كامل")}
               </Link>
@@ -358,7 +383,9 @@ export default function HomeDash(props: {
                 </button>
               )}
             </div>
-            {dayList.length === 0 ? (
+            {props.tasksLoading ? (
+              <span className="ox-skel" role="status" aria-label={tr("نحمّل أسبوعكم…")}><i /><i /><i /></span>
+            ) : dayList.length === 0 ? (
               <p className="ox-empty">{picked === todayIso ? tr("ما عليكم شي اليوم. يوم حلو تتقدمون فيه بهدوء.") : tr("ما فيه شي بهاليوم.")}</p>
             ) : (
               <ul className="ox-items">
@@ -369,7 +396,7 @@ export default function HomeDash(props: {
                         {x.time || "—"}
                       </span>
                       <span className="body">
-                        <span className="t" dir="auto">
+                        <span className="t" dir="auto" title={x.text}>
                           {x.text}
                         </span>
                         <span className="m">
@@ -396,8 +423,10 @@ export default function HomeDash(props: {
                 {tr("كل المهام")}
               </Link>
             </div>
-            <div className="ox-card ox-due">
-              {due.length === 0 ? (
+            <div className="ox-card ox-due" aria-busy={props.tasksLoading || undefined}>
+              {props.tasksLoading ? (
+                <span className="ox-skel" role="status" aria-label={tr("نحمّل تسليماتكم…")}><i /><i /></span>
+              ) : due.length === 0 ? (
                 <p className="ox-empty">{tr("ما عليكم تسليم قريب")}</p>
               ) : (
                 due.map((d) => {
@@ -409,7 +438,7 @@ export default function HomeDash(props: {
                         <small>{W[dIdx]}</small>
                       </span>
                       <span className="ox-tk-body">
-                        <span className="t" dir="auto">
+                        <span className="t" dir="auto" title={d.title}>
                           {d.title}
                         </span>
                         <span className="m">
@@ -474,7 +503,7 @@ export default function HomeDash(props: {
                 <>
                   <b dir="ltr">{next.time || "—"}</b>
                   <span>
-                    <span className="t">{next.title}</span>
+                    <span className="t" title={next.title}>{next.title}</span>
                     <span className="m">
                       {formatDateShort(next.date)}
                       {next.where ? ` · ${next.where}` : ""}
@@ -497,7 +526,11 @@ export default function HomeDash(props: {
                 {tr("الفريق كامل")}
               </Link>
             </div>
-            <div className="ox-card ox-team">
+            <div className="ox-card ox-team" aria-busy={props.rosterLoading || undefined}>
+              {props.rosterLoading ? (
+                <span className="ox-skel" role="status" aria-label={tr("نحمّل فريقكم…")}><i /><i /></span>
+              ) : (
+              <>
               <div className="ox-faces">
                 {team.map((m, i) => (
                   <Link
@@ -505,7 +538,7 @@ export default function HomeDash(props: {
                     to="/team"
                     className={`ox-face${m.late ? " late" : ""}`}
                     style={{ ["--c" as string]: TEAM_TONES[i % TEAM_TONES.length] }}
-                    title={`${m.id === meId ? tr("أنت") : m.name} · ${m.late ? tr("{0} متأخرة", String(m.late)) : tr("{0} مفتوحة", String(m.open))}`}
+                    title={`${m.fullName} · ${m.late ? tr("{0} متأخرة", String(m.late)) : tr("{0} مفتوحة", String(m.open))}`}
                   >
                     <i aria-hidden>{m.name.charAt(0)}</i>
                     <small>{m.id === meId ? tr("أنت") : m.name}</small>
@@ -520,6 +553,8 @@ export default function HomeDash(props: {
                 })()}
               </p>
               {props.teamHint}
+              </>
+              )}
             </div>
           </section>
 
@@ -535,7 +570,7 @@ export default function HomeDash(props: {
             <div className="oh-modal-card">
               <div className="oh-modal-copy">
                 <p className="oh-modal-k">{tr("ملاحظة من الدكتورة")}</p>
-                <h2>«{note.comment}»</h2>
+                <h2 title={note.comment}>«{note.comment}»</h2>
                 <p>{tr("اقرؤوها. إذا خلصتوا، علّموها. إذا لا، سكّروا النافذة وترجع بعدين.")}</p>
                 <div className="oh-modal-acts">
                   <button type="button" className="oh-modal-b" onClick={() => patch(note.id, { status: "done" })}>

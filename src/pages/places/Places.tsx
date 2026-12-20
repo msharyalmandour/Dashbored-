@@ -46,7 +46,7 @@ function Hero({ id, action, onAction }: { id: PlaceId; action: string; onAction:
 function ToolCard({ tool }: { tool: Tool }) {
   const photo = tool.photo;
   return (
-    <Link to={tool.to} className={`pl-card ${photo ? "" : "pl-card--plain"}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
+    <Link to={tool.to} title={tool.hint ? `${tool.label} — ${tool.hint}` : tool.label} className={`pl-card ${photo ? "" : "pl-card--plain"}`} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
       {photo && <span className="pl-shade" aria-hidden="true" />}
       <b>{tool.label}</b>
       {tool.hint && <span>{tool.hint}</span>}
@@ -91,17 +91,23 @@ function groupInfo(data: JourneyData | null, groupId: string) {
 /** الرحلة: هيرو + بطاقة لكل مرحلة (رقمها واسمها وموعدها من الخطة)، وضغطها يفتح ورقة فيها مراحلها الدقيقة وأدواتها */
 export function JourneyPage() {
   const navigate = useNavigate();
-  const { project } = useResearchProject();
+  const { project, loading: projectLoading } = useResearchProject();
   const [open, setOpen] = useState<JourneyStage | null>(null);
   const [data, setData] = useState<JourneyData | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const journeyLoading = projectLoading || (!!project?.id && loadedFor !== project.id);
   useEffect(() => {
-    if (!project?.id) return;
+    if (projectLoading || !project?.id) return;
     let alive = true;
-    void loadJourney(project.id).then((d) => alive && setData(d));
+    const pid = project.id;
+    void loadJourney(pid)
+      .then((d) => alive && setData(d))
+      .catch(() => alive && setData(null))
+      .finally(() => alive && setLoadedFor(pid));
     return () => {
       alive = false;
     };
-  }, [project?.id]);
+  }, [project?.id, projectLoading]);
   const hasPlan = !!data?.stages.some((s) => s.due);
   const current = data ? currentStage(data.stages) : null;
   // خريطة المالك النهائية 10 مراحل دائمًا (2026-12-19): ما نخفي مرحلة لأن الروبرك
@@ -111,13 +117,13 @@ export function JourneyPage() {
   const late = data ? behind(data.stages.map((s) => ({ key: s.key, due: s.due, done: s.status === "done", kind: s.kind, applies: s.applies })), data.deadline, today) : null;
   return (
     <div className="pl pl--journey">
-      <Hero id="journey" action={hasPlan ? tr("خطتك ومواعيدها") : tr("ابنِ خطتك")} onAction={() => navigate("/journey/plan")} />
-      <ol className="pl-stages" aria-label={tr("مراحل البحث")}>
+      <Hero id="journey" action={journeyLoading ? tr("خطتك ومواعيدها") : hasPlan ? tr("خطتك ومواعيدها") : tr("ابنِ خطتك")} onAction={() => navigate("/journey/plan")} />
+      <ol className="pl-stages" aria-label={tr("مراحل البحث")} aria-busy={journeyLoading || undefined}>
         {visible.map((s, i) => {
           const g = groupInfo(data, s.id);
           return (
             <li key={s.id}>
-              <button type="button" className={`pl-stage ${s.photo ? "pl-stage--photo" : ""} ${g?.done ? "is-done" : ""}`} style={s.photo ? { backgroundImage: `url(${s.photo})` } : undefined} onClick={() => setOpen(s)}>
+              <button type="button" title={`${s.label} — ${s.why}`} className={`pl-stage ${s.photo ? "pl-stage--photo" : ""} ${g?.done ? "is-done" : ""}`} style={s.photo ? { backgroundImage: `url(${s.photo})` } : undefined} onClick={() => setOpen(s)}>
                 {s.photo && <span className="pl-shade" aria-hidden="true" />}
                 <span className="pl-stage__n" aria-hidden="true">
                   {g?.done ? "✓" : i + 1}
@@ -142,12 +148,18 @@ export function JourneyPage() {
           <Chev size={18} aria-hidden="true" />
         </button>
       )}
+      {journeyLoading ? (
+        <p className="pl-skel" role="status" aria-label={tr("نحمّل رحلتكم…")}><i /><i /></p>
+      ) : (
+      <>
       <p className="pl-note" data-testid="journey-pulse">
         {[project?.title?.trim(), current ? stageTitle(current.key, isEn ? "en" : "ar") : "", project?.targetSubmissionDate ? submissionCountdown(project.targetSubmissionDate) : data?.deadline ? submissionCountdown(data.deadline) : ""].filter(Boolean).join(" · ")}
       </p>
       <p className="pl-note">
         {late ? tr("متأخرين بـ{0} مرحلة. افتح خطتك وشوف وش ينضغط.", late.late.length) : hasPlan ? tr("المواعيد من خطتك. الرسمي من ملفاتك، والمقترح تقدر تعدّله.") : tr("ابنِ خطتك من روبركك المؤكد وموعد التسليم.")}
       </p>
+      </>
+      )}
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.label ?? ""}>
         {open && (
           <>
@@ -157,7 +169,7 @@ export function JourneyPage() {
                 {groupInfo(data, open.id)!.stages.map((st) => (
                   <li key={st.key}>
                     <button type="button" className="pl-row" onClick={() => navigate(`/journey/stage/${st.key}`)}>
-                      <b>{st.status === "done" ? "✓ " : ""}{tr(STAGE_BY_KEY.get(st.key)?.ar ?? st.title)}</b>
+                      <b title={tr(STAGE_BY_KEY.get(st.key)?.ar ?? st.title)}>{st.status === "done" ? "✓ " : ""}{tr(STAGE_BY_KEY.get(st.key)?.ar ?? st.title)}</b>
                       <span className="pl-row__due">{st.status === "done" ? tr("خلصت") : st.due ? tr("لين {0}", `\u2066${st.due}\u2069`) : ""}</span>
                       <Chev size={18} aria-hidden="true" />
                     </button>
@@ -172,7 +184,7 @@ export function JourneyPage() {
                 .map((t) => (
                 <li key={t.to}>
                   <button type="button" className="pl-row" onClick={() => navigate(t.to)}>
-                    <b>{t.label}</b>
+                    <b title={t.label}>{t.label}</b>
                     <Chev size={18} aria-hidden="true" />
                   </button>
                 </li>

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { AlertCircle, Check, FileUp, Plus, Sparkles, X } from "lucide-react";
+import { AlertCircle, Check, FileUp, Plus, X } from "lucide-react";
+import WMark from "../brand/WMark";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -147,7 +148,7 @@ export default function FilesTab() {
         </label>
         <div className="pw-row">
           <button type="button" className="pw-btn primary" disabled={!ready.length || busy || !canWrite} onClick={() => void analyse()}>
-            <Sparkles size={16} aria-hidden /> {tr("طلّعوا المطلوب")}
+            <WMark size={16} aria-hidden /> {tr("طلّعوا المطلوب")}
           </button>
           <Link className="pw-btn ghost" to="/files">
             {tr("ملفات الفريق")}

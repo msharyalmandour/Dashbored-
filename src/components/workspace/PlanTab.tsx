@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { AlertCircle, CalendarPlus, Check, Sparkles } from "lucide-react";
+import { AlertCircle, CalendarPlus, Check } from "lucide-react";
+import WMark from "../brand/WMark";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -121,7 +122,7 @@ export default function PlanTab() {
           </p>
         ) : (
           <button type="button" className="pw-btn primary" onClick={() => void make()} disabled={busy || !canWrite}>
-            <Sparkles size={16} aria-hidden /> {plan ? tr("ابنوها من جديد") : tr("ابنوا الخطة")}
+            <WMark size={16} aria-hidden /> {plan ? tr("ابنوها من جديد") : tr("ابنوا الخطة")}
           </button>
         )}
         {!isLeader && <p className="pw-sub text-xs">{tr("إضافة المهام للقائد. تقدرون تبنون الخطة وتراجعونها، والقائد يعتمدها.")}</p>}

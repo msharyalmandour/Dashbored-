@@ -31,7 +31,7 @@ import PendingTaskRedirect from "./onboarding/PendingTaskRedirect";
 import GlobalDrop from "./drop/GlobalDrop";
 import BottomNav from "./BottomNav";
 import AppSplash from "./ui/AppSplash";
-import RouteFallback from "./ui/RouteFallback";
+import RouteFallback, { PageFallback } from "./ui/RouteFallback";
 import DriveNotice from "./ui/DriveNotice";
 import StageCelebration from "./ui/StageCelebration";
 import { useAuth } from "../context/AuthContext";
@@ -144,8 +144,8 @@ export default function Layout() {
 
   if (!currentUser) {
     const dest = loggedOutRoute(location.pathname);
-    if (dest === "landing") return <Suspense fallback={<AppSplash />}><GrokLanding /></Suspense>;
-    if (dest === "pricing") return <Suspense fallback={<AppSplash />}><PublicPricingPage /></Suspense>;
+    if (dest === "landing") return <Suspense fallback={<PageFallback />}><GrokLanding /></Suspense>;
+    if (dest === "pricing") return <Suspense fallback={<PageFallback />}><PublicPricingPage /></Suspense>;
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 

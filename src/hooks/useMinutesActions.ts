@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Check, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -109,8 +109,21 @@ export function useMinutesActions() {
     })();
   };
 
-  /** يرجّع رسالة خطأ لو فشل، أو معلومات الحفظ لو نجح */
+  const submitting = useRef(false);
+
+  /** يرجّع رسالة خطأ لو فشل، أو معلومات الحفظ لو نجح. ضغطة ثانية أثناء الحفظ ما تنشئ محضرًا مكررًا. */
   const handleSubmit = async (p: MinutesFormPayload): Promise<{ error: string | null; saved?: JustSaved }> => {
+    if (!currentUser) return { error: tr("سجّلوا دخولكم أول.") };
+    if (submitting.current) return { error: tr("جاري حفظ المحضر — لحظة.") };
+    submitting.current = true;
+    try {
+      return await submitOnce(p);
+    } finally {
+      submitting.current = false;
+    }
+  };
+
+  const submitOnce = async (p: MinutesFormPayload): Promise<{ error: string | null; saved?: JustSaved }> => {
     if (!currentUser) return { error: tr("سجّلوا دخولكم أول.") };
     const attendeeNames = roster.filter((m) => p.attendeeIds.includes(m.id)).map((m) => m.name);
     const actionsText = p.actions.map((a) => a.text).join("\n");
@@ -127,7 +140,9 @@ export function useMinutesActions() {
 
     let tasksCreated = 0;
     if (p.actions.length > 0) {
-      const r = await meetings.createActions(row.id, p.actions);
+      // مسؤول البند لازم يكون عضو فريق فعليًا؛ غير كذا يرجع لكاتب المحضر بدل مهمة بلا مالك صحيح
+      const fixed = p.actions.map((a) => ({ ...a, assigneeId: roster.some((m) => m.id === a.assigneeId) ? a.assigneeId : currentUser.id }));
+      const r = await meetings.createActions(row.id, fixed);
       tasksCreated = r.created;
       if (r.error) showToast({ title: tr("انحفظ المحضر، لكن البنود ما تحولت لمهام"), desc: r.error, icon: X, tone: "rose" });
     }

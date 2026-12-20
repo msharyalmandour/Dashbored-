@@ -48,9 +48,11 @@ export default function GrokFrame({
           <nav className="gk-nav-links" aria-label={tr("تنقّل الصفحة")}>
             {current === "home" ? (
               <>
+                <button type="button" onClick={() => scrollToId("gk-how")}>{tr("كيف يشتغل")}</button>
                 <button type="button" onClick={() => scrollToId("gk-preview")}>{tr("سويناه لك")}</button>
-                <button type="button" onClick={() => scrollToId("gk-show")}>{tr("الرحلة")}</button>
+                <button type="button" onClick={() => scrollToId("gk-stages")}>{tr("المراحل")}</button>
                 <button type="button" onClick={() => scrollToId("gk-pricing")}>{tr("الأسعار")}</button>
+                <button type="button" onClick={() => scrollToId("gk-faq")}>{tr("الأسئلة")}</button>
               </>
             ) : (
               <Link to="/">{tr("الصفحة الرئيسية")}</Link>
@@ -74,6 +76,11 @@ export default function GrokFrame({
       <main id="gk-main" tabIndex={-1}>
         {children}
       </main>
+      {current === "home" && (
+        <div className="gk-sticky-cta">
+          <Link to="/login?signup=1" className="gk-btn gk-btn-primary">{tr("ابدأ مجاناً — {0} يوم", TRIAL_DAYS)}</Link>
+        </div>
+      )}
       <footer className="gk-foot">
         <div className="gk-wrap gk-foot-in">
           <Link to="/" className="gk-brand" aria-label={tr("Wesync، الصفحة الرئيسية")}>

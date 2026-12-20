@@ -1,0 +1,109 @@
+/* برا الصندوق (قرار المالك ٢٠٢٦-١٢-٢٠): الأزرق عمود فقري، وفوقه ضوء أورورا حي.
+   ٧٠٪ صمت أسود/كحلي · ٢٠٪ أزرق · ١٠٪ ضوء. الأورورا توهج خلف الزجاج،
+   أبدًا خلفية صلبة ولا نص صغير. الذهبي خيط إنجاز فقط.
+   قانون الحركة: زر صغير يكبر بترانزيشن ويعرض الصفحة، شريط يتحرك كموج
+   يتحلل ويتجمع، كلشيء مفهوم وواضح، ≤٥٠٠ms، واحترام تقليل الحركة. */
+
+:root {
+  --ob-aurora-a: #7c5cff;
+  --ob-aurora-b: #19d3c5;
+  --ob-aurora-c: #ff8fb1;
+  --ob-pearl: #f4f7ff;
+  --ob-gold: #e8c98a;
+  --ob-glass: rgba(255, 255, 255, 0.06);
+  --ob-glass-line: rgba(255, 255, 255, 0.1);
+  --ob-r-hero: 28px;
+  --ob-r-card: 20px;
+  --ob-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ob-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ob-shadow: 0 30px 80px rgba(2, 8, 24, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ضوء يتنفس خلف الزجاج (Gemini/Apple روحًا) */
+.ob-aurora {
+  position: absolute; inset: -20%; pointer-events: none;
+  background:
+    radial-gradient(38% 38% at 30% 35%, rgba(124, 92, 255, 0.62), transparent 70%),
+    radial-gradient(34% 34% at 72% 30%, rgba(25, 211, 197, 0.5), transparent 70%),
+    radial-gradient(30% 30% at 55% 80%, rgba(47, 107, 255, 0.65), transparent 70%);
+  filter: blur(46px);
+  animation: ob-aurora-drift 14s ease-in-out infinite alternate;
+}
+@keyframes ob-aurora-drift {
+  from { transform: translate(-6%, -4%) rotate(0deg); }
+  to { transform: translate(6%, 5%) rotate(18deg); }
+}
+
+/* كرت فخم: زجاج + حافة ضوء + توهج زاوية */
+.ob-lux {
+  position: relative; overflow: hidden; border-radius: var(--ob-r-card);
+  background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03) 45%, rgba(11,26,51,.55));
+  border: 1px solid var(--ob-glass-line);
+  backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--ob-shadow);
+}
+.ob-lux::before {
+  content: ""; position: absolute; inset: 0 0 auto; block-size: 1px; z-index: 2;
+  background: linear-gradient(90deg, transparent, var(--wx-blue-light), var(--ob-aurora-b), transparent);
+  opacity: 0.7; pointer-events: none;
+}
+.ob-lux::after {
+  content: ""; position: absolute; inline-size: 280px; block-size: 280px; border-radius: 50%;
+  background: radial-gradient(circle, var(--ob-aurora-a), transparent 65%);
+  filter: blur(50px); opacity: 0.26; inset-inline-end: -90px; top: -110px; pointer-events: none;
+}
+.ob-lux > * { position: relative; z-index: 1; }
+
+/* دخول متتابع + طفو */
+@keyframes ob-rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+.ob-rise { animation: ob-rise .5s var(--ob-ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
+@keyframes ob-floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.ob-floaty { animation: ob-floaty 6s ease-in-out infinite; }
+
+/* زر يكبر: صغير، وعند الضغط/المرور يكبر بترانزيشن قبل ما يعرض الصفحة */
+.ob-grow {
+  transition: transform .38s var(--ob-spring), box-shadow .3s var(--ob-ease), background .3s;
+  transform-origin: center;
+}
+.ob-grow:hover { transform: scale(1.04); }
+.ob-grow:active { transform: scale(.97); transition-duration: .12s; }
+.ob-grow.is-opening { transform: scale(1.6); opacity: .92; }
+
+/* كرت يكبر من موضعه ليصير الصفحة (macOS files روحًا) */
+.ob-open { transition: transform .38s var(--ob-ease), box-shadow .38s var(--ob-ease); }
+.ob-open:hover { transform: translateY(-3px) scale(1.012); }
+.ob-open:active { transform: scale(.985); transition-duration: .12s; }
+
+/* شريط موج: يتحرك للجنب، يتحلل ويتجمع (طلب المالك حرفيًا) */
+@keyframes ob-wave-in {
+  0% { transform: translateX(18px) scaleX(.6); opacity: 0; filter: blur(6px); border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+  55% { transform: translateX(-4px) scaleX(1.06); opacity: 1; filter: blur(1px); border-radius: 45% 55% 48% 52% / 55% 45% 58% 42%; }
+  100% { transform: none; opacity: 1; filter: none; }
+}
+.ob-wave-in { animation: ob-wave-in .5s var(--ob-ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* لوقو يُرسم: كشف ضوئي فوق ملف المالك نفسه (ما نرسم الشعار بالكود) */
+@keyframes ob-logo-draw {
+  from { clip-path: inset(0 100% 0 0); filter: drop-shadow(0 0 18px rgba(91,157,255,.9)); }
+  to { clip-path: inset(0 0 0 0); filter: drop-shadow(0 0 0 rgba(91,157,255,0)); }
+}
+[dir="rtl"] .ob-logo-draw { animation-name: ob-logo-draw-rtl; }
+@keyframes ob-logo-draw-rtl {
+  from { clip-path: inset(0 0 0 100%); filter: drop-shadow(0 0 18px rgba(91,157,255,.9)); }
+  to { clip-path: inset(0 0 0 0); filter: drop-shadow(0 0 0 rgba(91,157,255,0)); }
+}
+.ob-logo-draw { animation: ob-logo-draw .7s var(--ob-ease) both; }
+@keyframes ob-breathe { 0%,100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+.ob-breathe { animation: ob-breathe 2.4s ease-in-out infinite; }
+
+/* خيط ذهبي للإنجاز فقط */
+.ob-gold-thread { background: linear-gradient(90deg, transparent, var(--ob-gold), transparent); block-size: 1px; }
+
+/* موجة داخل كرت التقدم (Airofit روحًا) */
+@keyframes ob-wave-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ob-wave-svg { animation: ob-wave-slide 7s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-aurora, .ob-rise, .ob-floaty, .ob-wave-in, .ob-logo-draw, .ob-breathe, .ob-wave-svg { animation: none !important; }
+  .ob-grow, .ob-open { transition: none !important; }
+}

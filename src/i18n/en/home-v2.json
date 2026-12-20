@@ -22,5 +22,9 @@
   "ارموا أول ملف": "Throw in your first file",
   "اسأل عن أي شي بالبحث": "Ask anything about your research",
   "كمّل من وين وقفت": "Pick up where you left off",
-  "أول ما تفتحون أداة، تطلع هنا عشان ترجعون لها بضغطة.": "Once you open a tool, it shows here so you can return in one tap."
+  "أول ما تفتحون أداة، تطلع هنا عشان ترجعون لها بضغطة.": "Once you open a tool, it shows here so you can return in one tap.",
+  "تقدمكم": "Your progress",
+  "كمّل وين وقفت": "Continue where you left off",
+  "آخر أداة فتحتها: {0}": "Last tool you opened: {0}",
+  "ويسي يقترح: {0}": "Wesy suggests: {0}"
 }

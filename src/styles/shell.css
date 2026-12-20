@@ -103,3 +103,10 @@ html[data-reduce-motion="true"] .sh-acct__menu { animation: none; }
   .sh-content { padding-block-end: 148px; }
 }
 @media (min-width: 768px) { .sh-fit { block-size: 100%; } }
+
+/* برا الصندوق: شريط زجاجي يتحرك كموج، وزر WE يكبر */
+.sh-tabs { background: rgba(11,26,51,.72); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border-color: var(--ob-glass-line); border-radius: 24px; }
+.sh-rail__item.is-on, .sh-tab.is-on { box-shadow: 0 10px 30px rgba(47,107,255,.35); }
+@media (min-width: 900px) {
+  .sh-rail { background: linear-gradient(180deg, rgba(11,26,51,.65), rgba(5,6,8,.9)); backdrop-filter: blur(18px) saturate(150%); }
+}

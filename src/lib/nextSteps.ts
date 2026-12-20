@@ -1,6 +1,7 @@
 import type { ProposalSectionRow, ResearchStageRow, Task } from "../data/types";
 import { isEn, tr } from "./i18n";
-import { pickCurrentKey, stageTitle } from "./journeyEngine";
+import { stageTitle } from "./journeyEngine";
+import { getCurrentStage, type AutoProgressInputs } from "./progress";
 
 export interface NextStep {
   id: string;
@@ -39,6 +40,9 @@ export function computeNextSteps(input: {
   hasTitle?: boolean;
   /** عدد أعضاء الفريق (القائد ضمنهم) — الفريق اللي فيه أقل من 3: الدعوة تتقدّم (5 من 7 فرق كانت لحالها) */
   memberCount?: number;
+  /** بيانات التقدم الحقيقية (useProgressData) — المرحلة الحالية تُشتق منها
+      بـ getCurrentStage، مو من status المخزّن وحده. بدونها: سلوك status القديم. */
+  progressData?: AutoProgressInputs;
 }): NextStep[] {
   const steps: NextStep[] = [];
   const invite: NextStep | null =
@@ -106,8 +110,8 @@ export function computeNextSteps(input: {
     });
   }
 
-  const currentKey = pickCurrentKey(input.stages.map((s) => ({ key: s.stageKey, status: s.status })));
-  const active = currentKey ? input.stages.find((s) => s.stageKey === currentKey) : undefined;
+  // المرحلة الحقيقية من البيانات الفعلية (عنوان/موافقة/ردود…) — «فكرة» بعد إنجاز تكسر الثقة
+  const active = getCurrentStage(input.stages, input.progressData ?? {});
   const action = active ? STAGE_ACTION[active.stageKey] : undefined;
   if (active && action && !input.stageReady) {
     const name = stageTitle(active.stageKey, isEn ? "en" : "ar");

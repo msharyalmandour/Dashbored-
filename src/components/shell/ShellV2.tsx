@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { FolderOpen, Home, LogOut, Map as MapIcon, Upload, Users, type LucideIcon } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -12,6 +12,7 @@ import Avatar from "../ui/Avatar";
 import NotificationsBell from "../NotificationsBell";
 import { Button, Sheet, WesyPanel } from "../ds";
 import "../../styles/shell.css";
+import "../../styles/outside-box.css";
 
 /* إطار الواجهة الجديدة (ui_v2، البرومبت v3 A3/A8.4):
    - أربع أماكن بس، نفسها بالجوال (شريط عائم تحت) والكمبيوتر (شريط جانبي نحيف).
@@ -50,7 +51,7 @@ function WeButton({ onOpen, onLong }: { onOpen: () => void; onLong: () => void }
   return (
     <button
       type="button"
-      className="sh-we"
+      className="sh-we ob-grow ob-breathe"
       aria-label={tr("افتح ويسي (اضغط مطولًا لرمي ملف)")}
       onPointerDown={start}
       onPointerUp={stop}
@@ -149,13 +150,13 @@ export default function ShellV2({ children, banners }: { children: ReactNode; ba
     <div className="sh">
       {/* الكمبيوتر: شريط جانبي نحيف بالأماكن الأربعة */}
       <nav className="sh-rail" aria-label={tr("الأماكن")}>
-        <Link to="/" className="sh-rail__logo" aria-label="Wesync">
+        <Link to="/" className="sh-rail__logo ob-logo-draw" aria-label="Wesync">
           <WLogo tone="bare" size={34} />
         </Link>
-        {PLACES.map((p) => {
+        {PLACES.map((p, i) => {
           const Icon = ICONS[p.id];
           return (
-            <NavLink key={p.id} to={p.to} className={`sh-rail__item ${active === p.id ? "is-on" : ""}`} aria-current={active === p.id ? "page" : undefined} title={p.what}>
+            <NavLink key={p.id} to={p.to} style={{ "--i": i } as React.CSSProperties} className={`sh-rail__item ob-wave-in ob-grow ${active === p.id ? "is-on" : ""}`} aria-current={active === p.id ? "page" : undefined} title={p.what}>
               <Icon size={22} aria-hidden="true" />
               <span>{p.label}</span>
             </NavLink>
@@ -195,10 +196,10 @@ export default function ShellV2({ children, banners }: { children: ReactNode; ba
       {/* الجوال: شريط عائم بأربع أيقونات + زر WE جنبه (مو داخله) */}
       <div className="sh-bottom">
         <nav className="sh-tabs" aria-label={tr("الأماكن")}>
-          {PLACES.map((p) => {
+          {PLACES.map((p, i) => {
             const Icon = ICONS[p.id];
             return (
-              <NavLink key={p.id} to={p.to} className={`sh-tab ${active === p.id ? "is-on" : ""}`} aria-current={active === p.id ? "page" : undefined}>
+              <NavLink key={p.id} to={p.to} style={{ "--i": i } as React.CSSProperties} className={`sh-tab ob-wave-in ob-grow ${active === p.id ? "is-on" : ""}`} aria-current={active === p.id ? "page" : undefined}>
                 <Icon size={22} aria-hidden="true" />
                 <span>{p.label}</span>
               </NavLink>

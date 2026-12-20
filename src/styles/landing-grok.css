@@ -508,3 +508,112 @@ html[data-reduce-motion="true"] .gk-horizon,
 html[data-reduce-motion="true"] .gk-workspace-in,
 html[data-reduce-motion="true"] .gk-tick path { animation: none; }
 html[data-page-hidden] .gk-horizon { animation-play-state: paused; }
+
+/* ===== هيرو برا الصندوق (٢٠٢٦-١٢-٢٠): أورورا تتنفس، نص شبه صفر، حركة تتكلم ===== */
+.gk-hero { min-height: auto; padding: 44px 20px 72px; overflow: clip; }
+.gk-hero > .ob-aurora { z-index: 0; }
+.gk-hero .gk-mark { width: min(120px, 36vw); }
+.gk-reveal--play .gk-we, .gk-reveal--play .gk-sync { animation: none; }
+.gk-hero h1 { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.28em; }
+.gk-word { display: inline-block; }
+.gk-hero .gk-lead { font-size: 18px; margin-top: 16px; }
+.gk-hero .gk-btn-primary { box-shadow: 0 14px 40px rgba(47, 107, 255, 0.35); }
+.gk-hero .gk-btn-ghost {
+  background: var(--ob-glass); border-color: var(--ob-glass-line);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+
+/* موكب منتج زجاجي عائم: تقدم يتموج + ملاحظة مشرفة + ويسي، بلا شرح */
+.gk-mock {
+  width: min(560px, 100%); margin-top: 44px; padding: 22px;
+  border-radius: var(--ob-r-hero); text-align: start;
+}
+.gk-mock-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gk-mock-stage {
+  padding: 4px 14px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  color: var(--wx-blue-light); border: 1px solid var(--ob-glass-line); background: var(--ob-glass);
+}
+.gk-mock-tag { font-size: 12px; color: var(--wx-grey-400); }
+.gk-mock-num {
+  font-family: var(--ws-font-head-ar); font-weight: 700; text-align: start;
+  font-size: clamp(44px, 8vw, 60px); line-height: 1.1; margin-top: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.gk-mock-wave {
+  position: relative; height: 52px; margin-top: 6px; overflow: hidden;
+  border-radius: 14px; background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--ob-glass-line);
+}
+.gk-mock-wave svg { position: absolute; inset-block: 0; inset-inline-start: 0; width: 124%; height: 100%; }
+.gk-mock-rows { display: grid; gap: 10px; margin-top: 16px; }
+.gk-mock-note, .gk-mock-wesy {
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
+  padding: 8px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5;
+  background: var(--ob-glass); border: 1px solid var(--ob-glass-line);
+}
+.gk-mock-note i {
+  width: 9px; height: 9px; border-radius: 50%; flex: none;
+  background: var(--ob-aurora-c); box-shadow: 0 0 0 0 rgba(255, 143, 177, 0.55);
+  animation: gk-note-pulse 2.6s ease-out infinite;
+}
+@keyframes gk-note-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 143, 177, 0.55); }
+  70% { box-shadow: 0 0 0 9px rgba(255, 143, 177, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 143, 177, 0); }
+}
+.gk-mock-wesy b {
+  flex: none; padding: 2px 10px; border-radius: 999px; font-size: 13px;
+  color: var(--wx-black); background: var(--ob-pearl);
+}
+
+/* مسار مراحل ضوئي: شريط يتحلل ويتجمع (ob-wave-in) فوق خط ضوء */
+.gk-hero-path {
+  position: relative; list-style: none; padding: 0; margin: 40px 0 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px;
+}
+.gk-hero-path::before {
+  content: ""; position: absolute; inset-inline: 4%; top: 50%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(156, 196, 255, 0.55), rgba(25, 211, 197, 0.55), transparent);
+}
+.gk-hero-path li {
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 14px;
+  color: var(--wx-grey-100); background: rgba(5, 6, 8, 0.72);
+  border: 1px solid var(--ob-glass-line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.gk-hero-path li i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); flex: none; }
+.gk-hero-path li.is-done i { background: var(--ob-aurora-b); }
+.gk-hero-path li.is-here {
+  color: var(--wx-white); font-weight: 700; border-color: rgba(156, 196, 255, 0.65);
+  box-shadow: 0 0 26px -4px rgba(47, 107, 255, 0.8);
+}
+.gk-hero-path li.is-here i { background: #9cc4ff; box-shadow: 0 0 12px 2px rgba(91, 157, 255, 0.9); }
+
+/* كروت الأقسام زجاجية: نشيل سطحها التقليدي ونخلي ob-lux يقود */
+.gk-bento .gk-card { background: transparent; border-color: var(--ob-glass-line); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gk-mock-note i { animation: none; }
+}
+html[data-reduce-motion="true"] .gk .ob-aurora,
+html[data-reduce-motion="true"] .gk .ob-rise,
+html[data-reduce-motion="true"] .gk .ob-floaty,
+html[data-reduce-motion="true"] .gk .ob-wave-in,
+html[data-reduce-motion="true"] .gk .ob-logo-draw,
+html[data-reduce-motion="true"] .gk .ob-wave-svg,
+html[data-reduce-motion="true"] .gk-mock-note i { animation: none !important; }
+html[data-reduce-motion="true"] .gk .ob-grow,
+html[data-reduce-motion="true"] .gk .ob-open { transition: none !important; }
+html[data-page-hidden] .gk .ob-aurora,
+html[data-page-hidden] .gk .ob-floaty,
+html[data-page-hidden] .gk .ob-wave-svg { animation-play-state: paused; }
+
+/* توهج أوضح بالهيرو بعد لقطة 390: ضوء حي ينشاف، وعلامة أصغر */
+.gk-hero .ob-aurora { opacity: .95; filter: blur(34px) saturate(150%); }
+.gk-hero .gk-mark { transform: scale(.72); margin-block: -18px -6px; }
+.gk-hero > .ob-aurora { position: absolute; z-index: 0; }
+.gk-hero { background:
+  radial-gradient(60% 42% at 82% 18%, rgba(124,92,255,.34), transparent 70%),
+  radial-gradient(55% 40% at 12% 30%, rgba(25,211,197,.26), transparent 70%),
+  radial-gradient(70% 46% at 50% 92%, rgba(47,107,255,.38), transparent 72%); }

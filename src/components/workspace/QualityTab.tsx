@@ -13,6 +13,7 @@ import { checkCitations } from "../../lib/referenceIO";
 import { NEEDS_RE, WRITING_SECTIONS } from "../../lib/workspaceReport";
 import { exportOutput, type DocSpec } from "../../lib/outputs";
 import { tr } from "../../lib/i18n";
+import { qualityReport } from "../../lib/researchQuality";
 import { LocalNotice } from "./shared";
 
 type Level = "ok" | "warn" | "fix";
@@ -102,7 +103,8 @@ export default function QualityTab() {
     return out;
   }, [requirements, sections, papers, screening, aim.statement, questions.length, methodology, design, guide, done]);
 
-  const counts = { ok: checks.filter((c) => c.level === "ok").length, warn: checks.filter((c) => c.level === "warn").length, fix: checks.filter((c) => c.level === "fix").length };
+  const quality = qualityReport(checks);
+  const counts = quality.counts;
 
   const report = (): DocSpec => ({
     type: "document",
@@ -201,6 +203,20 @@ export default function QualityTab() {
           </div>
         </div>
         <p className="pw-sub">{tr("يقارن مشروعكم بمتطلبات الدكتورة المعتمدة، والمراجع، والمنهجية، وإرشاد الإبلاغ — من بياناتكم مباشرة. التقرير يتحدّث كل ما عدّلتوا.")}</p>
+        <div className="quality-hero" role="status">
+          <b className="quality-score">{quality.score === null ? "—" : `${quality.score}%`}</b>
+          <div>
+            <strong>{quality.label}</strong>
+            <small>{quality.blockers.length ? tr("{0} موقفات قبل التسليم — تحت بالترتيب", quality.blockers.length) : tr("ما فيه موقفات مسجلة")}</small>
+          </div>
+        </div>
+        {quality.domains.length > 1 && (
+          <div className="pw-row" aria-label={tr("جودة المجالات")}>
+            {quality.domains.map((d) => (
+              <span key={d.area} className="pw-chip">{d.area} · {d.score}%</span>
+            ))}
+          </div>
+        )}
         {checks.length === 0 ? (
           <p className="pw-note"><AlertCircle size={16} aria-hidden className="mt-0.5 flex-none" /><span>{tr("ما فيه بيانات كافية للفحص. اعتمدوا متطلبات الدكتورة واكتبوا أقسامكم أول.")}</span></p>
         ) : (

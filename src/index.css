@@ -23,6 +23,7 @@
 @import "./styles/growth.css";
 @import "./styles/landing-v3.css";
 @import "./styles/stage-modal.css";
+@import "./styles/taste.css";
 
 @theme {
   --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;

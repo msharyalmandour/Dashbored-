@@ -81,3 +81,63 @@
 2. نشر دوال الحافة المعدّلة (CORS ومسارات التخزين وميسر). نشر الواجهة على فيرسل يكفي للرؤوس والبناء.
 3. HSTS فيه `preload`. لا ترسلوا النطاق لقائمة التحميل المسبق إلا إذا كل النطاقات الفرعية HTTPS.
 4. مفتاح ميسر في الواجهة ما زال `pk_test_`. تبديله بـ `pk_live_` من لوحة ميسر يوم ما يشتغل الدفع الحقيقي، مو من المستودع.
+
+## تدقيق ٢٠٢٦-١٢-٢٠ — سلامة قاعدة البيانات والأمان (فرع muse/wesync2-db-security)
+
+فحص على محتوى الإنتاج بعد PR #52. ما انلمس الإنتاج ولا انشغّل أي SQL.
+
+### انصلح بالكود
+- **IDOR بـ drive-upload (عالية):** `meeting_minutes_id` كان يُكتب بمفتاح الخدمة
+  بـ `.eq("id", …)` بس — أي حساب مسجّل يقدر يلصق ملف درايف بمحضر فريق ثانٍ.
+  صار: فحص ملكية بصلاحيات المستخدم (RLS + مشروع فريقه) قبل الرفع، وحصر
+  الكتابة بـ `research_project_id`، وحد حجم ٢٥ ميغا، ورسائل خطأ بدون تسريب
+  `error.message` من قاعدة البيانات. (drive-team كان محصورًا صح أصلًا.)
+- حارس اختبارات `src/lib/dbSecurityGuard.test.ts`: لا service_role/سر حي
+  بالواجهة، متغيرات `VITE_` المسموحة بس URL/anon، حصر كتابة المحاضر،
+  وكل جدول بملفات SQL عليه RLS.
+
+### SQL بانتظار المالك
+- `supabase/PENDING_2026-12-20_db_security.sql`: تدوير رابط المشرفة
+  المنتهي/الملغى كل ٥ دقائق بدل ساعة (دوال RPC القديمة للمشرفة تتحقق من
+  `share_token` فقط؛ نافذة الإلغاء الفعلية عليها كانت حتى ٦٠ دقيقة)،
+  وFK ناقصة على `drop_items.team_id` / `drop_results.team_id` (NOT VALID).
+- قبله لازم تأكيد تشغيل الملفات المعلّقة الأقدم (خصوصًا
+  `PENDING_security_hardening.sql` و`PENDING_2026-12-19_supervisor_link_expiry.sql`
+  و`PENDING_2026-12-19_supervisor_rubric_review.sql` و`PENDING_2026-12-19_notifications.sql`
+  و`PENDING_2026-12-19_kau_fields.sql` و`PENDING_2026-12-19_evidence_doi_pmid.sql`
+  وملفات ١٢-١٧) — من المستودع ما نقدر نثبت أيها انشغّل فعليًا بقاعدة الإنتاج.
+- بعد دمج هذا الفرع: إعادة نشر دالة `drive-upload` من لوحة Supabase.
+
+### تحقق نظيف (أدلة)
+- ٩٦ جدولًا معرّفًا بملفات SQL، كلها `enable row level security`. الجداول بلا
+  سياسات (push_config، drive_connections، calendar_feeds، whatsapp_messages،
+  app_updates، agent_runs، referrals، reminder_log، supervisor_codes،
+  supervisor_email_subscriptions) مغلقة على مفتاح الخدمة — مقصود.
+- سياسة `using (true)` الوحيدة: قراءة `validated_tools` لأي عضو مسجّل
+  (مكتبة مشتركة مقصودة). ما فيه سياسات anon على جداول.
+- دوال `security definer` كلها بـ `set search_path` (فحص آلي). دوال admin_*
+  تتحقق `is_super_admin()` داخليًا. قفل أعمدة profiles (الدور/الفريق/
+  المشرف العام) موجود؛ دور profiles مقيد بـ check (leader/member).
+- لا service_role ولا JWT ولا سر حي بالواجهة؛ `VITE_` بس URL/anon؛ مفتاح
+  ميسر الظاهر `pk_test_` (نشر تجريبي مقصود). `.env` خارج git.
+- كل دوال Edge الـ٢٢ توثّق نفسها: JWT للمستخدم، أو سر جدولة
+  (verify_digest_secret)، أو توقيع واتساب، أو رمز رابط UUID (تقويم/مشرفة)،
+  أو سر ويب هوك ميسر + تحقق من واجهة ميسر. بوابات باقة AI fail-closed
+  (ai-assist/research/project/workspace/agent-skills/study-tools/drop-sort/
+  rubric-analyze/chat-intel). doc-process بلا AI أصلًا.
+- حاويتا التخزين (payment-proofs، drops) خاصتان وسياساتهما محصورة بأول
+  مقطع مسار = team_id. share_token فريد (unique index). ٢١١ مرجع FK.
+- رؤوس vercel.json (HSTS/CSP/frame-ancestors none) موجودة من تدقيق ١٢-١٧.
+
+### باقٍ / BLOCKED
+- حالة قاعدة الإنتاج الحقيقية (أي PENDING انشغّل، سياسات حية، منح anon
+  فعلية) ما تُثبت من المستودع — تحتاج فحص لوحة Supabase أو SQL قراءة فقط
+  من المالك. لا يوجد supabase/config.toml بالمستودع، فإعدادات verify_jwt
+  لكل دالة مو موثقة بالكود (موثقة بتعليقات الدوال فقط).
+- دوال RPC المشرفة القديمة ما تتحقق من الانتهاء/الإلغاء بنفسها؛ الاعتماد
+  على تدوير الرمز (٥ دقائق بعد ملف SQL أعلاه). إصلاح جذري كامل = إضافة
+  فحص `supervisor_link_team(p_token)` داخل كل دالة — يحتاج تحققًا حيًا
+  بقاعدة البيانات قبل إعادة تعريف ~٢٥ دالة.
+- `validated_tools`: أي عضو مسجّل يقدر يضيف للمكتبة المشتركة (إزعاج محتمل،
+  مو تسريب) — قرار منتج.
+- Moyasar ما زال pk_test (قرار/حساب مالك).

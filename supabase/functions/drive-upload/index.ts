@@ -258,9 +258,25 @@ Deno.serve((req: Request) => bindRequest(req, async () => {
     const form = await req.formData();
     const file = form.get("file");
     if (!(file instanceof File)) return jsonError("ما فيه ملف مرفق بالطلب");
+    if (file.size > 25 * 1024 * 1024) return jsonError("الملف أكبر من ٢٥ ميغا — صغّروه وحاولوا مرة ثانية", 413);
     const rawCategory = String(form.get("category") ?? "");
     const category = rawCategory === "meeting-minutes" || rawCategory === "ethical-approval" ? rawCategory : "general";
     const meetingMinutesId = form.get("meeting_minutes_id") as string | null;
+    // المحضر لازم يكون ظاهرًا للمستخدم (RLS) ويتبع مشروع فريقه — قبل أي رفع،
+    // وإلا أي حساب مسجّل يقدر يلصق ملفه بمحضر فريق ثانٍ بمفتاح الخدمة (IDOR).
+    if (meetingMinutesId) {
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(meetingMinutesId)) {
+        return jsonError("معرّف المحضر غير صحيح", 400);
+      }
+      const { data: minutesRow } = await supabase
+        .from("meeting_minutes")
+        .select("id, research_project_id")
+        .eq("id", meetingMinutesId)
+        .maybeSingle();
+      if (!minutesRow || minutesRow.research_project_id !== projectId) {
+        return jsonError("ما لقينا هذا المحضر بفريقكم", 404);
+      }
+    }
 
     // توكن وصول حقيقي عبر حساب الخدمة — صلاحيته محصورة على المجلدات اللي
     // حساب الخدمة عضو فيها، ما يقدر يشوف أي شي ثاني بدرايف أحد
@@ -313,11 +329,15 @@ Deno.serve((req: Request) => bindRequest(req, async () => {
     const driveFile = (await driveRes.json()) as { id: string; webViewLink: string };
 
     if (meetingMinutesId) {
-      const { error } = await supabaseAdmin
+      // حصر بالمشروع مرة ثانية عند الكتابة (دفاع بعمق، مو بس فحص قبل الرفع)
+      const { data: updated, error } = await supabaseAdmin
         .from("meeting_minutes")
         .update({ drive_file_id: driveFile.id, drive_view_link: driveFile.webViewLink })
-        .eq("id", meetingMinutesId);
-      if (error) return jsonError(error.message, 500);
+        .eq("id", meetingMinutesId)
+        .eq("research_project_id", projectId)
+        .select("id");
+      if (error) return jsonError("تعذّر حفظ رابط الملف بالمحضر", 500);
+      if (!updated?.length) return jsonError("ما لقينا هذا المحضر بفريقكم", 404);
       return new Response(
         JSON.stringify({ driveFileId: driveFile.id, driveViewLink: driveFile.webViewLink }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -338,7 +358,10 @@ Deno.serve((req: Request) => bindRequest(req, async () => {
       })
       .select()
       .single();
-    if (insertError) return jsonError(insertError.message, 500);
+    if (insertError) {
+      console.error("files insert failed:", insertError.message);
+      return jsonError("تعذّر حفظ الملف — حاولوا مرة ثانية", 500);
+    }
 
     return new Response(JSON.stringify({ file: fileRow }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

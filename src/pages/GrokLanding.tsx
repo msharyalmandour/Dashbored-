@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ListChecks, Milestone, Users } from "lucide-react";
 import GrokFrame from "../components/landing/grok/Frame";
@@ -18,6 +18,46 @@ function readPhase(): RevealPhase {
     seen = true;
   }
   return revealPhase(reduce, seen);
+}
+
+function HeroVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const reduce =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.dataset.reduceMotion === "true";
+    if (reduce) {
+      v.pause();
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) void v.play().catch(() => undefined);
+        else v.pause();
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <figure className="gk-hero-video">
+      <video
+        ref={ref}
+        src="/landing/team-research.mp4"
+        poster="/landing/team-research-poster.webp"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-label={tr("مجموعة طلاب مشتتين حول طاولة بحث")}
+      />
+      <figcaption>{tr("فريق مشتت؟ هنا يتزامن")}</figcaption>
+    </figure>
+  );
 }
 
 function Hero() {
@@ -64,6 +104,7 @@ function Hero() {
         <Link to="/login?signup=1" className="gk-btn gk-btn-primary">{tr("ابدأ مجاناً — {0} يوم", TRIAL_DAYS)}</Link>
         <button type="button" className="gk-btn gk-btn-ghost" onClick={() => scrollToId("gk-preview")}>{tr("جرّب الديمو")}</button>
       </div>
+      <HeroVideo />
     </section>
   );
 }

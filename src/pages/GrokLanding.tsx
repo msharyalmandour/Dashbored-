@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ListChecks, Milestone, Users } from "lucide-react";
 import GrokFrame from "../components/landing/grok/Frame";
+import WLogo from "../components/brand/WLogo";
 import PublicPricing from "../components/landing/grok/PublicPricing";
 import SawainahPreview from "../components/landing/grok/SawainahPreview";
 import { REVEAL_KEY, REVEAL_MS, revealPhase, scrollToId, type RevealPhase } from "../components/landing/grok/reveal";
@@ -42,20 +43,45 @@ function HeroVideo() {
     io.observe(v);
     return () => io.disconnect();
   }, []);
+  // إطار مقتبس من الموقع نفسه: شعار WE + مسار المراحل + بنود الروبريك + سطر ويسي
   return (
-    <figure className="gk-hero-video">
-      <video
-        ref={ref}
-        src="/landing/team-research.mp4"
-        poster="/landing/team-research-poster.webp"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-label={tr("مجموعة طلاب مشتتين حول طاولة بحث")}
-      />
-      <figcaption>{tr("فريق مشتت؟ هنا يتزامن")}</figcaption>
+    <figure className="gk-sync-frame">
+      <div className="gk-hero-video">
+        <video
+          ref={ref}
+          src="/landing/team-research.mp4"
+          poster="/landing/team-research-poster.webp"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label={tr("مجموعة طلاب مشتتين حول طاولة بحث")}
+        />
+        <figcaption>{tr("فريق مشتت؟ هنا يتزامن")}</figcaption>
+      </div>
+      <div className="gk-sync-panel">
+        <div className="gk-sync-head">
+          <WLogo size={40} />
+          <p className="gk-kicker">{tr("سويناه لك")}</p>
+        </div>
+        <ol className="gk-path" aria-hidden>
+          <li>{tr("المقترح")}</li>
+          <li className="is-here">{tr("المنهجية")}<small>{tr("أنتوا هنا")}</small></li>
+          <li>{tr("جمع البيانات")}</li>
+          <li>{tr("الكتابة")}</li>
+          <li>{tr("مناقشة البحث")}</li>
+        </ol>
+        <ul className="gk-mini" aria-hidden>
+          <li className="is-done"><i />{tr("عنوان البحث واضح")}</li>
+          <li className="is-now"><i />{tr("أهداف قابلة للقياس")}</li>
+          <li><i />{tr("الإطار النظري")}</li>
+        </ul>
+        <p className="gk-quote">
+          <span className="gk-wesy-name">{tr("ويسي")} · </span>
+          {tr("الخطوة الجاية: اسم الأداة، وليش اخترتوها. ما أكتبها عنكم.")}
+        </p>
+      </div>
     </figure>
   );
 }

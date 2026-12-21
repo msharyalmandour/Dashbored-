@@ -23,6 +23,22 @@ describe("public landing", () => {
     expect(out).not.toContain("!");
   });
 
+  it("shows the team video in the hero, muted loop with poster", () => {
+    const out = html(<GrokLanding />);
+    expect(out).toContain('src="/landing/team-research.mp4"');
+    expect(out).toContain('poster="/landing/team-research-poster.webp"');
+    expect(out).toContain("فريق مشتت؟ هنا يتزامن");
+    expect(out.toLowerCase()).toContain("autoplay");
+    expect(out.toLowerCase()).toContain("muted");
+    expect(out.toLowerCase()).toContain("loop");
+    expect(out.toLowerCase()).toContain("playsinline");
+    expect(out).toContain('preload="metadata"');
+    const css = readFileSync("src/styles/landing-grok.css", "utf8");
+    expect(css).toContain("@keyframes gk-card-wave");
+    expect(css).toContain(".gk-bento .gk-card:nth-child(4)");
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^}]*\.gk-bento \.gk-card/s);
+  });
+
   it("renders every plan price from plans.ts, with the team semester as the open price", () => {
     const out = html(<PublicPricing />);
     expect(out).toContain(`data-trial="${TRIAL_DAYS}"`);

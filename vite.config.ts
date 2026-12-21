@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -46,6 +47,35 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    {
+      // فيديو الهيرو وبوستره محفوظان base64 نصيًا (قناة دفع الوكلاء نصية فقط)
+      // ويُفكّان وقت البناء/التطوير إلى مساريهما الثابتين في اللاندنج.
+      name: 'wesync-landing-video',
+      generateBundle() {
+        for (const [src, fileName] of [
+          ['src/assets/landing/team-research.mp4.b64', 'landing/team-research.mp4'],
+          ['src/assets/landing/team-research-poster.webp.b64', 'landing/team-research-poster.webp'],
+        ] as const) {
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source: Buffer.from(readFileSync(src, 'utf8').replace(/\s/g, ''), 'base64'),
+          })
+        }
+      },
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const map: Record<string, [string, string]> = {
+            '/landing/team-research.mp4': ['src/assets/landing/team-research.mp4.b64', 'video/mp4'],
+            '/landing/team-research-poster.webp': ['src/assets/landing/team-research-poster.webp.b64', 'image/webp'],
+          }
+          const hit = req.url ? map[req.url.split('?')[0]] : undefined
+          if (!hit) return next()
+          res.setHeader('Content-Type', hit[1])
+          res.end(Buffer.from(readFileSync(hit[0], 'utf8').replace(/\s/g, ''), 'base64'))
+        })
+      },
+    },
     {
       name: 'wesync-version',
       apply: 'build',
@@ -96,6 +126,7 @@ export default defineConfig(({ mode }) => ({
                 '**/pdf-*.js',
                 '**/docx-*.js',
                 '**/jszip.min-*.js',
+                '**/*.mp4',
                 'index.html',
               ],
             },

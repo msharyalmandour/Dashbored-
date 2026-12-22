@@ -7,6 +7,7 @@
 // الروابط بالإيميل لازم تكون #/… لأن الموقع يستخدم HashRouter (/tasks بدون # = 404 على Vercel).
 // أسرار لازمة: RESEND_API_KEY، EMAIL_FROM (وSITE_URL اختياري). سر الجدولة: تولّده القاعدة (Vault) — راجع supabase/PENDING_digest_secret_and_cron.sql
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendViaResend } from "../_shared/email.ts";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type, x-digest-secret", methods: "POST, OPTIONS" });
@@ -93,20 +94,10 @@ const section = (title: string, items: string[], empty?: string) =>
         items.length === 0 ? `<p style="color:#ABA095;margin:0">${esc(empty!)}</p>` : `<ul style="margin:0;padding-right:20px;padding-left:0">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`
       }`;
 
+/** true = انتهينا من هذا المستلم (وصل، أو فشل دائم/عنوان ما يوصل فما نعيد). false = فشل مؤقت يتعاد */
 async function sendEmail(to: string, subject: string, html: string, text: string): Promise<boolean> {
-  const key = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("EMAIL_FROM");
-  if (!key || !from) {
-    console.error("email not configured");
-    return false;
-  }
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [to], subject, html, text }),
-  });
-  if (!r.ok) console.error("resend failed", r.status, (await r.text()).slice(0, 300));
-  return r.ok;
+  const r = await sendViaResend(to, subject, html, text);
+  return r.ok || r.permanent;
 }
 
 /** يسجّل الإرسال؛ يرجّع false لو كان مسجّل من قبل (ما نرسل مرتين) */

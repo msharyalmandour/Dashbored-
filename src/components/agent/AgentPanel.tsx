@@ -33,6 +33,8 @@ import { homeSection, morePages, sectionForPath } from "../../lib/navSections";
 import { hasAiAccess } from "../../lib/plans";
 import { isSupabaseConfigured } from "../../lib/supabaseClient";
 import { isEn, tr } from "../../lib/i18n";
+import PixelWesy from "../brand/PixelWesy";
+import { pageSceneFor } from "../../data/pageScenes";
 
 /* ويسي (المرحلة 7) — مكان واحد: الكرة أو Ctrl K تفتح نفس اللوحة من أي صفحة.
    520px على الديسكتوب (بالجهة البعيدة عن القائمة) وشاشة كاملة على الجوال.
@@ -378,6 +380,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                     <PaperReaderCard key={study.key} compact initialFiles={study.files} onClose={() => setStudy(null)} onSave={(p) => insertEvidencePaper({ ...p, addedById: currentUser.id })} />
                   ) : !started ? (
                     <>
+                      <PixelWesy className="ag-px" act={pageSceneFor(pathname)?.act ?? "wave"} size={104} rounds={2} />
                       <div className="ag-m-only ag-hello">
                         <span className="text-base font-bold">{tr("هلا {0}", hello)}</span>
                         <h2 className="ag-h1">{tr("وش نخلّص اليوم؟")}</h2>

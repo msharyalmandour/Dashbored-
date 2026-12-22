@@ -2,8 +2,6 @@ import { useMemo, useState } from "react";
 import { FileSpreadsheet, FileText, FileImage, File as FileIcon, ExternalLink, FolderOpen } from "lucide-react";
 import clsx from "clsx";
 import { HighlightCard, PageColumns, PageHeader, Panel, rowSurface } from "../components/ui/page";
-import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import Avatar from "../components/ui/Avatar";
 import EmptyState from "../components/ui/EmptyState";
 import FileAttach from "../components/FileAttach";
@@ -130,32 +128,22 @@ export default function Files() {
       />
 
       {folders.length > 0 && (
-        <div>
-          <PhotoGrid cols={4}>
-            {folders.slice(0, 4).map((name, i) => {
-              const n = files.filter((f) => categoryLabel(f) === name).length;
-              return (
-                <PhotoCard
-                  key={name}
-                  photo={photoFor("more", i)}
-                  pill={`${n}`}
-                  tag={n > 0 ? tr("مرتبط") : tr("فاضي")}
-                  tagState={n > 0 ? "go" : "plain"}
-                  title={name}
-                  meta={`${n} ${tr("ملف")}`}
-                  onClick={() => setFolder(name)}
-                />
-              );
-            })}
-          </PhotoGrid>
-          <GlassStats
-            items={[
-              { label: tr("الملفات"), value: files.length, note: tr("مرفوعة") },
-              { label: tr("المجلدات"), value: folders.length, note: tr("مصنّفة") },
-              { label: tr("المعروضة"), value: filtered.length, note: folder === "all" ? tr("الكل") : folder },
-              { label: tr("درايف"), value: teamFolderLink ? tr("مربوط") : tr("غير مربوط"), note: tr("مجلد الفريق") },
-            ]}
-          />
+        <div className="fdt" role="group" aria-label={tr("تصنيف الملفات")}>
+          {["all", ...folders].map((f, i) => {
+            const n = f === "all" ? files.length : files.filter((x) => categoryLabel(x) === f).length;
+            return (
+              <button key={f} type="button" aria-pressed={folder === f} onClick={() => setFolder(f)} style={{ "--f": ["#7AA8FF", "#FFC93C", "#3ED6A0", "#FF7AA8", "#A08CFF"][i % 5], "--n": i } as React.CSSProperties}>
+                <svg viewBox="0 0 120 92" aria-hidden>
+                  <path className="back" d="M6 18 Q6 8 16 8 H44 L56 20 H104 Q114 20 114 30 V80 H6Z" />
+                  <rect className="p1" x="22" y="18" width="70" height="50" rx="5" />
+                  <rect className="p2" x="30" y="24" width="70" height="50" rx="5" />
+                  <path className="front" d="M3 40 Q2 32 10 32 H110 Q118 32 117 40 L112 78 Q111 86 102 86 H18 Q9 86 8 78Z" />
+                </svg>
+                <b>{f === "all" ? tr("كل الملفات") : f}</b>
+                <span>{tr("{0} ملف", n)}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -175,29 +163,6 @@ export default function Files() {
               </Panel>
             )}
             <ChatLinksPanel />
-            <Panel title={tr("تصنيف الملفات")}>
-              <ul className="space-y-1.5">
-                {["all", ...folders].map((f) => {
-                  const count = f === "all" ? files.length : files.filter((x) => categoryLabel(x) === f).length;
-                  return (
-                    <li key={f}>
-                      <button
-                        onClick={() => setFolder(f)}
-                        className={clsx(
-                          "flex w-full items-center justify-between rounded-full px-4 py-2 text-sm font-semibold transition-colors",
-                          folder === f
-                            ? "bg-gradient-to-l from-amber-accent-400 to-brand-500 text-[#1a0f00]"
-                            : "text-brand-950/60 hover:bg-brand-500/10",
-                        )}
-                      >
-                        {f === "all" ? tr("كل الملفات") : f}
-                        <span className="text-xs opacity-80">{count}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Panel>
           </>
         }
         main={

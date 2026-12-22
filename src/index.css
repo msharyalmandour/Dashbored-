@@ -23,6 +23,7 @@
 @import "./styles/growth.css";
 @import "./styles/landing-v3.css";
 @import "./styles/wow-motion.css";
+@import "./styles/pixel.css";
 
 @theme {
   --font-sans: "Tajawal", ui-sans-serif, system-ui, sans-serif;

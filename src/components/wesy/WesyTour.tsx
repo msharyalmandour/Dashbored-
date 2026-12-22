@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import WLogo from "../brand/WLogo";
+import PixelWesy from "../brand/PixelWesy";
 import { useModal } from "../../hooks/useModal";
 import { useOnce } from "../../hooks/useOnce";
 import { tr } from "../../lib/i18n";
@@ -26,15 +26,15 @@ function Tour({ onClose }: { onClose: () => void }) {
   return createPortal(
     <div ref={box} className="wtr" role="dialog" aria-modal="true" aria-labelledby="wtr-t" style={{ "--c": s.c } as React.CSSProperties}>
       <button type="button" className="fi-x" onClick={onClose} aria-label={tr("تخطّوا")}><X size={20} /></button>
-      <p className="wtr-logo" dir="ltr"><WLogo size={24} />Wesync</p>
+      <p className="wtr-logo" dir="ltr"><PixelWesy act="wave" size={48} />Wesync</p>
       <div className="wtr-dots" role="img" aria-label={tr("{0} من {1}", i + 1, STEPS.length)}>{STEPS.map((x, n) => <i key={x.img} className={n === i ? "on" : undefined} />)}</div>
       <div key={i} className="wtr-step">
         <div aria-live="polite">
-          <h2 id="wtr-t">{s.title}</h2>
+          <h2 id="wtr-t">{s.title.split(" ").map((w, n, a) => (n > 0 && n < a.length - 1 ? <em key={n}>{` ${w} `}</em> : w))}</h2>
           <p className="wtr-ask">{s.ask}</p>
         </div>
         <div className="wtr-cards" aria-hidden>
-          <span className="b2" /><span className="b1" />
+          {[2, 1].map((k) => <span key={k} className={`b${k}`}><img src={`/lux/${STEPS[(i + k) % STEPS.length].img}.webp`} alt="" /></span>)}
           <div>
             <img src={`/lux/${s.img}.webp`} alt="" />
             <b>{s.card}</b>

@@ -8,6 +8,7 @@ import type { ReviewIssue } from "../../lib/taskLinks";
 import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
 import { daysUntil, formatDateShort, formatWeekday, getGreeting, parseDate } from "../../lib/date";
 import StreakWin from "./StreakWin";
+import HomeDock from "./HomeDock";
 import DaySheet from "./DaySheet";
 import PhoneHome, { type PhoneRow } from "./PhoneHome";
 import { dayItems, tasksWord } from "./dayItems";
@@ -94,7 +95,7 @@ export default function LuxHome(props: {
     <div className="oh">
       {phone ? (
         <>
-          <PhoneHome {...{ firstName, hello, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }} part={hour === "morning" ? "day" : "eve"} />
+          <PhoneHome {...{ firstName, hello, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }} part={hour === "morning" ? "day" : "eve"} dock={<HomeDock items={items} now={now} />} />
           <DaySheet items={items} today={todayIso} />
         </>
       ) : (
@@ -129,6 +130,7 @@ export default function LuxHome(props: {
         )}
       </header>
 
+      <HomeDock items={items} now={now} />
       <DaySheet items={items} today={todayIso} />
 
       <div className="oh-stage">

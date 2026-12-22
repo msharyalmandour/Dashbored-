@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useRef, useState } from "react";
 import { WAVE } from "../brand/WLogo";
 import { motionReduced } from "../../lib/motionPref";
@@ -76,9 +77,7 @@ export default function AppSplash() {
       <span className="wsp-hz" aria-hidden />
       <div ref={box} className="absolute inset-0" aria-hidden />
       <p className="wsp-pill">
-        <svg viewBox="6 50 188 100" width="24" height="13" aria-hidden>
-          <path d={WAVE} fill="none" stroke="currentColor" strokeWidth="22" strokeLinecap="round" />
-        </svg>
+        <PixelWesy act="walk" size={40} loop />
         <span key={i} className="app-splash__line">{LINES[i]}</span>
       </p>
     </div>

@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { doorFor } from "../lib/doorFor";
 import { tr } from "../lib/i18n";
 import NotificationsBell from "./NotificationsBell";
+import LiveWesy from "./brand/LiveWesy";
 import Avatar from "./ui/Avatar";
 
 /** شريط التنقّل الوحيد: ستة أبواب، مستوى واحد.
@@ -28,7 +29,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
     <header className="ws-topnav sticky top-0 z-20 px-4 py-4 backdrop-blur-xl print:hidden sm:px-8">
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/90 text-[17px] font-black text-[#15100c]">و</span>
+          <LiveWesy size={48} />
           <b className="text-[22px] font-black tracking-[0.3px] text-white">Wesync</b>
         </Link>
 

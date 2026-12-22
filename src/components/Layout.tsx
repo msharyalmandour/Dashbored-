@@ -9,6 +9,7 @@ import GiftMotion from "./GiftMotion";
 import Sidebar from "./Sidebar";
 import { doorFor } from "../lib/doorFor";
 import TopNav from "./TopNav";
+import FocusHost from "./opal/FocusHost";
 import SectionTabs from "./SectionTabs";
 import PageScene from "./scene/PageScene";
 import { sectionOf } from "../lib/sectionOf";
@@ -230,6 +231,7 @@ export default function Layout() {
       <StudToast />
       <Celebrate />
       <WesyCall />
+      <FocusHost />
       {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
     </div>
     </ResearchAgentProvider>

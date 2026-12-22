@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import WLogo from "./brand/WLogo";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import PixelWesy from "./brand/PixelWesy";
 import { NavLink, useLocation } from "react-router-dom";
-import { Award, Check, CheckSquare, Compass, ScrollText, CreditCard, Flag, House, Lock, LogOut, MoreHorizontal, Search, ShieldCheck, Download, Volume2, VolumeX } from "lucide-react";
+import { Award, Check, ChevronDown, MessagesSquare, X, CheckSquare, Compass, ScrollText, CreditCard, Flag, House, Lock, LogOut, MoreHorizontal, Search, ShieldCheck, Download, Volume2, VolumeX } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../context/AuthContext";
 import { useResearchStages } from "../hooks/useResearchStages";
@@ -22,11 +22,14 @@ import ThemeSwitcher from "./ThemeSwitcher";
 import LangToggle from "./ui/LangToggle";
 import { tr } from "../lib/i18n";
 
-/* القائمة الجانبية (HomeLux / TasksLux / MeetLux): لوحة زجاجية عائمة، الصفحة الحالية حبة كريمية + «أنتم هنا»،
-   «مهامي» بند لحاله تحت شغل الفريق، وتحت: «تعلّموا Wesync n/16» + بطاقة الشخص (الجرس والإعدادات واللغة والصوت والمزيد).
-   على الديسكتوب ما فيه شريط علوي — أدواته انتقلت لبطاقة الشخص. */
+/* الدرج: سماء فيها ويسي يسلّم وبحث عن أي صفحة، ثم الأقسام بألوانها. القسم اللي فيه أكثر من صفحة
+   يتوسّع مكانه ويطلّع صفحاته، فأي صفحة بالموقع على بعد ضغطتين. تحت: بطاقة الشخص (الجرس والإعدادات واللغة والصوت والمزيد). */
 
-type Item = { id: string; to: string; label: string; icon: NavSection["icon"]; match: string[]; stages?: NavSection["stages"]; door?: DoorId };
+/** لون كل قسم */
+const TINT: Record<string, string> = { home: "#7AA8FF", search: "#A08CFF", library: "#7AA8FF", write: "#3ED6A0", collect: "#FFC93C", chat: "#A08CFF", tasks: "#7AA8FF", team: "#FFC93C", supervisor: "#FF7AA8", calendar: "#5EE0C0" };
+const tint = (id: string) => ({ "--c": TINT[id] ?? "#7AA8FF" }) as CSSProperties;
+
+type Item = { id: string; to: string; label: string; icon: NavSection["icon"]; match: string[]; stages?: NavSection["stages"]; door?: DoorId; pages?: NavSection["pages"] };
 
 /** «الفريق» بالقائمة ينقسم: مهامي (/tasks) بند لحاله، والفريق (/team + الجدول الزمني) */
 function itemsOf(secs: NavSection[]): Item[] {
@@ -36,7 +39,7 @@ function itemsOf(secs: NavSection[]): Item[] {
       out.push({ id: "tasks", to: "/tasks", label: tr("مهامي"), icon: CheckSquare, match: ["/tasks"] });
       const rest = s.pages.filter((p) => p.to !== "/tasks");
       out.push({ id: "team", to: rest[0]?.to ?? "/team", label: s.label, icon: s.icon, match: rest.map((p) => p.to) });
-    } else out.push({ id: s.id, to: s.pages[0].to, label: s.label, icon: s.icon, match: s.pages.map((p) => p.to), stages: s.stages, door: SECTION_DOOR[s.id] });
+    } else out.push({ id: s.id, to: s.pages[0].to, label: s.label, icon: s.icon, match: s.pages.map((p) => p.to), pages: s.pages, stages: s.stages, door: SECTION_DOOR[s.id] });
   }
   return out;
 }
@@ -50,6 +53,29 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
   const doors = useDoors({ celebrate: true });
   const [shareDoor, setShareDoor] = useState<DoorId | null>(null);
   const [menu, setMenu] = useState(false);
+  /** القسم المفتوح بالقائمة؛ null = قسم الصفحة الحالية */
+  const [section, setSection] = useState<string | null>(null);
+  const side = useRef<HTMLElement>(null);
+  const shut = useRef(onClose);
+  useEffect(() => {
+    shut.current = onClose;
+  });
+  // الدرج نافذة: التركيز يدخله، Esc يقفله، والصفحة وراه ثابتة
+  useEffect(() => {
+    if (!open) return;
+    const back = document.activeElement as HTMLElement | null;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    side.current?.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => e.key === "Escape" && !side.current?.querySelector(".lx-menu") && shut.current?.();
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+      setSection(null);
+      back?.focus?.({ preventScroll: true });
+    };
+  }, [open]);
   const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const [syncOn, setSyncOn] = useState(isSyncSoundOn);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -76,11 +102,13 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
     const active = it.match.some((m) => isPathIn(pathname, m));
     const badge = landed[it.id] ?? 0;
     const fresh = !!it.door && doors.fresh.includes(it.door);
-    return (
-      <NavLink key={it.id} data-nav-id={it.id} to={active ? pathname : it.to} onClick={onClose} aria-current={active ? "page" : undefined} className={clsx("lx-link", active && "on", fresh && "door-new")}>
+    const many = (it.pages?.length ?? 0) > 1;
+    const wide = (section ?? here) === it.id;
+    const inner = (
+      <>
         {fresh && (
           <>
-            {/* لحظة الانفتاح (DoorMotionSpec): خط ذهبي على حافة الكبسولة + القفل يدور وينفك */}
+            {/* لحظة الانفتاح (DoorMotionSpec): خط على حافة الكبسولة + القفل يدور وينفك */}
             <svg className="dl-edge" aria-hidden>
               <rect x="1" y="1" rx="16" pathLength={100} style={{ width: "calc(100% - 2px)", height: "calc(100% - 2px)" }} />
             </svg>
@@ -92,45 +120,52 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
             </span>
           </>
         )}
-        <it.icon size={18} strokeWidth={1.8} aria-hidden className={fresh ? "dl-fade" : undefined} />
+        <i className={clsx("sdr-ic", fresh && "dl-fade")} aria-hidden><it.icon size={20} strokeWidth={2.2} /></i>
         <span className={clsx("min-w-0 flex-1 truncate", fresh && "dl-fade")}>{it.label}</span>
-        {!!badge && (
-          <span className="hd-badge" dir="ltr" aria-label={tr("{0} أشياء جديدة", badge)}>
-            +{badge}
-          </span>
-        )}
-        {it.id === "chat" && unread > 0 && !active && (
-          <span className="lx-count" dir="ltr" aria-label={tr("{0} رسائل جديدة", unread)}>
-            {unread > 99 ? "99+" : unread}
-          </span>
-        )}
-        {active ? (
-          <span className="lx-here">{tr("أنتم هنا")}</span>
-        ) : (
-          stageDone(it) && (
-            <span className="lx-done" title={tr("خلصتوا هالجزء")}>
-              <Check size={11} strokeWidth={3} />
-            </span>
-          )
-        )}
-      </NavLink>
+        {!!badge && <span className="hd-badge" dir="ltr" aria-label={tr("{0} أشياء جديدة", badge)}>+{badge}</span>}
+        {it.id === "chat" && unread > 0 && !active && <span className="lx-count" dir="ltr" aria-label={tr("{0} رسائل جديدة", unread)}>{unread > 99 ? "99+" : unread}</span>}
+        {stageDone(it) && <span className="lx-done" title={tr("خلصتوا هالجزء")}><Check size={12} strokeWidth={3} /></span>}
+        {many && <ChevronDown className="sdr-ch" size={18} aria-hidden />}
+      </>
+    );
+    const cls = clsx("sdr-row", active && "on", fresh && "door-new");
+    if (!many) {
+      return (
+        <NavLink key={it.id} data-nav-id={it.id} to={active ? pathname : it.to} onClick={onClose} aria-current={active ? "page" : undefined} className={cls} style={tint(it.id)}>
+          {inner}
+        </NavLink>
+      );
+    }
+    return (
+      <div key={it.id} className={clsx("sdr-sec", wide && "wide")} style={tint(it.id)}>
+        <button type="button" data-nav-id={it.id} className={cls} aria-expanded={wide} aria-controls={`sdr-${it.id}`} onClick={() => setSection(wide ? "" : it.id)}>
+          {inner}
+        </button>
+        <div id={`sdr-${it.id}`} className="sdr-sub" inert={!wide}>
+          <div>
+            {it.pages!.map((p) => (
+              <NavLink key={p.to} to={p.to} onClick={onClose}>{p.label}</NavLink>
+            ))}
+          </div>
+        </div>
+      </div>
     );
   };
 
-  const home: Item = { id: "home", to: "/", label: tr("الرئيسية"), icon: House, match: [] };
   const homeActive = pathname === "/";
   // الأبواب: القسم يظهر لما ينفتح (أو الصفحة الحالية منه، عشان ما يختفي اللي فاتحينه)
   const shown = (it: Item) => doors.isOpen(it.door) || it.match.some((m) => isPathIn(pathname, m));
   const journey = itemsOf(journeySections);
   const work = itemsOf(workSections);
+  const here = [...journey, ...work].find((it) => it.match.some((m) => isPathIn(pathname, m)))?.id ?? "";
   const extra = morePages.filter((p) => !p.hideInNav);
   // «الجاي»: باب واحد مقفل بس يطلع، باهت وفيه سطر وش يفتحه
   // أول باب مقفل له مكان بالقائمة (المنهجية مثلًا تبويب داخل «أكتب» فتطلع هناك مو هنا)
   const sideNext = doors.next ? DOOR_ORDER.find((d) => !doors.isOpen(d) && [...journey, ...work].some((it) => it.door === d)) : undefined;
   const nextItem = sideNext ? [...journey, ...work].find((it) => it.door === sideNext) : undefined;
   const locked = nextItem && sideNext && (
-    <div className="lx-link door-locked" aria-disabled="true" title={DOOR_HINT[sideNext]}>
-      <nextItem.icon size={18} strokeWidth={1.8} aria-hidden />
+    <div className="sdr-row door-locked" aria-disabled="true" title={DOOR_HINT[sideNext]}>
+      <i className="sdr-ic" aria-hidden><nextItem.icon size={20} strokeWidth={2.2} /></i>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block truncate">{nextItem.label}</span>
         <span className="block truncate text-xs font-medium text-ws-muted">{DOOR_HINT[sideNext]}</span>
@@ -142,38 +177,32 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-30 bg-black/50" onClick={onClose} />}
-      <aside className={clsx("lx-side print:hidden", open ? "translate-x-0" : "translate-x-full ltr:-translate-x-full")}>
-        <div className="flex items-center gap-2.5 px-3 pb-[18px] pt-1.5">
-          <WLogo size={30} />
-          <b className="text-[21px] font-extrabold text-ws-text" dir="ltr">
-            Wesync
-          </b>
+      <div className={clsx("sdr-back print:hidden", open && "in")} onClick={onClose} aria-hidden />
+      <aside ref={side} inert={!open} className={clsx("lx-side sdr print:hidden", open ? "in" : "translate-x-full ltr:-translate-x-full")} aria-label={tr("كل الأقسام")}>
+        <div className="sdr-sky">
+          <button type="button" className="sdr-x" data-first onClick={onClose} aria-label={tr("إغلاق")}><X size={20} /></button>
+          <p>{tr("وين نروح؟")}</p>
+          <button type="button" className="sdr-find" onClick={() => (onClose?.(), window.dispatchEvent(new Event("nursync:open-command-palette")))}>
+            <Search size={18} aria-hidden />
+            {tr("ابحثوا عن أي صفحة")}
+          </button>
+          {open && <PixelWesy className="sdr-wz" act="wave" size={118} />}
         </div>
 
-        <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" aria-label={tr("التنقل")}>
-          <NavLink to="/" end onClick={onClose} aria-current={homeActive ? "page" : undefined} className={clsx("lx-link", homeActive && "on")} data-nav-id="home">
-            <home.icon size={18} strokeWidth={1.8} aria-hidden />
-            <span className="flex-1">{home.label}</span>
-            {homeActive && <span className="lx-here">{tr("أنتم هنا")}</span>}
-          </NavLink>
-          <NavLink to="/wesy" onClick={onClose} data-nav-id="wesy" className={({ isActive }) => clsx("lx-link lx-wesy-link", isActive && "on")}>
-            {({ isActive }) => (
-              <>
-                <img src="/lux/wz-wave.webp" alt="" aria-hidden className="h-[22px] w-[18px] object-contain object-top" />
-                <span className="flex-1">{tr("ويسي الذكي")}</span>
-                {isActive && <span className="lx-here">{tr("أنتم هنا")}</span>}
-              </>
-            )}
-          </NavLink>
-          <NavLink to="/drop" onClick={onClose} data-learn="drop" className={({ isActive }) => clsx("lx-link", isActive && "on")}>
-            {({ isActive }) => (
-              <>
-                <Download size={18} strokeWidth={1.8} aria-hidden />
-                <span className="flex-1">{tr("ارموا أي شي")}</span>
-                {isActive && <span className="lx-here">{tr("أنتم هنا")}</span>}
-              </>
-            )}
+        <nav className="sdr-nav" aria-label={tr("التنقل")}>
+          <div className="sdr-two">
+            <NavLink to="/wesy" onClick={onClose} data-nav-id="wesy" className={({ isActive }) => clsx(isActive && "on")} style={{ "--c": "#A08CFF" } as CSSProperties}>
+              <MessagesSquare size={24} aria-hidden />
+              {tr("ويسي الذكي")}
+            </NavLink>
+            <NavLink to="/drop" onClick={onClose} data-learn="drop" className={({ isActive }) => clsx(isActive && "on")} style={{ "--c": "#FFC93C" } as CSSProperties}>
+              <Download size={24} aria-hidden />
+              {tr("ارموا أي شي")}
+            </NavLink>
+          </div>
+          <NavLink to="/" end onClick={onClose} aria-current={homeActive ? "page" : undefined} className={clsx("sdr-row", homeActive && "on")} data-nav-id="home" style={tint("home")}>
+            <i className="sdr-ic" aria-hidden><House size={20} strokeWidth={2.2} /></i>
+            <span className="flex-1">{tr("الرئيسية")}</span>
           </NavLink>
 
           <div className="lx-group">{tr("رحلة البحث")}</div>
@@ -191,14 +220,14 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
           )}
 
           {isSuperAdmin && (
-            <NavLink to="/admin/subscriptions" onClick={onClose} className={({ isActive }) => clsx("lx-link mt-2", isActive && "on")}>
-              <ShieldCheck size={18} strokeWidth={1.8} aria-hidden />
+            <NavLink to="/admin/subscriptions" onClick={onClose} className={({ isActive }) => clsx("sdr-row mt-2", isActive && "on")}>
+              <i className="sdr-ic" aria-hidden><ShieldCheck size={20} strokeWidth={2.2} /></i>
               <span className="flex-1">{tr("إدارة الاشتراكات")}</span>
             </NavLink>
           )}
           {isSuperAdmin && (
-            <NavLink to="/admin/growth" onClick={onClose} className={({ isActive }) => clsx("lx-link", isActive && "on")}>
-              <ShieldCheck size={18} strokeWidth={1.8} aria-hidden />
+            <NavLink to="/admin/growth" onClick={onClose} className={({ isActive }) => clsx("sdr-row", isActive && "on")}>
+              <i className="sdr-ic" aria-hidden><ShieldCheck size={20} strokeWidth={2.2} /></i>
               <span className="flex-1">{tr("حلقة النمو")}</span>
             </NavLink>
           )}

@@ -17,6 +17,7 @@ import {
   Download,
   MessageSquareQuote,
   Hourglass,
+  Timer,
 } from "lucide-react";
 import AgentWave from "../components/ui/AgentWave";
 import ReceiptProof from "../components/sup/ReceiptProof";
@@ -34,8 +35,9 @@ import Dialog from "../components/ui/Dialog";
 import { evenPlan } from "../lib/taskBalance";
 import { num } from "../components/v3/WriteHeader";
 import { LuxHead, ReviewCard, Segmented } from "../components/lux/Lux";
-import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
+import ScoreHero from "../components/opal/ScoreHero";
+import LoadTicks from "../components/opal/LoadTicks";
+import { openFocus } from "../lib/focus";
 import { SectionSwitch } from "../components/SectionTabs";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -313,7 +315,6 @@ export default function Tasks() {
   const load = roster
     .map((m) => ({ member: m, open: open.filter((t) => t.assigneeId === m.id) }))
     .sort((a, b) => b.open.length - a.open.length);
-  const maxLoad = Math.max(1, ...load.map((r) => r.open.length));
   const most = load[0];
   const least = load[load.length - 1];
   const imbalanced = load.length > 1 && most.open.length - least.open.length >= 2;
@@ -582,39 +583,6 @@ export default function Tasks() {
         )}
       </LuxHead>
 
-      {tasks.length > 0 && (() => {
-        const mine = tasks.filter((t) => t.assigneeId === currentUser?.id);
-        const open = tasks.filter((t) => t.status !== "done");
-        const late = tasks.filter(isLate);
-        const shown = [...open].sort((x, y) => x.dueDate.localeCompare(y.dueDate)).slice(0, 4);
-        return (
-          <div className="mb-5">
-            <PhotoGrid>
-              {shown.map((t, i) => (
-                <PhotoCard
-                  key={t.id}
-                  photo={photoFor("team", i)}
-                  pill={t.dueDate.slice(5)}
-                  tag={isLate(t) ? tr("متأخرة") : t.status === "done" ? tr("تمت") : t.status === "in-progress" ? tr("جارية") : tr("لم تبدأ")}
-                  tagState={isLate(t) ? "late" : t.status === "done" ? "go" : t.status === "in-progress" ? "wait" : "plain"}
-                  title={t.title}
-                  meta={t.dueDate}
-                />
-              ))}
-              {isLeader && canWrite && <PhotoAddCard label={tr("مهمة جديدة")} onClick={() => setShowForm(true)} />}
-            </PhotoGrid>
-            <GlassStats
-              items={[
-                { label: tr("مهامك"), value: mine.filter((t) => t.status !== "done").length, note: tr("مفتوحة") },
-                { label: tr("الكل"), value: tasks.length, note: tr("مهمة") },
-                { label: tr("متأخرة"), value: late.length, note: tr("تحتاج متابعة") },
-                { label: tr("أُغلقت"), value: tasks.filter((t) => t.status === "done").length, note: tr("خلصت") },
-              ]}
-            />
-          </div>
-        );
-      })()}
-
       {/* ── إسناد مهمة جديدة (نفس الحقول ونفس الحفظ) ── */}
       {showForm && isLeader && canWrite && (
         <section className="v3-g v3-rise relative mb-5 p-5 sm:p-6" aria-labelledby="new-task-title">
@@ -711,46 +679,22 @@ export default function Tasks() {
       )}
 
       {/* ── الملخص: الحلقة + تحتاج دليل + متأخرة + موعد التسليم ── */}
-      <section className="lx-card gold lx-in mb-[18px] grid grid-cols-3 items-start gap-y-4 px-4 py-[18px] lg:flex lg:items-center lg:px-[22px]" aria-label={tr("إنجاز المهام")}>
-        <div className="col-span-3 flex items-center gap-4 lg:pe-[22px]">
-          <div className="relative h-[92px] w-[92px] flex-none">
-            <div className="v3-ring h-[92px] w-[92px]" style={{ ["--v3-target" as string]: `${pct}%` }} role="img" aria-label={tr("{0} من {1} خلصت", num(doneCount), num(visible.length))} />
-            <div className="absolute inset-0 flex flex-col items-center justify-center leading-[1.1]" aria-hidden>
-              <b className="text-[23px] font-extrabold text-ws-text" dir="ltr">
-                {num(doneCount)}/{num(visible.length)}
-              </b>
-              <span className="mt-1 text-xs text-ws-muted">{tr("خلصت")}</span>
-            </div>
-          </div>
-          <div className="leading-[1.4]">
-            <b className="text-lg">{visible.length && doneCount === visible.length ? tr("خلصتوا كل المهام") : tr("{0} باقية", num(visible.length - doneCount))}</b>
-            <div className="text-sm font-bold text-ws-accent3">
-              {unprovenCount > 0 ? tr("بس {0} منها بدون دليل", num(unprovenCount)) : doneCount ? tr("كلها بدليل ✓") : tr("ابدأوا بأقرب موعد")}
-            </div>
-          </div>
-        </div>
-        <div className="lx-stat">
-          <b dir="ltr" className="text-ws-accent3">
-            {num(unprovenCount)}
-          </b>
-          <div>{tr("تحتاج دليل")}</div>
-          <small>{tr("الدكتورة تشوفها «بدون دليل»")}</small>
-        </div>
-        <div className="lx-stat">
-          <b dir="ltr" className={lateCount ? "text-[#7AA8FF]" : "text-ws-text"}>
-            {num(lateCount)}
-          </b>
-          <div>{tr("متأخرة")}</div>
-          <small>{lateCount ? (tomorrowCount ? tr("و{0} بكرة", num(tomorrowCount)) : tr("خلّصوها أول")) : tr("ممتاز، كملوا كذا")}</small>
-        </div>
-        <div className="lx-stat">
-          <b dir="ltr" className={project?.targetSubmissionDate ? "text-ws-text" : "text-ws-muted"}>
-            {project?.targetSubmissionDate ? num(Math.max(0, daysUntil(project.targetSubmissionDate))) : "—"}
-          </b>
-          <div>{tr("موعد التسليم")}</div>
-          <small>{project?.targetSubmissionDate ? tr("يوم · {0}", formatDateShort(project.targetSubmissionDate)) : tr("ما تحدد للحين")}</small>
-        </div>
-      </section>
+      <ScoreHero
+        pct={pct}
+        label={tr("من المهام خلصت")}
+        title={visible.length && doneCount === visible.length ? tr("خلصتوا كل المهام") : tr("{0} باقية", num(visible.length - doneCount))}
+        note={project?.targetSubmissionDate ? daysUntil(project.targetSubmissionDate) < 0 ? tr("فات موعد التسليم") : tr("التسليم بعد {0} يوم · {1}", num(daysUntil(project.targetSubmissionDate)), formatDateShort(project.targetSubmissionDate)) : tr("ما حددتوا موعد التسليم للحين")}
+        pills={[
+          { label: tr("خلصت"), done: doneCount, total: visible.length, c: "#3ED6A0", note: tr("من الكل") },
+          { label: tr("بدليلها"), done: doneCount - unprovenCount, total: doneCount, c: "#FFC93C", note: unprovenCount ? tr("{0} تحتاج دليل", num(unprovenCount)) : tr("كلها تمام") },
+          { label: tr("بوقتها"), done: open.length - lateCount, total: open.length, c: "#A08CFF", note: lateCount ? tr("{0} متأخرة", num(lateCount)) : tomorrowCount ? tr("{0} بكرة", num(tomorrowCount)) : tr("ما فيه متأخر") },
+        ]}
+      >
+        <button type="button" className="gbtn" onClick={() => openFocus(open.filter((t) => t.assigneeId === currentUser?.id).slice(0, 8).map((t) => t.title))}>
+          <Timer size={18} aria-hidden />
+          {tr("جلسة تركيز")}
+        </button>
+      </ScoreHero>
 
       {/* ── الجدول: الفلاتر + البحث + المهام ── */}
       <section className="lx-card lx-in mb-[18px] px-2.5 pb-2.5 pt-4" aria-label={tr("كل المهام")}>
@@ -841,17 +785,7 @@ export default function Tasks() {
                 <div key={member.id} className="flex items-center gap-2.5">
                   <Avatar initials={member.initials} color={member.color} size="sm" />
                   <span className="w-[56px] shrink-0 truncate text-sm">{member.name.split(" ")[0]}</span>
-                  <div className="v3-bar flex-1" role="img" aria-label={tr("{0}: {1}", member.name, taskCount(mine.length))}>
-                    <i
-                      style={{
-                        width: `${mine.length === 0 ? 0 : Math.max(8, (mine.length / maxLoad) * 100)}%`,
-                        background:
-                          imbalanced && member.id === most.member.id
-                            ? "linear-gradient(90deg,#3E73C4,#7AA8FF)"
-                            : "linear-gradient(90deg,#3E73C4,#FFD25A)",
-                      }}
-                    />
-                  </div>
+                  <LoadTicks open={mine.length} late={mine.filter(isLate).length} avg={open.length / load.length} />
                   <span className="v3-mut w-[60px] shrink-0 text-end text-xs">{taskCount(mine.length)}</span>
                 </div>
               ))

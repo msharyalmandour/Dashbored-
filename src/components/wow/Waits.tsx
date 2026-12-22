@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useState, type ReactNode } from "react";
 import { FileText, Library } from "lucide-react";
 import { tr } from "../../lib/i18n";
@@ -71,12 +72,7 @@ export function SlowMascot() {
   if (!on) return null;
   return (
     <div className="sm-c">
-      <svg viewBox="0 0 80 76" aria-hidden>
-        <path d="M40 4c9 0 15 5 17 11 9 0 17 7 17 16 0 4-1 7-3 10 3 9-3 20-14 21-3 6-10 10-17 10s-14-4-17-10C12 61 6 50 9 41c-2-3-3-6-3-10 0-9 8-16 17-16 2-6 8-11 17-11z" fill="#F3F8FF" />
-        <path d="M9 41c16 10 46 10 62 0 3 9-3 20-14 21-3 6-10 10-17 10s-14-4-17-10C12 61 6 50 9 41z" fill="#A9CBF7" />
-        <g fill="#0B1430"><ellipse cx="30" cy="35" rx="6" ry="9" /><ellipse cx="50" cy="35" rx="6" ry="9" /></g>
-        <g fill="#fff"><circle cx="32" cy="31" r="2.4" /><circle cx="52" cy="31" r="2.4" /></g>
-      </svg>
+      <PixelWesy act="walk" size={120} loop />
       <b dir="ltr">Wesync</b>
       <small>{tr("النت بطيء شوي، ثواني وتفتح.")}</small>
     </div>

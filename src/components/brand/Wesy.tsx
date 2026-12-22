@@ -1,3 +1,4 @@
+import PixelWesy from "./PixelWesy";
 import { useRef, useState } from "react";
 import type { WesyInstance, WesyOutfit, WesyState } from "../../vendor/wesy-real";
 import wesyFace from "../../assets/wesy/wesy-face.webp";
@@ -97,11 +98,12 @@ export default function Wesy(props: WesyProps) {
   );
 }
 
-/** أفاتار ويسي: رأسه داخل مربع كريمي مدوّر بحلقة ذهبية رفيعة */
-export function WesyAvatar({ size = 40, state = "idle", formal, className }: { size?: number; state?: WesyState; formal?: boolean; className?: string }) {
+/** أفاتار ويسي: راسه بالبكسل (نفس الشعار). يتلفّت وهو يشتغل، ويرمش ويهدأ غير كذا */
+export function WesyAvatar({ size = 40, state = "idle", className }: { size?: number; state?: WesyState; formal?: boolean; className?: string }) {
+  const busy = state === "thinking" || state === "typing" || state === "working" || state === "wait";
   return (
     <span className={["wesy-av", className].filter(Boolean).join(" ")} style={{ width: size, height: size }}>
-      <Wesy head size={size} state={state} formal={formal} />
+      <PixelWesy head size={size} act={busy || state === "listening" ? "look" : "idle"} loop={busy} rounds={1} />
     </span>
   );
 }

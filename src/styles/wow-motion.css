@@ -530,7 +530,12 @@ html[dir="rtl"] .fd-box svg { transform: scaleX(-1); }
 /* ── ثلاث لقطات من ويسي ── */
 .wtr { position: fixed; inset: 0; z-index: 270; display: flex; flex-direction: column; align-items: center; overflow: hidden; padding: calc(24px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); background: #0D1420; color: #fff; text-align: center; animation: wow-in .2s ease-out both; }
 .wtr::before { content: ""; position: absolute; inset: auto -20% -24%; height: 62%; border-radius: 50%; background: var(--c); filter: blur(90px); opacity: .55; transition: background .6s; }
+.wtr { background-image: radial-gradient(1.4px 1.4px at 12% 9%, #fff, transparent), radial-gradient(1px 1px at 31% 22%, #fff9, transparent), radial-gradient(1.6px 1.6px at 78% 12%, #fff, transparent), radial-gradient(1px 1px at 88% 31%, #fffb, transparent), radial-gradient(1.2px 1.2px at 52% 6%, #fffb, transparent), radial-gradient(1px 1px at 8% 38%, #fff9, transparent), radial-gradient(1.2px 1.2px at 64% 27%, #fff8, transparent); }
+.wtr::after { content: ""; position: absolute; inset: auto 0 0; height: 200px; background: linear-gradient(transparent, color-mix(in srgb, var(--c) 72%, #0D1420) 60%); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: linear-gradient(transparent, #000 55%); mask: linear-gradient(transparent, #000 55%); transition: background .6s; }
 .wtr > * { position: relative; }
+.wtr > .wtr-go { z-index: 2; }
+.wtr h2 em { font-style: normal; font-weight: 300; opacity: .72; }
+html[lang="en"] .wtr h2 em { font-family: Georgia, serif; font-style: italic; font-weight: 400; opacity: 1; }
 .wtr > .fi-x { position: absolute; }
 .wtr-logo { display: flex; align-items: center; gap: 8px; margin: 6px 0 14px; font-size: 18px; font-weight: 700; }
 .wtr-dots { display: flex; gap: 6px; }
@@ -538,12 +543,14 @@ html[dir="rtl"] .fd-box svg { transform: scaleX(-1); }
 .wtr-dots i.on { width: 24px; background: #fff; }
 .wtr-step { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: 460px; min-height: 0; }
 .wtr h2 { margin: 28px 0 18px; background: none; color: #fff; -webkit-text-fill-color: #fff; font-size: 36px; font-weight: 500; line-height: 1.35; animation: oh-line .5s cubic-bezier(.2,.8,.2,1) both; }
-.wtr-ask { width: fit-content; max-width: 88%; margin: 0; margin-inline-start: auto; padding: 12px 18px; border-radius: 20px 20px 6px 20px; background: #2A3242; font-size: 16px; line-height: 1.5; text-align: start; animation: sp-pop .4s cubic-bezier(.16,1.3,.3,1) .3s both; }
+.wtr-ask { width: fit-content; max-width: 88%; margin: 0; margin-inline-start: auto; padding: 12px 18px; border-radius: 20px 20px 6px 20px; background: #fff; color: #14171F; font-size: 17px; font-weight: 500; line-height: 1.5; text-align: start; animation: sp-pop .4s cubic-bezier(.16,1.3,.3,1) .3s both; }
 .wtr-cards { position: relative; flex: 1; min-height: 0; margin-top: 28px; }
-.wtr-cards > * { position: absolute; left: 50%; top: 12px; width: 280px; height: 330px; margin-left: -140px; border-radius: 28px; animation: wt-up .8s cubic-bezier(.16,1,.3,1) both; }
-.wtr-cards .b2 { --t: translate(86px, -10px) rotate(20deg); background: var(--c); opacity: .5; animation-delay: .5s; }
-.wtr-cards .b1 { --t: translate(46px, -8px) rotate(14deg); background: #D7E3F8; animation-delay: .56s; }
-.wtr-cards div { --t: rotate(7deg); overflow: hidden; border: 7px solid #4A5468; background: #fff; color: #14171F; text-align: start; animation-delay: .62s; }
+.wtr-cards > * { position: absolute; left: 50%; top: 16px; width: 300px; height: 370px; margin-left: -150px; border-radius: 28px; animation: wt-up .8s cubic-bezier(.16,1,.3,1) both; }
+.wtr-cards > span { overflow: hidden; border: 9px solid rgba(255,255,255,.16); background: rgba(255,255,255,.1); }
+.wtr-cards > span img { height: 100%; filter: blur(7px) saturate(1.2); opacity: .75; }
+.wtr-cards .b2 { --t: translate(112px, -26px) rotate(19deg); animation-delay: .5s; }
+.wtr-cards .b1 { --t: translate(58px, -14px) rotate(12deg); animation-delay: .56s; }
+.wtr-cards div { --t: rotate(5deg); overflow: hidden; border: 9px solid rgba(190,208,240,.42); background: #fff; background-clip: padding-box; color: #14171F; text-align: start; animation-delay: .62s; }
 @keyframes wt-up { from { opacity: 0; transform: translateY(300px) rotate(30deg); } to { transform: var(--t); } }
 .wtr-cards img { display: block; width: 100%; height: 200px; object-fit: cover; object-position: center 25%; }
 .wtr-cards b { display: block; padding: 14px 16px 2px; font-size: 19px; font-weight: 700; line-height: 1.4; }
@@ -767,7 +774,7 @@ html[dir="rtl"] .psc-say p { border-radius: 18px 18px 5px 18px; }
 .hph-cl { inset-inline-start: 38%; bottom: 50px; width: 96px; height: 28px; border-radius: 99px; background: rgba(255,255,255,.6); box-shadow: 22px -16px 0 -2px rgba(255,255,255,.6); animation: psc-cl 1.8s cubic-bezier(.16,1,.3,1) both; }
 .hph-cl.b { inset-inline-start: -34px; bottom: 34px; width: 74px; height: 22px; opacity: .6; animation-duration: 2.3s; }
 .hph-gr { left: -20%; bottom: -112px; width: 140%; height: 150px; border-radius: 50%; background: #05060c; }
-.hph-sky img { inset-inline-end: 14px; bottom: 14px; width: auto; height: 146px; animation: psc-w .7s cubic-bezier(.16,1.2,.3,1) .15s both; }
+.hph-sky .hph-wz { inset-inline-end: 14px; bottom: 14px; width: auto; height: 150px; animation: psc-w .7s cubic-bezier(.16,1.2,.3,1) .15s both; }
 .hph .hph-sky h1 { inset-inline-start: 16px; top: 218px; width: 58%; margin: 0; font-size: 27px; font-weight: 800 !important; line-height: 1.35; text-shadow: 0 1px 10px rgba(20,40,110,.35); }
 .hph-sky h1 small { display: block; font-size: 15px; font-weight: 500; }
 body:has(.hph) .ws-topnav { position: relative; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; } body:has(.hph) .ws-doors a { color: #fff; }
@@ -803,7 +810,7 @@ body:has(.hph) .ws-topnav { position: relative; background: none; backdrop-filte
 @keyframes pg-in { from { opacity: 0; transform: translateY(26px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hph *, .psc, .psc *, .pg > * > *, .ra, .ra::before, .pw i, .ag-bands::before, .ad, .ad *, .tw path, .mw span, .th *, .sm-c svg, .fr, .fr *, .wtr, .wtr *, .cb-b, .hop *, .nf *, .lvl *, .sw, .sw *, .spk, .spk *, .sr *, .fi, .fi *, .lh2 *, .fd *, .gp *, .lf *, .cm-fan path, .wr *, .dk-dots, .dk-card, .oh-date > *, .oh-say > span, .oh-step, .ds, .ds *, .hy, .hy *, .wsp-hz, .route-wait, .app-splash__line, .wc, .wc *, .lkc-cap, .wl0, .wl0 *, .tn, .tn *, .pp-sink, .pf-fan .pp, .pp-ghost { animation: none !important; transition: none !important; }
+  .scr *, .gmt, .gmt *, .gmt-shelf li, .fdt *, .ldt i, .fcs, .fcs *, .fcs-pill, .sdr, .sdr *, .sdr-back, .dkh *, .hph *, .psc, .psc *, .pg > * > *, .ra, .ra::before, .pw i, .ag-bands::before, .ad, .ad *, .tw path, .mw span, .th *, .sm-c svg, .fr, .fr *, .wtr, .wtr *, .cb-b, .hop *, .nf *, .lvl *, .sw, .sw *, .spk, .spk *, .sr *, .fi, .fi *, .lh2 *, .fd *, .gp *, .lf *, .cm-fan path, .wr *, .dk-dots, .dk-card, .oh-date > *, .oh-say > span, .oh-step, .ds, .ds *, .hy, .hy *, .wsp-hz, .route-wait, .app-splash__line, .wc, .wc *, .lkc-cap, .wl0, .wl0 *, .tn, .tn *, .pp-sink, .pf-fan .pp, .pp-ghost { animation: none !important; transition: none !important; }
   .tn-fan > span:nth-child(2) { transform: translateX(84px) rotate(11deg) scale(.86); z-index: 0; }
   .tn-fan > span:nth-child(1) { z-index: 1; }
   .tn-fan > span:nth-child(3) { transform: translateX(-84px) rotate(-11deg) scale(.86); z-index: 0; }

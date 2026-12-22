@@ -32,8 +32,8 @@ import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { recentActivity, teamMembers } from "../data/mockData";
-import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
+import StoneShelf from "../components/opal/StoneShelf";
+import LoadTicks from "../components/opal/LoadTicks";
 import type { Task, TeamMember } from "../data/types";
 import { g, isFemaleUser } from "../lib/gender";
 import { formatDateLong } from "../lib/date";
@@ -397,7 +397,6 @@ function WorkloadBalance({ roster, tasks }: { roster: TeamMember[]; tasks: Task[
     })
     .sort((a, b) => b.open - a.open);
 
-  const maxOpen = Math.max(1, ...rows.map((r) => r.open));
   const mostLoaded = rows[0];
   const leastLoaded = rows[rows.length - 1];
   const imbalanced = rows.length > 1 && mostLoaded.open - leastLoaded.open >= 3;
@@ -447,7 +446,7 @@ function WorkloadBalance({ roster, tasks }: { roster: TeamMember[]; tasks: Task[
                 </span>
                 <span className="shrink-0 text-xs font-bold text-brand-950/50">{trx("{0} مفتوحة{1}", open, overdue > 0 && <span className="text-rose-500">{trx(" · {0} متأخرة", overdue)}</span>)}</span>
               </div>
-              <PeakBar value={open === 0 ? 0 : Math.max(6, (open / maxOpen) * 100)} height="h-2" />
+              <LoadTicks open={open} late={overdue} avg={rows.reduce((n, r) => n + r.open, 0) / rows.length} />
             </div>
           </li>
         ))}
@@ -528,35 +527,11 @@ export default function Team() {
           const late = mt.filter((t) => t.status === "overdue").length;
           return { total, done, late };
         };
-        const all = roster.map(stat);
         return (
-          <div className="mb-6">
-            <PhotoGrid>
-              {roster.slice(0, 4).map((m, i) => {
-                const { total, done, late } = stat(m);
-                return (
-                  <PhotoCard
-                    key={m.id}
-                    photo={photoFor("team", i)}
-                    pill={total > 0 ? `${done}/${total}` : tr("بلا مهام")}
-                    tag={late > 0 ? tr("{0} متأخرة", late) : total > 0 && done === total ? tr("خلّص") : tr("شغّال")}
-                    tagState={late > 0 ? "late" : total > 0 && done === total ? "go" : "plain"}
-                    title={m.name}
-                    meta={m.role}
-                  />
-                );
-              })}
-              <PhotoAddCard label={tr("ادعوا عضوًا")} onClick={() => document.getElementById("invite")?.scrollIntoView({ behavior: "smooth", block: "center" })} />
-            </PhotoGrid>
-            <GlassStats
-              items={[
-                { label: tr("الأعضاء"), value: roster.length, note: tr("في الفريق") },
-                { label: tr("المهام"), value: all.reduce((n, x) => n + x.total, 0), note: tr("إجمالي") },
-                { label: tr("مكتملة"), value: all.reduce((n, x) => n + x.done, 0), note: tr("أُغلقت") },
-                { label: tr("متأخرة"), value: all.reduce((n, x) => n + x.late, 0), note: tr("تحتاج متابعة") },
-              ]}
-            />
-          </div>
+          <StoneShelf
+            rows={roster.map((m) => ({ id: m.id, name: m.name, ...stat(m) }))}
+            onInvite={() => document.getElementById("invite")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+          />
         );
       })()}
 

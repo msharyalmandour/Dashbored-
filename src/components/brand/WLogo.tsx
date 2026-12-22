@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PixelWesy from "./PixelWesy";
 
 /* شعار Wesync الرسمي — variant:'wave' من brand/wesync-logo.js: موجتين تنزلق وحدة على الثانية وتصير W وحدة (المزامنة).
    نفس المسار والسماكة (22) والألوان، والمربع: الشعار ×0.8 داخل مربع حوافه 46/200 (brand/logo/app-icon-wave-*.svg).
@@ -71,12 +72,8 @@ export default function WLogo({
         {body}
       </svg>
     );
-  return (
-    <svg key={`t${run}`} width={s} height={s} viewBox="0 0 200 200" className={cls} {...a11y}>
-      <rect width="200" height="200" rx="46" fill={t.bg} />
-      <g transform="translate(20 20) scale(.8)">{body}</g>
-    </svg>
-  );
+  // الشعار = ويسي نفسه: يغمز ويهدأ، ويتلفّت وقت التحميل، ويحتفل مع النجاح
+  return <PixelWesy key={`t${run}`} head={state !== "sync"} size={s} act={state === "loading" ? "look" : state === "sync" ? "cheer" : "idle"} loop={state === "loading"} rounds={1} label={label} className={className} />;
 }
 
 /** نسخة نصية (WLogo.svg بالأصل) للأماكن اللي ما فيها React: الأيقونات والإيميل */

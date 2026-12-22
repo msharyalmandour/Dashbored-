@@ -1,4 +1,4 @@
-import { type CSSProperties } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { CalendarDays, ChevronLeft, TrendingUp } from "lucide-react";
 import type { NextStep } from "../../lib/nextSteps";
@@ -7,6 +7,7 @@ import { pageSceneFor } from "../../data/pageScenes";
 import { openAgent } from "../../lib/agentBus";
 import { formatDateShort, formatWeekday } from "../../lib/date";
 import { ART } from "../scene/art";
+import PixelWesy from "../brand/PixelWesy";
 import { num } from "../v3/WriteHeader";
 import { tr, trx } from "../../lib/i18n";
 
@@ -24,7 +25,7 @@ function Pic({ to }: { to: string }) {
 }
 
 /** رئيسية الجوال: سماء، ثم خطوات اليوم على خط واحد (الحالية أكبرها)، ثم كروت مرسومة كرتين بالصف */
-export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }: {
+export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock }: {
   firstName: string;
   hello: string;
   part: "day" | "eve";
@@ -39,6 +40,7 @@ export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysL
   hasSurvey: boolean;
   canWrite: boolean;
   onSetDeadline: () => void;
+  dock: ReactNode;
 }) {
   const go = [
     { to: "/proposal", title: tr("المقترح"), meta: tr("اكتبوا قسم قسم") },
@@ -53,7 +55,7 @@ export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysL
         <i className="hph-orb" aria-hidden />
         <i className="hph-cl" aria-hidden />
         <i className="hph-cl b" aria-hidden />
-        <img src="/lux/wz-wave.webp" alt="" />
+        <PixelWesy className="hph-wz" act="wave" rounds={2} />
         <i className="hph-gr" aria-hidden />
         <h1>
           {trx("{0} يا {1}،", hello, <bdi>{firstName}</bdi>)}
@@ -69,6 +71,8 @@ export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysL
           <button type="button" onClick={onSetDeadline}><CalendarDays size={17} aria-hidden /> {tr("حدّدوا موعد التسليم")}</button>
         ) : null}
       </div>
+
+      {dock}
 
       <h2>{tr("خطوات اليوم")}</h2>
       <ol className="hph-line">

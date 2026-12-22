@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { pageSceneFor, type PageScene as Scene } from "../../data/pageScenes";
 import { openAgent } from "../../lib/agentBus";
 import { tr } from "../../lib/i18n";
+import PixelWesy from "../brand/PixelWesy";
 import { ART } from "./art";
 
 /** الصفحات اللي شافوا مشهدها من فتحوا الموقع */
@@ -24,7 +25,7 @@ function SceneCard({ s }: { s: Scene }) {
       <i className="psc-sun" aria-hidden />
       <i className="psc-cl" aria-hidden />
       <i className="psc-cl b" aria-hidden />
-      <img className="psc-w" src={`/lux/wz-${s.pose}.webp`} alt="" decoding="async" />
+      <PixelWesy className="psc-w" act={s.act} rounds={small ? 1 : 2} />
       <i className="psc-hill" aria-hidden />
       <svg className="psc-art" viewBox="0 0 200 150" aria-hidden fill="none" stroke="#14171F" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">{ART[s.art]}</svg>
       <div className="psc-say">

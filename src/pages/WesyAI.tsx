@@ -1,3 +1,4 @@
+import PixelWesy from "../components/brand/PixelWesy";
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowUp, Mic } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -47,7 +48,7 @@ export default function WesyAI() {
     <div className="wa">
       <WesyTour uid={currentUser?.id ?? ""} />
       <div className="wa-halo" aria-hidden />
-      <img className="wa-wesy" src="/lux/wz-wave.webp" alt="" width={220} height={518} decoding="async" />
+      <PixelWesy className="wa-px" act="wave" size={132} rounds={2} />
       <h1 className="wa-title">{firstName ? tr("هلا {0}، وش نسوي اليوم؟", `⁨${firstName}⁩`) : tr("هلا، وش نسوي اليوم؟")}</h1>
       <p className="wa-sub">{tr("ويسي يعرف بحثكم كامل. اسألوه، أو خلّوه يسوي الشغل عنكم.")}</p>
 

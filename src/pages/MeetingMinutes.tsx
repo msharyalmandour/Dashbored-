@@ -1,7 +1,10 @@
-import { useFitScreen } from "../hooks/useFitScreen";
+import Pond from "../components/hero/Pond";
+import { HNum, HeroData } from "../components/hero/HeroData";
+import { Art } from "../components/kit/Kit";
+import "../styles/meet26.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { CalendarPlus, Check, CheckCircle2, Circle, CloudUpload, Copy, Download, ExternalLink, HardDrive, MessageCircle, NotebookPen, Send, Trash2, Upload, Video, X } from "lucide-react";
+import { CalendarPlus, Check, CheckCircle2, Circle, CloudUpload, Copy, Download, ExternalLink, HardDrive, MessageCircle, NotebookPen, Send, Trash2, Video, X } from "lucide-react";
 import { WSpin } from "../components/brand/WLogo";
 import Dialog from "../components/ui/Dialog";
 import AppointmentsTab from "../components/meetings/AppointmentsTab";
@@ -192,119 +195,30 @@ export default function MeetingMinutes() {
     });
   };
 
-  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): اللوحة بارتفاع الشاشة، والقوائم تنزل من داخل
-  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const live = !!room?.live;
   const minutesTo = liveDraft ? "/meeting-minutes/live" : "/meeting-minutes/new";
 
   return (
-    <div className={fitH ? "wx mx fit" : "wx mx"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
-      <header className="mx-head">
-        <span className="wx-kick">
-          {tr("الاجتماعات")} <i aria-hidden /> {team?.name ?? tr("الفريق")}
-        </span>
-        <h1>{tr("اجتماعات الفريق")}</h1>
-        <p>{tr("كل اجتماع بمكان واحد: ادخلوا الغرفة، احجزوا مع الدكتورة، وبعد الاجتماع يطلع المحضر والخطوات الجاية.")}</p>
-      </header>
+    <div className="wx mx">
+      <HeroData>
+        <HNum n={a.minutes.length} label={tr("محضر")} />
+        <HNum n={approvedCount} label={tr("معتمد")} />
+        <HNum n={upcoming.length} label={tr("مواعيد جاية")} />
+      </HeroData>
 
-      {/* ── ١) الساعة والأزرار ── */}
-      <section className="mx-home" aria-label={tr("ابدأوا")}>
-        <div className="mx-clock">
-          {live && (
-            <span className="mx-live" role="status">
-              <i aria-hidden />
-              {room!.names.length ? tr("الغرفة مفتوحة · {0}", room!.names.slice(0, 3).join(tr("، "))) : tr("الغرفة مفتوحة الحين")}
-            </span>
-          )}
-          <div className="mx-time" aria-live="off">
-            <b>{clock.time}</b>
-            {clock.period && <span>{clock.period}</span>}
-          </div>
-          <div className="mx-date">{clock.date}</div>
-
-          <div className="mx-next">
-            <div>
-              <small>{tr("الاجتماع الجاي")}</small>
-              {nextBooking ? (
-                <>
-                  <b>{bookingTitle}</b>
-                  <span>
-                    {relativeDayLabel(nextBooking.date)} · {hhmm(nextBooking.time)} · {untilLabel(nextBooking.date, nextBooking.time, clock.now)}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <b>{tr("ما فيه اجتماع مجدول")}</b>
-                  <span>{tr("احجزوا موعد مع الدكتورة، أو ادخلوا غرفة الفريق الحين")}</span>
-                </>
-              )}
-            </div>
-            {nextBooking || live ? (
-              <button type="button" className="wx-btn white" onClick={() => nav("/meet")}>
-                <Video size={17} aria-hidden />
-                {live ? tr("انضموا الحين") : tr("ادخلوا الغرفة")}
-              </button>
-            ) : (
-              canWrite && (
-                <button type="button" className="wx-btn white" onClick={() => setBooking(true)}>
-                  <CalendarPlus size={17} aria-hidden />
-                  {tr("احجزوا موعد")}
-                </button>
-              )
-            )}
-          </div>
-        </div>
-
-        <div className="mx-tiles">
-          <Link to="/meet" className="mx-tile main">
-            {live && <span className="tag">{tr("مباشر")}</span>}
-            <span className="mx-ic">
-              <Video size={26} aria-hidden />
-            </span>
-            <span>
-              <b>{live ? tr("انضموا للاجتماع") : tr("اجتماع جديد")}</b>
-              <small>{live ? tr("{0} داخل الغرفة", String(room!.count)) : tr("غرفة الفريق بالفيديو، وويسي يتصل على الغايبين")}</small>
-            </span>
-          </Link>
-          {canWrite ? (
-            <Link to={minutesTo} className="mx-tile">
-              {liveDraft && <span className="tag">{tr("مفتوح")}</span>}
-              <span className="mx-ic">
-                <NotebookPen size={24} aria-hidden />
-              </span>
-              <span>
-                <b>{liveDraft ? tr("كمّلوا المحضر") : tr("اكتبوا المحضر")}</b>
-                <small>{tr("وأنتم قاعدين، والبنود تصير مهام")}</small>
-              </span>
-            </Link>
-          ) : (
-            <span className="mx-tile" aria-disabled="true">
-              <span className="mx-ic">
-                <NotebookPen size={24} aria-hidden />
-              </span>
-              <span>
-                <b>{tr("المحاضر")}</b>
-                <small>{tr("تشوفونها تحت")}</small>
-              </span>
-            </span>
-          )}
-          <button type="button" className="mx-tile" disabled={!canWrite} onClick={() => setBooking(true)}>
-            {upcoming.length > 0 && <span className="tag">{upcoming.length}</span>}
-            <span className="mx-ic">
-              <CalendarPlus size={24} aria-hidden />
-            </span>
-            <span>
-              <b>{tr("احجزوا مع الدكتورة")}</b>
-              <small>{tr("من أوقاتها المتاحة، وتوصلها الدعوة")}</small>
-            </span>
-          </button>
-          <button type="button" className="mx-tile" disabled={hearing || !canWrite} onClick={() => audioRef.current?.click()}>
-            <span className="mx-ic">{hearing ? <WSpin size={22} /> : <Upload size={24} aria-hidden />}</span>
-            <span>
-              <b>{hearing ? tr("نفرّغ التسجيل…") : tr("ارفعوا تسجيل")}</b>
-              <small>{tr("ويسي يطلّع المهام من صوت الاجتماع")}</small>
-            </span>
-          </button>
+      {/* ── ١) الغرفة، والباقي كروت ── */}
+      <section className="mr" aria-label={tr("ابدأوا")}>
+        <Link to="/meet" className="mr-m has-pond">
+          <Pond />
+          <em>{live ? (room!.names.length ? tr("الغرفة مفتوحة · {0}", room!.names.slice(0, 3).join(tr("، "))) : tr("الغرفة مفتوحة الحين")) : nextBooking ? `${relativeDayLabel(nextBooking.date)} · ${hhmm(nextBooking.time)}` : tr("غرفة الفريق")}</em>
+          <span className="mr-v" aria-hidden><i /><i /><i /><i /></span>
+          <span><b>{live ? tr("انضموا الحين") : nextBooking ? bookingTitle : tr("ادخلوا الغرفة")}</b>{nextBooking && <small>{untilLabel(nextBooking.date, nextBooking.time, clock.now)}</small>}</span>
+          <u><Video size={28} aria-hidden /></u>
+        </Link>
+        <div className="mr-t">
+          {canWrite && <Link to={minutesTo}><Art name="pencil" /><b>{liveDraft ? tr("كمّلوا المحضر") : tr("اكتبوا المحضر")}</b></Link>}
+          <button type="button" disabled={!canWrite} onClick={() => setBooking(true)}><Art name="cal" /><b>{tr("احجزوا مع الدكتورة")}</b></button>
+          <button type="button" disabled={hearing || !canWrite} onClick={() => audioRef.current?.click()}><Art name="mic" /><b>{hearing ? tr("نفرّغ التسجيل…") : tr("ارفعوا تسجيل")}</b></button>
           <input
             ref={audioRef}
             type="file"

@@ -7,6 +7,8 @@
   `docs/execution/IMPLEMENTATION_BACKLOG.md`. Design quality bar = the owner's references (60fps.design, scrolltide,
   metaball loader). Owner 2026-12-22: the background must NOT be fully blue and the colour may change — read colours
   from tokens/variables only, never hard-code a palette in a page.
+- **LOGO (owner, 2026-12-22): the wavy W** (`public/brand/wesync-w*.svg`, components `WLogo`/`WMark`) — app icon, favicon, login, landing, emails, share cards.
+  **Pixel Wesy** (`PixelWesy`/`LiveWesy`) is the living character everywhere, not the logo. The WE / SYNC wordmark is retired; the colours below still hold.
 - **IDENTITY: WE / SYNC — colour values live ONLY in `AGENTS.md` §5 and `src/styles/tokens.css`** (owner decision
   2026-12-20: black `#050608`, navy `#0B1A33`/`#123A7A`, Wesync blue `#2F6BFF`, light `#5B9DFF`/`#9CC4FF`, white primary
   button with black text, neutral greys; `#3D5AFE`/`#6585FF`/`#A9C4FF`/`#2C46EC`/cream are OLD and banned).

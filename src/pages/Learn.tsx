@@ -1,48 +1,17 @@
+import { HNum, HRing, HeroData } from "../components/hero/HeroData";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Award, Check, Clock, Play, RotateCcw } from "lucide-react";
 import { academyLevel, chapters, type Lesson } from "../data/academy";
 import { useAcademy } from "../hooks/useAcademy";
 import { useStartLesson } from "../components/AcademyCoach";
-import { useAuth } from "../context/AuthContext";
 import { useTour } from "../context/TourContext";
 import { tr } from "../lib/i18n";
 
 const rise = (i: number) => ({ ["--v3-i" as string]: i });
 
-function Ring({ done, total }: { done: number; total: number }) {
-  const size = 104;
-  const sw = 9;
-  const r = (size - sw) / 2;
-  const c = 2 * Math.PI * r;
-  const pct = total ? done / total : 0;
-  return (
-    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={tr("{0} من {1} دروس", done, total)}>
-      <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <defs>
-          <linearGradient id="ac-ring" x1="0" x2="1">
-            <stop offset="0" stopColor="#2F6BFF" />
-            <stop offset="1" stopColor="#5B9DFF" />
-          </linearGradient>
-        </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,240,225,.1)" strokeWidth={sw} />
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="url(#ac-ring)" strokeWidth={sw} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: "stroke-dashoffset .5s ease" }} />
-      </svg>
-      <div className="absolute inset-0 grid place-items-center text-center">
-        <div>
-          <b className="block text-[26px] font-extrabold leading-none text-ws-text" dir="ltr">
-            {done}/{total}
-          </b>
-          <span className="text-xs text-ws-muted">{tr("دروس")}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** «تعلّموا Wesync»: دروس قصيرة تسوونها بأيديكم على شغلكم الحقيقي، وكل درس يكتمل لحاله من بياناتكم */
 export default function Learn() {
-  const { currentUser } = useAuth();
   const { signals, loaded, refresh, done, total, next, isLeader, counts } = useAcademy();
   const start = useStartLesson();
   const { startTour } = useTour();
@@ -53,7 +22,6 @@ export default function Learn() {
 
   const level = academyLevel(done, total);
   const allDone = loaded && done >= total;
-  const first = (currentUser?.name ?? "").trim().split(/\s+/)[0];
 
   const row = (l: Lesson, i: number) => {
     const ok = signals[l.id];
@@ -91,17 +59,11 @@ export default function Learn() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <header className="hg-card flex flex-col items-start gap-5 sm:flex-row sm:items-center" style={rise(0)}>
-        <Ring done={loaded ? done : 0} total={total} />
-        <div className="min-w-0 flex-1">
-          <p className="m-0 text-sm font-bold text-ws-accent3">{loaded ? level.name : tr("نحسب تقدّمكم…")}</p>
-          <h1 className="m-0 mt-1 text-[28px] font-extrabold leading-tight text-ws-text">{tr("تعلّموا Wesync")}</h1>
-          <p className="m-0 mt-2 text-base leading-relaxed text-ws-text-accent">
-            {first ? tr("{0}، كل درس دقيقة أو دقيقتين تسوونه بأيديكم على بحثكم الحقيقي، ويكتمل لحاله أول ما تسوونه.", first) : tr("كل درس دقيقة أو دقيقتين تسوونه بأيديكم على بحثكم الحقيقي، ويكتمل لحاله أول ما تسوونه.")}
-          </p>
-          {loaded && level.next !== null && !allDone && <p className="m-0 mt-2 text-sm text-ws-muted">{tr("باقي {0} للمستوى الجاي.", level.next - done)}</p>}
-        </div>
-      </header>
+      <HeroData>
+        <HRing pct={loaded && total ? (done / total) * 100 : 0} label={loaded ? level.name : tr("نحسب تقدّمكم…")} />
+        <HNum n={loaded ? done : 0} of={total} label={tr("درس")} />
+        {loaded && level.next !== null && !allDone && <HNum n={level.next - done} label={tr("للمستوى الجاي")} />}
+      </HeroData>
 
       {allDone ? (
         <section className="hg-card ac-cert mt-4" style={rise(1)} aria-labelledby="ac-cert-h">
@@ -116,7 +78,7 @@ export default function Learn() {
         </section>
       ) : (
         next && (
-          <section className="hg-card mt-4" style={rise(1)} aria-labelledby="ac-next-h">
+          <section className="hg-card mt-4 ac-now" style={rise(1)} aria-labelledby="ac-next-h">
             <p className="m-0 text-sm font-bold text-ws-muted">{done === 0 ? tr("ابدأوا من هنا") : tr("كمّلوا من هنا")}</p>
             <h2 id="ac-next-h" className="m-0 mt-1 text-[22px] font-extrabold text-ws-text">
               {next.title}

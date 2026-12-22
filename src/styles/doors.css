@@ -28,7 +28,7 @@
 @keyframes doorPop { from { opacity: 0; transform: translate(-50%, -16px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes doorOut { to { opacity: 0; transform: translate(-50%, -10px); } }
 @keyframes doorTimer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-.door-pop { position: fixed; z-index: 90; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 12px; border-radius: var(--ws-r-l); overflow: hidden; background: linear-gradient(180deg, rgba(40,22,12,.95), rgba(18,10,6,.95)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(224,236,253,.14), inset 0 0 0 1px rgba(91, 157, 255,.22), 0 24px 60px rgba(0,0,0,.55); animation: doorPop 420ms cubic-bezier(.2,.9,.25,1) both; }
+.door-pop { position: fixed; z-index: 90; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 12px; border-radius: var(--ws-r-l); overflow: hidden; background: linear-gradient(180deg, rgba(40,22,12,.95), rgba(12,18,32,.95)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(224,236,253,.14), inset 0 0 0 1px rgba(91, 157, 255,.22), 0 24px 60px rgba(0,0,0,.55); animation: doorPop 420ms cubic-bezier(.2,.9,.25,1) both; }
 .door-pop.out { animation: doorOut 260ms ease-in forwards; }
 .door-row { display: flex; align-items: center; gap: 12px; }
 .door-acts { display: flex; gap: 8px; justify-content: flex-end; }
@@ -99,7 +99,7 @@ html[data-reduce-motion="true"] .nx-body, html[data-reduce-motion="true"] .nx-do
 @media (prefers-reduced-motion: reduce) { .ach-scrim { animation: none; } }
 
 /* ═══ مكتب ويسي (CeoHomeD / CeoHomeM) ═══ */
-.wo { position: relative; margin-bottom: 18px; border-radius: var(--ws-r-l); overflow: hidden; background: linear-gradient(180deg, #1A0D07 0%, #120805 60%, #0C0604 100%); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.14), 0 30px 70px rgba(0,0,0,.45); }
+.wo { position: relative; margin-bottom: 18px; border-radius: var(--ws-r-l); overflow: hidden; background: linear-gradient(180deg, #1A0D07 0%, #0B111E 60%, #0C0604 100%); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.14), 0 30px 70px rgba(0,0,0,.45); }
 .wo-scene { position: relative; height: 420px; }
 .wo-window { position: absolute; top: 34px; inset-inline-start: 16%; width: 35%; height: 260px; border-radius: var(--ws-r-m); overflow: hidden; box-shadow: inset 0 0 0 6px #1E0F08, 0 0 0 1px rgba(91, 157, 255,.12); }
 .wo-sky { width: 100%; height: 100%; display: block; }

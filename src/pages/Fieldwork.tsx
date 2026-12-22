@@ -68,11 +68,6 @@ export default function Fieldwork() {
 
   return (
     <div className={fitH ? "cw fit" : "cw"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
-      <header className="cw-head">
-        <span className="cw-kick">{tr("أجمع")}</span>
-        <h1>{tr("جمع البيانات")}</h1>
-      </header>
-
       <div className="cw-top">
         <section className="cw-hero" aria-labelledby="cw-n">
           <span className="k">{tr("الردود المجمّعة")}</span>

@@ -6,7 +6,7 @@ const KEY = "wesync.chunkReload";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function lazyPage<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
-  return lazy(() =>
+  const page = lazy(() =>
     load()
       .then((m) => {
         try {
@@ -28,4 +28,6 @@ export function lazyPage<T extends ComponentType<any>>(load: () => Promise<{ def
         throw err;
       }),
   );
+  /** نفس الملف بدون عرض: للتحميل قبل الضغطة (lib/prefetch) */
+  return Object.assign(page, { preload: load });
 }

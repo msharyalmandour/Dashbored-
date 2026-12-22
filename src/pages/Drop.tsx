@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Camera, Check, ChevronLeft, Download, ExternalLink, FileSearch, Folder, Lock, Paperclip, Undo2, WifiOff, ImageOff, RotateCcw, Wand2 } from "lucide-react";
 import Vessel from "../components/drop/Vessel";
+import FormatRing from "../components/drop/FormatRing";
+import FeatureIntro from "../components/wow/FeatureIntro";
+import PaperFan from "../components/drop/PaperFan";
 import { DEST_ICON, DestinationSheet, EditSheet, FileIcon, ResultCard } from "../components/drop/DropParts";
 import { useAuth } from "../context/AuthContext";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -242,7 +245,7 @@ export default function Drop() {
     </>
   );
 
-  if (!live)
+  if (!live && !(import.meta.env.DEV && window.location.hash.includes("idle=1")))
     return (
       <div className="dr-page mx-auto max-w-md py-10 text-center">
         <Vessel size={220} className="mx-auto" />
@@ -582,6 +585,19 @@ export default function Drop() {
   return (
     <div className="dr-page">
       {inputs}
+      <FeatureIntro
+        id="drop"
+        uid={currentUser?.id ?? ""}
+        pill={tr("ارموا أي شي")}
+        title={tr("ارموا أي صيغة")}
+        stage={<FormatRing />}
+        points={[
+          { icon: FileSearch, t: tr("ويسي يقراها ويقترح مكانها"), d: tr("دراسة تروح للمكتبة، وموعد للتقويم، وملاحظة تصير مهمة.") },
+          { icon: Check, t: tr("تأكدوا قبل لا تنحط"), d: tr("ولا شي ينحفظ قبل موافقتكم.") },
+          { icon: Undo2, t: tr("وتقدرون تتراجعون"), d: tr("تتراجعون عن الرمية كاملة بضغطة.") },
+        ]}
+        cta={tr("يلا نرمي")}
+      />
       {/* الجوال: الوعاء 280 + 4 أماكن على القوس الفوقاني، والأزرار تحت */}
       <div className={`dp-m flex lg:hidden${enter ? " dp-enter" : ""}`}>
         <div className="dp-m-stage" aria-hidden>
@@ -613,6 +629,7 @@ export default function Drop() {
           <div className="dp-m-vessel dp-vin">
             <Vessel size={280} state="hover" />
           </div>
+          <PaperFan className="sm dp-co" style={{ left: "50%", top: 62 }} />
         </div>
         <div className="dp-m-head dp-tin">
           <h1 className="dp-h1 text-[54px]">{tr("ارموا أي شي")}</h1>
@@ -672,6 +689,7 @@ export default function Drop() {
             <div className="dp-vessel dp-vin">
               <Vessel size={430} state="hover" />
             </div>
+            <PaperFan lift={zoneOver} className="dp-co" style={{ left: "50%", top: 24 }} />
             {EMBERS.map(([x, y, w, h], i) => (
               <i key={i} aria-hidden className={`dp-emb e${(i % 4) + 1}`} style={{ left: x, top: y, width: w, height: h }} />
             ))}

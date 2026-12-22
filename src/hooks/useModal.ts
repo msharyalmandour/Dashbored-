@@ -1,0 +1,35 @@
+import { useEffect, useRef } from "react";
+
+/** لشاشة تغطي الصفحة: التركيز يدخلها ويدور داخلها، Esc يقفلها، ويرجع مكانه بعدها */
+export function useModal<T extends HTMLElement>(onClose: () => void, first = "[data-first]") {
+  const ref = useRef<T>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>(first)?.focus({ preventScroll: true });
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        return close.current();
+      }
+      if (e.key !== "Tab" || !ref.current) return;
+      const all = [...ref.current.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)")];
+      const edge = e.shiftKey ? all[0] : all[all.length - 1];
+      if (document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? all[all.length - 1] : all[0]).focus();
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.body.style.overflow = overflow;
+      back?.focus?.({ preventScroll: true });
+    };
+  }, [first]);
+  return ref;
+}

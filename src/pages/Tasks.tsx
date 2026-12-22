@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Bell,
+  ArrowLeft,
   Check,
+  Flag,
   MapPin,
   FileText,
   ListChecks,
@@ -13,10 +15,10 @@ import {
   RotateCcw,
   Search,
   Trash2,
-  X,
   Download,
   MessageSquareQuote,
   Hourglass,
+  Timer,
 } from "lucide-react";
 import AgentWave from "../components/ui/AgentWave";
 import ReceiptProof from "../components/sup/ReceiptProof";
@@ -27,17 +29,22 @@ import Skeleton from "../components/ui/Skeleton";
 import FileAttach, { type AttachedFileMeta } from "../components/FileAttach";
 import ImproveWritingButton from "../components/ImproveWritingButton";
 import TaskComments from "../components/TaskComments";
+import AllDone from "../components/wow/AllDone";
 import TaskDeps, { TaskWaitBadge } from "../components/TaskDeps";
 import { useTaskDeps } from "../hooks/useTaskDeps";
 import ConfettiBurst from "../components/cinematic/ConfettiBurst";
 import ThreeDotsMenu, { type ThreeDotsMenuItem } from "../components/ui/ThreeDotsMenu";
 import Dialog from "../components/ui/Dialog";
 import { evenPlan } from "../lib/taskBalance";
-import { V3Glow, num } from "../components/v3/WriteHeader";
-import { LuxHead, ReviewCard, Segmented } from "../components/lux/Lux";
-import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
-import { SectionSwitch } from "../components/SectionTabs";
+import { num } from "../components/v3/WriteHeader";
+import { ReviewCard, Segmented } from "../components/lux/Lux";
+import Sheet from "../components/ds/Sheet";
+import Pond from "../components/hero/Pond";
+import { HNum, HRing, HeroActs, HeroData } from "../components/hero/HeroData";
+import { Art } from "../components/kit/Kit";
+import "../styles/team26.css";
+import LoadTicks from "../components/opal/LoadTicks";
+import { openFocus } from "../lib/focus";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -110,8 +117,6 @@ function taskCount(n: number) {
   return n <= 10 ? tr("{0} مهام", num(n)) : tr("{0} مهمة", num(n));
 }
 
-const ROW_COLS = "grid-cols-[32px_minmax(0,1fr)_44px] md:grid-cols-[44px_minmax(280px,1fr)_150px_130px_130px_40px] xl:grid-cols-[44px_minmax(320px,1fr)_170px_150px_140px_40px]";
-
 export default function Tasks() {
   const { currentUser, isLeader, canWrite, team } = useAuth();
   const { roster } = useTeamRoster();
@@ -146,6 +151,7 @@ export default function Tasks() {
   }, [searchParams, setSearchParams]);
   const [formError, setFormError] = useState<string | null>(null);
   const [justCompleted, setJustCompleted] = useState(false);
+  const [allDone, setAllDone] = useState(false);
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   // ?task=<id> (من تنبيهات الرئيسية والجرس) يفتح المهمة نفسها وينزل لها
   const [scrollToTaskId, setScrollToTaskId] = useState<string | null>(null);
@@ -274,6 +280,12 @@ export default function Tasks() {
     if (!canToggleTask(task)) return;
     await updateStatus(task.id, nextStatus);
     if (nextStatus === "done") {
+      const mineLeft = visible.filter((t) => t.id !== task.id && t.assigneeId === currentUser?.id && t.status !== "done");
+      if (task.assigneeId === currentUser?.id && !mineLeft.length) {
+        playChime();
+        setAllDone(true);
+        return;
+      }
       const line = celebrations[Math.floor(Math.random() * celebrations.length)];
       showToast({ title: line, desc: tr("أكملت: {0}", task.title), icon: PartyPopperIcon, tone: "amber" });
       playChime();
@@ -301,16 +313,16 @@ export default function Tasks() {
   // ── «ركّز على هذي اليوم»: أقرب مهمة متأخرة أو موعدها اليوم (مهامك أول) ──
   const open = visible.filter((t) => t.status !== "done").sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const doneCount = visible.filter((t) => t.status === "done").length;
-  const unprovenCount = visible.filter((t) => t.status === "done" && proofOf(t)?.met === false).length;
   const pct = visible.length ? Math.round((doneCount / visible.length) * 100) : 0;
   const lateCount = open.filter(isLate).length;
-  const tomorrowCount = open.filter((t) => !isLate(t) && t.dueDate === tomorrow).length;
+
+  const next = open.find((t) => t.assigneeId === currentUser?.id) ?? null;
+  const closeForm = useCallback(() => setShowForm(false), []);
 
   // ── حمل الفريق: المهام المفتوحة لكل عضو ──
   const load = roster
     .map((m) => ({ member: m, open: open.filter((t) => t.assigneeId === m.id) }))
     .sort((a, b) => b.open.length - a.open.length);
-  const maxLoad = Math.max(1, ...load.map((r) => r.open.length));
   const most = load[0];
   const least = load[load.length - 1];
   const imbalanced = load.length > 1 && most.open.length - least.open.length >= 2;
@@ -360,16 +372,16 @@ export default function Tasks() {
 
   const dueText = (t: Task) =>
     t.status !== "done" && isLate(t) ? (
-      <span className="font-bold text-[#5B9DFF]">{lateLabel(t.dueDate)}</span>
+      <span className="tk-late">{lateLabel(t.dueDate)}</span>
     ) : (
-      <span className="text-[var(--ws-c-text)]">
+      <span>
         {t.dueDate === today ? tr("اليوم") : t.dueDate === tomorrow ? tr("بكرة") : formatDateShort(t.dueDate)}
       </span>
     );
 
   const statusChip = (t: Task) => <span className={clsx("v3-st", statusClass[t.status])}>{statusLabel[t.status]}</span>;
 
-  const renderRow = (task: Task, late: boolean) => {
+  const renderRow = (task: Task, late: boolean, n: number) => {
     const assignee = memberById(task.assigneeId);
     const canToggle = canToggleTask(task);
     const taskComments = comments.filter((c) => c.taskId === task.id);
@@ -377,7 +389,6 @@ export default function Tasks() {
     const reminders = (byTask.get(task.id) ?? []).slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
     const place = placeOf(task);
     const proof = proofOf(task);
-    const sub = task.description;
     const menu: ThreeDotsMenuItem[] = [
       {
         label: isExpanded ? tr("اقفل التفاصيل") : taskComments.length ? tr("التعليقات ({0}) والمرفق", num(taskComments.length)) : tr("التعليقات والمرفق"),
@@ -403,13 +414,10 @@ export default function Tasks() {
         key={task.id}
         id={`task-${task.id}`}
         role="listitem"
-        className={clsx(
-          "scroll-mt-24 flex min-h-[64px] flex-col justify-center rounded-2xl px-3 py-1.5 transition-colors sm:px-3.5",
-          late || (task.status === "done" && proof?.met === false) ? "bg-[rgba(91, 157, 255,.035)] shadow-[inset_0_0_0_1px_rgba(91, 157, 255,.14)]" : "hover:bg-white/[0.04]",
-          isExpanded && !late && "bg-white/[0.04]",
-        )}
+        className={clsx("tk-r scroll-mt-24", task.status === "in-progress" && "go", late && "late", task.status === "done" && "done", isExpanded && "open")}
+        style={{ "--i": Math.min(n, 9) } as CSSProperties}
       >
-        <div className={clsx("grid items-center gap-x-3", ROW_COLS)}>
+        <div className="tk-m">
           <button
             type="button"
             onClick={() => toggleDone(task)}
@@ -417,103 +425,45 @@ export default function Tasks() {
             data-learn="task-done"
             aria-label={task.status === "done" ? tr("إلغاء الإكمال") : tr("تعليم كمكتملة")}
             aria-pressed={task.status === "done"}
-            className={clsx("v3-tap -m-2 grid h-11 w-11 place-items-center rounded-full", canToggle ? "cursor-pointer" : "cursor-default opacity-60")}
+            className="tk-k"
           >
-            <span
-              className="grid h-[26px] w-[26px] place-items-center rounded-xl transition-colors"
-              style={
-                task.status === "done"
-                  ? proof?.met === false
-                    ? { boxShadow: "0 0 0 2px #5B9DFF, 0 0 0 5px rgba(91, 157, 255,.14)", background: "rgba(91, 157, 255,.08)", color: "#5B9DFF" }
-                    : { background: "#5B9DFF", color: "#050608" }
-                  : task.status === "in-progress"
-                    ? { boxShadow: "inset 0 0 0 1.6px #5B9DFF" }
-                    : { boxShadow: `inset 0 0 0 1.6px ${late ? "#5B9DFF" : "rgba(255,255,255,.3)"}` }
-              }
-            >
-              {task.status === "done" && <Check size={14} strokeWidth={3} />}
-              {task.status === "in-progress" && <i className="block h-2.5 w-2.5 rounded-xl bg-ws-accent2" />}
-            </span>
+            <span className={task.status === "in-progress" ? "go" : undefined}>{task.status === "done" && <Check size={22} strokeWidth={3} />}</span>
           </button>
 
-          <div className="min-w-0">
-            <button
-              type="button"
-              onClick={() => setExpandedTaskId(isExpanded ? null : task.id)}
-              aria-expanded={isExpanded}
-              className="flex min-h-[28px] w-full flex-wrap items-center gap-x-2 gap-y-1 text-start"
-            >
-              <span className={clsx("min-w-0 max-w-full truncate text-base font-bold", task.status === "done" && "text-[var(--ws-c-muted)] line-through decoration-white/30")} dir="auto" title={task.title}>
-                {task.title}
-              </span>
-              {task.priority === "high" && task.status !== "done" && <span className="v3-st late text-xs">{tr("أولوية عالية")}</span>}
-              {reminderBadge(task)}
-              {task.status !== "done" && <TaskWaitBadge edges={deps.edges} tasks={depTasks} taskId={task.id} />}
-              {taskAttachments[task.id] && <FileText size={13} className="text-[var(--ws-c-muted)]" aria-label={tr("فيها مرفق")} />}
-              {taskComments.length > 0 && (
-                <span className="inline-flex items-center gap-0.5 text-xs text-[var(--ws-c-muted)]">
-                  <MessageCircle size={12} aria-hidden />
-                  {num(taskComments.length)}
-                </span>
-              )}
-            </button>
-            {(place || proof || task.dropId || task.source === "supervisor") && (
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                {place && (
-                  <Link to={place.route} className="tk-place" aria-label={tr("افتحوا مكان الشغل: {0}", place.label)}>
-                    <MapPin size={13} aria-hidden />
-                    {place.label}
-                  </Link>
-                )}
-                {proof && (
-                  <span className={clsx("tk-proof", proof.met ? "met" : task.status === "done" ? "warn" : "")}>
-                    {task.status === "done" && !proof.met ? tr("خلصت بدون دليل · {0}", proof.label) : proof.label}
-                  </span>
-                )}
-                {task.source === "supervisor" && (
-                  <span className="tk-place tk-doc">
-                    <MessageSquareQuote size={13} aria-hidden />
-                    {tr("من الدكتورة")}
-                  </span>
-                )}
-                {task.dropId && (
-                  <Link to={`/drop?d=${task.dropId}`} className="tk-place tk-drop" aria-label={tr("افتحوا الرمية اللي طلعت منها المهمة")}>
-                    <Download size={13} aria-hidden />
-                    {tr("من رمية")}
-                  </Link>
-                )}
-              </div>
-            )}
-            {sub && (
-              <div className="v3-mut mt-0.5 truncate text-sm" dir="auto">
-                {sub}
-              </div>
-            )}
-            {/* الجوال: مين · الموعد · الحالة تحت العنوان */}
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm md:hidden">
-              <span className="flex items-center gap-1.5">
-                <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
-                {firstName(task.assigneeId)}
-              </span>
-              {dueText(task)}
-              {statusChip(task)}
-            </div>
-          </div>
+          <button type="button" className="tk-o" onClick={() => setExpandedTaskId(isExpanded ? null : task.id)} aria-expanded={isExpanded}>
+            <span className="tk-t" dir="auto">{task.title}</span>
+            {task.priority === "high" && task.status !== "done" && <Flag size={18} fill="currentColor" className="tk-hi" aria-label={tr("أولوية عالية")} />}
+          </button>
 
-          <div className="hidden min-w-0 items-center gap-2 md:flex">
-            <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
-            <span className="truncate text-sm">{firstName(task.assigneeId)}</span>
-          </div>
-          <div className="hidden text-sm md:block">{dueText(task)}</div>
-          <div className="hidden md:block">{statusChip(task)}</div>
           <ThreeDotsMenu
             items={menu}
             buttonClassName="v3-tap grid h-11 w-11 place-items-center rounded-full text-[var(--ws-c-muted)] transition-colors hover:bg-white/[0.07] hover:text-[var(--ws-c-text)]"
           />
         </div>
 
+        <div className="tk-w">
+          <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
+          <span className="tk-who">
+            <b>{firstName(task.assigneeId)}</b>
+            {dueText(task)}
+          </span>
+          {taskComments.length > 0 && <span className="tk-c"><MessageCircle size={17} aria-hidden />{num(taskComments.length)}</span>}
+          {place && <Link to={place.route} className="tk-go" aria-label={tr("افتحوا مكان الشغل: {0}", place.label)}>{task.status === "done" ? tr("شوفوه") : tr("اشتغلوا")}<ArrowLeft size={18} className="ltr:rotate-180" aria-hidden /></Link>}
+        </div>
+        {task.status === "done" && proof && !proof.met && <p className="tk-warn">{tr("خلصت بدون دليل · {0}", proof.label)}</p>}
+        {task.status !== "done" && <TaskWaitBadge edges={deps.edges} tasks={depTasks} taskId={task.id} />}
+
         {isExpanded && (
-          <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3 md:ms-10">
+          <div className="tk-d">
+            <div className="flex flex-wrap items-center gap-2">
+              {task.status === "in-progress" && statusChip(task)}
+              {task.priority === "high" && task.status !== "done" && <span className="v3-st late">{tr("أولوية عالية")}</span>}
+              {place && <span className="tk-place"><MapPin size={15} aria-hidden />{place.label}</span>}
+              {proof && <span className={clsx("tk-proof", proof.met && "met")}>{proof.label}</span>}
+              {task.source === "supervisor" && <span className="tk-place tk-doc"><MessageSquareQuote size={15} aria-hidden />{tr("من الدكتورة")}</span>}
+              {task.dropId && <Link to={`/drop?d=${task.dropId}`} className="tk-place tk-drop" aria-label={tr("افتحوا الرمية اللي طلعت منها المهمة")}><Download size={15} aria-hidden />{tr("من رمية")}</Link>}
+              {reminderBadge(task)}
+            </div>
             {task.commitmentId && <ReceiptProof task={task} />}
             {task.description && (
               <p className="m-0 whitespace-pre-wrap text-sm leading-7 text-[var(--ws-c-text)]" dir="auto">
@@ -577,66 +527,24 @@ export default function Tasks() {
 
 
   return (
-    <div className="v3 relative">
-      <V3Glow />
-
-      {/* ── الترويسة (TasksLux): العنوان + تبويبات القسم + «مهمة جديدة» الزر البرتقالي الوحيد ── */}
-      <LuxHead kicker={tr("شغل الفريق")} title={tr("مهامي")} sub={tr("كل اللي عليكم وعلى الفريق، مرتبة بالأقرب موعد")}>
-        <SectionSwitch />
-        {canWrite && (
-          <button type="button" onClick={() => setShowForm((s) => !s)} className="lx-go" aria-expanded={showForm}>
-            <Plus size={18} aria-hidden />
-            {tr("مهمة جديدة")}
-          </button>
-        )}
-      </LuxHead>
-
-      {visible.length > 0 && (() => {
-        const mine = visible.filter((t) => t.assigneeId === currentUser?.id);
-        const mineOpen = mine.filter((t) => t.status !== "done");
-        const shown = [...open].sort((x, y) => x.dueDate.localeCompare(y.dueDate)).slice(0, 4);
-        return (
-          <div className="mb-5">
-            <PhotoGrid>
-              {shown.map((t, i) => (
-                <PhotoCard
-                  key={t.id}
-                  photo={photoFor("team", i)}
-                  pill={t.dueDate.slice(5)}
-                  tag={isLate(t) ? tr("متأخرة") : t.status === "done" ? tr("تمت") : t.status === "in-progress" ? tr("جارية") : tr("لم تبدأ")}
-                  tagState={isLate(t) ? "late" : t.status === "done" ? "go" : t.status === "in-progress" ? "wait" : "plain"}
-                  title={t.title}
-                  meta={t.dueDate}
-                />
-              ))}
-              {canWrite && <PhotoAddCard label={tr("مهمة جديدة")} onClick={() => setShowForm(true)} />}
-            </PhotoGrid>
-            <GlassStats
-              items={[
-                { label: tr("مهامك"), value: mineOpen.length, note: tr("مفتوحة") },
-                { label: tr("الكل"), value: visible.length, note: tr("مهمة") },
-                { label: tr("متأخرة"), value: lateCount, note: tr("تحتاج متابعة") },
-                { label: tr("أُغلقت"), value: doneCount, note: tr("خلصت") },
-              ]}
-            />
-          </div>
-        );
-      })()}
+    <div className="v3 relative tk">
+      <HeroData>
+        <HRing pct={pct} label={tr("من المهام خلصت")} />
+        <HNum n={open.length} label={tr("باقية")} />
+        <HNum n={lateCount} label={tr("متأخرة")} />
+      </HeroData>
+      <HeroActs>
+        {canWrite && <button type="button" className="hbtn" onClick={() => setShowForm(true)}><Plus size={20} aria-hidden />{tr("مهمة جديدة")}</button>}
+      </HeroActs>
 
       {/* ── إسناد مهمة جديدة (نفس الحقول ونفس الحفظ) ── */}
-      {showForm && canWrite && (
-        <section className="v3-g v3-rise relative mb-5 p-5 sm:p-6" aria-labelledby="new-task-title">
-          <button
-            type="button"
-            onClick={() => setShowForm(false)}
-            aria-label={tr("إغلاق")}
-            className="v3-tap absolute end-3 top-3 grid h-11 w-11 place-items-center rounded-full text-[var(--ws-c-muted)] hover:text-[var(--ws-c-text)]"
-          >
-            <X size={18} />
-          </button>
-          <h2 id="new-task-title" className="v3-k m-0 mb-4 text-lg">
-            {tr("إسناد مهمة جديدة")}
-          </h2>
+      <Sheet
+        open={showForm && canWrite}
+        onClose={closeForm}
+        title={tr("مهمة جديدة")}
+        footer={<button type="button" onClick={handleAssign} className="hbtn">{tr("إسناد المهمة")}</button>}
+      >
+        <div className="tk-f">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block text-sm">
               <span className="mb-1.5 block font-bold">{tr("عنوان المهمة")}</span>
@@ -712,57 +620,27 @@ export default function Tasks() {
               {formError}
             </p>
           )}
-          <button type="button" onClick={handleAssign} className="v3-bw mt-4">
-            {tr("إسناد المهمة")}
-          </button>
+        </div>
+      </Sheet>
+
+      {next && (
+        <section className="tk-next has-pond" aria-label={tr("الأهم الحين")}>
+          <Pond />
+          <div>
+            <em>{isLate(next) ? lateLabel(next.dueDate) : next.dueDate === today ? tr("اليوم") : next.dueDate === tomorrow ? tr("بكرة") : formatDateShort(next.dueDate)}</em>
+            <h2 dir="auto">{next.title}</h2>
+          </div>
+          <Art name="ticks" />
+          <div className="tk-na">
+            {placeOf(next) ? <Link className="hbtn" to={placeOf(next)!.route}>{tr("افتحوا الشغل")}</Link> : <button type="button" className="hbtn" onClick={() => toggleDone(next)}><Check size={20} aria-hidden />{tr("خلصت")}</button>}
+            <button type="button" className="tk-fo" onClick={() => openFocus(open.filter((t) => t.assigneeId === currentUser?.id).slice(0, 8).map((t) => t.title))}><Timer size={20} aria-hidden />{tr("جلسة تركيز")}</button>
+          </div>
         </section>
       )}
 
-      {/* ── الملخص: الحلقة + تحتاج دليل + متأخرة + موعد التسليم ── */}
-      <section className="lx-card gold lx-in mb-[18px] grid grid-cols-3 items-start gap-y-4 px-4 py-[18px] lg:flex lg:items-center lg:px-[22px]" aria-label={tr("إنجاز المهام")}>
-        <div className="col-span-3 flex items-center gap-4 lg:pe-[22px]">
-          <div className="relative h-[92px] w-[92px] flex-none">
-            <div className="v3-ring h-[92px] w-[92px]" style={{ ["--v3-target" as string]: `${pct}%` }} role="img" aria-label={tr("{0} من {1} خلصت", num(doneCount), num(visible.length))} />
-            <div className="absolute inset-0 flex flex-col items-center justify-center leading-[1.1]" aria-hidden>
-              <b className="text-[23px] font-extrabold text-ws-text" dir="ltr">
-                {num(doneCount)}/{num(visible.length)}
-              </b>
-              <span className="mt-1 text-xs text-ws-muted">{tr("خلصت")}</span>
-            </div>
-          </div>
-          <div className="leading-[1.4]">
-            <b className="text-lg">{visible.length && doneCount === visible.length ? tr("خلصتوا كل المهام") : tr("{0} باقية", num(visible.length - doneCount))}</b>
-            <div className="text-sm font-bold text-ws-accent3">
-              {unprovenCount > 0 ? tr("بس {0} منها بدون دليل", num(unprovenCount)) : doneCount ? tr("كلها بدليل ✓") : tr("ابدأوا بأقرب موعد")}
-            </div>
-          </div>
-        </div>
-        <div className="lx-stat">
-          <b dir="ltr" className="text-ws-accent3">
-            {num(unprovenCount)}
-          </b>
-          <div>{tr("تحتاج دليل")}</div>
-          <small>{tr("الدكتورة تشوفها «بدون دليل»")}</small>
-        </div>
-        <div className="lx-stat">
-          <b dir="ltr" className={lateCount ? "text-[#5B9DFF]" : "text-ws-text"}>
-            {num(lateCount)}
-          </b>
-          <div>{tr("متأخرة")}</div>
-          <small>{lateCount ? (tomorrowCount ? tr("و{0} بكرة", num(tomorrowCount)) : tr("خلّصوها أول")) : tr("ممتاز، كملوا كذا")}</small>
-        </div>
-        <div className="lx-stat">
-          <b dir="ltr" className={project?.targetSubmissionDate ? "text-ws-text" : "text-ws-muted"}>
-            {project?.targetSubmissionDate ? num(Math.max(0, daysUntil(project.targetSubmissionDate))) : "—"}
-          </b>
-          <div>{tr("موعد التسليم")}</div>
-          <small>{project?.targetSubmissionDate ? tr("يوم · {0}", formatDateShort(project.targetSubmissionDate)) : tr("ما تحدد للحين")}</small>
-        </div>
-      </section>
-
       {/* ── الجدول: الفلاتر + البحث + المهام ── */}
-      <section className="lx-card lx-in mb-[18px] px-2.5 pb-2.5 pt-4" aria-label={tr("كل المهام")}>
-        <div className="flex flex-wrap items-center gap-3 px-2 pb-3.5">
+      <section className="tk-l" aria-label={tr("كل المهام")}>
+        <div className="tk-bar">
           <Segmented label={tr("فلترة المهام")} value={filter} onChange={setFilter} items={filters.map((f) => ({ id: f.id, label: f.label, count: counts[f.id] }))} />
           <span className="flex-1" />
           <label className="lx-search">
@@ -816,17 +694,12 @@ export default function Tasks() {
             </div>
           ) : (
             <>
-              <div className={clsx("lx-th hidden gap-x-3.5 px-3.5 pb-2 md:grid", ROW_COLS)} aria-hidden>
-                <span />
-                <span>{tr("المهمة")}</span>
-                <span>{tr("مين")}</span>
-                <span>{tr("الموعد")}</span>
-                <span>{tr("الحالة")}</span>
-                <span />
-              </div>
-              <div role="list" className="flex flex-col gap-1">
-                {groups.flatMap((g) => g.items.map((t) => renderRow(t, g.key === "overdue")))}
-              </div>
+              {groups.map((g) => (
+                <section key={g.key} className="tk-g">
+                  <h3>{g.label}<b className="num">{num(g.items.length)}</b></h3>
+                  <div role="list">{g.items.map((t, n) => renderRow(t, g.key === "overdue", n))}</div>
+                </section>
+              ))}
             </>
           )}
       </section>
@@ -849,17 +722,7 @@ export default function Tasks() {
                 <div key={member.id} className="flex items-center gap-2.5">
                   <Avatar initials={member.initials} color={member.color} size="sm" />
                   <span className="w-[56px] shrink-0 truncate text-sm">{member.name.split(" ")[0]}</span>
-                  <div className="v3-bar flex-1" role="img" aria-label={tr("{0}: {1}", member.name, taskCount(mine.length))}>
-                    <i
-                      style={{
-                        width: `${mine.length === 0 ? 0 : Math.max(8, (mine.length / maxLoad) * 100)}%`,
-                        background:
-                          imbalanced && member.id === most.member.id
-                            ? "linear-gradient(90deg,#2F6BFF,#5B9DFF)"
-                            : "linear-gradient(90deg,#2F6BFF,#5B9DFF)",
-                      }}
-                    />
-                  </div>
+                  <LoadTicks open={mine.length} late={mine.filter(isLate).length} avg={open.length / load.length} />
                   <span className="v3-mut w-[60px] shrink-0 text-end text-xs">{taskCount(mine.length)}</span>
                 </div>
               ))
@@ -887,6 +750,7 @@ export default function Tasks() {
         </div>
       </div>
 
+      {allDone && <AllDone onClose={() => setAllDone(false)} />}
       <ConfettiBurst active={justCompleted} />
       <Dialog open={!!strict} onClose={() => setStrict(null)} title={tr("متأكدين إنها خلصت؟")}>
         {strict && (

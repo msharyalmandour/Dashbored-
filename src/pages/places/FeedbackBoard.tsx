@@ -1,3 +1,6 @@
+import { Art } from "../../components/kit/Kit";
+import { HNum, HeroData } from "../../components/hero/HeroData";
+import "../../styles/team26.css";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Check, ClipboardList, ExternalLink, Search } from "lucide-react";
@@ -134,35 +137,13 @@ export default function FeedbackBoard() {
   };
 
   const head = (
-    <header className="fb-head">
-      <p className="fb-eyebrow">
-        <ClipboardList size={16} aria-hidden="true" /> {tr("لوحة الملاحظات")}
-      </p>
-      <h1 className="fb-title" data-own-color="">
-        {tr("كل ملاحظة لين تنقفل صح")}
-      </h1>
-      <p className="fb-sub">{tr("صنّفوا كل ملاحظة، اكتبوا دليلها وتوصيتها، واربطوها بالقسم والمهمة. ما تنقفل إلا بإثبات، والمشرفة تشوف وين وصلتوا.")}</p>
-      {fb.items.length > 0 && (
-        <dl className="fb-stats">
-          <div>
-            <dt>{tr("مفتوحة")}</dt>
-            <dd>{counts.open}</dd>
-          </div>
-          <div>
-            <dt>{tr("انحلّت وتنتظر تحقق")}</dt>
-            <dd>{counts.awaitingCheck}</dd>
-          </div>
-          <div>
-            <dt>{tr("بدون تصنيف")}</dt>
-            <dd>{counts.unclassified}</dd>
-          </div>
-          <div>
-            <dt>{tr("تحققنا منها")}</dt>
-            <dd>{counts.by.verified}</dd>
-          </div>
-        </dl>
-      )}
-    </header>
+    <>
+      <HeroData>
+        <HNum n={counts.open} label={tr("مفتوحة")} />
+        <HNum n={counts.awaitingCheck} label={tr("انحلّت وتنتظر تحقق")} />
+        <HNum n={counts.by.verified} label={tr("تحققنا منها")} />
+      </HeroData>
+    </>
   );
 
   if (fb.loading)
@@ -244,7 +225,7 @@ export default function FeedbackBoard() {
 
         <section className="fb-detail" aria-live="polite">
           {!sel ? (
-            <p className="fb-pick">{tr("اختاروا ملاحظة عشان تصنّفونها وتمشون فيها خطوة خطوة.")}</p>
+            <p className="fb-pick"><Art name="notes" />{tr("اختاروا ملاحظة عشان تصنّفونها وتمشون فيها خطوة خطوة.")}</p>
           ) : (
             <>
               <div className="fb-detail__head">
@@ -300,8 +281,8 @@ export default function FeedbackBoard() {
                 )}
               </article>
 
-              <article className="fb-card">
-                <h2 className="fb-card__title">{tr("التصنيف")}</h2>
+              <details className="fb-card" open={!sel.kind}>
+                <summary className="fb-card__title">{tr("التصنيف")}</summary>
                 <div className="fb-kinds" role="radiogroup" aria-label={tr("نوع الملاحظة")}>
                   {FEEDBACK_KINDS.map((k) => (
                     <button
@@ -351,10 +332,10 @@ export default function FeedbackBoard() {
                     </select>
                   </label>
                 </div>
-              </article>
+              </details>
 
-              <article className="fb-card">
-                <h2 className="fb-card__title">{tr("التفاصيل")}</h2>
+              <details className="fb-card">
+                <summary className="fb-card__title">{tr("التفاصيل")}</summary>
                 {(
                   [
                     ["evidence", tr("الدليل: وش بالضبط اللي يثبت الملاحظة؟"), 1500],
@@ -408,10 +389,10 @@ export default function FeedbackBoard() {
                     </button>
                   )}
                 </div>
-              </article>
+              </details>
 
-              <article className="fb-card">
-                <h2 className="fb-card__title">{tr("السجل")}</h2>
+              <details className="fb-card">
+                <summary className="fb-card__title">{tr("السجل")}</summary>
                 {history.length === 0 ? (
                   <p className="fb-muted">{tr("السجل يبدأ أول ما ينشغل تحديث قاعدة البيانات.")}</p>
                 ) : (
@@ -432,7 +413,7 @@ export default function FeedbackBoard() {
                     ))}
                   </ol>
                 )}
-              </article>
+              </details>
             </>
           )}
         </section>

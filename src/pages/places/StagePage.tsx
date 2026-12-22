@@ -1,3 +1,4 @@
+import { isSupabaseConfigured } from "../../lib/supabaseClient";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, FileText, MessageCircle, PartyPopper, ShieldCheck, Undo2, X } from "lucide-react";
@@ -84,6 +85,9 @@ export default function StagePage() {
   const gate = useMemo(() => gateFor(data?.reqs ?? []), [gateFor, data]);
 
   if (!def) return <EmptyState icon={AlertTriangle} title={tr("مرحلة مو موجودة")} why={tr("ارجع للرحلة واختر مرحلة.")} action={tr("الرحلة")} onAction={() => navigate("/journey")} />;
+  // العرض التجريبي، أو تحميل ما رجّع شي: نقول وش السالفة بدل شاشة فاضية
+  if (!isSupabaseConfigured || (loaded && !data))
+    return <EmptyState icon={AlertTriangle} title={tr("المرحلة تفتح بحساب الفريق")} why={tr("متطلبات المرحلة وبوابة الجودة تنقرا من بحثكم الحقيقي.")} action={tr("الرحلة")} onAction={() => navigate("/journey")} />;
   if (!loaded || !data) return <div className="sp sp--loading" aria-busy="true" />;
 
   const closeIntro = () => {

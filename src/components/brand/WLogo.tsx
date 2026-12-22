@@ -1,25 +1,17 @@
 import { useEffect, useState } from "react";
 
-/* شعار Wesync: WE / SYNC (هوية ٢٠٢٦-١٢-١٦، ملفات المالك في public/brand/).
-   ما نرسم الشعار بالكود: نعرض ملفات المالك نفسها كـ mask بلون واحد (wesync-part-we.svg + wesync-part-sync.svg،
-   نفس مسارات wesync-logo-black.svg مقسومة سطرين عشان الحركة).
-   - tile (cream/ember/ink): أيقونة التطبيق = تدرّج ويسنك وWE / SYNC بالأسود.
-   - bare: الشعار بلون النص (currentColor). تحت ٢٤ بكسل ارتفاع: WE لحالها (قاعدة أصغر حجم).
-   الحالات:
-   - idle: ثابت.
-   - loading: WE وSYNC يتحركون عكس بعض ويرجعون يتقابلون (حلقة). بديل كل مؤشرات التحميل.
-   - sync: WE تدخل من جهة وSYNC من الثانية ويتلاقون مرة وحدة (لحظات النجاح الكبيرة). */
+/* شعار Wesync = حرف W بالموجة (اختيار المالك ٢٠٢٦-١٢-٢٢، أرسل صورة الأيقونة). المسار نفسه من public/brand/wesync-w.svg، ما انرسم من جديد.
+   ويسي البكسل هو الشخصية الحية (PixelWesy / LiveWesy)، مو الشعار.
+   - cream/ember: مربع أبيض وW غامق (زي أيقونة الجوال) · ink: مربع أسود وW أبيض · bare: W بلون النص.
+   - loading: موجتين تتباعد وترجع W وحدة (حلقة) · sync: تتقابل مرة وحدة (لحظات النجاح). */
 
-/** @deprecated الموجة القديمة (شعار W). باقية لصفحة AiChat غير المستخدمة بس. لا تستخدمونها بواجهة جديدة. */
+/** مسار الشعار من ملف المالك (إطار 200×200، سماكة 22) */
 export const WAVE = "M22 70 C 44 70 42 138 64 138 C 86 138 84 86 100 86 C 116 86 114 138 136 138 C 158 138 156 70 178 70";
+export const W_STROKE = 22;
 
-/** ألوان الشعار المسموحة (CLAUDE.md / AGENTS.md §5): أسود، أبيض، أزرق ويسنك */
-export const W_INK = "#050608";
+/** ألوان الشعار المسموحة: غامق، أبيض */
+export const W_INK = "#0B1019";
 export const W_CREAM = "#FFFFFF";
-export const W_BLUE = "#2F6BFF";
-
-/** نسبة الشعار (عرض ÷ ارتفاع) من ملف المالك: 3814 × 3670 */
-export const MARK_RATIO = 3814 / 3670;
 
 export type WLogoTone = "cream" | "ink" | "ember" | "bare";
 export type WLogoState = "idle" | "loading" | "sync";
@@ -48,31 +40,30 @@ export default function WLogo({
   }, [state, playKey]);
 
   const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": true as const };
-  const stateCls = state === "loading" ? "wl-loading" : state === "sync" ? "wl-sync" : "";
+  const cls = ["wl", state === "loading" && "wl-loading", state === "sync" && "wl-sync", className].filter(Boolean).join(" ");
+  const body = (
+    <g fill="none" strokeWidth={W_STROKE} strokeLinecap="round" strokeLinejoin="round">
+      {state !== "idle" && <path className="wl-b" d={WAVE} />}
+      <path className="wl-a" d={WAVE} />
+    </g>
+  );
 
-  if (tone === "bare") {
-    const h = Math.round(s / MARK_RATIO);
-    // قاعدة أصغر حجم: تحت ٢٤ بكسل نكتفي بـ WE
-    if (h < 24 && state === "idle")
-      return <span key={`w${run}`} className={["wl wl-we-only", className].filter(Boolean).join(" ")} style={{ width: s, height: Math.round(s * 0.79) }} {...a11y} />;
+  if (tone === "bare")
     return (
-      <span key={`b${run}`} className={["wl wl-mark", stateCls, className].filter(Boolean).join(" ")} style={{ width: s, height: h }} {...a11y}>
-        <i className="wl-p-we" />
-        <i className="wl-p-sync" />
-      </span>
+      <svg key={`b${run}`} width={s} height={Math.round((s * 90) / 178)} viewBox="11 59 178 90" stroke="currentColor" className={cls} {...a11y}>
+        {body}
+      </svg>
     );
-  }
+  const dark = tone === "ink";
   return (
-    <span key={`t${run}`} className={["wl wl-tile", stateCls, className].filter(Boolean).join(" ")} style={{ width: s, height: s }} {...a11y}>
-      <span className="wl-mark">
-        <i className="wl-p-we" />
-        <i className="wl-p-sync" />
-      </span>
-    </span>
+    <svg key={`t${run}`} width={s} height={s} viewBox="0 0 200 200" stroke={dark ? W_CREAM : W_INK} className={cls} {...a11y}>
+      <rect width="200" height="200" rx="46" stroke="none" fill={dark ? "#050608" : W_CREAM} />
+      <g transform="translate(20 20) scale(.8)">{body}</g>
+    </svg>
   );
 }
 
-/** مؤشر التحميل الموحّد (بدل كل الدوّارات): WE / SYNC بلون النص، بحالة loading */
+/** مؤشر التحميل الموحّد (بدل كل الدوّارات): الـW بلون النص، بحالة loading */
 export function WSpin({ size = 20, className, label }: { size?: number; className?: string; label?: string }) {
   return <WLogo tone="bare" state="loading" size={Math.max(24, Math.round(size * 1.5))} className={className} label={label} />;
 }

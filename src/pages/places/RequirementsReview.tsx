@@ -1,3 +1,4 @@
+import { HNum, HRing, HeroData } from "../../components/hero/HeroData";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, Check, CheckCheck, FileText, MessageCircle, Plus, Scale, Trash2 } from "lucide-react";
@@ -380,6 +381,11 @@ export default function RequirementsReview() {
 
   return (
     <div className="rqv">
+      <HeroData>
+        <HRing pct={(c.approved / Math.max(1, c.total)) * 100} label={tr("مؤكد")} />
+        <HNum n={c.total} label={tr("متطلب")} />
+        <HNum n={c.decide} label={tr("تحتاج قرارك")} />
+      </HeroData>
       <header className="rqv-head">
         <div className="rqv-head__text">
           <h1 className="rqv-title" data-own-color="">

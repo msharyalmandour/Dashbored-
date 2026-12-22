@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { ExternalLink, Library, Ruler, Search } from "lucide-react";
+import { ExternalLink, Search } from "lucide-react";
 import { Link } from "react-router-dom";
-import Card from "../components/ui/Card";
-import { PageHeader, Panel, primaryBtn } from "../components/ui/page";
-import EmptyState from "../components/ui/EmptyState";
+import { HNum, HeroActs, HeroData } from "../components/hero/HeroData";
+import { Art } from "../components/kit/Kit";
+import { Segmented } from "../components/ui/page";
+import { WSpin } from "../components/brand/WLogo";
 import { useValidatedTools } from "../hooks/useValidatedTools";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { tr } from "../lib/i18n";
@@ -24,87 +25,57 @@ export default function ToolsLibrary() {
     );
   }, [tools, q, arabicOnly]);
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        kicker={tr("اجمع وحلّل")}
-        title={tr("مكتبة أدوات القياس")}
-        subtitle={tr("استبيانات ومقاييس موثّقة جمعتها الفرق من دراسات حقيقية، مع ثباتها ولغاتها ورابط دراستها الأصلية.")}
-        action={
-          <Link to="/research-search?tab=studies" className={primaryBtn}>
-            <Ruler size={15} />{tr(" دوّروا أداة جديدة")}</Link>
-        }
-      />
+  const empty = (art: string, title: string, desc: string, go?: boolean) => (
+    <div className="tl-e">
+      <Art name={art} />
+      <h2>{title}</h2>
+      <p>{desc}</p>
+      {go && <Link to="/research-search?tab=studies" className="hbtn">{tr("دوّروا أداة جديدة")}</Link>}
+    </div>
+  );
 
-      <Panel>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[12rem] flex-1">
-            <Search size={15} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-brand-950/35" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={tr("ابحثوا: الاحتراق، الرضا، الألم...")}
-              className="w-full rounded-full border border-brand-100 bg-paper py-2.5 pe-4 ps-9 text-sm outline-none focus:border-brand-300"
-            />
-          </div>
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-950/70">
-            <input type="checkbox" checked={arabicOnly} onChange={(e) => setArabicOnly(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand-500)]" />{tr("فيها نسخة عربية فقط")}</label>
-        </div>
-        <p className="mt-3 text-xs text-brand-950/45">{tr("تكبر كل ما فريق يحفظ أداة من «ويسي للبحث ← أدوات القياس». ما فيها أي بيانات فرق — فقط معلومات الأداة من الدراسة المنشورة.")}</p>
-      </Panel>
+  return (
+    <div className="sk">
+      <HeroData>
+        <HNum n={tools.length} label={tr("أداة بالمكتبة")} />
+        <HNum n={tools.filter((t) => t.isArabic).length} label={tr("فيها نسخة عربية")} />
+      </HeroData>
+      <HeroActs><Link to="/research-search?tab=studies" className="hbtn">{tr("دوّروا أداة جديدة")}</Link></HeroActs>
+
+      <label className="tl-s">
+        <Search size={22} aria-hidden />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("ابحثوا: الاحتراق، الرضا، الألم...")} aria-label={tr("ابحثوا في الأدوات")} />
+      </label>
+      <Segmented items={[{ id: "all", label: tr("كل الأدوات") }, { id: "ar", label: tr("فيها نسخة عربية") }]} value={arabicOnly ? "ar" : "all"} onChange={(v) => setArabicOnly(v === "ar")} className="justify-self-start" />
 
       {loading ? (
-        <p className="text-sm text-brand-950/45">{tr("جاري التحميل...")}</p>
+        <div className="tl-e"><WSpin size={40} /></div>
       ) : !isSupabaseConfigured ? (
-        <Card>
-          <EmptyState icon={Library} title={tr("متاحة بالوضع الحقيقي فقط")} desc={tr("المكتبة مشتركة بين الفرق وتتطلب حساب فريق.")} />
-        </Card>
+        empty("ruler", tr("متاحة بالوضع الحقيقي فقط"), tr("المكتبة مشتركة بين الفرق وتتطلب حساب فريق."))
       ) : shown.length === 0 ? (
-        <Card>
-          <EmptyState
-            icon={Library}
-            title={tools.length === 0 ? tr("المكتبة فاضية لسا") : tr("ما فيه نتائج")}
-            desc={tools.length === 0 ? tr("كونوا أول من يضيف: دوّروا أداة بويسي للبحث واضغطوا «احفظوها بالمكتبة».") : tr("جرّبوا كلمة ثانية أو ألغوا فلتر العربي.")}
-          />
-        </Card>
+        tools.length === 0 ? empty("ruler", tr("المكتبة فاضية لسا"), tr("كونوا أول من يضيف: دوّروا أداة بويسي للبحث واضغطوا «احفظوها بالمكتبة»."), true) : empty("lens", tr("ما فيه نتائج"), tr("جرّبوا كلمة ثانية أو ألغوا فلتر العربي."))
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="tl-g sk">
           {shown.map((t) => (
-            <Card key={t.id} className="space-y-2.5">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-sm font-extrabold text-brand-950">{t.toolName}</p>
-                  {t.measures && <p className="mt-0.5 text-xs text-brand-950/55">{t.measures}</p>}
-                </div>
-                {t.isArabic && <span className="shrink-0 rounded-full border border-ws-accent3 px-2.5 py-0.5 text-xs font-semibold text-ws-accent3">{tr("عربي")}</span>}
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
+            <article key={t.id} className="tl-c">
+              <h3 dir="auto">{t.toolName}</h3>
+              {t.measures && <p dir="auto">{t.measures}</p>}
+              <div className="tl-k">
                 {[
                   [tr("الفقرات"), t.items],
                   [tr("الثبات"), t.reliability],
                   [tr("اللغات"), t.languages],
                   [tr("الفئة"), t.population],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-xl bg-black/25 p-2">
-                    <p className="font-bold text-brand-950/40">{label}</p>
-                    <p className="mt-0.5 text-brand-950/75">{value || tr("غير مذكور")}</p>
-                  </div>
+                  <div key={label}><small>{label}</small><b dir="auto">{value || tr("غير مذكور")}</b></div>
                 ))}
               </div>
-              {t.sourceUrl && (
-                <a href={t.sourceUrl} target="_blank" rel="noreferrer" className="flex items-start gap-1.5 text-xs font-semibold text-brand-600 hover:underline">
-                  <ExternalLink size={12} className="mt-0.5 shrink-0" />
-                  <span>
-                    {t.sourceTitle || tr("الدراسة الأصلية")}
-                    {t.year ? <span className="font-normal text-brand-950/40"> · {t.year}</span> : null}
-                  </span>
-                </a>
-              )}
-            </Card>
+              {t.sourceUrl && <a href={t.sourceUrl} target="_blank" rel="noreferrer" className="hbtn soft"><ExternalLink size={17} aria-hidden />{tr("الدراسة الأصلية")}{t.year ? ` · ${t.year}` : ""}</a>}
+            </article>
           ))}
         </div>
       )}
-      <p className="text-center text-xs text-brand-950/40">{tr("المعلومات مستخرجة آليًا من ملخصات الدراسات وقد تحتوي أخطاء — تحقّقوا من الدراسة الأصلية وخذوا إذن صاحب الأداة قبل استخدامها.")}</p>
+      <p className="fine">{tr("المعلومات مستخرجة آليًا من ملخصات الدراسات وقد تحتوي أخطاء — تحقّقوا من الدراسة الأصلية وخذوا إذن صاحب الأداة قبل استخدامها.")}</p>
     </div>
   );
 }

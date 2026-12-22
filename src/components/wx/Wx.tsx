@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import PixelWesy from "../brand/PixelWesy";
+import { useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Check, Lock, Moon, Sun } from "lucide-react";
+import { Check, ChevronDown, Lock, Moon, Sun } from "lucide-react";
 import { useDoors } from "../../hooks/useDoors";
 import { DOOR_HINT, PAGE_DOOR } from "../../lib/doors";
 import { useResearchProject } from "../../hooks/useResearchProject";
@@ -8,12 +9,13 @@ import { useProposal } from "../../hooks/useProposal";
 import { useMethodology } from "../../hooks/useMethodology";
 import { useEthicalApproval } from "../../hooks/useEthicalApproval";
 import { PRINCIPLE_KEYS, methodologyReadyCount, principlesAnswered } from "../../lib/writeProgress";
-import { TYPE_LABEL } from "../v3/WriteHeader";
+import { HNum, HeroData } from "../hero/HeroData";
+import { ART } from "../scene/art";
 import { daysUntil } from "../../lib/date";
-import { openAgent } from "../../lib/agentBus";
 import { isEn, tr } from "../../lib/i18n";
 import { clampCount } from "../../lib/displayCounters";
 import "../../styles/wx.css";
+import "../../styles/write.css";
 
 /* قسم «أكتب» الجديد (2026-12-09): قطع مشتركة لصفحاته الأربع.
    القاعدة: كل كرت عنوانه فوقه (WxBlock)، والكرت نفسه للمحتوى بس. */
@@ -74,61 +76,22 @@ function WxNav({ live }: { live?: Live }) {
   );
 }
 
-/** رأس القسم: «أكتب · الصفحة»، عنوان البحث، معلوماته، ويسي، والتبويبات */
-export function WxHead({ page, say, ask, live }: { page: string; say: string; ask: string; live?: Live }) {
-  const { project } = useResearchProject();
-  const supervisor = project?.supervisorName?.trim();
-  const type = project?.researchType ? bi(TYPE_LABEL[project.researchType][0], TYPE_LABEL[project.researchType][1]) : "";
-  const daysLeft = project?.targetSubmissionDate ? daysUntil(project.targetSubmissionDate) : null;
-  const en = project?.description && /[A-Za-z]/.test(project.description) ? project.description : "";
+/** أرقام القسم فوق الصورة، ثم تبويبات «أكتب» */
+export function WxHead({ live, data }: { live?: Live; data?: ReactNode }) {
   return (
     <>
-      <header className="wx-head wx-screen">
-        <div className="min-w-0">
-          <span className="wx-kick">
-            {tr("أكتب")} <i aria-hidden /> {page}
-          </span>
-          <h1 dir="auto">{project?.title?.trim() || page}</h1>
-          {en && (
-            <div className="en" dir="ltr" style={{ textAlign: isEn ? "left" : "right" }}>
-              {en}
-            </div>
-          )}
-          {(type || supervisor || daysLeft !== null) && (
-            <div className="wx-chips">
-              {type && <span className="wx-chip">{type}</span>}
-              {supervisor && (
-                <span className="wx-chip">
-                  {tr("المشرف/ة")} <b dir="auto">{supervisor}</b>
-                </span>
-              )}
-              {daysLeft !== null && (
-                <span className="wx-chip">
-                  {daysLeft < 0 ? (
-                    tr("فات موعد التسليم")
-                  ) : (
-                    <>
-                      {tr("التسليم بعد")} <b className="num">{daysLeft}</b> {tr("يوم")}
-                    </>
-                  )}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-        <div className="wx-wesy">
-          <div className="wx-say">
-            {say}
-            <button type="button" onClick={() => openAgent(ask)}>
-              {tr("اسألوا ويسي ←")}
-            </button>
-          </div>
-          <img src="/lux/wz-clip.webp" alt="" width={92} height={138} />
-        </div>
-      </header>
+      {data && <HeroData>{data}</HeroData>}
       <WxNav live={live} />
     </>
   );
+}
+
+/** كم باقي على التسليم — رقم للراس */
+export function DaysLeft() {
+  const { project } = useResearchProject();
+  const d = project?.targetSubmissionDate ? daysUntil(project.targetSubmissionDate) : null;
+  if (d === null) return null;
+  return <HNum n={Math.abs(d)} unit={tr("يوم")} label={d < 0 ? tr("من بعد موعد التسليم") : tr("باقي على التسليم")} />;
 }
 
 /** البلوك: العنوان (وشرح ومعلومة صغيرة) فوق، والكرت تحت */
@@ -151,7 +114,7 @@ export function WxBlock({
     <section className={`wx-block ${className}`} aria-labelledby={id}>
       <div className="wx-bh">
         <div>
-          <h2 id={id}>{title}</h2>
+          <h2 data-own-color="" id={id}>{title}</h2>
           {sub && <p>{sub}</p>}
         </div>
         {meta && <span className="meta">{meta}</span>}
@@ -161,7 +124,7 @@ export function WxBlock({
   );
 }
 
-export type RailItem = { key: string; label: string; en?: string; done: boolean; group?: string };
+export type RailItem = { key: string; label: string; en?: string; done: boolean; group?: string; /** كم انكتب منها 0–1 */ fill?: number };
 
 /** شريط تقدّم + قائمة الأقسام (كمبيوتر) */
 export function WxRail({ items, activeKey, onPick, label }: { items: RailItem[]; activeKey: string | undefined; onPick: (k: string) => void; label: string }) {
@@ -205,39 +168,68 @@ export function WxRail({ items, activeKey, onPick, label }: { items: RailItem[];
   );
 }
 
-/** الأقسام كشريط أفقي بالجوال (فوق القسم المفتوح) */
-export function WxChips({ items, activeKey, onPick, label }: { items: RailItem[]; activeKey: string | undefined; onPick: (k: string) => void; label: string }) {
+/** الأقسام كأوراق صغيرة: كل ورقة تتعبّى سطورها كل ما كتبتوا فيها، والخالصة عليها صح */
+export function WxPath({ items, activeKey, onPick, label }: { items: RailItem[]; activeKey: string | undefined; onPick: (k: string) => void; label: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>('[aria-current="step"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+    const box = ref.current;
+    const on = box?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!box || !on) return;
+    const b = box.getBoundingClientRect();
+    const r = on.getBoundingClientRect();
+    box.scrollBy({ left: r.left + r.width / 2 - b.left - b.width / 2, behavior: "smooth" });
   }, [activeKey]);
   return (
-    <div className="wx-chipsbar wx-screen" ref={ref} role="group" aria-label={label}>
-      {items.map((it, i) => (
-        <button key={it.key} type="button" className={it.done ? "done" : undefined} aria-current={it.key === activeKey ? "step" : undefined} onClick={() => onPick(it.key)}>
-          <span className="wx-dot">{it.done ? <Check size={13} aria-hidden /> : i + 1}</span>
-          {it.label}
-        </button>
-      ))}
+    <div className="wxp wx-screen" ref={ref} role="group" aria-label={label}>
+      {items.map((it, i) => {
+        const fill = it.done ? 5 : Math.round((it.fill ?? 0) * 5);
+        return (
+          <button key={it.key} type="button" className={it.done ? "done" : undefined} style={{ "--i": i } as CSSProperties} aria-current={it.key === activeKey ? "step" : undefined} onClick={() => onPick(it.key)}>
+            <span className="wxp-pg" aria-hidden>
+              <b>{i + 1}</b>
+              {[0, 1, 2, 3, 4].map((l) => <i key={l} className={l < fill ? "on" : undefined} />)}
+              {it.done && <em><Check size={16} strokeWidth={3} /></em>}
+            </span>
+            <span className="wxp-t">{it.label}</span>
+            {it.done && <span className="sr-only">{tr("خلص")}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-/** عنوان القسم المفتوح فوق المحرر: «القسم 2 من 7»، الاسم، والمصطلح */
-export function WxSecHead({ step, title, en, id, side }: { step: ReactNode; title: string; en?: string; id: string; side?: ReactNode }) {
+/** ورقة الكتابة: العنوان، ونصيحة ويسي، والحقول، والأزرار — كلها بورقة وحدة */
+export function WxSheet({ step, title, en, tip, meta, paper, onPaper, foot, children }: { step: ReactNode; title: string; en?: string; tip?: ReactNode; meta?: ReactNode; paper: boolean; onPaper: (on: boolean) => void; foot: ReactNode; children: ReactNode }) {
   return (
-    <div className="wx-sec-h">
-      <div>
-        <div className="wx-step">{step}</div>
-        <h2 id={id}>{title}</h2>
-        {!isEn && en && (
-          <div className="en" dir="ltr" style={{ textAlign: "right" }}>
-            {en}
-          </div>
-        )}
-      </div>
-      {side}
-    </div>
+    <section className={`wxs wx-screen${paper ? " wx-paper" : ""}`} aria-labelledby="wx-sec-title">
+      <header className="wxs-h">
+        <div>
+          <span className="wxs-n">{step}{meta && <> · {meta}</>}</span>
+          <h2 data-own-color="" id="wx-sec-title">{title}</h2>
+          {!isEn && en && <span className="wxs-en" dir="ltr">{en}</span>}
+        </div>
+        <WxMode paper={paper} onChange={onPaper} />
+      </header>
+      {tip && <div className="wxs-tip"><PixelWesy head act="wave" rounds={1} size={38} /><p>{tip}</p></div>}
+      <div className="wxs-b">{children}</div>
+      <footer className="wx-foot wxs-f">{foot}</footer>
+    </section>
+  );
+}
+
+/** باقي المستند: كرت مقفول يقول وش فيه، ينفتح بضغطة */
+export function WxFold({ id, art, title, sub, meta, open, children }: { id?: string; art: string; title: ReactNode; sub?: ReactNode; meta?: ReactNode; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="wxf wx-screen" open={open} id={id}>
+      <summary>
+        <span className="wxf-a" aria-hidden><svg viewBox="0 0 200 150">{ART[art]}</svg></span>
+        <span className="wxf-t"><b>{title}</b>{sub && <small>{sub}</small>}</span>
+        {meta && <span className="wxf-m">{meta}</span>}
+        <ChevronDown size={22} aria-hidden />
+      </summary>
+      <div className="wxf-b">{children}</div>
+    </details>
   );
 }
 

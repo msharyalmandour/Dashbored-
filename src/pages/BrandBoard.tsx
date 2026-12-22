@@ -40,8 +40,8 @@ export default function BrandBoard() {
       <p className="m-0 mt-1 text-base text-ws-muted">الشعار وويسي بكل حالاته — نفس ملفات brand/.</p>
 
       <section className="mt-8 flex flex-wrap items-end gap-8">
-        <figure className="m-0 text-center"><WLogo size={96} /><figcaption className="mt-2 text-sm">idle</figcaption></figure>
-        <figure className="m-0 text-center"><WLogo size={96} state="loading" /><figcaption className="mt-2 text-sm">loading</figcaption></figure>
+        <figure className="m-0 text-center"><WLogo size={72} /><figcaption className="mt-2 text-sm">idle</figcaption></figure>
+        <figure className="m-0 text-center"><WLogo size={72} state="loading" /><figcaption className="mt-2 text-sm">loading</figcaption></figure>
         <figure className="m-0 text-center">
           <WLogo size={96} state="sync" playKey={sync} />
           <figcaption className="mt-2 text-sm">
@@ -63,7 +63,7 @@ export default function BrandBoard() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {STATES.map(([s, t]) => (
           <figure key={s} className="m-0 rounded-2xl bg-white/[0.04] p-3 text-center ring-1 ring-white/[0.06]">
-            <Wesy state={s} size={190} outfit={OUTFIT_OF[s] ?? "normal"} level={s === "listening" ? 0.6 : undefined} />
+            <Wesy state={s} size={128} outfit={OUTFIT_OF[s] ?? "normal"} level={s === "listening" ? 0.6 : undefined} />
             <figcaption className="mt-1 text-sm"><b className="text-ws-accent3">{s}</b> · {t}</figcaption>
           </figure>
         ))}
@@ -73,16 +73,16 @@ export default function BrandBoard() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {OUTFITS.map(([o, t]) => (
           <figure key={o} className="m-0 rounded-2xl bg-white/[0.04] p-3 text-center ring-1 ring-white/[0.06]">
-            <Wesy size={170} outfit={o} />
+            <Wesy size={124} outfit={o} />
             <figcaption className="mt-1 text-sm">{t}</figcaption>
           </figure>
         ))}
         <figure className="m-0 rounded-2xl bg-white/[0.04] p-3 text-center ring-1 ring-white/[0.06]">
-          <Wesy size={170} stage={2} />
+          <Wesy size={124} stage={2} />
           <figcaption className="mt-1 text-sm">stage 2 · كتب</figcaption>
         </figure>
         <figure className="m-0 rounded-2xl bg-white/[0.04] p-3 text-center ring-1 ring-white/[0.06]">
-          <Wesy size={170} stage={3} formal />
+          <Wesy size={124} stage={3} formal />
           <figcaption className="mt-1 text-sm">stage 3 · رسمي للدكتورة</figcaption>
         </figure>
       </div>

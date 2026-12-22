@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -13,9 +14,21 @@ import { isSupabaseConfigured, supabase } from "../../lib/supabaseClient";
 import { openAgent } from "../../lib/agentBus";
 import { AppleLogo, GoogleCalendarLogo } from "../ui/BrandLogos";
 import { tr } from "../../lib/i18n";
+import ReadyShow from "./ReadyShow";
+import WelcomeShow, { welcomeSeen } from "./WelcomeShow";
 
 const DONE = (uid: string) => `wesync.onboard.v2.${uid}`;
 const IMP = (uid: string, id: string) => `wesync.imp.${uid}.${id}`;
+
+function introDoneFor(uid: string): boolean {
+  try {
+    return !uid || localStorage.getItem(DONE(uid)) === "1";
+  } catch {
+    return true;
+  }
+}
+/** لسه بيشوفون شاشة الترحيب؟ (الرئيسية تنتظرها قبل ما تنقلهم لصفحة البداية) */
+export const welcomePending = (uid: string) => !introDoneFor(uid) && !welcomeSeen(uid);
 
 type Step = {
   id: string;
@@ -25,7 +38,7 @@ type Step = {
   run: () => void | Promise<void>;
 };
 
-export default function HomeOnboarding({ firstName }: { firstName: string }) {
+export default function HomeOnboarding({ firstName, onWelcomed }: { firstName: string; onWelcomed?: () => void }) {
   const { currentUser, team } = useAuth();
   const uid = currentUser?.id ?? "";
   const supervisorUrl = team?.shareToken ? supervisorLink(publicOrigin(), team.shareToken) : null;
@@ -34,6 +47,8 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
   const startLesson = useStartLesson();
   const [i, setI] = useState(0);
   const [closed, setClosed] = useState(false);
+  const [greeted, setGreeted] = useState(() => welcomeSeen(uid));
+  const greet = !introDoneFor(uid) && !greeted;
   const [driveOn, setDriveOn] = useState(() => peekDriveStatus(uid)?.connected === true);
   const [cal, setCal] = useState<{ google: string; apple: string } | null>(null);
 
@@ -63,13 +78,7 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
     }
   })();
 
-  const introDone = (() => {
-    try {
-      return !uid || localStorage.getItem(DONE(uid)) === "1";
-    } catch {
-      return true;
-    }
-  })();
+  const introDone = introDoneFor(uid);
   const impDone = (id: string) => {
     try {
       return localStorage.getItem(IMP(uid, id)) === "1";
@@ -167,7 +176,7 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
   };
 
   useEffect(() => {
-    if (closed) return;
+    if (closed || greet) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
@@ -178,10 +187,20 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [closed, uid]);
+  }, [closed, greet, uid]);
 
+  if (greet && !closed) {
+    const welcomed = () => {
+      setGreeted(true);
+      onWelcomed?.();
+    };
+    return <WelcomeShow uid={uid} onStart={welcomed} onSkip={() => (close(), welcomed())} />;
+  }
   if (closed || steps.length === 0) return null;
   const step = steps[Math.min(i, steps.length - 1)];
+
+  // آخر خطوة: شاشة «هلا! كل شي جاهز» بدل كرت عادي
+  if (step.id === "help") return <ReadyShow name={firstName.trim()} onDone={close} onAsk={() => (close(), openAgent())} />;
 
   const advance = async () => {
     await step.run();
@@ -217,7 +236,7 @@ export default function HomeOnboarding({ firstName }: { firstName: string }) {
         </div>
         <div className="ob-visual" aria-hidden>
           <span className="ob-heat" />
-          <img src="/lux/wz-wave.webp" alt="" />
+          <PixelWesy act="wave" rounds={3} />
         </div>
         <i className="ob-line" style={{ width: `${((Math.min(i, steps.length - 1) + 1) / steps.length) * 100}%` }} />
       </div>

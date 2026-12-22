@@ -10,9 +10,7 @@ import { formatDateShort, formatWeekday } from "../lib/date";
 import { downloadIcs } from "../lib/ics";
 import { tr } from "../lib/i18n";
 import { avatarLetter } from "../lib/avatarLetter";
-import { LuxHead } from "../components/lux/Lux";
-import { V3Glow } from "../components/v3/WriteHeader";
-import { ChatGuard, DocAv, GroupBanner, GroupTabs, GroupsIntro, useGroupsIntro } from "../components/chat/Groups";
+import { ChatGuard, DocAv, GroupTabs, GroupsIntro, useGroupsIntro } from "../components/chat/Groups";
 
 /* «مع الدكتورة» (ChatWithDoc / ChatDocM): نفس محادثة الدكتورة اللي تشوفها ببوابتها.
    هوية كريمية دافية: فقاعات الدكتورة كريمية، رسايلنا برتقالية، الإرسال «أرسلوا للدكتورة»، وتحت كل رسالة «تشوفها الدكتورة».
@@ -76,12 +74,10 @@ export default function DocGroup() {
   let lastDay = "";
   return (
     <div className="v3 relative">
-      <V3Glow />
-      <LuxHead kicker={tr("شغل الفريق")} title={tr("المحادثة")} sub={tr("قروبين: واحد مع الدكتورة، وواحد لكم بس")} />
+      <h1 className="sr-only">{tr("المحادثة")}</h1>
       <GroupTabs active="doc" docName={docName} unreadDoc={0} unreadTeam={0} />
 
       <section className="gr-panel doc" aria-label={tr("مع الدكتورة")}>
-        <GroupBanner group="doc" docName={docName} />
         <div ref={box} className="gr-msgs" role="log" aria-live="polite">
           {loading && <p className="gr-empty">{tr("نجيب الرسائل…")}</p>}
           {!loading && messages.length === 0 && <p className="gr-empty">{tr("ما فيه رسائل بعد. اسألوا {0} عن أي شي يخص البحث.", docName)}</p>}
@@ -117,9 +113,8 @@ export default function DocGroup() {
               placeholder={tr("اكتبوا للدكتورة…")}
               aria-label={tr("رسالة للدكتورة")}
             />
-            <button type="button" className="dc-send" disabled={!text.trim() || busy} onClick={submit}>
-              <Send size={17} aria-hidden />
-              {tr("أرسلوا للدكتورة")}
+            <button type="button" className="dc-send" disabled={!text.trim() || busy} onClick={submit} aria-label={tr("أرسلوا للدكتورة")}>
+              <Send size={20} aria-hidden />
             </button>
           </div>
         </div>

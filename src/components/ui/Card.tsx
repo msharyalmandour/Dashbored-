@@ -32,7 +32,7 @@ export default function Card({
   return (
     <As
       className={clsx(
-        "glass-panel rounded-3xl border p-5 backdrop-blur-xl backdrop-saturate-150",
+        "kt glass-panel rounded-3xl border p-5 backdrop-blur-xl backdrop-saturate-150",
         toneClasses[tone],
         interactive && "card-interactive",
         className,

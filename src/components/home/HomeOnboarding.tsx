@@ -13,6 +13,7 @@ import { isSupabaseConfigured, supabase } from "../../lib/supabaseClient";
 import { openAgent } from "../../lib/agentBus";
 import { AppleLogo, GoogleCalendarLogo } from "../ui/BrandLogos";
 import { tr } from "../../lib/i18n";
+import ReadyShow from "./ReadyShow";
 import WelcomeShow, { welcomeSeen } from "./WelcomeShow";
 
 const DONE = (uid: string) => `wesync.onboard.v2.${uid}`;
@@ -196,6 +197,9 @@ export default function HomeOnboarding({ firstName, onWelcomed }: { firstName: s
   }
   if (closed || steps.length === 0) return null;
   const step = steps[Math.min(i, steps.length - 1)];
+
+  // آخر خطوة: شاشة «هلا! كل شي جاهز» بدل كرت عادي
+  if (step.id === "help") return <ReadyShow name={firstName.trim()} onDone={close} onAsk={() => (close(), openAgent())} />;
 
   const advance = async () => {
     await step.run();

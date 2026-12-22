@@ -5,6 +5,7 @@ import WLogo from "../components/brand/WLogo";
 import { useAuth } from "../context/AuthContext";
 import { demoCredentials, teamMembers } from "../data/mockData";
 import Logo from "../components/Logo";
+import CheckMail, { LightFan } from "../components/auth/CheckMail";
 import LangToggle from "../components/ui/LangToggle";
 import { tr } from "../lib/i18n";
 import { clearSignupRef, parseRef, storedSignupRef } from "../lib/signupSource";
@@ -49,7 +50,7 @@ function SuccessTransition() {
 }
 
 export default function Login() {
-  const { currentUser, mode, loginAsMock, signInWithPassword, signUpWithPassword, resetPassword } =
+  const { currentUser, mode, loginAsMock, signInWithPassword, signUpWithPassword, resetPassword, resendSignup } =
     useAuth();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -106,7 +107,10 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetError, setResetError] = useState<string | null>(null);
-  const [resetSent, setResetSent] = useState(false);
+  // وين أرسلنا الرابط: يبدّل النموذج بشاشة «شيّكوا بريدكم». (?sent= للمعاينة وقت التطوير بس)
+  const [sent, setSent] = useState<{ email: string; kind: "signup" | "reset" } | null>(
+    import.meta.env.DEV && searchParams.get("sent") ? { email: searchParams.get("sent")!, kind: "signup" } : null,
+  );
   const [resetSubmitting, setResetSubmitting] = useState(false);
 
   const [universityId, setUniversityId] = useState("");
@@ -161,7 +165,7 @@ export default function Login() {
     if (result.error) setError(result.error);
     else if (isSignUp) {
       clearSignupRef();
-      setError(tr("تم إنشاء الحساب! تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل دخولك."));
+      setSent({ email: email.trim(), kind: "signup" });
     }
   };
 
@@ -172,7 +176,7 @@ export default function Login() {
     const result = await resetPassword(resetEmail);
     setResetSubmitting(false);
     if (result.error) setResetError(result.error);
-    else setResetSent(true);
+    else setSent({ email: resetEmail.trim(), kind: "reset" });
   };
 
   const handleMockSubmit = (e: React.FormEvent) => {
@@ -201,11 +205,38 @@ export default function Login() {
   const clearValidity = (e: React.ChangeEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity("");
 
   const inputClass =
-    "w-full rounded-2xl border border-[#E2D9D0] bg-white px-[18px] py-3.5 text-base text-[#141414] outline-none transition-[border-color,box-shadow] placeholder:text-[#8F8378] focus:border-[#3E73C4] focus:shadow-[0_0_0_4px_rgba(255,106,0,0.14)]";
+    "w-full rounded-2xl border border-[#E2D9D0] bg-white px-[18px] py-3.5 text-base text-[#141414] outline-none transition-[border-color,box-shadow] placeholder:text-[#8F8378] focus:border-[#3E73C4] focus:shadow-[0_0_0_4px_rgba(62,115,196,.18)]";
   const glowButtonClass =
-    "w-full rounded-full bg-[#3E73C4] py-4 text-lg font-bold text-white shadow-[0_14px_30px_-10px_rgba(255,106,0,0.8)] hover:-translate-y-0.5 transition hover:brightness-110 disabled:opacity-60";
+    "w-full rounded-full bg-[#141414] py-4 text-lg font-bold text-white shadow-[0_14px_30px_-10px_rgba(62,115,196,.7)] hover:-translate-y-0.5 transition hover:bg-[#2b2b2b] disabled:opacity-60";
   // في النسخة التجريبية (mock) ما فيه إنشاء حساب، فعنوان الإنشاء يطلع بس بالوضع الحقيقي
   const signUpView = isSignUp && mode === "supabase";
+
+  if (sent) {
+    return (
+      <div className="bl done">
+        <div className="bl-auth cm-page">
+          <div className="form">
+            <LightFan />
+            <Link to="/" aria-label={tr("Wesync — الصفحة الرئيسية")} className="cm-logo"><WLogo size={32} />Wesync</Link>
+            <main>
+              <CheckMail
+                email={sent.email}
+                kind={sent.kind}
+                onResend={() => (sent.kind === "signup" ? resendSignup(sent.email) : resetPassword(sent.email))}
+                onBack={() => {
+                  setSent(null);
+                  setIsSignUp(false);
+                  setIsForgotPassword(false);
+                  setPassword("");
+                }}
+              />
+            </main>
+          </div>
+          <aside className="side" aria-hidden><LightFan /></aside>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`bl${blDone ? " done" : ""}`}>
@@ -235,10 +266,10 @@ export default function Login() {
                       className="text-sm text-[#6b625c]"
                     >
                       {isSignUp ? (
-                        <>{tr("عندك حساب؟ ")}<span className="text-[#E05A00]">{tr("ادخل")}</span>
+                        <>{tr("عندك حساب؟ ")}<span className="text-[#2C62BD]">{tr("ادخل")}</span>
                         </>
                       ) : (
-                        <>{tr("ما عندك حساب؟ ")}<span className="text-[#E05A00]">{tr("أنشئ واحد")}</span>
+                        <>{tr("ما عندك حساب؟ ")}<span className="text-[#2C62BD]">{tr("أنشئ واحد")}</span>
                         </>
                       )}
                     </button>
@@ -260,11 +291,11 @@ export default function Login() {
                     <p className="mt-2 font-light text-[#6b625c]">{tr("14 يوم مجانًا كاملة، بدون بطاقة دفع.")}</p>
                   )}
                   {inviteTeamId && mode === "supabase" && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#E05A00]">
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#2C62BD]">
                       <Users size={13} />{tr("دعوة انضمام لفريق بحثي — أكملوا التسجيل بالأسفل")}</span>
                   )}
                   {!inviteTeamId && referralCode && mode === "supabase" && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#E05A00]">
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#2C62BD]">
                       <Gift size={13} />{tr("دعوة من فريق بحثي — أنشئوا حسابكم وابدأوا تجربة 14 يوم مجانية. لما تبدأون فعليًا تاخذون أسبوعين هدية أنتم وهم، ولما تشتركون شهر 🎉")}</span>
                   )}
                 </div>
@@ -272,9 +303,6 @@ export default function Login() {
 
               {mode === "supabase" && isForgotPassword ? (
                 <>
-                  {resetSent ? (
-                    <p className="rounded-xl bg-[#3ED6A0]/15 px-3 py-3 text-center text-sm font-semibold text-[#E05A00]">{tr("تم إرسال رابط إعادة تعيين كلمة المرور لبريدك — تحقق منه واضغط الرابط لتعيين كلمة مرور جديدة.")}</p>
-                  ) : (
                     <form onSubmit={handleResetSubmit} className="space-y-3">
                       <label className="block text-sm">
                         <span className="mb-2 block font-semibold">{tr("البريد الجامعي")}</span>
@@ -307,15 +335,13 @@ export default function Login() {
                         {resetSubmitting ? "..." : tr("إرسال رابط إعادة التعيين")}
                       </button>
                     </form>
-                  )}
 
                   <button
                     onClick={() => {
                       setIsForgotPassword(false);
-                      setResetSent(false);
                       setResetError(null);
                     }}
-                    className="mt-4 w-full text-center text-sm font-semibold text-[#E05A00] hover:underline"
+                    className="mt-4 w-full text-center text-sm font-semibold text-[#2C62BD] hover:underline"
                   >{tr("الرجوع لتسجيل الدخول")}</button>
                 </>
               ) : mode === "supabase" ? (
@@ -450,7 +476,7 @@ export default function Login() {
                         type="button"
                         onClick={() => setShowManualTeamCode(true)}
                         className="block w-full text-center text-sm text-[#6b625c]"
-                      >{tr("عندك رمز دعوة من فريقك؟ ")}<span className="text-[#E05A00]">{tr("ادخله هنا")}</span>
+                      >{tr("عندك رمز دعوة من فريقك؟ ")}<span className="text-[#2C62BD]">{tr("ادخله هنا")}</span>
                       </button>
                     )}
                   </form>
@@ -461,7 +487,7 @@ export default function Login() {
                         setIsForgotPassword(true);
                         setError(null);
                       }}
-                      className="mt-3 w-full text-center text-xs font-semibold text-[#8a8079] hover:text-[#E05A00] hover:underline"
+                      className="mt-3 w-full text-center text-xs font-semibold text-[#8a8079] hover:text-[#2C62BD] hover:underline"
                     >{tr("نسيت كلمة المرور؟")}</button>
                   )}
 
@@ -505,7 +531,7 @@ export default function Login() {
 
                   <button
                     onClick={() => setShowDemoCreds((s) => !s)}
-                    className="mt-4 w-full text-center text-sm font-semibold text-[#E05A00] hover:underline"
+                    className="mt-4 w-full text-center text-sm font-semibold text-[#2C62BD] hover:underline"
                   >
                     {showDemoCreds ? tr("إخفاء بيانات الدخول التجريبية") : tr("عرض بيانات الدخول التجريبية")}
                   </button>
@@ -528,7 +554,7 @@ export default function Login() {
                             <span className="font-semibold text-[#3a3330]">
                               {member.name}
                               {member.role === "leader" && (
-                                <span className="ms-1 text-[#E05A00]">{tr("(قائدة الفريق)")}</span>
+                                <span className="ms-1 text-[#2C62BD]">{tr("(قائدة الفريق)")}</span>
                               )}
                             </span>
                             <span className="font-mono text-[#8a8079]" dir="ltr">

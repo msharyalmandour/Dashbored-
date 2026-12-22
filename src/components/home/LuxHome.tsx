@@ -1,16 +1,18 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { Play } from "lucide-react";
+import { ChevronLeft, ListChecks, Play, Users } from "lucide-react";
 import type { Task } from "../../data/types";
 import type { NextStep } from "../../lib/nextSteps";
 import type { ReviewIssue } from "../../lib/taskLinks";
 import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
-import { daysUntil, formatDateShort } from "../../lib/date";
+import { daysUntil, formatDateShort, formatWeekday, getGreeting, parseDate } from "../../lib/date";
+import DaySheet from "./DaySheet";
+import { dayItems, tasksWord } from "./dayItems";
 import { num } from "../v3/WriteHeader";
 import { useCountUp } from "../../hooks/useCountUp";
 import { dateAt, useUpcoming } from "./TeamMeetLux";
-import { isEn, tr } from "../../lib/i18n";
+import { tr, trx } from "../../lib/i18n";
 import "../../styles/lux-home.css";
 
 type Member = { id: string; name: string };
@@ -41,8 +43,8 @@ export default function LuxHome(props: {
   top?: ReactNode;
   aside?: ReactNode;
 }) {
-  const { firstName, now, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside } = props;
-  const { next } = useUpcoming(now);
+  const { firstName, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside } = props;
+  const { next, all: meets } = useUpcoming(now);
   const { items: feedback, patch } = useSupervisorFeedback();
   const openNotes = feedback.filter((f) => f.status === "open");
   const note = openNotes[0];
@@ -66,25 +68,48 @@ export default function LuxHome(props: {
   const meetToday = meetAt ? meetAt.toDateString() === now.toDateString() : false;
   const blockers = review.slice(0, 2);
 
-  const sub = [
-    step ? tr("خطوة وحدة") : null,
-    due.length ? tr("{0} مواعيد قريبة", num(due.length)) : null,
-    meetToday ? tr("واجتماع اليوم") : null,
-  ]
-    .filter(Boolean)
-    .join(isEn ? ", " : "، ");
+  const hour = getGreeting(now).period;
+  const hello = hour === "morning" ? tr("صباح الخير") : tr("مساء الخير");
+  const items = dayItems(tasks, meets, todayIso, nameOf);
+  // اللي عليهم هالأسبوع: المتأخر + السبع أيام الجاية
+  const load = tasks.filter((t) => t.status !== "done" && t.dueDate && daysUntil(t.dueDate, now) <= 7).length;
 
   return (
     <div className="oh">
       <header className="oh-top">
-        <p className="oh-hi">{tr("صباح الخير يا {0}", `⁨${firstName}⁩`)}</p>
-        <h1 className="oh-title">{tr("يومكم واضح")}</h1>
-        {sub ? <p className="oh-sub">{sub}</p> : null}
-        {aside}
+        <div className="oh-date">
+          <b>{num(parseDate(todayIso).getDate())}</b>
+          <i aria-hidden />
+          <p>
+            {formatWeekday(todayIso)}
+            <small>{formatDateShort(todayIso)}</small>
+          </p>
+          {aside}
+        </div>
+        <h1 className="oh-say">
+          <span>{trx("{0} يا {1}،", hello, <bdi>{firstName}</bdi>)}</span>
+          <span>
+            {load
+              ? trx("عليكم {0} هالأسبوع", <b><ListChecks size="0.95em" aria-hidden /> {tasksWord(load)}</b>)
+              : tr("ما عليكم شي مستعجل هالأسبوع")}
+          </span>
+          {next && meetToday && <span>{trx("واجتماع {0} اليوم.", <b><Users size="0.95em" aria-hidden /> <bdi dir="ltr">{next.time}</bdi></b>)}</span>}
+        </h1>
+        {step && (
+          <Link to={step.to} className="oh-step">
+            <span>
+              <small>{tr("خطوتكم الحين")}</small>
+              <b>{step.title}</b>
+            </span>
+            <i aria-hidden><ChevronLeft size={20} /></i>
+          </Link>
+        )}
       </header>
 
+      <DaySheet items={items} today={todayIso} />
+
       <div className="oh-stage">
-        <div className="oh-slot">
+        <div className="oh-slot oh-wide">
           <h2 className="oh-topic">{tr("خطوتكم الحين")}</h2>
           <section className="oh-hero" aria-label={tr("خطوتكم الحين")}>
             <span className="oh-heat" aria-hidden />
@@ -115,7 +140,7 @@ export default function LuxHome(props: {
         </div>
       </div>
 
-      <div className="oh-slot">
+      <div className="oh-slot oh-wide">
         <div className="oh-topic-row">
           <h2 className="oh-topic">{meetToday ? tr("اجتماع اليوم") : tr("الاجتماع الجاي")}</h2>
           {meetHours !== null && (
@@ -157,7 +182,7 @@ export default function LuxHome(props: {
         </section>
       </div>
 
-      <div className="oh-slot">
+      <div className="oh-slot oh-wide">
         <div className="oh-topic-row">
           <h2 className="oh-topic">{tr("لازم تسلّمونه")}</h2>
           <Link to="/calendar" className="oh-link">{tr("التقويم")}</Link>

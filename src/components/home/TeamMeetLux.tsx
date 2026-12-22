@@ -204,10 +204,11 @@ export function useUpcoming(now: Date) {
           .filter(Boolean),
         fromBooking: true,
       }));
-    const next = [...fromEvents, ...fromBookings]
+    const all = [...fromEvents, ...fromBookings];
+    const next = all
       .filter((m) => dateAt(m.date, m.time).getTime() >= now.getTime())
       .sort((a, b) => dateAt(a.date, a.time).getTime() - dateAt(b.date, b.time).getTime())[0];
-    return { next, events, supervisor };
+    return { next, all, events, supervisor };
   }, [events, bookings, project?.supervisorName, now]);
 }
 

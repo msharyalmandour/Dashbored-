@@ -18,6 +18,9 @@ export function isPermanentFailure(status: number): boolean {
   return status >= 400 && status < 500 && status !== 408 && status !== 429;
 }
 
+/** نقرأ الأسرار بدون الاعتماد على نوع Deno (الملف ينفحص بـ tsc مع اختبارات الواجهة) */
+const env = (k: string): string | undefined => (globalThis as unknown as { Deno?: { env: { get(name: string): string | undefined } } }).Deno?.env.get(k);
+
 export interface SendResult {
   ok: boolean;
   /** true = لا تعيد المحاولة (اعتبره منتهي) */
@@ -28,8 +31,8 @@ export interface SendResult {
 /** يرسل عبر Resend. ما يرمي أبداً: خطأ الشبكة = فشل مؤقت */
 export async function sendViaResend(to: string, subject: string, html: string, text: string): Promise<SendResult> {
   if (!isDeliverable(to)) return { ok: false, permanent: true };
-  const key = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("EMAIL_FROM");
+  const key = env("RESEND_API_KEY");
+  const from = env("EMAIL_FROM");
   if (!key || !from) return { ok: false, permanent: false };
   try {
     const r = await fetch("https://api.resend.com/emails", {

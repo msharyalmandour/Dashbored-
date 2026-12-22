@@ -150,7 +150,7 @@ describe("تذكير هادي وتقرير", () => {
   });
 
   it("الـSQL إضافة، والستايل على التوكنز", () => {
-    const sql = readFileSync("supabase/PENDING_2026-12-17_team_contribution.sql", "utf8").toLowerCase();
+    const sql = readFileSync("supabase/migrations_applied/2026-12-17_team_contribution.sql", "utf8").toLowerCase();
     expect(sql).not.toMatch(/drop table|delete from|truncate/);
     const css = readFileSync("src/styles/team-contribution.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}|!important|letter-spacing/);

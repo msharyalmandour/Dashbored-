@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ListChecks, Play, Users } from "lucide-react";
@@ -9,6 +9,7 @@ import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
 import { daysUntil, formatDateShort, formatWeekday, getGreeting, parseDate } from "../../lib/date";
 import StreakWin from "./StreakWin";
 import DaySheet from "./DaySheet";
+import PhoneHome, { type PhoneRow } from "./PhoneHome";
 import { dayItems, tasksWord } from "./dayItems";
 import { num } from "../v3/WriteHeader";
 import { useCountUp } from "../../hooks/useCountUp";
@@ -17,6 +18,13 @@ import { tr, trx } from "../../lib/i18n";
 import "../../styles/lux-home.css";
 
 type Member = { id: string; name: string };
+
+const PHONE = "(max-width: 767px)";
+const watchPhone = (cb: () => void) => {
+  const m = window.matchMedia(PHONE);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
+};
 
 const first = (n: string) => n.trim().split(" ")[0] ?? "";
 
@@ -45,7 +53,8 @@ export default function LuxHome(props: {
   top?: ReactNode;
   aside?: ReactNode;
 }) {
-  const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside } = props;
+  const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside, collected, target, hasSurvey } = props;
+  const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches);
   const { next, all: meets } = useUpcoming(now);
   const { items: feedback, patch } = useSupervisorFeedback();
   const openNotes = feedback.filter((f) => f.status === "open");
@@ -76,8 +85,20 @@ export default function LuxHome(props: {
   // اللي عليهم هالأسبوع: المتأخر + السبع أيام الجاية
   const load = tasks.filter((t) => t.status !== "done" && t.dueDate && daysUntil(t.dueDate, now) <= 7).length;
 
+  const rows: PhoneRow[] = [
+    ...(next && meetToday ? [{ id: "meet", to: "/meeting-minutes", title: next.title, meta: next.time || tr("اليوم") }] : []),
+    ...due.map((d) => ({ id: d.id, to: d.to, title: d.title, late: d.left < 0, meta: d.left < 0 ? tr("متأخرة") : d.left === 0 ? tr("اليوم") : d.left === 1 ? tr("بكرة") : tr("بعد {0} يوم", num(d.left)) })),
+  ].slice(0, 3);
+
   return (
     <div className="oh">
+      {phone ? (
+        <>
+          <PhoneHome {...{ firstName, hello, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }} part={hour === "morning" ? "day" : "eve"} />
+          <DaySheet items={items} today={todayIso} />
+        </>
+      ) : (
+      <>
       <header className="oh-top">
         <div className="oh-date">
           <b>{num(parseDate(todayIso).getDate())}</b>
@@ -226,6 +247,9 @@ export default function LuxHome(props: {
             )}
           </section>
         </div>
+      )}
+
+      </>
       )}
 
       {top ? <div className="oh-rest">{top}</div> : null}

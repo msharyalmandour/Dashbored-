@@ -2,6 +2,7 @@ import { styleHint } from "../lib/wesyStyle";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { callStudy } from "./useStudyTools";
 import type { AskColumn, AskPlan } from "../lib/surveyAsk";
+import type { MemoryKind } from "../lib/projectMemory";
 import { isEn, lang, tr } from "../lib/i18n";
 
 /** نتيجة «وكيل المشروع»: كل شي مرتبط بدراسات حقيقية (sources = مواقع الدراسات بقائمة papers).
@@ -111,7 +112,7 @@ export type AgentAction =
   | { type: "set_gap"; text: string; auto?: boolean }
   | { type: "update_task"; taskId: string; title: string; status: "todo" | "in-progress" | "done"; auto?: boolean; allowed?: boolean }
   | { type: "add_event"; title: string; date: string; time: string; eventType: "meeting" | "review" | "fieldwork" | "deadline"; location: string; auto?: boolean }
-  | { type: "remember"; note: string; auto?: boolean }
+  | { type: "remember"; note: string; kind?: MemoryKind; auto?: boolean }
   | { type: "forget"; memoryId: string; note: string; auto?: boolean }
   | { type: "add_feedback_items"; items: { comment: string; sectionKey: string; assigneeId: string | null; assigneeName: string }[]; auto?: boolean }
   | { type: "make_output"; what: OutputWhat; format: "docx" | "pdf" | "pptx" | "xlsx"; title: string; auto?: boolean }

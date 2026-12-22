@@ -19,7 +19,7 @@ export function useAgentRun() {
   const { tasks, addTask, updateStatus, deleteTask } = useTasksData();
   const { addEvent, deleteEvent } = useCalendarEvents();
   const { addItems, remove: removeFeedback } = useSupervisorFeedback();
-  const { add: addMemory, remove: removeMemory } = useProjectMemory();
+  const { add: addMemory, remove: removeMemory, setStatus: setMemoryStatus, structured: memoryStructured, items: memoryItems } = useProjectMemory();
   const { project } = useResearchProject();
   // أحدث قيم (عشان كذا إجراء ورا بعض بنفس الخطة ما يشتغل على نسخة قديمة)
   const latest = useRef({ aim: aim.statement, gap: gap.gapStatement, questions: questions.map((q) => q.text) });
@@ -79,11 +79,20 @@ export function useAgentRun() {
       }
       case "remember": {
         if (!currentUser) return null;
-        const { id, error } = await addMemory(a.note, currentUser.id);
+        // وافقوا على البطاقة = ذكرى معتمدة، ومصدرها محادثة ويسي
+        const { id, error } = await addMemory(a.note, currentUser.id, { kind: a.kind ?? "knowledge", status: "confirmed", sourceType: "wesy_chat" });
         if (error || !id) return null;
-        return item(a.note, "/", { kind: "forget", id }, { after: a.note });
+        return item(a.note, "/memory", { kind: "forget", id }, { after: a.note });
       }
       case "forget": {
+        // الذاكرة المنظمة: «انسَ» = صار قديم (يبقى بممر الذاكرة للتاريخ)، والتراجع يرجّعه معتمد
+        if (memoryStructured) {
+          const was = memoryItems.find((m) => m.id === a.memoryId)?.status ?? "confirmed";
+          const to = was === "suggested" ? "rejected" : "outdated";
+          const { error } = await setMemoryStatus(a.memoryId, to);
+          if (error) return null;
+          return item(a.note, "/memory", { kind: "memory_status", id: a.memoryId, status: was === "suggested" ? "suggested" : "confirmed" }, { before: a.note });
+        }
         const { error } = await removeMemory(a.memoryId);
         if (error) return null;
         return item(a.note, "/", { kind: "remember", note: a.note }, { before: a.note });
@@ -139,6 +148,8 @@ export function useAgentRun() {
         return !(await removeMemory(u.id)).error;
       case "remember":
         return currentUser ? !(await addMemory(u.note, currentUser.id)).error : false;
+      case "memory_status":
+        return !(await setMemoryStatus(u.id, u.status)).error;
       case "dismiss_requirements": {
         let ok = true;
         for (const id of u.ids) ok = !(await wsUpdate("project_requirements", { id }, { status: "dismissed" })).error && ok;

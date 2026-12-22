@@ -144,6 +144,7 @@ const PAGE_NAMES: [string, () => string][] = [
   ["/requirements", () => tr("المتطلبات")],
   ["/memory", () => tr("ممر الذاكرة")],
   ["/time-machine", () => tr("آلة الزمن")],
+  ["/pulse", () => tr("نبض المشروع")],
   ["/feedback-board", () => tr("لوحة الملاحظات")],
   ["/planner", () => tr("مخطط الموعد النهائي")],
   ["/tools-library", () => tr("مكتبة أدوات القياس")],

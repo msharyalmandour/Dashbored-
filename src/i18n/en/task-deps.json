@@ -1,0 +1,16 @@
+{
+  "المهمة ما تنتظر نفسها.": "A task can't wait for itself.",
+  "هالربط موجود من قبل.": "This link already exists.",
+  "ما ينفع: المهمة الثانية تنتظر هذي أصلًا، فبتصير دائرة ما تخلص.": "Not possible: the other task already waits for this one, so it would make a loop that never ends.",
+  "تنتظر: {0}": "Waiting for: {0}",
+  "تنتظر {0} مهام": "Waiting for {0} tasks",
+  "ترابط المهمة": "Task dependencies",
+  "تنتظر:": "Waiting for:",
+  "شيلوا الربط مع {0}": "Remove the link with {0}",
+  "لو تأخرت، تتأخر معها «{0}».": "If it slips, “{0}” slips with it.",
+  "لو تأخرت، يتأخر معها {0} مهام.": "If it slips, {0} tasks slip with it.",
+  "موعدها قبل موعد «{0}» بـ {1} يوم، وهي تنتظرها. غيّروا واحد من الموعدين.": "Its due date is {1} day(s) before “{0}”, which it waits for. Change one of the dates.",
+  "ما تبدأ لين تخلص:": "Can't start until this is done:",
+  "اختاروا مهمة": "Pick a task",
+  "اربطوها": "Link it"
+}

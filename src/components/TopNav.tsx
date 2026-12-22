@@ -25,7 +25,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
           <Menu size={18} aria-hidden />
           <span className="hidden sm:inline">{tr("الأقسام")}</span>
         </button>
-        {/* الشعار = ويسي بالبكسل (طلب المالك ٢٠٢٦-١٢-٢٢) */}
+        {/* فوق: ويسي البكسل الحي (طلب المالك ٢٠٢٦-١٢-٢٢) */}
         <Link to="/" className="me-auto flex min-h-11 shrink-0 items-center gap-2.5" aria-label="Wesync">
           <LiveWesy size={46} />
           <b className="hidden text-[21px] font-extrabold text-white sm:inline" dir="ltr">Wesync</b>

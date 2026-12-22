@@ -20,6 +20,7 @@ import { clip, extractJson, mergeCandidates, searchOpenAlex, searchPubmed, type 
 import { bindRequest, corsBag } from "../_shared/cors.ts";
 import { coerceKind, isDuplicateNote, normalizeMemoryRows, selectForAgent } from "../_shared/memory.ts";
 import { feedbackForAgent, normalizeFeedback } from "../_shared/feedback.ts";
+import { depsForAgent, normalizeEdges } from "../_shared/taskDeps.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -322,6 +323,11 @@ async function buildSnapshot(db: Db, teamId: string, userId: string): Promise<{ 
   // المهام المفتوحة تاخذ رموز قصيرة (T1، T2…) — النموذج يشير لها بالرمز، ونحن نحوّله لرقم المهمة الحقيقي
   const openTasks = t.filter((x) => x.status !== "done").slice(0, 30);
   const taskRefs = new Map<string, TaskRef>(openTasks.map((x, i) => [`T${i + 1}`, { id: x.id, title: x.title, assigneeId: x.assignee_id }]));
+  // U5: ترابط المهام — أي مهمة مفتوحة تنتظر غيرها (ويسي ما يقترح يبدأها قبل)
+  const depRows = await db.from("task_dependencies").select("task_id, depends_on_task_id").eq("team_id", teamId).limit(500).then((r: any) => r, () => ({ data: [] }));
+  const refById = new Map(openTasks.map((x, i) => [x.id, `T${i + 1}`]));
+  const depTaskMap = new Map(t.map((x: any) => [x.id, { id: x.id, title: x.title, status: x.status, dueDate: x.due_date }]));
+  const taskWaits = depsForAgent(normalizeEdges(depRows.data ?? []), depTaskMap as any, (id) => refById.get(id) ?? "a done or hidden task", 12);
   const snapshot = {
     today,
     weekday,
@@ -335,6 +341,7 @@ async function buildSnapshot(db: Db, teamId: string, userId: string): Promise<{ 
       done,
       overdue: t.filter(late).length,
       open: openTasks.map((x, i) => ({ ref: `T${i + 1}`, title: clip(x.title, 100), who: name.get(x.assignee_id) ?? "؟", due: x.due_date, status: late(x) ? "overdue" : x.status })),
+      waits: taskWaits,
     },
     // الحالة المخزنة قديمة أحيانًا — written/words من المحتوى الفعلي هي الحقيقة
     proposalSections: (sections.data ?? []).map((x: { label_ar: string; status: string; content?: string }) => {
@@ -455,6 +462,7 @@ Rules:
 - STYLE: follow the persona above (calm, organised, honest, asks first; Saudi dialect, warm and short, at most one emoji, never «يرجى» or «تم بنجاح», Western digits in data). Lead with the single most important point (a status, a decision needed, or what you prepared). Then, only if useful, 1-3 short numbered next steps "١) ... ٢) ..." with WHO and WHEN from the snapshot (names, dates, task titles — never "T3"). Concrete facts only, no filler. If the request is vague, ask ONE specific clarifying question. If everything is on track, say so briefly and name the next milestone.
 - answer: short, practical Arabic (gender-neutral plural "أنتم/عندكم"). Base facts ONLY on the snapshot: never invent progress, names, dates or numbers; if something is missing from the snapshot, say it is not set yet and point to where to set it. Max ~120 words, plain text, no markdown symbols. When asked "وش أسوي/وين وصلنا", give the 1-3 most important next steps from the snapshot (overdue tasks first, then current stage, supervisor feedback, upcoming events).
 - snapshot.openSupervisorFeedback lines look like "F1 [kind/severity][status][section] comment → recommendation". Only kind confirmed_issue is a confirmed problem. potential_issue, missing_evidence, improvement and unclassified are NOT confirmed errors: never call them mistakes or say the work is wrong because of them; say what is suggested or what evidence is missing. Your own review comments are suggestions, never confirmed errors. Never claim a feedback item is resolved or verified unless its status says so; the team closes items on the feedback board (/feedback-board) with proof.
+- snapshot.tasks.waits lists "T3 waits for T1": a waiting task must not be suggested as the next step before the task it waits for is done; suggest the blocker first. Never claim a dependency that is not in this list.
 - actions (0-8, only when useful). The app executes them with the user's own permissions:
   * Every action is shown to the team as a card and NOTHING is saved until they press «وافق». Always set "auto": false. NEVER write the answer as if it was already done (no "حفظت / سجلت / ضفت ✓"): say you prepared it and ask them to approve, e.g. "جهّزت لكم السؤال، اضغطوا وافق عشان ينحفظ بالمقترح". When the user explicitly orders something ("احفظ / حط / ضيف / وزّع المهام"), prepare the action(s) immediately without asking more questions.
   * PASTED TEXT RULE (highest priority): when the user pastes or dictates a long text that contains several parts (the aim, the research questions, a gap statement...), save EVERYTHING the text contains, each part as its own action in the same reply: set_aim with the aim copied VERBATIM, add_questions with ALL the questions copied VERBATIM (every one, up to 10, in the same order), set_gap if a gap statement is included. NEVER skip a part, NEVER rewrite, shorten, translate or "improve" their wording, and NEVER add aim/questions of your own when they gave theirs. If a part is missing from their text (e.g. no aim), do not invent it: say in the answer exactly which part you did not find. Mention in the answer how many questions and whether an aim were prepared.

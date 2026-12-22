@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { WAVE } from "../components/brand/WLogo";
 
-/* حارس هوية WE / SYNC (المرحلة ٤): ما يرجع تدرّج الكحلي القديم ولا #9DB4FF ولا البرتقالي ولا Tajawal/Google Fonts،
+/* حارس الهوية وشعار W: ما يرجع تدرّج الكحلي القديم ولا #9DB4FF ولا البرتقالي ولا Tajawal/Google Fonts،
    وملفات الشعار اللي يقرأها الكود موجودة. */
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -50,21 +51,17 @@ describe("WE / SYNC identity", () => {
 
   it("ships the owner's logo files the code reads", () => {
     for (const f of [
-      "wesync-logo-black.svg",
-      "wesync-logo-white.svg",
-      "wesync-logo-on-blue.svg",
-      "wesync-app-icon.svg",
-      "wesync-app-icon-dark.svg",
-      "wesync-favicon.svg",
-      "wesync-favicon-small.svg",
-      "wesync-part-we.svg",
-      "wesync-part-sync.svg",
-      "wesync-part-we-tight.svg",
+      "wesync-w.svg",
+      "wesync-w-white.svg",
+      "wesync-w-icon.svg",
+      "wesync-w-icon-dark.svg",
+      "wesync-w-32.png",
+      "wesync-w-16.png",
     ])
       expect(existsSync(join("public/brand", f)), f).toBe(true);
   });
 
-  it("uses no Sparkles/Star icons — WMark is the mark (owner 2026-12-09, P2-B)", () => {
+  it("uses no Sparkles/Star icons — WMark (W) is the mark (owner 2026-12-09, P2-B)", () => {
     const hits: string[] = [];
     for (const f of files) {
       if (!f.endsWith(".tsx")) continue;
@@ -80,10 +77,7 @@ describe("WE / SYNC identity", () => {
     expect(top).not.toContain(">و<");
   });
 
-  it("splits the motion parts from the owner's logo without changing its paths", () => {
-    const paths = (s: string) => s.match(/<path [^>]*\/>/g) ?? [];
-    const logo = paths(readFileSync("public/brand/wesync-logo-black.svg", "utf8"));
-    const parts = [...paths(readFileSync("public/brand/wesync-part-we.svg", "utf8")), ...paths(readFileSync("public/brand/wesync-part-sync.svg", "utf8"))];
-    expect(parts).toEqual(logo);
+  it("draws the logo with the exact path of the owner's W file", () => {
+    for (const f of ["public/brand/wesync-w.svg", "public/brand/wesync-w-icon.svg", "public/favicon.svg"]) expect(readFileSync(f, "utf8"), f).toContain(WAVE);
   });
 });

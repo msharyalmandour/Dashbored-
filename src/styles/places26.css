@@ -60,3 +60,17 @@
 .pg .fld small, .pg .fld-f small { color: #fff; }
 .pg .fld [aria-pressed="true"] .fld-f { background: #2458E6; }
 .pg .wx-card.blue { background: #1E4FCC; } .pg .wx-card.blue :is(span, dt, small) { color: #fff; }
+/* نبض المشروع + ترابط المهام (محركات جلسة المزايا، الشكل هنا) */
+.pg .pl { gap: 26px; } .pg .pl .pl-h { font-size: 26px; margin-bottom: 14px; color: #fff; }
+.pg .pl .pl-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pg .pl .pl-sig { gap: 12px; padding: 24px; border: 0; border-radius: 34px; background: #141C31; box-shadow: none; }
+.pg .pl .pl-sig--act { background: #F4F7FC; color: #0B1019; } .pg .pl .pl-sig--act :is(.pl-basis, .pl-ev, .pl-method) { color: #44506A; } .pg .pl .pl-sig--act .pl-link { color: #1B4BC4; }
+.pg .pl .pl-sig--act .pl-tag { background: #0B1019; color: #fff; }
+.pg .pl .pl-sig--watch { background: #1D4ECB; } .pg .pl .pl-sig--watch :is(.pl-basis, .pl-ev, .pl-method, .pl-link) { color: #fff; } .pg .pl .pl-sig--watch .pl-tag { border: 0; background: #fff; color: #0B1019; }
+.pg .pl .pl-sig__label { font-size: 17px; } .pg .pl .pl-sig__value { font-size: 40px; } .pg .pl .pl-tag { min-height: 32px; padding-inline: 14px; font-size: 14.5px; }
+.pg .pl :is(.pl-basis, .pl-ev, .pl-method, .pl-w__meta, .pl-w__when) { font-size: 15.5px; line-height: 1.7; font-style: normal; } .pg .pl .pl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; }
+.pg .pl .pl-w { padding: 24px; border: 0; border-radius: 34px; background: #141C31; } .pg .pl .pl-w__top b { font-size: 20px; } .pg .pl .pl-w__mean { font-size: 16.5px; line-height: 1.7; }
+.pg .pl .pl-draft { border-radius: 22px; padding: 6px 18px; } .pg .pl .pl-draft summary { min-height: 44px; font-size: 16px; } .pg .pl .pl-draft p { font-size: 16.5px; } .pg .pl .pl-copy { min-height: 46px; margin-bottom: 10px; padding-inline: 20px; font-size: 16px; }
+@media (min-width: 760px) { .pg .pl .pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .pg .pl .pl-sig { padding: 30px; border-radius: 40px; } }
+.pg .td-badge { min-height: 30px; border: 0; background: rgba(156, 196, 255, .16); color: #DCE7FD; font-size: 14px; }
+.pg :is(.td-note, .td-warn, .td-ok) { font-size: 15px; } .pg .td-x { inline-size: 44px; block-size: 44px; }

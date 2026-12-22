@@ -28,6 +28,8 @@ import FileAttach, { type AttachedFileMeta } from "../components/FileAttach";
 import ImproveWritingButton from "../components/ImproveWritingButton";
 import TaskComments from "../components/TaskComments";
 import AllDone from "../components/wow/AllDone";
+import TaskDeps, { TaskWaitBadge } from "../components/TaskDeps";
+import { useTaskDeps } from "../hooks/useTaskDeps";
 import ConfettiBurst from "../components/cinematic/ConfettiBurst";
 import ThreeDotsMenu, { type ThreeDotsMenuItem } from "../components/ui/ThreeDotsMenu";
 import Dialog from "../components/ui/Dialog";
@@ -114,9 +116,12 @@ function taskCount(n: number) {
 }
 
 export default function Tasks() {
-  const { currentUser, isLeader, canWrite } = useAuth();
+  const { currentUser, isLeader, canWrite, team } = useAuth();
   const { roster } = useTeamRoster();
   const { tasks, loading, addTask, updateStatus, deleteTask, reassignTask } = useTasksData();
+  // U5: ترابط المهام (مهمة ما تبدأ لين تخلص اللي قبلها)
+  const deps = useTaskDeps(team?.id);
+  const depTasks = useMemo(() => new Map(tasks.map((t) => [t.id, { id: t.id, title: t.title, status: t.status, dueDate: t.dueDate || null }])), [tasks]);
   // ربط المهام بالشغل: الدراسات وأقسام المقترح هي «الدليل» إن المهمة خلصت فعلًا
   const { papers } = useEvidencePapers();
   const { sections } = useProposal();
@@ -436,6 +441,7 @@ export default function Tasks() {
               </span>
               {task.priority === "high" && task.status !== "done" && <span className="v3-st late text-xs">{tr("أولوية عالية")}</span>}
               {reminderBadge(task)}
+              {task.status !== "done" && <TaskWaitBadge edges={deps.edges} tasks={depTasks} taskId={task.id} />}
               {taskAttachments[task.id] && <FileText size={13} className="text-[var(--ws-c-muted)]" aria-label={tr("فيها مرفق")} />}
               {taskComments.length > 0 && (
                 <span className="inline-flex items-center gap-0.5 text-xs text-[var(--ws-c-muted)]">
@@ -530,6 +536,16 @@ export default function Tasks() {
                 <FileAttach compact onAttach={(meta) => attachToTask(task.id, meta)} buttonClassName="v3-bd !min-h-[40px] !px-4 !text-sm" />
               ) : null}
             </div>
+            {deps.ready && depTasks.get(task.id) && (
+              <TaskDeps
+                task={depTasks.get(task.id)!}
+                edges={deps.edges}
+                tasks={depTasks}
+                canEdit={isLeader && canWrite}
+                onAdd={(dependsOn) => deps.add(task.id, dependsOn, currentUser!.id)}
+                onRemove={(dependsOn) => deps.remove(task.id, dependsOn)}
+              />
+            )}
             <TaskComments
               comments={taskComments}
               memberById={memberById}

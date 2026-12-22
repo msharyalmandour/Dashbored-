@@ -1,0 +1,17 @@
+/* ترابط المهام (U5). التوكنز بس، بدون hex ولا !important. يمشي مع شكل صفحة المهام (v3). */
+.td { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--ws-r-m, 14px); border: 1px solid var(--ws-c-border, var(--ds-line)); background: color-mix(in srgb, var(--ds-surface-2) 70%, transparent); font-size: 14px; }
+.td-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.td-k { color: var(--ws-c-muted, var(--ds-text-2)); font-weight: 700; font-size: 13px; }
+.td-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.td-list li { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding-inline: 10px 4px; border-radius: 999px; border: 1px solid var(--ws-c-border, var(--ds-line)); color: var(--ds-text); }
+.td-list li.is-done bdi { text-decoration: line-through; color: var(--ws-c-muted, var(--ds-text-2)); }
+.td-ok { font-size: 12px; font-weight: 700; color: var(--ds-accent-text); }
+.td-x { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--ws-c-muted, var(--ds-text-2)); cursor: pointer; }
+.td-x:hover { background: color-mix(in srgb, var(--ds-text) 10%, transparent); color: var(--ds-text); }
+.td-note { margin: 0; font-size: 13px; color: var(--ws-c-muted, var(--ds-text-2)); }
+.td-warn { margin: 0; padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--ds-line-strong); font-size: 13px; font-weight: 600; color: var(--ds-text); }
+.td-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.td-select { min-height: 40px; inline-size: auto; max-inline-size: 100%; padding-block: 6px; }
+.td-btn { min-height: 40px; padding-inline: 16px; font-size: 14px; }
+.td-x:focus-visible, .td-btn:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.td-badge { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding-inline: 8px; border-radius: 999px; border: 1px dashed var(--ds-line-strong); font-size: 12px; font-weight: 600; color: var(--ws-c-muted, var(--ds-text-2)); max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

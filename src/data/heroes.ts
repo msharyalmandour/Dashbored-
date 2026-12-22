@@ -15,6 +15,7 @@ export const HEROES: PageHero[] = [
   { path: "/project", img: "/ph/t3.webp", at: "50% 30%", title: "مساحة المشروع", line: "كل شي عن بحثكم بمكان واحد." },
   { path: "/memory", img: "/lux/coffee.webp", at: "50% 20%", title: "ممر الذاكرة", line: "كل قرار، ومتى صار، ومين قاله." },
   { path: "/time-machine", img: "/sup/hour.jpg", at: "50% 50%", title: "آلة الزمن", line: "ارجعوا لأي نسخة قديمة وقارنوها." },
+  { path: "/pulse", img: "/ph/o1.webp", at: "50% 40%", title: "نبض المشروع", line: "وين أنتم بالضبط، وكل إشارة بدليلها." },
   { path: "/feedback-board", img: "/ph/m3.webp", at: "50% 60%", title: "لوحة الملاحظات", line: "كل ملاحظة تبقى مفتوحة لين يجي دليلها." },
   { path: "/requests", img: "/ph/s1.webp", at: "50% 15%", title: "طلبات الدكتورة", line: "كل طلب بموعده ومكان تسليمه." },
   { path: "/requirements", img: "/ph/w3.webp", at: "50% 40%", title: "المتطلبات", line: "كل متطلب بمصدره ودرجته." },

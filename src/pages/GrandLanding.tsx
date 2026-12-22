@@ -1,3 +1,4 @@
+import WLogo from "../components/brand/WLogo";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BarChart3, BookOpen, Check, ClipboardList, FileText, MessageCircle, Mic, Users } from "lucide-react";
@@ -136,7 +137,7 @@ export default function GrandLanding() {
   return (
     <div className="gld" ref={root}>
       <nav className="gld-nav" aria-label="Wesync">
-        <Link to="/" className="gld-brand"><PixelWesy size={44} rounds={1} />Wesync</Link>
+        <Link to="/" className="gld-brand"><WLogo size={40} />Wesync</Link>
         <span className="lks">
           <a href="#wesy">{tr("ويسي")}</a><a href="#all">{tr("المميزات")}</a><a href="#price">{tr("الأسعار")}</a><a href="#faq">{tr("الأسئلة")}</a>
         </span>

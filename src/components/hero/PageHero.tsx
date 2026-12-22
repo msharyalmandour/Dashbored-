@@ -14,7 +14,7 @@ export default function PageHero({ tabs, children }: { tabs: ReactNode; children
   // نفس استثناءات المشهد (محضر مفتوح، استبيان يتعدّل): بدون راس
   // المحضر الجديد له راسه، بدون صورة ولا مشهد
   const bare = pathname === "/meeting-minutes/new";
-  const h = bare ? null : pageSceneFor(pathname) || pathname === "/desk" || pathname.startsWith("/team/") ? heroFor(pathname) : null;
+  const h = bare ? null : pageSceneFor(pathname) || pathname === "/desk" || pathname === "/pulse" || pathname.startsWith("/team/") ? heroFor(pathname) : null;
   const [data, setData] = useState<HTMLElement | null>(null);
   const [acts, setActs] = useState<HTMLElement | null>(null);
   return (

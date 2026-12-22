@@ -1,5 +1,6 @@
+-- ✅ applied on production 2026-12-22 by the owner; verified live (14 columns, 7 checks, 2 triggers, RLS: other team 0 rows, direct insert blocked).
 -- U3 — Feedback & action system (Master plan §12, M08.13, C32, C33)
--- PENDING: not applied yet. Additive only: no column is dropped, no row is deleted.
+-- Additive only: no column is dropped, no row is deleted.
 --
 -- What it adds to public.supervisor_feedback:
 --   review_status   new | under_review | accepted | rejected | in_progress | resolved | verified

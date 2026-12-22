@@ -77,7 +77,7 @@ export default function Explain() {
         </section>
         <div className="mb-3.5 mt-6 flex items-center gap-3">
           <span className="text-sm font-extrabold text-ws-accent3">{tr("6 أماكن بس · بالترتيب اللي تمشون فيه")}</span>
-          <span className="h-px flex-1 bg-[rgba(255,199,119,.22)]" aria-hidden />
+          <span className="h-px flex-1 bg-[rgba(91, 157, 255,.22)]" aria-hidden />
         </div>
         <div className="grid grid-cols-3 gap-[18px]">
           {ZONES.map((z, i) => (
@@ -125,7 +125,7 @@ export default function Explain() {
                 <b className="block text-lg text-ws-text">{z.title}</b>
                 <span className="block text-sm text-ws-text-accent">{z.line}</span>
               </span>
-              <span className="text-sm font-extrabold text-[#C9A273]" dir="ltr">
+              <span className="text-sm font-extrabold text-[#EFEDE6]" dir="ltr">
                 {z.n}
               </span>
             </Link>

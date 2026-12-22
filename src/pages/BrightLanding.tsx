@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { WelcomeModal } from "../components/modals/WesyModals";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, MessageCircle } from "lucide-react";
 import { useWhatsAppAvoid } from "../hooks/useWhatsAppAvoid";
@@ -116,6 +117,8 @@ export default function BrightLanding() {
   const waRef = useRef<HTMLAnchorElement>(null);
   useWhatsAppAvoid(waRef);
   const [barOn, setBarOn] = useState(false);
+  const [welcome, setWelcome] = useState(false);
+  const openWelcome = () => setWelcome(true);
   useEffect(() => {
     const t = setTimeout(() => setBarOn(true), 50);
     const d = setTimeout(() => root.current?.classList.add("done"), 2500);
@@ -143,7 +146,7 @@ export default function BrightLanding() {
           <span className="sp" />
           <LangToggle className="border-black/15 !bg-white !text-[#141414]" />
           <Link to="/login" className="bl-pill line" style={{ minHeight: 44 }}>{tr("دخول")}</Link>
-          <Link to="/login?signup=1" className="bl-pill ink cta" style={{ minHeight: 44 }}>{tr("ابدأوا مجانًا")}</Link>
+          <button type="button" onClick={openWelcome} className="bl-pill ink cta" style={{ minHeight: 44 }}>{tr("ابدأوا مجانًا")}</button>
         </nav>
 
         {/* الهيرو */}
@@ -158,7 +161,7 @@ export default function BrightLanding() {
               {tr("فريقكم، ومشرفكم، وويسي في مكان واحد. من الفكرة لين يوم المناقشة، خطوة وحدة كل يوم.")}
             </p>
             <div className="bl-pop" style={{ display: "flex", gap: 12, marginTop: 30, flexWrap: "wrap", animationDelay: ".4s" }}>
-              <Link to="/login?signup=1" className="bl-pill or lg">{trx("ابدأوا {0} يوم مجانًا", TRIAL_DAYS)}<Arrow /></Link>
+              <button type="button" onClick={openWelcome} className="bl-pill or lg">{trx("ابدأوا {0} يوم مجانًا", TRIAL_DAYS)}<Arrow /></button>
               <a href="#how" className="bl-pill line lg">{tr("شوفوه يشتغل")}</a>
             </div>
             <div className="bl-mut bl-pop" style={{ fontSize: 14, marginTop: 14, animationDelay: ".5s" }}>{tr("بدون بطاقة · المشرف/ة مجانًا دايمًا")}</div>
@@ -185,8 +188,7 @@ export default function BrightLanding() {
             <div className="p2 bl-pop" style={{ animationDelay: "1.1s" }}>
               <div className="bl-fl" style={{ animationDelay: "1.4s" }}><MeetCard /></div>
             </div>
-            <svg className="bl-star" viewBox="0 0 70 70"><path d="M35 4l7 22 22 7-22 7-7 22-7-22-22-7 22-7z" fill="#FF7AA8" /></svg>
-            <svg className="bl-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#3ED6A0" strokeWidth="8" strokeDasharray="40 12" /></svg>
+            <svg className="bl-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#5B9DFF" strokeWidth="8" strokeDasharray="40 12" /></svg>
           </div>
         </header>
 
@@ -243,7 +245,7 @@ export default function BrightLanding() {
                 <span className="bl-mark" style={{ ["--m" as string]: "var(--or)" }}>{tr("وبحثكم يمشي")}</span>
               </h2>
             </div>
-            <Link to="/login?signup=1" className="bl-pill wh">{tr("جربوه مجانًا")}</Link>
+            <button type="button" onClick={openWelcome} className="bl-pill wh">{tr("جربوه مجانًا")}</button>
           </div>
           <div className="bl-steps">
             {[
@@ -318,7 +320,7 @@ export default function BrightLanding() {
             <h2 className="bl-h2" style={{ fontSize: "clamp(46px,6vw,76px)" }}>{tr("جاهزين")}<br />{tr("تبدأون؟")}</h2>
             <p className="bl-lead" style={{ marginTop: 16 }}>{trx("{0} يوم مجانًا لكل الفريق. بدون بطاقة.", TRIAL_DAYS)}</p>
             <div style={{ display: "flex", gap: 12, marginTop: 28, flexWrap: "wrap" }}>
-              <Link to="/login?signup=1" className="bl-pill ink lg">{tr("ابدأوا مجانًا")}<Arrow /></Link>
+              <button type="button" onClick={openWelcome} className="bl-pill ink lg">{tr("ابدأوا مجانًا")}<Arrow /></button>
               <Link to="/login" className="bl-pill line lg">{tr("عندي حساب")}</Link>
             </div>
           </div>
@@ -341,10 +343,11 @@ export default function BrightLanding() {
         target="_blank"
         rel="noreferrer"
         aria-label={tr("تواصلوا معنا عبر واتساب")}
-        className="fixed bottom-6 start-6 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-[0_12px_30px_rgba(37,211,102,0.35)] transition-[opacity,transform] duration-200"
+        className="fixed bottom-6 start-6 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-[#2F6BFF] shadow-[0_12px_30px_rgba(91, 157, 255,0.35)] transition-[opacity,transform] duration-200"
       >
         <MessageCircle size={26} className="text-[#06210F]" strokeWidth={2} />
       </a>
+      <WelcomeModal open={welcome} onClose={() => setWelcome(false)} />
     </div>
   );
 }

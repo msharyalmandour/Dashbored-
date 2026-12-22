@@ -15,6 +15,7 @@ import { openAgent } from "../../lib/agentBus";
 import { arabicMonths, arabicWeekdays, formatDateShort } from "../../lib/date";
 import { isSupabaseConfigured } from "../../lib/supabaseClient";
 import { isEn, tr } from "../../lib/i18n";
+import { safeHref } from "../../../supabase/functions/_shared/guard.ts";
 
 /* «الرئيسية — الفريق + الاجتماع (فخمة)»: صف الفريق بعرض الصفحة، وتحته «الاجتماع الجاي» و«هالأسبوع».
    كل البيانات من المصادر الموجودة: أعضاء الفريق، المهام، الحضور اللحظي، التقويم، ومواعيد المشرف/ة. */
@@ -106,13 +107,13 @@ export function TeamRow({ tasks, today, style }: { tasks: Task[]; today: string;
                   <div className="relative">
                     <div
                       className="lux-ring"
-                      style={{ ["--lux-p" as string]: `${pct}%`, ["--lux-c" as string]: green ? "#8FBAFF" : "#8FBAFF", ["--lux-glow" as string]: pal.tint }}
+                      style={{ ["--lux-p" as string]: `${pct}%`, ["--lux-c" as string]: green ? "#5B9DFF" : "#5B9DFF", ["--lux-glow" as string]: pal.tint }}
                       role="img"
                       aria-label={tr("{0}٪ من المهام خلصت", num(pct))}
                     >
                       <div style={{ background: `linear-gradient(145deg, ${pal.from}, ${pal.to})` }}>{letter(m.name)}</div>
                     </div>
-                    <span className="lux-pres" role="img" style={{ background: on ? "#8FBAFF" : "#6E645C" }} aria-label={on ? tr("أونلاين الحين") : tr("مو أونلاين")} />
+                    <span className="lux-pres" role="img" style={{ background: on ? "#5B9DFF" : "#6E645C" }} aria-label={on ? tr("أونلاين الحين") : tr("مو أونلاين")} />
                     <span className="lux-pct">{n0(pct)}٪</span>
                   </div>
                 </div>
@@ -121,13 +122,13 @@ export function TeamRow({ tasks, today, style }: { tasks: Task[]; today: string;
                     <div className="lux-name">{m.name.split(" ")[0]}</div>
                     <div className="v3-mut mt-0.5 text-xs">
                       {m.role === "leader" ? tr("قائد/ة الفريق") : tr("عضو")} ·{" "}
-                      <span style={{ color: on ? "#8FBAFF" : "var(--ws-c-muted)" }}>{on ? tr("أونلاين الحين") : tr("مو أونلاين")}</span>
+                      <span style={{ color: on ? "#5B9DFF" : "var(--ws-c-muted)" }}>{on ? tr("أونلاين الحين") : tr("مو أونلاين")}</span>
                     </div>
                   </div>
                   <div className="lux-now">
                     {now ? (
                       <>
-                        <div className="lux-now-k" style={{ color: isCurrent ? "#8FBAFF" : "#E9C9A0" }}>
+                        <div className="lux-now-k" style={{ color: isCurrent ? "#5B9DFF" : "#5B9DFF" }}>
                           {isCurrent ? tr("الحين") : tr("الجاي")}
                         </div>
                         <Link to={`/tasks?task=${now.id}`} className="mt-0.5 line-clamp-2 block text-sm font-bold leading-[1.5] hover:underline" dir="auto">
@@ -139,11 +140,11 @@ export function TeamRow({ tasks, today, style }: { tasks: Task[]; today: string;
                     )}
                   </div>
                   <div className="lux-split" aria-hidden>
-                    {done > 0 && <i style={{ width: `${pct}%`, background: "linear-gradient(90deg,#D2E2FB,#8FBAFF)" }} />}
-                    {open > 0 && <i style={{ flex: 1, background: "rgba(116,166,251,.35)" }} />}
+                    {done > 0 && <i style={{ width: `${pct}%`, background: "linear-gradient(90deg,#F4F4F5,#5B9DFF)" }} />}
+                    {open > 0 && <i style={{ flex: 1, background: "rgba(91, 157, 255,.35)" }} />}
                   </div>
                   <div className="flex w-full justify-between text-xs">
-                    <span className="font-extrabold text-[#D2E2FB]">{tr("خلّص {0}", n0(done))}</span>
+                    <span className="font-extrabold text-[#F4F4F5]">{tr("خلّص {0}", n0(done))}</span>
                     <span className="v3-mut">{tr("باقي {0}", n0(open))}</span>
                   </div>
                 </div>
@@ -230,7 +231,7 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
       <section className="lux-meet v3-rise flex flex-col gap-5" style={style} aria-label={tr("الاجتماع الجاي")}>
         {head}
         <div className="flex flex-wrap items-center gap-4">
-          <span className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-[rgba(85,146,251,.14)] text-ws-accent2" aria-hidden>
+          <span className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-[rgba(91, 157, 255,.14)] text-ws-accent2" aria-hidden>
             <CalendarClock size={32} />
           </span>
           <div className="min-w-[180px] flex-1">
@@ -263,7 +264,7 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
           <div className="t">{isEn ? d.toLocaleDateString("en", { weekday: "long" }) : weekdayAr(d)}</div>
           <div className="b">
             <div className="lux-num text-[42px]">{d.getDate()}</div>
-            <div className="mt-1 text-xs text-[#6B5848]">{isEn ? d.toLocaleDateString("en", { month: "long" }) : arabicMonths[d.getMonth()]}</div>
+            <div className="mt-1 text-xs text-[#A1A1AA]">{isEn ? d.toLocaleDateString("en", { month: "long" }) : arabicMonths[d.getMonth()]}</div>
           </div>
         </div>
         <div className="min-w-[200px] flex-1">
@@ -275,7 +276,7 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
             <span className="lux-bigtime" dir="ltr">
               {timeTxt}
             </span>
-            <span className="v3-k text-lg text-[#E9C9A0]">{period}</span>
+            <span className="v3-k text-lg text-[#5B9DFF]">{period}</span>
           </div>
           <h3 id="lux-meet-title" className="v3-k m-0 mt-1.5 text-[22px] leading-[1.35]" dir="auto">
             {next.title}
@@ -326,15 +327,18 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
       </div>
 
       <div className="mt-auto flex flex-wrap gap-2.5">
-        {next.link ? (
-          <a href={next.link.startsWith("http") ? next.link : `https://${next.link}`} target="_blank" rel="noreferrer" className="lux-join flex-1">
+        {(() => {
+          const joinHref = next.link ? safeHref(next.link.startsWith("http") ? next.link : `https://${next.link}`) : null;
+          return joinHref ? (
+          <a href={joinHref} target="_blank" rel="noreferrer" className="lux-join flex-1">
             {tr("انضم للاجتماع")}
           </a>
-        ) : (
+          ) : (
           <Link to={next.fromBooking ? "/meeting-minutes?tab=appointments" : "/calendar"} className="lux-join flex-1">
             {tr("تفاصيل الاجتماع")}
           </Link>
-        )}
+          );
+        })()}
         <button
           type="button"
           className="v3-bd flex-1"
@@ -389,14 +393,14 @@ export function WeekLuxCard({ today, now, style }: { today: string; now: Date; s
             const label = day === today ? tr("اليوم") : `${isEn ? d.toLocaleDateString("en", { weekday: "long" }) : weekdayAr(d)} ${num(d.getDate())}`;
             return (
               <div key={day}>
-                <div className="pb-0.5 pt-2.5 text-xs font-extrabold" style={{ color: day === today ? "#4C8DF6" : hasDl ? "#7AA8FF" : "var(--ws-c-muted)" }}>
+                <div className="pb-0.5 pt-2.5 text-xs font-extrabold" style={{ color: day === today ? "#5B9DFF" : hasDl ? "#5B9DFF" : "var(--ws-c-muted)" }}>
                   {label}
                 </div>
                 {list.map((e) => {
                   const dl = e.type === "deadline";
                   return (
                     <div key={e.id} className={clsx("lux-ev", day === today && !dl && "today", dl && "dl")}>
-                      <span className="lux-tm" dir="ltr" style={dl ? { color: "#7AA8FF", background: "rgba(255,138,122,.1)" } : undefined}>
+                      <span className="lux-tm" dir="ltr" style={dl ? { color: "#5B9DFF", background: "rgba(91, 157, 255,.1)" } : undefined}>
                         {hhmm(e.time) || "—"}
                       </span>
                       <div className="lux-card">
@@ -408,7 +412,7 @@ export function WeekLuxCard({ today, now, style }: { today: string; now: Date; s
                             {[TYPE_LABEL[e.type] ?? "", e.location && !isUrl(e.location) ? e.location : ""].filter(Boolean).join(" · ") || formatDateShort(e.date)}
                           </div>
                         </div>
-                        {dl && <Flag size={15} className="shrink-0 text-[#7AA8FF]" aria-label={tr("موعد نهائي")} />}
+                        {dl && <Flag size={15} className="shrink-0 text-[#5B9DFF]" aria-label={tr("موعد نهائي")} />}
                       </div>
                     </div>
                   );
@@ -469,7 +473,7 @@ export function TeamMini({ tasks, today, style }: { tasks: Task[]; today: string
                 >
                   <span className="relative shrink-0">
                     <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-base font-extrabold text-[#0A1426]"
+                      className="flex h-10 w-10 items-center justify-center rounded-full text-base font-extrabold text-[#050608]"
                       style={{ background: `linear-gradient(145deg, ${pal.from}, ${pal.to})` }}
                       aria-hidden
                     >
@@ -477,7 +481,7 @@ export function TeamMini({ tasks, today, style }: { tasks: Task[]; today: string
                     </span>
                     <span
                       className="absolute -bottom-0.5 -start-0.5 h-3 w-3 rounded-full border-2 border-[#040810]"
-                      style={{ background: on ? "#8FBAFF" : "#6E645C" }}
+                      style={{ background: on ? "#5B9DFF" : "#6E645C" }}
                       role="img"
                       aria-label={on ? tr("أونلاين الحين") : tr("مو أونلاين")}
                     />
@@ -491,7 +495,7 @@ export function TeamMini({ tasks, today, style }: { tasks: Task[]; today: string
                       {now ? now.title : tr("ما عليه شي مفتوح")}
                     </span>
                   </span>
-                  <span className="shrink-0 text-sm font-extrabold tabular-nums" style={{ color: pct >= 75 ? "#8FBAFF" : "var(--ws-c-muted)" }}>
+                  <span className="shrink-0 text-sm font-extrabold tabular-nums" style={{ color: pct >= 75 ? "#5B9DFF" : "var(--ws-c-muted)" }}>
                     {n0(pct)}٪
                   </span>
                 </Link>

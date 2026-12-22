@@ -16,6 +16,8 @@
 // واختاري الحدث "payment_paid" فقط.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
+import { readJson, timingSafeEqual } from "../_shared/guard.ts";
 
 const WEBHOOK_SECRET = Deno.env.get("MOYASAR_WEBHOOK_SECRET");
 const MOYASAR_SECRET_KEY = Deno.env.get("MOYASAR_SECRET_KEY");
@@ -25,31 +27,31 @@ const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const corsHeaders = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const url = new URL(req.url);
-  if (!WEBHOOK_SECRET || url.searchParams.get("secret") !== WEBHOOK_SECRET) {
+  const givenSecret = url.searchParams.get("secret") ?? "";
+  if (!WEBHOOK_SECRET || !timingSafeEqual(givenSecret, WEBHOOK_SECRET)) {
     return new Response("unauthorized", { status: 401, headers: corsHeaders });
   }
 
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
-  } catch {
-    return new Response("bad request", { status: 400, headers: corsHeaders });
+    body = (await readJson(req, 100_000)) as Record<string, unknown>;
+  } catch (e) {
+    const tooLarge = e instanceof Error && e.message === "too_large";
+    return new Response(tooLarge ? "too large" : "bad request", { status: tooLarge ? 413 : 400, headers: corsHeaders });
   }
 
   // بعض إعدادات Moyasar تبعث الكائن مباشرة، وبعضها يغلّفه بـ data — نتعامل مع الشكلين.
   // نستخدم الإشعار فقط لمعرفة رقم الدفعة — الحالة الحقيقية نتأكد منها من Moyasar نفسها بالأسفل
   const notifiedPayment = (body.data as Record<string, unknown>) ?? body;
   const moyasarPaymentId = notifiedPayment.id as string | undefined;
-  if (!moyasarPaymentId) {
+  // الرقم يروح في رابط التحقق من Moyasar — نرفض أي شكل غير معرّف الدفعة
+  if (!moyasarPaymentId || !/^[A-Za-z0-9_-]{8,80}$/.test(moyasarPaymentId)) {
     return new Response("ignored", { status: 200, headers: corsHeaders });
   }
 
@@ -121,6 +123,25 @@ Deno.serve(async (req: Request) => {
     const { data: streakOk } = await supabaseAdmin.rpc("team_streak_ok", { p_team: teamId });
     if (streakOk === true) unit = PRICES.month - 3;
   }
+  // ── عرض البداية (2026-12-08) — نفس src/lib/plans.ts (introEligible / personPrice) ──
+  //   ٢٠٪ على الشهري لأول ٩٠ يوم من أول دفعة، بشرط إن أول دفعة صارت والفريق بتجربته (on_trial وما خلصت).
+  //   teams.intro_until يحفظ نهاية النافذة. نطبّقه بس لو الواجهة طلبته (metadata.intro) — اللي دفع كامل ياخذ أيامه كاملة.
+  const todayStr = new Date().toISOString().slice(0, 10);
+  let introRow = (await supabaseAdmin.from("teams").select("on_trial, subscription_end_date, intro_until").eq("id", teamId).maybeSingle()).data as
+    | { on_trial?: boolean; subscription_end_date?: string | null; intro_until?: string | null }
+    | null;
+  const introColumn = !!introRow; // null = العمود لسا ما انضاف (قبل ملف SQL)
+  if (!introRow) {
+    introRow = (await supabaseAdmin.from("teams").select("on_trial, subscription_end_date").eq("id", teamId).maybeSingle()).data as
+      | { on_trial?: boolean; subscription_end_date?: string | null }
+      | null;
+  }
+  const trialOpen = !!introRow?.on_trial && !!introRow?.subscription_end_date && String(introRow.subscription_end_date) >= todayStr;
+  const introEligible =
+    tierName !== "legacy" && (introRow?.intro_until ? String(introRow.intro_until) >= todayStr : trialOpen);
+  if (period === "month" && introEligible && metadata?.intro === "1") {
+    unit = Math.min(unit, Math.round(PRICES.month * 0.8 * 100) / 100);
+  }
   // المبلغ أقل من سعر شخص واحد لهالمدة (أو نقص عن الفريق كامل) → نحسبه شهري بالتناسب، ما نعطي سعر مدة ما انشرت
   const seats = forTeam ? members : 1;
   if (net < unit * seats - 0.5) {
@@ -181,11 +202,23 @@ Deno.serve(async (req: Request) => {
   newEnd.setDate(newEnd.getDate() + daysToAdd);
   const newEndStr = newEnd.toISOString().slice(0, 10);
 
-  await supabaseAdmin
+  // أول دفعة والفريق بتجربته تفتح نافذة عرض البداية ٩٠ يوم (مرة وحدة)
+  const openIntro = introColumn && !introRow?.intro_until && trialOpen && tierName !== "legacy";
+  const introUntil = new Date(today);
+  introUntil.setDate(introUntil.getDate() + 90);
+  const { error: teamUpdError } = await supabaseAdmin
     .from("teams")
     // الاشتراك شامل: أي دفعة تفتح المساعد الذكي (plan='ai') حتى للفرق القديمة اللي كانت Basic
-    .update({ subscription_end_date: newEndStr, on_trial: false, plan: "ai" })
+    .update({
+      subscription_end_date: newEndStr,
+      on_trial: false,
+      plan: "ai",
+      ...(openIntro ? { intro_until: introUntil.toISOString().slice(0, 10) } : {}),
+    })
     .eq("id", teamId);
+  if (teamUpdError && openIntro) {
+    await supabaseAdmin.from("teams").update({ subscription_end_date: newEndStr, on_trial: false, plan: "ai" }).eq("id", teamId);
+  }
 
   // أول تمديد حقيقي لفريق مُحال: شهر مجاني للفريقين (الداعي والجديد) — مرة وحدة بس، نفس منطق admin_extend_subscription
   if (team.referred_by_team_id && !team.referral_reward_granted) {
@@ -218,4 +251,4 @@ Deno.serve(async (req: Request) => {
   }
 
   return new Response("ok", { status: 200, headers: corsHeaders });
-});
+}));

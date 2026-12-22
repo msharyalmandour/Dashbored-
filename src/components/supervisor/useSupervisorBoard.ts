@@ -11,7 +11,9 @@ export interface BoardMinutes {
   discussion: string;
   decisions: string;
   requestedAt: string;
-  autoApprovesAt: string;
+  /** وقت استحقاق التذكير (48 ساعة) — مو اعتماد تلقائي؛ autoApprovesAt اسم قديم من قاعدة البيانات قبل التحديث */
+  reminderAt?: string;
+  autoApprovesAt?: string;
   actions: { text: string; assigneeName: string | null; dueDate: string | null; done: boolean }[];
 }
 export interface BoardDecision { id: string; question: string; options: string[]; neededBy: string | null; createdAt: string }

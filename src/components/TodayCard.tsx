@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { askConfirm } from "./modals/ConfirmHost";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, ChevronsLeft, Circle, Flame, PenLine, Target, Undo2, X, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, ChevronsLeft, Circle, Flame, PenLine, Target, Undo2, X, Sun } from "lucide-react";
 import Card from "./ui/Card";
 import Reveal from "./Reveal";
 import { STAGE_ACTION, type NextStep } from "../lib/nextSteps";
@@ -130,7 +131,7 @@ export default function TodayCard({ stages, autoData, projectTitle, isLeader, is
   };
 
   const urgent = slide.kind === "step" && slide.step?.tone === "urgent";
-  const Icon = slide.kind === "title" ? PenLine : slide.kind === "advance" ? Check : urgent ? Flame : slide.kind === "calm" ? Sparkles : Target;
+  const Icon = slide.kind === "title" ? PenLine : slide.kind === "advance" ? Check : urgent ? Flame : slide.kind === "calm" ? Sun : Target;
   const iconBg = slide.kind === "title" ? "bg-amber-accent-500" : urgent ? "bg-rose-500" : "bg-brand-500";
 
   const onb = onboarding && !onbDismissed ? onboarding : null;
@@ -259,8 +260,17 @@ export default function TodayCard({ stages, autoData, projectTitle, isLeader, is
             )}
             {current && next && !ready && (
               <button
-                onClick={() => {
-                  if (window.confirm(tr("تأكدتم إنكم خلصتوا «{0}» وتبون تنتقلون لـ «{1}»؟", current.titleAr, next.titleAr))) advance();
+                onClick={async () => {
+                  const ok = await askConfirm({
+                    title: tr("تنتقلون لـ «{0}»؟", next.titleAr),
+                    sub: tr("تأكدتم إنكم خلصتوا «{0}»؟", current.titleAr),
+                    name: next.titleAr,
+                    details: tr("المرحلة الجاية"),
+                    confirmLabel: tr("خلصنا، ننتقل"),
+                    cancelLabel: tr("لسه، نكمل هنا"),
+                    img: "/ph/t3.webp",
+                  });
+                  if (ok) advance();
                 }}
                 disabled={busy}
                 className="rounded-xl border border-brand-100 px-2.5 py-1 text-xs font-bold text-brand-700 hover:bg-surface-muted disabled:opacity-50"

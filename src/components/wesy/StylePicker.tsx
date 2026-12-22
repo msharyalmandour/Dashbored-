@@ -4,7 +4,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useModal } from "../../hooks/useModal";
-import { getWesyStyle, setWesyStyle, WESY_STYLES, type WesyStyle } from "../../lib/wesyStyle";
+import { getWesyStyle, setWesyStyle, WESY_STYLES, type WesyStyle } from "../../lib/wesyTone";
 import { isEn, tr } from "../../lib/i18n";
 
 const INFO: Record<WesyStyle, { name: string; c: string; act: Act; say: string; tags: string[]; text: string }> = {

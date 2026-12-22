@@ -1,3 +1,4 @@
+import WMark from "../brand/WMark";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, Check, CircleHelp, FileText, Keyboard, Mic, PenLine, X } from "lucide-react";
@@ -247,7 +248,7 @@ export default function VoiceMode({ teamId, roster, onClose, onTypeInstead, onSe
           </span>
         ) : (
           <div className="flex-1 text-center leading-[1.3]">
-            <div className="text-base font-extrabold text-[#ECF3FE]">{tr("محادثة الفريق · فويس")}</div>
+            <div className="text-base font-extrabold text-[#F4F4F5]">{tr("محادثة الفريق · فويس")}</div>
             <div className="text-xs text-[rgba(255,240,228,.8)]" dir="ltr">
               {fmtDur(result?.duration ?? elapsed)}
             </div>
@@ -274,7 +275,7 @@ export default function VoiceMode({ teamId, roster, onClose, onTypeInstead, onSe
               className="vm-gl vm-card vm-fi"
               style={{ left: `${s.x}%`, top: `${s.y}%`, ["--r" as string]: `${s.r}deg`, ["--ry" as string]: `${s.ry}deg`, animationDelay: `${(i % 5) * 0.1}s`, filter: far ? "blur(1.2px)" : undefined, opacity: far ? 0.85 : undefined }}
             >
-              <div className="text-sm font-extrabold leading-[1.3] text-[#ECF3FE]">{kindLabel(it.kind)}</div>
+              <div className="text-sm font-extrabold leading-[1.3] text-[#F4F4F5]">{kindLabel(it.kind)}</div>
               <div className="vm-card-sub">{it.sub || it.title}</div>
               <div aria-hidden className="vm-folder">
                 <i />
@@ -287,8 +288,8 @@ export default function VoiceMode({ teamId, roster, onClose, onTypeInstead, onSe
       {/* الترتيب بعد الإيقاف */}
       {phase === "sorting" && result && (
         <div className="vm-sort">
-          <div className="vm-fi flex items-center gap-2.5 text-[#ECF3FE]">
-            <span className="text-ws-accent3">✦</span>
+          <div className="vm-fi flex items-center gap-2.5 text-[#F4F4F5]">
+            <WMark size={14} className="text-ws-accent3" />
             <b className="text-[20px]">{result.items.length ? tr("طلع من كلامك {0} أشياء", result.items.length) : tr("ما لقطنا مهام من كلامك")}</b>
           </div>
           {result.items.map((it, i) => {
@@ -301,12 +302,12 @@ export default function VoiceMode({ teamId, roster, onClose, onTypeInstead, onSe
                   <Icon size={19} aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1 leading-[1.35]">
-                  <div className="text-xs font-bold text-[#FFD9A8]">{kindLabel(it.kind)}</div>
-                  <div className="text-base font-bold text-[#ECF3FE]" dir="auto">
+                  <div className="text-xs font-bold text-[#5B9DFF]">{kindLabel(it.kind)}</div>
+                  <div className="text-base font-bold text-[#F4F4F5]" dir="auto">
                     {it.title}
                   </div>
                 </div>
-                {person && <Avatar initials="" name={person.name} avatar={person.avatar ?? undefined} px={26} ring="#080E1C" />}
+                {person && <Avatar initials="" name={person.name} avatar={person.avatar ?? undefined} px={26} ring="#050608" />}
                 <button
                   type="button"
                   role="switch"
@@ -352,16 +353,16 @@ export default function VoiceMode({ teamId, roster, onClose, onTypeInstead, onSe
         <div className="vm-box-wrap">
           <div className="vm-gl2 vm-fi vm-box">
             {phase === "blocked" || phase === "nomic" ? (
-              <div role="alert" className="text-base leading-[1.7] text-[#ECF3FE]">
+              <div role="alert" className="text-base leading-[1.7] text-[#F4F4F5]">
                 <b className="block">{phase === "blocked" ? tr("المايك مقفل") : tr("ما لقينا مايك")}</b>
                 {phase === "blocked" ? tr("فعّلوا المايك من إعدادات المتصفح (رمز القفل جنب الرابط)، وبعدها جرّبوا مرة ثانية.") : tr("وصّلوا مايك أو جرّبوا من الجوال.")}
               </div>
             ) : phase === "thinking" ? (
-              <p className="m-0 text-base font-semibold text-[#ECF3FE]" role="status">
+              <p className="m-0 text-base font-semibold text-[#F4F4F5]" role="status">
                 {tr("نرتّب كلامك…")}
               </p>
             ) : (
-              <p className="m-0 min-h-[52px] text-base font-semibold leading-[1.65] text-[#ECF3FE]" dir="auto" aria-live="polite">
+              <p className="m-0 min-h-[52px] text-base font-semibold leading-[1.65] text-[#F4F4F5]" dir="auto" aria-live="polite">
                 {finalText || interim ? (
                   <>
                     {finalText.length > 150 ? `…${finalText.slice(-150).replace(/^\S*\s/, "")}` : finalText} <span className="vm-fadeend">{interim}</span>

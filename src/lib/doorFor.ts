@@ -1,15 +1,15 @@
 /** يحدّد «الباب» الذي تنتمي له الصفحة الحالية — منه يُشتق لون هويتها. */
 export type Door =
-  | "home" | "search" | "write" | "collect" | "team" | "sup" | "more" | "auth";
+  | "home" | "project" | "search" | "write" | "collect" | "team" | "sup" | "more" | "auth";
 
 const MAP: [RegExp, Door][] = [
   [/^\/(login|welcome|s\/|survey|celebration|brand|legal)/, "auth"],
-  [/^\/(research-search|glossary)/, "search"],
+  [/^\/(research-search|glossary|project)/, "search"],
   [/^\/(evidence|literature-review)/, "more"],
   [/^\/(proposal|methodology|ethical-approval|story|desk)/, "write"],
   [/^\/(fieldwork|collect|study-kit|surveys|stats|tools-library)/, "collect"],
   [/^\/(team|tasks|chat|planner|timeline)/, "team"],
-  [/^\/(supervisor|meet|meeting-minutes|feedback)/, "sup"],
+  [/^\/(supervisor|meet|meeting-minutes|feedback|requests)/, "sup"],
   [/^\/(calendar|files|viva|receipts|ambassador|admin|guide|learn)/, "more"],
 ];
 

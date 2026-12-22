@@ -232,7 +232,7 @@ export default function MinutesDoc() {
       </div>
       {att.map((a) => (
         <div key={a.id} className="sup-row">
-          {a.role === "supervisor" ? <DocAvatar name={a.name} px={28} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={28} ring="#080E1C" />}
+          {a.role === "supervisor" ? <DocAvatar name={a.name} px={28} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={28} ring="#050608" />}
           <span className="min-w-0 flex-1 text-sm font-bold">
             {a.role === "supervisor" ? a.name : a.name.split(/\s+/)[0]}
             {a.id === row.created_by && <small className="ms-1 text-xs font-normal text-ws-muted">{tr("· كاتب المحضر")}</small>}
@@ -270,7 +270,7 @@ export default function MinutesDoc() {
               <div className="flex">
                 {att.filter((a) => a.joinedAt && a.joinedAt !== "pending").map((a) => (
                   <span key={a.id} className="-ms-2 first:ms-0">
-                    {a.role === "supervisor" ? <DocAvatar name={a.name} px={30} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={30} ring="#080E1C" />}
+                    {a.role === "supervisor" ? <DocAvatar name={a.name} px={30} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={30} ring="#050608" />}
                   </span>
                 ))}
               </div>
@@ -337,7 +337,7 @@ export default function MinutesDoc() {
                     <div key={a.id} role="row" className="md-tr">
                       <b role="cell" className="text-base text-ws-text" dir="auto">{a.text}</b>
                       <span role="cell" className="flex items-center gap-2 text-sm">
-                        {p && <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={26} ring="#080E1C" />}
+                        {p && <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={26} ring="#050608" />}
                         {p?.name.split(/\s+/)[0] ?? "—"}
                       </span>
                       <span role="cell" className="text-sm text-ws-text-accent">{dueLabel(a.dueDate ?? t?.dueDate ?? null)}</span>

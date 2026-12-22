@@ -1,5 +1,9 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { BarChart3, Calculator, Check, Copy, Compass, FileUp, FlaskConical, Lightbulb, TableProperties, TriangleAlert } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
+import { BarChart3, Calculator, Check, Copy, Compass, Download, FileUp, FlaskConical, Lightbulb, TableProperties, TriangleAlert } from "lucide-react";
+import { useSurveyResponseCounts, useSurveyResponses, useSurveys } from "../hooks/useSurveys";
+import { datasetToCsv, downloadText, responsesToDataset, toCsv } from "../lib/surveyResults";
+import { isSupabaseConfigured } from "../lib/supabaseClient";
 import Card from "../components/ui/Card";
 import { PageHeader, Segmented } from "../components/ui/page";
 import PhotoCard, { PhotoGrid } from "../components/ui/PhotoCard";
@@ -486,7 +490,7 @@ function Interpretation({ plain, apa, warnings }: { plain: string; apa: string; 
   );
 }
 
-function AnalyzeTab({ data, setData }: { data: Dataset; setData: (d: Dataset) => void }) {
+function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData: (d: Dataset) => void; initialSurveyId: string | null }) {
   const [raw, setRaw] = useState("");
   const [analysis, setAnalysis] = useState<Analysis>("describe");
   const [a, setA] = useState(-1);
@@ -495,7 +499,30 @@ function AnalyzeTab({ data, setData }: { data: Dataset; setData: (d: Dataset) =>
   const [alphaCols, setAlphaCols] = useState<number[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  /* مصدر الاستبيان: ردود فريقكم الحقيقية (RLS) تدخل التحليل بنقرة وحدة —
+     من زر «حلّلوا الردود» بصفحة الاستبيان (?survey=) أو من المنتقي هنا.
+     اللصق/الرفع اليدوي يبقى متاحًا ويوقف المزامنة التلقائية. */
+  const { surveys } = useSurveys();
+  const counts = useSurveyResponseCounts(surveys);
+  const [surveyId, setSurveyId] = useState<string>(initialSurveyId ?? "");
+  const [source, setSource] = useState<"survey" | "paste">(initialSurveyId ? "survey" : "paste");
+  const survey = surveys.find((s) => s.id === surveyId) ?? null;
+  const { responses, loading: responsesLoading } = useSurveyResponses(source === "survey" && surveyId ? surveyId : undefined);
+  const loadedKey = useRef("");
+  useEffect(() => {
+    if (source !== "survey" || !survey || responsesLoading) return;
+    const key = `${survey.id}:${responses.length}:${responses[responses.length - 1]?.id ?? ""}`;
+    if (loadedKey.current === key) return;
+    loadedKey.current = key;
+    const { dataset, likertColumns } = responsesToDataset(survey.questions, responses);
+    setData(dataset);
+    setA(-1);
+    setB(-1);
+    setAlphaCols(likertColumns);
+  }, [source, survey, responses, responsesLoading, setData]);
+
   const load = (text: string) => {
+    setSource("paste");
     setRaw(text);
     const d = parseTable(text);
     setData(d);
@@ -509,7 +536,15 @@ function AnalyzeTab({ data, setData }: { data: Dataset; setData: (d: Dataset) =>
     e.target.value = "";
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => load(String(reader.result ?? ""));
+    reader.onload = () => {
+      const text = String(reader.result ?? "");
+      // ملفات إكسل العربية القديمة غالبًا windows-1256 — لو طلع � نعيد القراءة بها
+      if ((text.match(/\ufffd/g) ?? []).length > 2) {
+        const retry = new FileReader();
+        retry.onload = () => load(String(retry.result ?? ""));
+        retry.readAsText(file, "windows-1256");
+      } else load(text);
+    };
     reader.readAsText(file, "utf-8");
   };
 
@@ -526,7 +561,7 @@ function AnalyzeTab({ data, setData }: { data: Dataset; setData: (d: Dataset) =>
     if (cols.length === 0) return null;
 
     if (analysis === "describe") {
-      const nums = cols.filter((c) => c.numeric);
+      const nums = cols.filter((c) => c.numeric && c.nums.some((n) => n !== null));
       const cats = cols.filter((c) => !c.numeric || new Set(c.values.filter(Boolean)).size <= 5);
       return (
         <div className="space-y-4">
@@ -716,6 +751,50 @@ function AnalyzeTab({ data, setData }: { data: Dataset; setData: (d: Dataset) =>
 
   return (
     <div className="space-y-4">
+      {isSupabaseConfigured && (
+        <Card tone="teal" className="space-y-3">
+          <h3 className="flex items-center gap-2 text-base font-bold text-brand-950">
+            <BarChart3 size={18} className="text-brand-500" />{tr("من استبيان فريقكم مباشرة")}</h3>
+          <p className="text-xs leading-relaxed text-brand-950/55">{tr("اختاروا الاستبيان وردوده الحقيقية تدخل التحليل تحت على طول — بدون نسخ ولصق. ليكرت والأرقام أعمدة رقمية، والاختيار المتعدد عمود لكل خيار، والناقص يبقى فارغًا.")}</p>
+          <select
+            value={surveyId}
+            onChange={(e) => {
+              setSurveyId(e.target.value);
+              if (e.target.value) setSource("survey");
+            }}
+            className="w-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+            aria-label={tr("اختاروا استبيانًا")}
+          >
+            <option value="">{tr("— اختاروا استبيانًا —")}</option>
+            {surveys.map((s) => (
+              <option key={s.id} value={s.id}>
+                {(s.title || tr("استبيان بدون عنوان")) + tr(" ({0} رد)", counts[s.id] ?? 0)}
+              </option>
+            ))}
+          </select>
+          {surveys.length === 0 && <p className="text-xs text-brand-950/50">{tr("ما عندكم استبيان بعد — أنشئوه من صفحة الاستبيانات، أو الصقوا بياناتكم تحت.")}</p>}
+          {source === "survey" && survey && (
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-950/60">
+              <span>{responsesLoading ? tr("نجيب الردود…") : tr("متصل بـ«{0}»: {1} رد حقيقي.", survey.title || tr("استبيان بدون عنوان"), responses.length)}</span>
+              {!responsesLoading && responses.length === 0 && <span>{tr("لسا ما وصلت ردود — ما فيه شي يتحلل بعد.")}</span>}
+              <button
+                disabled={responses.length === 0}
+                onClick={() => downloadText(`${survey.title || "survey"}-raw.csv`, toCsv(survey.questions, responses))}
+                className="flex items-center gap-1 rounded-xl border border-brand-200 bg-paper px-2.5 py-1.5 font-bold text-brand-800 disabled:opacity-40"
+              >
+                <Download size={13} />{tr("الردود الخام CSV")}
+              </button>
+              <button
+                disabled={responses.length === 0}
+                onClick={() => downloadText(`${survey.title || "survey"}-analysis.csv`, datasetToCsv(data))}
+                className="flex items-center gap-1 rounded-xl border border-brand-200 bg-paper px-2.5 py-1.5 font-bold text-brand-800 disabled:opacity-40"
+              >
+                <Download size={13} />{tr("بيانات التحليل CSV")}
+              </button>
+            </div>
+          )}
+        </Card>
+      )}
       <Card tone="cream" className="space-y-3">
         <h3 className="flex items-center gap-2 text-base font-bold text-brand-950">
           <TableProperties size={18} className="text-brand-500" />{tre("1. ضعوا بياناتكم")}</h3>
@@ -795,7 +874,9 @@ function AnalyzeTab({ data, setData }: { data: Dataset; setData: (d: Dataset) =>
 // ───────────────────────── الصفحة ─────────────────────────
 
 export default function StatsStudio() {
-  const [tab, setTab] = useState<Tab>("size");
+  const [params] = useSearchParams();
+  const surveyParam = params.get("survey");
+  const [tab, setTab] = useState<Tab>(surveyParam ? "analyze" : "size");
   const [data, setData] = useState<Dataset>({ columns: [], rows: 0 });
 
   const tabs: { id: Tab; label: string; when: string; icon: typeof Calculator }[] = [
@@ -805,11 +886,11 @@ export default function StatsStudio() {
   ];
 
   return (
-    <div dir="ltr" lang="en" className="space-y-6">
+    <div className="space-y-6">
       <PageHeader
-        kicker={tre("اجمع وحلّل")}
-        title={tre("استوديو الإحصاء")}
-        subtitle={tre("حلّلوا بياناتكم وخذوا النتيجة مكتوبة بالعربي وجاهزة للبحث — بدون SPSS.")}
+        kicker={tr("اجمع وحلّل")}
+        title={tr("استوديو الإحصاء")}
+        subtitle={tr("حلّلوا بياناتكم وخذوا النتيجة مكتوبة بالعربي وجاهزة للبحث — بدون SPSS.")}
         action={<Segmented items={tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={setTab} />}
       />
       <p className="-mt-3 text-sm text-brand-950/50">{tabs.find((t) => t.id === tab)?.when}</p>
@@ -832,7 +913,7 @@ export default function StatsStudio() {
 
       {tab === "size" && <SampleSizeTab />}
       {tab === "choose" && <ChooserTab goToAnalyze={() => setTab("analyze")} />}
-      {tab === "analyze" && <AnalyzeTab data={data} setData={setData} />}
+      {tab === "analyze" && <AnalyzeTab data={data} setData={setData} initialSurveyId={surveyParam} />}
 
       <p className="text-center text-xs text-brand-950/40">{tre("الحسابات تعمل بمتصفحكم وتمّ التحقق منها بقيم مرجعية معروفة، لكنها أداة مساعدة: راجعوا نتائجكم النهائية مع المشرفة أو برنامج معتمد.")}</p>
     </div>

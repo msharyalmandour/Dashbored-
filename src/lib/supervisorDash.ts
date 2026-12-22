@@ -4,6 +4,7 @@ import { formatDateShort } from "./date";
 import { proofFor } from "./taskLinks";
 import { supervisorCommitments, type SupItem } from "./commitments";
 import type { Board } from "../components/supervisor/useSupervisorBoard";
+import { fetchLinkStatus } from "./supervisorLink";
 
 /** لوحة المشرف/ة: كل فريق برمز رابطه (supervisor_dash + get_supervisor_board + supervisor_commitments) */
 
@@ -79,7 +80,9 @@ export interface Dash {
 export interface TeamData {
   token: string;
   name: string;
-  state: "loading" | "ok" | "error";
+  state: "loading" | "ok" | "error" | "expired" | "revoked";
+  /** انتهاء صلاحية الرابط (لو معروف من الخادم) */
+  linkExpiresAt?: string | null;
   /** null = ملف SQL المرحلة 4 ما انطبق بعد */
   dash: Dash | null;
   board: Board | null;
@@ -88,6 +91,11 @@ export interface TeamData {
 
 export async function loadTeam(token: string, fallbackName: string): Promise<TeamData> {
   if (!supabase) return { token, name: fallbackName, state: "error", dash: null, board: null, items: [] };
+  // صلاحية الرابط أولًا: منتهٍ/ملغى ما نطلب بياناته أصلًا. قبل SQL ترجع null ونكمل كالمعتاد.
+  const link = await fetchLinkStatus(token);
+  if (link && (link.state === "expired" || link.state === "revoked")) {
+    return { token, name: link.teamName || fallbackName, state: link.state, linkExpiresAt: link.expiresAt, dash: null, board: null, items: [] };
+  }
   const [d, b, c] = await Promise.all([
     supabase.rpc("supervisor_dash", { p_token: token }),
     supabase.rpc("get_supervisor_board", { p_token: token }),
@@ -96,7 +104,7 @@ export async function loadTeam(token: string, fallbackName: string): Promise<Tea
   const dash = !d.error && d.data ? (d.data as Dash) : null;
   const board = !b.error && b.data ? (b.data as Board) : null;
   if (!dash && !board) return { token, name: fallbackName, state: "error", dash: null, board: null, items: [] };
-  return { token, name: dash?.teamName || board?.teamName || fallbackName, state: "ok", dash, board, items: c?.items ?? [] };
+  return { token, name: dash?.teamName || board?.teamName || fallbackName, state: "ok", linkExpiresAt: link?.expiresAt ?? null, dash, board, items: c?.items ?? [] };
 }
 
 // ───────── حسابات ─────────
@@ -298,9 +306,9 @@ export function waitingItems(teams: TeamData[], now = Date.now()): WaitItem[] {
 // ───────── حالة الفريق (DocHome2) ─────────
 export type TeamTone = "ok" | "push" | "late";
 export const TEAM_TONE: Record<TeamTone, { label: string; color: string }> = {
-  ok: { label: "ماشين تمام", color: "#FFB547" },
-  push: { label: "يحتاجون دفعة", color: "#FFB547" },
-  late: { label: "متأخرين شوي", color: "#FF9A7A" },
+  ok: { label: "ماشين تمام", color: "#5B9DFF" },
+  push: { label: "يحتاجون دفعة", color: "#5B9DFF" },
+  late: { label: "متأخرين شوي", color: "#5B9DFF" },
 };
 
 /** حالة الفريق من التقدّم مقابل الموعد + كم صار من آخر رد، وجملة سبب وحدة */

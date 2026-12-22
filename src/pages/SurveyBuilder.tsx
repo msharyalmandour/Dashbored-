@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { askConfirm } from "../components/modals/ConfirmHost";
 import { WSpin } from "../components/brand/WLogo";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -30,6 +31,8 @@ import { hasAiAccess } from "../lib/plans";
 import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useSurveyResponses, useSurveys, type Survey } from "../hooks/useSurveys";
+import { useEthicalApproval } from "../hooks/useEthicalApproval";
+import { dualEthicsGate } from "../lib/ethicsDual";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { sampleSizeProportion } from "../lib/stats";
 import { alphaLabel, downloadText, likertAlpha, summarize, toCsv, toTsv } from "../lib/surveyResults";
@@ -201,6 +204,8 @@ export default function SurveyBuilder() {
   const { canWrite, currentUser, team } = useAuth();
   const { project } = useResearchProject();
   const { surveys, loading, saving, update } = useSurveys();
+  const { ethicalApproval, loading: ethicsLoading } = useEthicalApproval();
+  const [gateMsg, setGateMsg] = useState<string | null>(null);
   const { responses, reload, clear } = useSurveyResponses(id);
   const [step, setStep] = useState<Step>("goal");
   const [copied, setCopied] = useState(false);
@@ -237,6 +242,13 @@ export default function SurveyBuilder() {
 
   const link = `${publicBase()}#/s/${s.publicToken}`;
   const canOpen = s.title.trim() && s.questions.length > 0 && s.consentText.trim() && s.questions.every((q) => q.text.trim());
+  // بوابة الأخلاقيات: الفتح للمشاركين جمع فعلي — ممنوع قبل موافقة ممنوحة (الحقيقي بس؛ التجريبي ما يجمع)
+  const gate = dualEthicsGate(ethicalApproval);
+  const ethicsBlocked = isSupabaseConfigured && !ethicsLoading && !gate.allowed;
+  const openSurvey = async () => {
+    const r = await update(s.id, { status: "open" });
+    setGateMsg(r.error ?? null);
+  };
   const sample = sampleSizeProportion({ population: pop ? Number(pop) : null, margin: Number(margin) / 100 || 0.05, loss: Number(loss) / 100 || 0 });
 
   const aiOk = hasAiAccess(team) && isSupabaseConfigured;
@@ -532,9 +544,9 @@ export default function SurveyBuilder() {
             <div className="flex flex-wrap items-center gap-2">
               {s.status !== "open" ? (
                 <button
-                  disabled={!edit || !canOpen}
-                  onClick={() => update(s.id, { status: "open" })}
-                  className="rounded-2xl bg-ws-text px-5 py-2.5 text-sm font-extrabold text-[#050A14] hover:bg-white disabled:opacity-40"
+                  disabled={!edit || !canOpen || ethicsBlocked || (isSupabaseConfigured && ethicsLoading)}
+                  onClick={openSurvey}
+                  className="rounded-2xl bg-ws-text px-5 py-2.5 text-sm font-extrabold text-[var(--ws-btn-ink)] hover:bg-[var(--ws-btn-bg)] disabled:opacity-40"
                 >{tr("افتحوه للمشاركين")}</button>
               ) : (
                 <button disabled={!edit} onClick={() => update(s.id, { status: "closed" })} className="rounded-2xl bg-rose-600 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-rose-700 disabled:opacity-40">{tr("أغلقوا الاستبيان")}</button>
@@ -544,6 +556,19 @@ export default function SurveyBuilder() {
               </label>
             </div>
             {!canOpen && <p className="text-xs font-semibold text-amber-accent-700">{tr("قبل الفتح: اكتبوا العنوان، وأضيفوا سؤالًا واحدًا على الأقل (كلها بنص)، وجهّزوا نص الموافقة.")}</p>}
+            {s.status !== "open" && (ethicsBlocked || gateMsg) && (
+              <div className="rounded-xl border border-amber-accent-400/40 bg-amber-accent-500/10 p-3" role="alert">
+                <p className="flex items-center gap-2 text-sm font-extrabold text-brand-950">
+                  <Lock size={15} className="shrink-0 text-amber-accent-600" />
+                  {tr("جمع البيانات موقوف لين تنمنح الموافقة الأخلاقية")}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-brand-950/70">{gateMsg ?? gate.message}</p>
+                <p className="mt-1 text-xs leading-relaxed text-brand-950/55">{tr("تقدرون تكملون بناء الاستبيان وتحريره وحفظه عادي — المنع على فتحه للمشاركين بس.")}</p>
+                <Link to={gate.actionPath} className="mt-2 inline-block rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-brand-600">
+                  {tr("روحوا لصفحة الموافقة الأخلاقية ←")}
+                </Link>
+              </div>
+            )}
             <div className="rounded-xl bg-surface-muted p-3">
               <p className="mb-1.5 text-xs font-bold text-brand-950/50">{tr("رابط المشاركة (بدون حساب)")}</p>
               <p dir="ltr" className="truncate text-start text-xs text-brand-950/70">
@@ -617,12 +642,16 @@ export default function SurveyBuilder() {
                       <Download size={13} />{tr("تنزيل CSV (إكسل)")}</button>
                     <button
                       disabled={responses.length === 0}
+                      onClick={() => nav(`/stats?survey=${s.id}`)}
+                      className="rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-600 disabled:opacity-40"
+                    >{tr("حلّلوا الردود في الإحصاء")}</button>
+                    <button
+                      disabled={responses.length === 0}
                       onClick={async () => {
                         await navigator.clipboard.writeText(toTsv(s.questions, responses));
-                        nav("/stats");
                       }}
                       className="rounded-xl border border-brand-200 px-3 py-1.5 text-xs font-bold text-brand-800 hover:bg-surface-muted disabled:opacity-40"
-                    >{tr("انسخوها لاستوديو الإحصاء")}</button>
+                    >{tr("نسخ الجدول")}</button>
                   </div>
                 </div>
                 {s.targetN ? (
@@ -632,7 +661,17 @@ export default function SurveyBuilder() {
                 ) : null}
                 {responses.length > 0 && edit && (
                   <button
-                    onClick={() => window.confirm(tr("تحذفون كل الردود؟ (مفيد لو كانت تجريبية) — ما ينرجع.")) && clear()}
+                    onClick={async () => {
+                      const ok = await askConfirm({
+                        danger: true,
+                        title: tr("تحذفون كل الردود؟"),
+                        sub: tr("مفيد لو كانت ردود تجريبية. ما نقدر نرجّعها."),
+                        name: tr("{0} رد", responses.length),
+                        details: tr("كل ردود هالاستبيان"),
+                        confirmLabel: tr("احذفوا الردود"),
+                      });
+                      if (ok) clear();
+                    }}
                     className="text-xs font-bold text-rose-600 underline"
                   >{tr("احذفوا كل الردود (بعد التجربة مثلًا)")}</button>
                 )}

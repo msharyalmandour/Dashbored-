@@ -1,7 +1,7 @@
 import { TeamTimeCard } from "../components/sup/StudentTime";
 import { WSpin } from "../components/brand/WLogo";
 import { useEffect, useMemo, useState } from "react";
-import { Check, ClipboardCheck, Copy, GraduationCap, Mail, MessageCircle, Plus, Send, Wand2, Trash2 } from "lucide-react";
+import { Brain, Check, ClipboardCheck, Copy, GraduationCap, Mail, MessageCircle, Plus, Send, Wand2, Trash2 } from "lucide-react";
 import Card from "../components/ui/Card";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
 import EmptyState from "../components/ui/EmptyState";
@@ -16,6 +16,7 @@ import { Ledger } from "../components/sup/SupParts";
 import { basicSplit, sectionLabels, useSupervisorFeedback } from "../hooks/useSupervisorFeedback";
 import { callStudy } from "../hooks/useStudyTools";
 import { useSupervisorMessages } from "../hooks/useSupervisorMessages";
+import { useProjectMemory } from "../hooks/useProjectMemory";
 import { hasAiAccess } from "../lib/plans";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { getMyEmailStatus, notifySupervisor } from "../lib/supervisorEmail";
@@ -39,6 +40,22 @@ export default function SupervisorFeedback() {
   const tasksById = useMemo(() => new Map(tasks.map((t) => [t.id, t.title])), [tasks]);
   const supervisorName = project?.supervisorName ?? "";
   const { items, loading, addItems, patch, remove } = useSupervisorFeedback();
+  // U1: ملاحظة المشرفة ← ذكرى معتمدة بمصدرها (تطلع بممر الذاكرة، وويسي يستشهد فيها)
+  const memory = useProjectMemory();
+  const remembered = useMemo(() => new Set(memory.items.filter((m) => m.sourceType === "supervisor_feedback" && m.sourceId).map((m) => m.sourceId!)), [memory.items]);
+  const rememberFeedback = async (f: { id: string; comment: string; feedbackDate: string }) => {
+    if (!currentUser) return;
+    const { error } = await memory.add(f.comment, currentUser.id, {
+      kind: "decision",
+      status: "confirmed",
+      sourceType: "supervisor_feedback",
+      sourceId: f.id,
+      sourceQuote: f.comment,
+      sourceAt: f.feedbackDate || null,
+      reason: supervisorName ? tr("ملاحظة {0}", supervisorName) : "",
+    });
+    showToast({ title: error === "duplicate" ? tr("محفوظة بالذاكرة من قبل") : error ? tr("ما قدرنا نحفظها بالذاكرة") : tr("انحفظت بممر الذاكرة، وويسي بيعتمد عليها"), icon: Brain, tone: error && error !== "duplicate" ? "rose" : "brand" });
+  };
   const aiOk = hasAiAccess(team) && isSupabaseConfigured;
   const { messages, unread, markRead, reply } = useSupervisorMessages();
   const [replyText, setReplyText] = useState("");
@@ -170,8 +187,14 @@ export default function SupervisorFeedback() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-extrabold text-brand-950">{tr("ملاحظات المشرف")}</h1>
+        <h1 className="break-words text-xl font-extrabold text-brand-950">{supervisorName.trim() ? tr("ملاحظات {0}", supervisorName.trim()) : tr("ملاحظات المشرفة")}</h1>
         <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("ملاحظات المشرفة غالبًا تجي بشكل كلام طويل وتضيع. هنا تحوّلونها لقائمة مهام صغيرة، كل وحدة تنحل وتنعلّم، وتشوفون وين وقفتوا.")}</p>
+        {items.length > 0 && (
+          <a href="#/feedback-board" className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-bold text-ws-accent2 underline underline-offset-2 hover:text-ws-accent3">
+            <ClipboardCheck size={16} aria-hidden="true" />
+            {tr("صنّفوها وتابعوا رحلة كل وحدة بلوحة الملاحظات")}
+          </a>
+        )}
       </div>
 
 
@@ -235,11 +258,11 @@ export default function SupervisorFeedback() {
                   <li key={m.id} className={`flex ${fromSup ? "justify-start" : "justify-end"}`}>
                     <div
                       className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 ${
-                        fromSup ? "bg-[rgba(255,199,119,.10)] text-brand-950 ring-1 ring-[rgba(255,199,119,.22)]" : "border border-brand-100 bg-surface-muted text-brand-950"
+                        fromSup ? "bg-[rgba(91, 157, 255,.10)] text-brand-950 ring-1 ring-[rgba(91, 157, 255,.22)]" : "border border-brand-100 bg-surface-muted text-brand-950"
                       }`}
                     >
-                      <p className="text-xs font-bold text-brand-950/45">
-                        {fromSup ? m.senderName || tr("المشرفة") : m.senderName ? tr("أنتم — {0}", m.senderName) : tr("أنتم")}
+                      <p className="break-words text-xs font-bold text-brand-950/45">
+                        {fromSup ? m.senderName?.trim() || supervisorName.trim() || tr("المشرفة") : m.senderName ? tr("أنتم — {0}", m.senderName) : tr("أنتم")}
                         <span className="ms-2 font-medium">{formatDateLong(m.createdAt.slice(0, 10))}</span>
                       </p>
                       <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{m.body}</p>
@@ -455,6 +478,17 @@ export default function SupervisorFeedback() {
                 ))}
               </select>
               {i.assigneeId && memberName(i.assigneeId) && <span className="sr-only">{memberName(i.assigneeId)}</span>}
+              {memory.structured && (
+                <button
+                  onClick={() => rememberFeedback(i)}
+                  disabled={remembered.has(i.id)}
+                  title={remembered.has(i.id) ? tr("محفوظة بالذاكرة") : tr("احفظوها بذاكرة المشروع")}
+                  aria-label={remembered.has(i.id) ? tr("محفوظة بالذاكرة") : tr("احفظوها بذاكرة المشروع")}
+                  className={`rounded-xl p-1.5 ${remembered.has(i.id) ? "text-brand-500" : "text-brand-950/30 hover:bg-surface-muted hover:text-brand-600"}`}
+                >
+                  <Brain size={15} />
+                </button>
+              )}
               <button onClick={() => remove(i.id)} title={tr("حذف")} className="rounded-xl p-1.5 text-brand-950/30 hover:bg-rose-50 hover:text-rose-600">
                 <Trash2 size={15} />
               </button>

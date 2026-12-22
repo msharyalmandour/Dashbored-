@@ -772,7 +772,7 @@ html[dir="rtl"] .psc-say p { border-radius: 18px 18px 5px 18px; }
 .eve .hph-orb { background: transparent; box-shadow: inset -12px -5px 0 0 #FFE9A8; }
 .hph-cl { inset-inline-start: 38%; bottom: 50px; width: 96px; height: 28px; border-radius: 99px; background: rgba(255,255,255,.6); box-shadow: 22px -16px 0 -2px rgba(255,255,255,.6); animation: psc-cl 1.8s cubic-bezier(.16,1,.3,1) both; }
 .hph-cl.b { inset-inline-start: -34px; bottom: 34px; width: 74px; height: 22px; opacity: .6; animation-duration: 2.3s; }
-.hph-gr { left: -20%; bottom: -112px; width: 140%; height: 150px; border-radius: 50%; background: #05060c; }
+.hph-gr { left: -20%; bottom: -112px; width: 140%; height: 150px; border-radius: 50%; background: #050608; }
 .hph-sky .hph-wz { inset-inline-end: 14px; bottom: 14px; width: auto; height: 150px; animation: psc-w .7s cubic-bezier(.16,1.2,.3,1) .15s both; }
 .hph .hph-sky h1 { inset-inline-start: 16px; top: 218px; width: 58%; margin: 0; font-size: 27px; font-weight: 800 !important; line-height: 1.35; text-shadow: 0 1px 10px rgba(20,40,110,.35); }
 .hph-sky h1 small { display: block; font-size: 15px; font-weight: 500; }
@@ -781,7 +781,7 @@ body:has(.hph) .ws-topnav { position: relative; background: none; backdrop-filte
 .hph-pills > * { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 0; border-radius: 99px; background: #171C28; color: #fff; font: inherit; font-size: 15px; font-weight: 700; }
 .hph-line { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .hph-line li { position: relative; padding-inline-start: 34px; animation: pg-in .5s cubic-bezier(.2,.8,.2,1) backwards; } .hph-line li:nth-child(2) { animation-delay: .1s; } .hph-line li:nth-child(3) { animation-delay: .18s; } .hph-line li:nth-child(4) { animation-delay: .26s; }
-.hph-line li::before { content: ""; position: absolute; z-index: 1; inset-inline-start: 2px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; border: 2px solid #56617A; background: #05060c; }
+.hph-line li::before { content: ""; position: absolute; z-index: 1; inset-inline-start: 2px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; border: 2px solid #56617A; background: #050608; }
 .hph-line li.now::before { border-color: #FFCB45; background: #FFCB45; }
 .hph-line li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 10px; top: calc(50% + 14px); height: calc(50% + 24px); border-inline-start: 2px dashed #3A4459; }
 .hph-line li.now:not(:last-child)::after { height: calc(50% + 14px); }

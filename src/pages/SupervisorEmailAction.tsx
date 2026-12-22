@@ -30,7 +30,7 @@ export default function SupervisorEmailAction() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-[#080808] px-6 text-center text-ws-text">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-5 bg-[#050608] px-6 text-center text-ws-text">
       <div className="flex items-center gap-2.5">
         <Logo size={28} />
         <span className="text-base font-extrabold">Wesync</span>
@@ -45,7 +45,7 @@ export default function SupervisorEmailAction() {
           <button
             type="button"
             onClick={() => void go()}
-            className="min-h-[48px] rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 text-base font-extrabold text-[#060B16] shadow-[0_10px_30px_-10px_rgba(255,106,0,.7)]"
+            className="min-h-[48px] rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 text-base font-extrabold text-[#050608] shadow-[0_10px_30px_-10px_rgba(91, 157, 255,.7)]"
           >
             {stop ? tr("أوقفوا الإشعارات") : tr("أكّدوا الاشتراك")}
           </button>

@@ -8,7 +8,7 @@ import { AVATAR_BGS, AVATAR_PIECES, AVATAR_SKINS, parseCharacter, serializeChara
 import { tr } from "../lib/i18n";
 
 const PIECE_LABEL = (p: AvatarPiece) =>
-  ({ hair: tr("شعر قصير"), glasses: tr("نظارة"), cap: tr("كاب"), shemagh: tr("شماغ"), curly: tr("كيرلي وسماعات") })[p];
+  ({ hair: tr("شعر قصير"), glasses: tr("نظارة"), cap: tr("كاب"), shemagh: tr("شماغ"), curly: tr("كيرلي وسماعات"), hijab: tr("حجاب") })[p];
 
 /** «شخصيتك»: كل عضو يختار شكله، ويشوفه الفريق بالمحادثة والمهام والرئيسية */
 export default function AvatarPicker({ open, onClose }: { open: boolean; onClose: () => void }) {

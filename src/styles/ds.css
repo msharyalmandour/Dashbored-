@@ -1,0 +1,246 @@
+/* ───────────── نظام التصميم (المرحلة ٥، البرومبت v3 A7) — البادئة ds- ─────────────
+   القيم كلها من tokens.css (--ds-* و --wx-*). ما فيه hex هنا، ولا CSS على عناصر مجردة، ولا !important.
+   الحركة 150–250ms ease-out، وتنطفي مع «قلّل الحركة». أهداف اللمس 44 بكسل. RTL أول (خصائص منطقية: inline/block). */
+
+/* ── الأزرار ── */
+.ds-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-2);
+  min-block-size: var(--ds-hit); padding-inline: var(--ds-5); border-radius: var(--ds-r-pill);
+  border: 1px solid transparent; font: 600 var(--ds-fs-m)/1.2 var(--ds-font); cursor: pointer;
+  transition: background-color var(--ds-fast) var(--ds-ease), border-color var(--ds-fast) var(--ds-ease), opacity var(--ds-fast) var(--ds-ease), transform var(--ds-fast) var(--ds-ease);
+}
+.ds-btn:active:not(:disabled) { transform: scale(0.98); }
+.ds-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ds-btn:focus-visible, .ds-iconbtn:focus-visible, .ds-tab:focus-visible, .ds-check__box:focus-visible, .ds-card--press:focus-visible, .ds-wesy-tab:focus-visible {
+  outline: 2px solid var(--wx-blue-text); outline-offset: 3px;
+}
+.ds-btn--primary { background: var(--wx-cream); color: var(--wx-black); }
+.ds-btn--primary:hover:not(:disabled) { background: var(--wx-white); }
+.ds-btn--on-grad { background: var(--wx-black); color: var(--wx-white); }
+.ds-btn--on-grad:hover:not(:disabled) { background: var(--ds-surface); }
+.ds-btn--on-grad:focus-visible { outline-color: var(--wx-black); }
+.ds-btn--secondary { background: transparent; color: var(--ds-text); border-color: var(--ds-line-strong); }
+.ds-btn--secondary:hover:not(:disabled) { background: var(--ds-surface-2); }
+.ds-btn--quiet { background: transparent; color: var(--ds-accent-text); padding-inline: var(--ds-3); }
+.ds-btn--quiet:hover:not(:disabled) { background: var(--ds-surface); }
+.ds-btn--block { inline-size: 100%; }
+.ds-btn--s { min-block-size: 36px; padding-inline: var(--ds-4); font-size: var(--ds-fs-s); }
+.ds-iconbtn {
+  display: inline-grid; place-items: center; inline-size: var(--ds-hit); block-size: var(--ds-hit); flex: none;
+  border: 0; border-radius: var(--ds-r-pill); background: transparent; color: var(--ds-text-2); cursor: pointer;
+  transition: background-color var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease);
+}
+.ds-iconbtn:hover { background: var(--ds-surface-2); color: var(--ds-text); }
+
+/* ── الكرت ── */
+.ds-card {
+  display: block; inline-size: 100%; text-align: start; color: var(--ds-text); font: inherit;
+  background: var(--ds-surface); border: 1px solid var(--ds-line); border-radius: var(--ds-r-m); padding: var(--ds-4);
+}
+.ds-card { animation: ds-card-in 420ms var(--ds-ease) both; }
+@keyframes ds-card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ds-card--press { cursor: pointer; transition: border-color var(--ds-base) var(--ds-ease), background-color var(--ds-base) var(--ds-ease), transform var(--ds-base) var(--ds-ease), box-shadow var(--ds-base) var(--ds-ease); }
+.ds-card--press:hover { border-color: rgba(91, 157, 255, 0.45); background: var(--ds-surface-2); transform: translateY(-2px); box-shadow: 0 10px 28px -14px rgba(47, 107, 255, 0.55); }
+.ds-card--press:active { transform: translateY(0); }
+
+/* ── نصوص مشتركة ── */
+.ds-display { margin: 0; font: 700 var(--ds-fs-xl)/1.25 var(--ds-font-display); color: var(--ds-text); }
+[dir="ltr"] .ds-display { font-weight: 400; letter-spacing: 0.01em; text-transform: none; }
+.ds-eyebrow { margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-text-2); }
+.ds-eyebrow--on-grad { color: var(--wx-white); opacity: 0.8; }
+.ds-badge {
+  display: inline-flex; align-items: center; gap: var(--ds-1); min-block-size: 28px; padding-inline: var(--ds-3);
+  border-radius: var(--ds-r-pill); border: 1px solid var(--ds-line); font-size: var(--ds-fs-xs); font-weight: 500; color: var(--ds-text-2);
+}
+.ds-badge--solid { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--wx-black); font-weight: 600; }
+.ds-badge__sep { opacity: 0.6; }
+.ds-status { font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); }
+.ds-status--done { color: var(--ds-text); }
+
+/* ── رأس المرحلة + الجاهزية ── */
+.ds-stagehead { display: grid; gap: var(--ds-2); }
+.ds-stagehead__why { margin: 0; font-size: var(--ds-fs-m); line-height: 1.7; color: var(--ds-text-2); max-inline-size: 42em; }
+.ds-stagehead__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-3) var(--ds-5); margin-block-start: var(--ds-2); }
+.ds-ready { display: grid; gap: var(--ds-1); min-inline-size: 180px; flex: 1; max-inline-size: 320px; }
+.ds-ready__row { display: flex; justify-content: space-between; font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+.ds-ready__row b { color: var(--ds-text); font-weight: 600; }
+.ds-ready__bar, .ds-req__bar { block-size: 6px; border-radius: var(--ds-r-pill); background: var(--ds-surface-2); overflow: hidden; }
+.ds-ready__bar > i, .ds-req__bar > i { display: block; block-size: 100%; background: var(--ds-accent); border-radius: inherit; transition: inline-size var(--ds-slow) var(--ds-ease); }
+
+/* ── الخطوة الجاية (أسود على التدرّج) ── */
+.ds-next {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; gap: var(--ds-2); padding: var(--ds-5); border-radius: var(--ds-r-l);
+  background: radial-gradient(120% 140% at 85% 0%, var(--wx-blue) 0%, var(--wx-blue-deep) 62%, color-mix(in srgb, var(--wx-blue-deep) 82%, var(--wx-black)) 100%);
+  color: var(--wx-white); box-shadow: var(--ds-shadow);
+}
+.ds-next > :not(.ds-pool) { position: relative; z-index: 1; }
+
+/* ── البركة: ماي مسبح يتحرك على الكرت الأزرق (أزرق بس، بدون أبيض) ── */
+.ds-pool { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.ds-pool__layer { position: absolute; inset-block-start: -40%; inset-inline-start: -30%; mix-blend-mode: screen; will-change: transform; }
+.ds-pool__a { opacity: 0.75; animation: ds-pool-a 10s ease-in-out infinite alternate; }
+.ds-pool__b { opacity: 0.55; animation: ds-pool-b 14s ease-in-out infinite alternate; }
+@keyframes ds-pool-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-10%, 7%, 0) scale(1.1); } }
+@keyframes ds-pool-b { from { transform: translate3d(0, 0, 0) scale(1.06) rotate(0deg); } to { transform: translate3d(9%, -8%, 0) scale(1) rotate(6deg); } }
+.ds-next__title { margin: 0; font: 700 var(--ds-fs-l)/1.35 var(--ds-font-title); }
+.ds-next__text { margin: 0; font-size: var(--ds-fs-m); line-height: 1.6; }
+.ds-next__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-3); margin-block-start: var(--ds-2); }
+.ds-next__meta { font-size: var(--ds-fs-s); font-weight: 500; opacity: 0.9; }
+
+/* ── القائمة ── */
+.ds-check { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-2); }
+.ds-check__item {
+  display: flex; align-items: center; gap: var(--ds-3); padding: var(--ds-2) var(--ds-3);
+  border-radius: var(--ds-r-s); background: var(--ds-surface); border: 1px solid var(--ds-line);
+}
+.ds-check__box {
+  display: grid; place-items: center; inline-size: var(--ds-hit); block-size: var(--ds-hit); flex: none; margin: calc(var(--ds-2) * -1);
+  border: 0; background: transparent; color: var(--wx-black); cursor: pointer; position: relative;
+}
+.ds-check__box::before {
+  content: ""; position: absolute; inset: 10px; border-radius: 8px; border: 2px solid var(--ds-line-strong);
+  transition: background-color var(--ds-fast) var(--ds-ease), border-color var(--ds-fast) var(--ds-ease);
+}
+.ds-check__box > svg { position: relative; }
+.ds-check__item.is-done .ds-check__box::before { background: var(--ds-accent); border-color: var(--ds-accent); }
+.ds-check__box:disabled { cursor: default; }
+.ds-check__text { display: grid; gap: 2px; flex: 1; min-inline-size: 0; }
+.ds-check__label { font-size: var(--ds-fs-m); color: var(--ds-text); }
+.ds-check__item.is-done .ds-check__label { color: var(--ds-text-2); text-decoration: line-through; }
+.ds-check__hint { font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+.ds-check__owner { flex: none; font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+
+/* ── كرت المتطلب ── */
+.ds-req { display: grid; gap: var(--ds-2); }
+.ds-req__top { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-2); }
+.ds-req__title { margin: 0; font: 600 var(--ds-fs-m)/1.5 var(--ds-font-title); color: var(--ds-text); }
+.ds-req__meta { display: flex; flex-wrap: wrap; gap: var(--ds-2); }
+.ds-req__foot { display: flex; align-items: center; gap: var(--ds-3); }
+.ds-req__bar { flex: 1; }
+.ds-req__who { font-size: var(--ds-fs-xs); color: var(--ds-text-2); flex: none; }
+
+/* ── الورقة / النافذة ── */
+.ds-sheet-wrap {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, 0.6); animation: ds-fade var(--ds-base) var(--ds-ease) both;
+}
+.ds-sheet {
+  display: flex; flex-direction: column; inline-size: 100%; max-block-size: 90dvh; background: var(--ds-surface);
+  color: var(--ds-text); border: 1px solid var(--ds-line); border-radius: var(--ds-r-l) var(--ds-r-l) 0 0; box-shadow: var(--ds-shadow);
+  padding-block-end: env(safe-area-inset-bottom); animation: ds-up var(--ds-slow) var(--ds-ease) both; outline: none;
+}
+.ds-sheet__grip { inline-size: 40px; block-size: 4px; border-radius: var(--ds-r-pill); background: var(--ds-line-strong); margin: var(--ds-2) auto 0; }
+.ds-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-3); padding: var(--ds-3) var(--ds-4) var(--ds-2) var(--ds-5); }
+.ds-sheet__title { margin: 0; font: 700 var(--ds-fs-l)/1.35 var(--ds-font-title); }
+.ds-sheet__body { padding: var(--ds-2) var(--ds-5) var(--ds-5); overflow: auto; font-size: var(--ds-fs-m); line-height: 1.7; }
+.ds-sheet__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-3); padding: var(--ds-3) var(--ds-5) var(--ds-5); border-block-start: 1px solid var(--ds-line); }
+@media (min-width: 768px) {
+  .ds-sheet-wrap { align-items: center; padding: var(--ds-5); }
+  .ds-sheet { border-radius: var(--ds-r-l); max-inline-size: 560px; animation-name: ds-pop; }
+  .ds-sheet--l { max-inline-size: 760px; }
+  .ds-sheet__grip { display: none; }
+}
+@keyframes ds-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ds-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ds-pop { from { transform: scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ── فاضي / هيكل / تنبيه ── */
+.ds-empty { display: grid; justify-items: center; gap: var(--ds-2); padding: var(--ds-6) var(--ds-4); text-align: center; }
+.ds-empty__icon { display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: var(--ds-r-m); background: var(--ds-surface-2); color: var(--ds-accent-text); }
+.ds-empty__title { margin: var(--ds-2) 0 0; font: 600 var(--ds-fs-l)/1.35 var(--ds-font-title); color: var(--ds-text); }
+.ds-empty__why { margin: 0 0 var(--ds-3); max-inline-size: 30em; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text-2); }
+.ds-skel { display: grid; gap: var(--ds-2); }
+.ds-skel__block, .ds-skel__line { display: block; border-radius: var(--ds-r-s); background: var(--ds-surface-2); animation: ds-pulse 1.2s ease-in-out infinite alternate; }
+.ds-skel__block { block-size: 120px; border-radius: var(--ds-r-m); }
+.ds-skel__line { block-size: 14px; }
+@keyframes ds-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+.ds-toast {
+  display: inline-flex; align-items: center; gap: var(--ds-3); max-inline-size: 420px; padding: var(--ds-2) var(--ds-4) var(--ds-2) var(--ds-2);
+  border-radius: var(--ds-r-pill); background: var(--ds-surface-2); border: 1px solid var(--ds-line); color: var(--ds-text); box-shadow: var(--ds-shadow);
+  animation: ds-up var(--ds-base) var(--ds-ease) both;
+}
+.ds-toast__icon { display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none; border-radius: var(--ds-r-pill); background: var(--ds-accent); color: var(--wx-black); }
+.ds-toast__text { display: grid; min-inline-size: 0; }
+.ds-toast__text b { font-size: var(--ds-fs-s); font-weight: 600; }
+.ds-toast__text span { font-size: var(--ds-fs-xs); color: var(--ds-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-toast__undo { margin-inline-start: auto; min-block-size: var(--ds-hit); padding-inline: var(--ds-3); border: 0; background: transparent; color: var(--ds-accent-text); font: 600 var(--ds-fs-s) var(--ds-font); cursor: pointer; }
+
+/* ── التبويبات (٤ بالكثير) ── */
+.ds-tabs { display: inline-flex; gap: var(--ds-1); padding: var(--ds-1); border-radius: var(--ds-r-pill); background: var(--ds-surface); border: 1px solid var(--ds-line); max-inline-size: 100%; overflow-x: auto; }
+.ds-tab {
+  min-block-size: 40px; padding-inline: var(--ds-4); border: 0; border-radius: var(--ds-r-pill); background: transparent;
+  color: var(--ds-text-2); font: 500 var(--ds-fs-s) var(--ds-font); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease);
+}
+.ds-tab[aria-selected="true"] { background: var(--wx-cream); color: var(--wx-black); font-weight: 600; }
+
+/* ── صور الأعضاء ── */
+.ds-stack { display: inline-flex; align-items: center; }
+.ds-stack__av {
+  display: grid; place-items: center; inline-size: var(--ds-av); block-size: var(--ds-av); flex: none; object-fit: cover;
+  border-radius: var(--ds-r-pill); border: 2px solid var(--ds-bg); background: var(--ds-surface-2); color: var(--ds-text);
+  font-size: calc(var(--ds-av) * 0.4); font-weight: 600; margin-inline-start: calc(var(--ds-av) * -0.28);
+}
+.ds-stack__av:first-child { margin-inline-start: 0; }
+.ds-stack__more { color: var(--ds-text-2); }
+
+/* ── لوحة ويسي ── */
+.ds-wesy {
+  display: flex; flex-direction: column; inline-size: 340px; max-inline-size: 100%; block-size: 100%;
+  background: var(--ds-surface); border-inline-start: 1px solid var(--ds-line); color: var(--ds-text);
+}
+.ds-wesy__head { display: flex; align-items: center; justify-content: space-between; padding: var(--ds-2) var(--ds-2) var(--ds-2) var(--ds-4); border-block-end: 1px solid var(--ds-line); }
+.ds-wesy__name { display: inline-flex; align-items: center; gap: var(--ds-2); font: 700 var(--ds-fs-m) var(--ds-font-title); color: var(--ds-text); }
+.ds-wesy__name > svg { color: var(--ds-accent-text); }
+.ds-wesy__tools { display: inline-flex; }
+.ds-wesy__hint { margin: var(--ds-4); padding: var(--ds-3) var(--ds-4); border-radius: var(--ds-r-m); background: var(--ds-surface-2); font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text); }
+.ds-wesy__body { flex: 1; overflow: auto; padding: 0 var(--ds-4) var(--ds-4); }
+.ds-wesy-tab {
+  display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: var(--ds-r-pill); border: 1px solid var(--ds-line);
+  background: var(--ds-surface); color: var(--ds-accent-text); cursor: pointer; box-shadow: var(--ds-shadow);
+}
+
+/* «قلّل الحركة» */
+@media (prefers-reduced-motion: reduce) {
+  .ds-sheet-wrap, .ds-sheet, .ds-toast, .ds-skel__block, .ds-skel__line, .ds-pool__layer { animation: none; }
+  .ds-btn, .ds-card--press, .ds-tab, .ds-check__box::before, .ds-ready__bar > i, .ds-req__bar > i { transition: none; }
+}
+html[data-reduce-motion="true"] .ds-sheet-wrap, html[data-reduce-motion="true"] .ds-sheet, html[data-reduce-motion="true"] .ds-toast,
+html[data-reduce-motion="true"] .ds-skel__block, html[data-reduce-motion="true"] .ds-skel__line { animation: none; }
+
+/* ── صفحة المراجعة الحية (/admin/design-system) — البادئة dsg- ── */
+.dsg { min-block-size: 100dvh; background: var(--ds-bg); color: var(--ds-text); font-family: var(--ds-font); padding: var(--ds-5) var(--ds-4) var(--ds-7); display: grid; gap: var(--ds-6); }
+@media (min-width: 900px) { .dsg { padding-inline: var(--ds-7); } }
+.dsg-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-4); }
+.dsg-top__text { flex: 1; min-inline-size: 200px; display: grid; gap: var(--ds-1); }
+.dsg-top__tools { display: flex; align-items: center; gap: var(--ds-3); }
+.dsg-sec { display: grid; gap: var(--ds-3); }
+.dsg-sec__title { margin: 0; font: 700 var(--ds-fs-l)/1.35 var(--ds-font-title); }
+.dsg-sec__note { margin: 0; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text-2); }
+.dsg-sec__body { display: grid; gap: var(--ds-4); }
+.dsg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-3); }
+.dsg-col { display: grid; gap: var(--ds-3); justify-items: start; }
+.dsg-cards { display: grid; gap: var(--ds-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.dsg-grad { padding: var(--ds-5); border-radius: var(--ds-r-l); background: var(--wx-grad); }
+.dsg-swatches { display: grid; gap: var(--ds-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.dsg-swatch { display: grid; align-content: end; gap: 2px; min-block-size: 96px; padding: var(--ds-3); border-radius: var(--ds-r-m); border: 1px solid var(--ds-line); color: var(--wx-white); }
+.dsg-swatch code { font-size: 11px; opacity: 0.85; direction: ltr; unicode-bidi: isolate; text-align: start; }
+.dsg-swatch b { font-size: var(--ds-fs-s); }
+.dsg-swatch--grad { background: var(--wx-grad); color: var(--wx-black); }
+.dsg-swatches > .dsg-swatch:nth-child(n+3):nth-child(-n+6) { color: var(--wx-black); }
+.dsg-type-l { margin: 0; font: 700 var(--ds-fs-l)/1.35 var(--ds-font-title); }
+.dsg-type-m { margin: 0; font-size: var(--ds-fs-m); line-height: 1.7; }
+.dsg-type-s { margin: 0; font-size: var(--ds-fs-s); color: var(--ds-text-2); }
+.dsg-loader { block-size: 220px; border-radius: var(--ds-r-m); overflow: hidden; border: 1px solid var(--ds-line); }
+.dsg-loader > .bl-load { block-size: 100%; }
+.dsg-wesy { block-size: 360px; display: flex; justify-content: flex-end; border: 1px solid var(--ds-line); border-radius: var(--ds-r-m); overflow: hidden; align-items: flex-start; padding: 0; }
+
+/* حماية عناوين نظام التصميم من قواعد الثيم القديمة (مثل `:root[data-theme="black"] div[data-sec] h2` اللي تلوّن كل عنوان أبيض).
+   محصورة بأصناف ds- (مو عناصر مجردة) ومن غير !important. */
+:root:root[data-theme] :is(.ds-display, .ds-sheet__title, .ds-empty__title, .ds-req__title, .ds-check__label, .dsg-sec__title, .dsg-type-l) {
+  color: var(--ds-text); -webkit-text-fill-color: currentColor; background: none;
+}
+:root:root[data-theme] .ds-next :is(.ds-next__title, .ds-next__text, .ds-next__meta, .ds-eyebrow) {
+  color: var(--wx-white); -webkit-text-fill-color: currentColor; background: none;
+}

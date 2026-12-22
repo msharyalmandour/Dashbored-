@@ -145,7 +145,7 @@ export default function DecisionsTab({ decisions, availability, supervisorUrl, c
               </div>
               <ul className="flex flex-wrap gap-2">
                 {d.options.map((o, i) => (
-                  <li key={o} className={clsx("rounded-full px-3.5 py-1 text-xs font-semibold", i === d.chosenIndex ? "bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#1A0F00]" : "border border-white/10 text-ws-muted/60 line-through")}>{o}</li>
+                  <li key={o} className={clsx("rounded-full px-3.5 py-1 text-xs font-semibold", i === d.chosenIndex ? "bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#050608]" : "border border-white/10 text-ws-muted/60 line-through")}>{o}</li>
                 ))}
               </ul>
               {d.answerNote && <p className="text-sm text-ws-text">«{d.answerNote}»</p>}

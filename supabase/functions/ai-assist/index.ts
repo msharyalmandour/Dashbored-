@@ -26,6 +26,7 @@ import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { BILLING_GUIDE, buildBillingFacts, isBillingQuestion, lastUserText } from "./billing.ts";
 import { COACH_PERSONA, loadTeamSnapshot } from "./coach.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 
@@ -199,6 +200,10 @@ translation).
   أو المشرفة.
 - لا تكتبي محتوى القسم كامل نيابة عن الطالبة (زي فقرة خلفية بحث جاهزة) —
   اشرحي المبدأ ووجّهيها تكتبه بنفسها، هذا صلب رسالة التخرج.
+- مسموح ومطلوب: صياغة بنية الأبندكس (أداة/معلومات مشارك/موافقة بعناوين
+  وبنود وأماكن تعبئة) وبنود استبيان من سياق بحثهم كمسودة تراجعها وتملكها —
+  بدون اختراع بيانات أو مراجع أو موافقات، وبدون نسخ مقياس منشور حرفيًا
+  (نبّهي للإذن والصدق/الثبات والتجربة الاستطلاعية).
 - اربطي دايمًا الجواب بالمعيار المصدري لما يكون ذا صلة (PRISMA، STROBE،
   PICO، NCBE) عشان تعرف الطالبة إن الجواب موثوق ومو تخمين.
 `;
@@ -272,10 +277,7 @@ const RESEARCH_SEARCH_SYSTEM = `أنت وكيل بحث علمي داخل تطب�
 \`\`\`
 `;
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const corsHeaders = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 
 function textFrom(content: Anthropic.ContentBlock[]): string {
   const block = content.find((b): b is Anthropic.TextBlock => b.type === "text");
@@ -376,7 +378,7 @@ async function loadBillingFacts(
   }
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
@@ -415,7 +417,7 @@ Deno.serve(async (req: Request) => {
         .eq("id", teamId)
         .single();
       if (planError) console.error("plan lookup failed", planError);
-      if (planRow && planRow.plan !== "ai" && !planRow.on_trial) {
+      if (!planRow || (planRow.plan !== "ai" && !planRow.on_trial)) {
         return new Response(
           JSON.stringify({ text: AI_PLAN_REQUIRED_MESSAGE, message: AI_PLAN_REQUIRED_MESSAGE, upgradeRequired: true, limitReached: true }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -600,4 +602,4 @@ Deno.serve(async (req: Request) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+}));

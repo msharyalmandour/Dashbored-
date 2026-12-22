@@ -25,6 +25,13 @@ export default async function handler(req, res) {
   if (!jwt || !SUPABASE_URL || !ANON) return res.status(401).json({ error: "unauthorized" });
   const who = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { Authorization: `Bearer ${jwt}`, apikey: ANON } });
   if (!who.ok) return res.status(401).json({ error: "unauthorized" });
+  const user = await who.json().catch(() => null);
+  if (!user?.id || !/^[0-9a-f-]{36}$/i.test(user.id)) return res.status(401).json({ error: "unauthorized" });
+  const member = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${user.id}&select=id`, {
+    headers: { Authorization: `Bearer ${jwt}`, apikey: ANON, Accept: "application/json" },
+  });
+  const profiles = member.ok ? await member.json().catch(() => []) : [];
+  if (!Array.isArray(profiles) || profiles.length === 0) return res.status(403).json({ error: "forbidden" });
 
   let body;
   try {
@@ -34,6 +41,7 @@ export default async function handler(req, res) {
   }
   const html = String(body.html || "");
   if (!html.startsWith("<!doctype html>") || html.length > 2_500_000) return res.status(400).json({ error: "bad_html" });
+  if (/<script|javascript:|onerror\s*=|onload\s*=|data:text\/html/i.test(html)) return res.status(400).json({ error: "bad_html" });
   const name = String(body.name || "minutes.pdf").replace(/[^\p{L}\p{N} ._-]/gu, "").slice(0, 120) || "minutes.pdf";
 
   let browser;

@@ -9,7 +9,7 @@
 .mt-hero .lx-h1,
 h1.v3-k,
 main h1.font-display {
-  font-family: "Amiri", serif !important;
+  font-family: var(--ws-font-head-ar) !important;
   font-weight: 700 !important;
   background: linear-gradient(180deg, #eff5fe 35%, #C4DAFB 100%);
   -webkit-background-clip: text;
@@ -29,7 +29,7 @@ main h1.font-display {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(160deg, rgba(196,218,251,0.34), rgba(255, 255, 255, 0.03) 45%, rgba(143,186,255,0.16));
+  background: linear-gradient(160deg, rgba(196,218,251,0.34), rgba(255, 255, 255, 0.03) 45%, rgba(91, 157, 255,0.16));
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -57,19 +57,19 @@ main h1.font-display {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(76,141,246,0.12);
+  background: rgba(91, 157, 255,0.12);
   border: 1px solid rgba(95,154,248,0.38);
-  color: #cdbfaf;
+  color: #D4D4D8;
   font-size: 12px;
 }
 .mt-date b {
-  font-family: "Amiri", serif;
+  font-family: var(--ws-font-head-ar);
   font-size: 54px;
   line-height: 1.05;
-  color: #edf4fe;
+  color: #F4F4F5;
 }
 .mt-date span:first-child {
-  color: #8FBAFF;
+  color: #5B9DFF;
   font-weight: 700;
 }
 .mt-agenda {
@@ -80,22 +80,22 @@ main h1.font-display {
   padding-inline-start: 22px;
   font-size: 15px;
   line-height: 1.9;
-  color: #f2ebe3;
+  color: #F4F4F5;
 }
 .mt-agenda li::marker {
-  font-family: "Amiri", serif;
-  color: #8FBAFF;
+  font-family: var(--ws-font-head-ar);
+  color: #5B9DFF;
   font-weight: 700;
 }
 .mt-count b {
-  font-family: "Amiri", serif;
+  font-family: var(--ws-font-head-ar);
 }
 
 /* ── المحضر: ويسي الكرتوني بدل الصورة ── */
 .md-hero {
   background:
-    radial-gradient(70% 140% at 8% 100%, rgba(76,141,246,0.28), transparent 60%),
-    linear-gradient(180deg, #050A14, #03070E) !important;
+    radial-gradient(70% 140% at 8% 100%, rgba(91, 157, 255,0.28), transparent 60%),
+    linear-gradient(180deg, #050608, #050608) !important;
 }
 .md-hero-wesy {
   position: absolute;
@@ -122,7 +122,7 @@ main h1.font-display {
   justify-content: center;
   flex: none;
   border-radius: 20px;
-  background: linear-gradient(160deg, #ffffff, #f1e7dc);
+  background: linear-gradient(160deg, #ffffff, #5B9DFF);
   box-shadow:
     inset 0 1px 0 #fff,
     0 12px 28px -12px rgba(0, 0, 0, 0.85),
@@ -134,7 +134,7 @@ main h1.font-display {
   gap: 14px;
   padding: 14px 16px;
   border-radius: 22px;
-  color: #f2ebe3;
+  color: #F4F4F5;
   font-size: 15px;
   border: 1px solid transparent;
   background:
@@ -147,15 +147,15 @@ main h1.font-display {
 }
 .ltile { color: #111; }
 .lx-wesy-link:not(.on) {
-  color: #8FBAFF !important;
+  color: #5B9DFF !important;
 }
 
 /* ══ كسر الألوان (قرار المالك 2026-11-28): لون لكل قسم، والبرتقالي يظل للأزرار والهوية ══ */
 :root {
-  --c-orange: #4C8DF6;
-  --c-purple: #4C8DF6;
+  --c-orange: #5B9DFF;
+  --c-purple: #5B9DFF;
   --c-mint: #5F9AF8;
-  --c-yellow: #8FBAFF;
+  --c-yellow: #5B9DFF;
   --c-pink: #6C9EF2;
 }
 /* لون موحّد: كل الأقسام أزرق. كان لكل قسم لونه (برتقالي، بنفسجي،
@@ -167,7 +167,7 @@ main h1.font-display {
 [data-sec="supervisor"],
 [data-sec="chat"],
 [data-sec="calendar"] {
-  --sec: #4C8DF6;
+  --sec: #5B9DFF;
 }
 [data-sec] .lx-h1,
 [data-sec] .md-title {
@@ -204,10 +204,10 @@ main h1.font-display {
   color: var(--c-pink);
 }
 .lx-side [data-nav-id="chat"] svg {
-  color: #a08cff;
+  color: #5B9DFF;
 }
 .lx-side [data-nav-id="calendar"] svg {
-  color: #5ee0c0;
+  color: #5B9DFF;
 }
 .lx-side [data-nav-id="team"] svg {
   color: var(--c-orange);

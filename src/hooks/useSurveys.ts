@@ -3,6 +3,8 @@ import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { useAuth } from "../context/AuthContext";
 import type { Question } from "../lib/surveyCoach";
 import { tr } from "../lib/i18n";
+import { surveyPatchOpensCollection } from "../lib/kauFields";
+import { dualEthicsGate, mergeSiteLocal } from "../lib/ethicsDual";
 
 export interface Survey {
   id: string;
@@ -133,14 +135,29 @@ export function useSurveys() {
     return { id: s.id };
   };
 
-  /** يحدّث فورًا بالواجهة ويحفظ بعد نص ثانية من آخر تعديل */
-  const update = (id: string, patch: Partial<Survey>) => {
+  /** يحدّث فورًا بالواجهة ويحفظ بعد نص ثانية من آخر تعديل.
+      بوابة الأخلاقيات: فتح الاستبيان للمشاركين (جمع فعلي) ممنوع قبل موافقة
+      أخلاقية ممنوحة صراحة — نتحقق من القاعدة هنا حتى لو تجاوزت الواجهة.
+      التحرير والحفظ والإغلاق ما تنمنع. الوضع التجريبي محلي وما يجمع شي فما ينطبق عليه. */
+  const update = async (id: string, patch: Partial<Survey>): Promise<{ error?: string }> => {
+    if (surveyPatchOpensCollection(patch) && isSupabaseConfigured) {
+      const { data } = await supabase!.from("ethical_approval").select("*").single();
+      const row = (data ?? {}) as Record<string, unknown>;
+      const gate = dualEthicsGate(mergeSiteLocal({
+        researchProjectId: String(row.research_project_id ?? ""),
+        outcome: row.outcome as never,
+        siteApplies: (row.site_applies as boolean | null) ?? null,
+        siteOutcome: (row.site_outcome as never) ?? "pending",
+        siteNaReason: String(row.site_na_reason ?? ""),
+      }));
+      if (!gate.allowed) return { error: gate.message };
+    }
     setSurveys((prev) => {
       const next = prev.map((s) => (s.id === id ? { ...s, ...patch } : s));
       if (!isSupabaseConfigured) saveDemo(next);
       return next;
     });
-    if (!isSupabaseConfigured) return;
+    if (!isSupabaseConfigured) return {};
     pending.current[id] = { ...pending.current[id], ...patch };
     setSaving(true);
     clearTimeout(timers.current[id]);
@@ -150,6 +167,7 @@ export function useSurveys() {
       if (p) await supabase!.from("research_surveys").update(toRow(p)).eq("id", id);
       if (Object.keys(pending.current).length === 0) setSaving(false);
     }, 600);
+    return {};
   };
 
   const remove = async (id: string) => {

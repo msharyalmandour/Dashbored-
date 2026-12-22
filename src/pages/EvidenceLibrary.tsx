@@ -4,6 +4,7 @@ import Dialog from "../components/ui/Dialog";
 import { useLocation } from "react-router-dom";
 import { openAgent } from "../lib/agentBus";
 import ReferencesToolsCard from "../components/research/ReferencesToolsCard";
+import AcademicSearchCard from "../components/research/AcademicSearchCard";
 import { PageDropOverlay, StudyDropCard, usePageDrop, useStudyQueue } from "../components/research/StudyDrop";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { hasAiAccess } from "../lib/plans";
@@ -15,8 +16,9 @@ import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import { useAuth } from "../context/AuthContext";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
-import type { EvidencePaper, EvidenceSection, LiteratureTheme } from "../data/types";
-import { buildReferenceList, toCitation, type CitationStyle } from "../lib/citation";
+import { safeHref } from "../../supabase/functions/_shared/guard.ts";
+import type { EvidencePaper, EvidenceSection } from "../data/types";
+import { CITATION_STYLES, buildReferenceList, findDuplicate, inTextCitation, isValidDoi, isValidPmid, normalizeDoi, normalizePmid, toCitation, type CitationStyle } from "../lib/citation";
 import { LITERATURE_COLUMNS, authorCell, buildLiteratureTableDoc, literatureTsv } from "../lib/literatureTable";
 import { downloadWordDoc } from "../lib/wordExport";
 import { tr } from "../lib/i18n";
@@ -30,19 +32,10 @@ const sectionFilters: { id: "all" | EvidenceSection; label: string; short?: stri
   { id: "other", label: tr("أخرى") },
 ];
 
-const themeOptions: LiteratureTheme[] = [
-  "Delirium",
-  "Nursing Knowledge",
-  "Detection Tools",
-  "Tool Utilization",
-  "Patient Outcomes",
-];
-
 const emptyForm = {
   title: "",
   authors: "",
   year: new Date().getFullYear(),
-  theme: themeOptions[0],
   studyDesign: "",
   country: "",
   aim: "",
@@ -52,6 +45,12 @@ const emptyForm = {
   relevance: "",
   section: "other" as EvidenceSection,
   link: undefined as string | undefined,
+  doi: "",
+  pmid: "",
+  journal: "",
+  volume: "",
+  issue: "",
+  pages: "",
 };
 
 export default function EvidenceLibrary() {
@@ -72,6 +71,7 @@ export default function EvidenceLibrary() {
   const readRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState(emptyForm);
+  const [formError, setFormError] = useState<string | null>(null);
   // ويسي لاحظ رابط دراسة انلصق بخانة ثانية وأرسله هنا (state.link): نفتح النموذج والرابط جاهز
   const evidenceLocation = useLocation();
   useEffect(() => {
@@ -140,7 +140,26 @@ export default function EvidenceLibrary() {
 
   const submitPaper = async () => {
     if (!form.title.trim()) return;
-    await addPaper({ ...form, addedById: currentUser?.id ?? "" });
+    const doi = normalizeDoi(form.doi);
+    const pmid = normalizePmid(form.pmid);
+    if (form.doi.trim() && !isValidDoi(form.doi)) return setFormError(tr("صيغة DOI غير صحيحة — مثال: 10.1186/s12909-024-05664-z"));
+    if (form.pmid.trim() && !isValidPmid(form.pmid)) return setFormError(tr("PMID أرقام فقط — مثال: 38123456"));
+    const dup = findDuplicate({ title: form.title, authors: form.authors, year: form.year, doi, pmid, link: form.link }, papers);
+    if (dup) return setFormError(tr("هذي الدراسة موجودة بالمكتبة أصلًا: «{0}»", dup.title));
+    setFormError(null);
+    const { error } = await addPaper({
+      ...form,
+      theme: "عام" as never,
+      doi: doi || undefined,
+      pmid: pmid || undefined,
+      journal: form.journal.trim() || undefined,
+      volume: form.volume.trim() || undefined,
+      issue: form.issue.trim() || undefined,
+      pages: form.pages.trim() || undefined,
+      link: form.link || (doi ? `https://doi.org/${doi}` : pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : undefined),
+      addedById: currentUser?.id ?? "",
+    });
+    if (error) return setFormError(tr("ما انحفظت الدراسة — حاولوا مرة ثانية."));
     setForm(emptyForm);
     setShowForm(false);
   };
@@ -176,6 +195,8 @@ export default function EvidenceLibrary() {
         onQ={setQ}
       />
 
+      {currentUser && <AcademicSearchCard papers={papers} addPaper={addPaper} addedById={currentUser.id} />}
+
       {papers.length > 0 && (
         <div className="rd-list rv-refs">
           {shown.map((paper) => (
@@ -200,7 +221,12 @@ export default function EvidenceLibrary() {
         ];
         return (
           <article ref={readRef} className="rd-read">
-            <p className="rd-k">{[paper.authors, paper.year, paper.country, paper.studyDesign].filter(Boolean).join(" · ")}</p>
+            <p className="rd-k">{[paper.authors, paper.year, paper.journal, paper.country, paper.studyDesign].filter(Boolean).join(" · ")}</p>
+            {(paper.doi || paper.pmid) && (
+              <p className="rd-k" dir="ltr">
+                {[paper.doi && `DOI ${paper.doi}`, paper.pmid && `PMID ${paper.pmid}`].filter(Boolean).join(" · ")}
+              </p>
+            )}
             <h3>{paper.title}</h3>
             {bits.map(([k, v]) => (
               <section key={k}>
@@ -209,8 +235,8 @@ export default function EvidenceLibrary() {
               </section>
             ))}
             <div className="rd-acts">
-              {paper.link && (
-                <a href={paper.link} target="_blank" rel="noreferrer">
+              {safeHref(paper.link) && (
+                <a href={safeHref(paper.link)!} target="_blank" rel="noreferrer">
                   <ExternalLink size={14} /> {tr("الأصل")}
                 </a>
               )}
@@ -273,17 +299,56 @@ export default function EvidenceLibrary() {
               placeholder={tr("سنة النشر")}
               className={pillField}
             />
-            <select
-              value={form.theme}
-              onChange={(e) => setForm((f) => ({ ...f, theme: e.target.value as LiteratureTheme }))}
+            <input
+              value={form.doi}
+              onChange={(e) => setForm((f) => ({ ...f, doi: e.target.value }))}
+              placeholder="DOI — 10.1186/s12909-024-05664-z"
+              aria-label="DOI"
+              dir="ltr"
               className={pillField}
-            >
-              {themeOptions.map((t) => (
-                <option key={t} value={t}>
-                  {themeLabelAr[t]}
-                </option>
-              ))}
-            </select>
+            />
+            <input
+              value={form.pmid}
+              onChange={(e) => setForm((f) => ({ ...f, pmid: e.target.value }))}
+              placeholder="PMID — 38123456"
+              aria-label="PMID"
+              dir="ltr"
+              inputMode="numeric"
+              className={pillField}
+            />
+            <input
+              value={form.journal}
+              onChange={(e) => setForm((f) => ({ ...f, journal: e.target.value }))}
+              placeholder={tr("المجلة (Journal)")}
+              dir="auto"
+              className={pillField}
+            />
+            <div className="grid grid-cols-3 gap-3">
+              <input
+                value={form.volume}
+                onChange={(e) => setForm((f) => ({ ...f, volume: e.target.value }))}
+                placeholder={tr("المجلد")}
+                aria-label={tr("المجلد")}
+                dir="ltr"
+                className={pillField}
+              />
+              <input
+                value={form.issue}
+                onChange={(e) => setForm((f) => ({ ...f, issue: e.target.value }))}
+                placeholder={tr("العدد")}
+                aria-label={tr("العدد")}
+                dir="ltr"
+                className={pillField}
+              />
+              <input
+                value={form.pages}
+                onChange={(e) => setForm((f) => ({ ...f, pages: e.target.value }))}
+                placeholder={tr("الصفحات")}
+                aria-label={tr("الصفحات")}
+                dir="ltr"
+                className={pillField}
+              />
+            </div>
             <select
               value={form.section}
               onChange={(e) => setForm((f) => ({ ...f, section: e.target.value as EvidenceSection }))}
@@ -344,6 +409,7 @@ export default function EvidenceLibrary() {
               className={clsx(fieldBox, "col-span-full")}
             />
           </div>
+          {formError && <p className="mb-0 mt-3 text-sm font-semibold text-ws-text">{formError}</p>}
           <button onClick={submitPaper} disabled={!form.title.trim()} className={clsx(gradientPill, "mt-4")}>{tr("حفظ الدراسة")}</button>
         </div>
       )}
@@ -351,9 +417,9 @@ export default function EvidenceLibrary() {
       {papers.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-1 rounded-full border border-white/10 p-1">
-            {(["apa", "vancouver"] as CitationStyle[]).map((s) => (
-              <button key={s} onClick={() => setCitationStyle(s)} className={segBtn(citationStyle === s)}>
-                {s === "apa" ? "APA" : "Vancouver"}
+            {CITATION_STYLES.map((s) => (
+              <button key={s.id} onClick={() => setCitationStyle(s.id)} className={segBtn(citationStyle === s.id)}>
+                {s.label}
               </button>
             ))}
           </div>
@@ -427,9 +493,14 @@ export default function EvidenceLibrary() {
           const meta = [paper.country, paper.sample, paper.studyDesign].map((x) => (x ?? "").trim()).filter(Boolean).join(" · ");
           const menu = [
             { label: copiedId === paper.id ? tr("تم النسخ") : tr("نسخ الاقتباس"), icon: Quote, onClick: () => copyCitation(paper) },
+            {
+              label: tr("نسخ الاستشهاد داخل النص"),
+              icon: Quote,
+              onClick: () => navigator.clipboard?.writeText(inTextCitation(paper)).catch(() => undefined),
+            },
             { label: reviewed ? tr("رجّعوها غير مراجَعة") : tr("علّموها مراجَعة"), icon: Check, onClick: () => updateReviewStatus(paper.id, reviewed ? "collected" : "reviewed") },
             ...(canAsk ? [{ label: tr("اسألوا ويسي عنها"), icon: Wand2, onClick: () => openAgent(tr("عن الدراسة «{0}»: ", paper.title)) }] : []),
-            ...(paper.link ? [{ label: tr("افتحوا الأصل"), icon: ExternalLink, onClick: () => window.open(paper.link, "_blank", "noopener") }] : []),
+            ...(safeHref(paper.link) ? [{ label: tr("افتحوا الأصل"), icon: ExternalLink, onClick: () => window.open(safeHref(paper.link)!, "_blank", "noopener") }] : []),
             ...(isLeader || paper.addedById === currentUser?.id
               ? [{ label: tr("حذف الدراسة"), confirmLabel: tr("تأكيد الحذف؟"), icon: Trash2, tone: "danger" as const, onClick: () => deletePaper(paper.id) }]
               : []),

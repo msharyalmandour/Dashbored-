@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { askConfirm } from "../modals/ConfirmHost";
 import { Plus, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import Dialog from "../ui/Dialog";
@@ -57,7 +58,14 @@ export default function InterviewLog({
     else setOpen(false);
   };
   const confirmRemove = async (i: Interview) => {
-    if (!window.confirm(tr("تحذفون مقابلة {0} من السجل؟", i.code))) return;
+    const ok = await askConfirm({
+      danger: true,
+      title: tr("تحذفون مقابلة {0}؟", i.code),
+      sub: tr("تنشال من السجل، وما نقدر نرجّعها."),
+      name: tr("مقابلة {0}", i.code),
+      details: tr("من سجل المقابلات"),
+    });
+    if (!ok) return;
     await onRemove(i.id);
   };
 

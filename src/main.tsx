@@ -1,4 +1,14 @@
 import { createRoot } from "react-dom/client";
+import { captureUiParam } from "./lib/uiFlag";
+// خطوط الهوية (مستضافة معنا عن طريق @fontsource، بدون Google Fonts): النص، العناوين العربية، العناوين الإنجليزية
+import "@fontsource/ibm-plex-sans-arabic/400.css";
+import "@fontsource/ibm-plex-sans-arabic/500.css";
+import "@fontsource/ibm-plex-sans-arabic/600.css";
+import "@fontsource/ibm-plex-sans-arabic/700.css";
+import "@fontsource/alexandria/400.css";
+import "@fontsource/alexandria/600.css";
+import "@fontsource/alexandria/700.css";
+import "@fontsource/anton/400.css";
 
 // نسخة جديدة من الموقع: لو الخدمة الجديدة استلمت خلال أول 20 ثانية من فتح الصفحة نعيد التحميل مرة،
 // عشان الناس يشوفون التحديث فورًا بدل ما يعلقون على النسخة القديمة المخزّنة بالجوال.
@@ -49,6 +59,8 @@ captureSignupRef();
 // wesyncapp.com/j/<كود الدكتورة> → التسجيل (HashRouter)
 if (captureDocCode()) window.history.replaceState(null, "", "/#/login?mode=signup&ref=supervisor");
 applyReduceMotion(getReduceMotion());
+// مفتاح الواجهة الجديدة لهالجهاز: ?ui=v2 يشغّله و ?ui=v1 يطفيه (المرحلة ٦)
+captureUiParam();
 
 /** ملف الستايل الأساسي ما يوقف أول رسمة (vite.config: wesync-fast-boot)، فننتظره هنا قبل ما نركّب التطبيق */
 function stylesReady(): Promise<void> {

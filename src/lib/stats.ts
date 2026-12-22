@@ -207,12 +207,23 @@ export function sampleSizeCorrelation(opts: { r: number; alpha?: number; power?:
 
 // ───────────────────────── وصفي وتنظيف بيانات ─────────────────────────
 
-const ARABIC_DIGITS: Record<string, string> = { "0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "٫": ".", "٬": "" };
+/* أرقام عربية مشرقية (٠-٩) ومشرقية فارسية (۰-۹) وفاصلة عشرية عربية (٫)
+   وفاصل آلاف (٬) وعلامة نسبة (٪) وسالب طباعي (−) — كلها تتحول لأرقام غربية.
+   كان الجدول القديم مفاتيحه أرقام غربية، فالأرقام العربية ما تتحول أبدًا
+   وينهار عمودها الرقمي عند لصق بيانات عربية. */
+const ARABIC_DIGITS: Record<string, string> = {
+  "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+  "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9",
+  "٫": ".", "٬": "", "٪": "%", "−": "-",
+};
 
 export function toNumber(raw: string): number | null {
   const t = raw
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "")
     .trim()
-    .replace(/[٠-٩٫٬]/g, (c) => ARABIC_DIGITS[c] ?? c)
+    .replace(/[٠-٩۰-۹٫٬٪−]/g, (c) => ARABIC_DIGITS[c] ?? c)
+    .replace(/%$/, "")
+    .trim()
     .replace(/,(?=\d{3}(\D|$))/g, "")
     .replace(",", ".");
   if (t === "" || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return null;
@@ -231,40 +242,78 @@ export interface Dataset {
   rows: number;
 }
 
-/** يقرأ جدول ملصوق من Excel (Tab) أو CSV (، ; ,) — أول سطر = عناوين الأعمدة */
+/** يقرأ جدول ملصوق من Excel (Tab) أو CSV (، ; ,) — أول سطر = عناوين الأعمدة.
+    يتحمل: BOM إكسل، علامات اتجاه RTL، خلايا مقتبسة فيها فواصل/أسطر جديدة
+    (إجابات نصية عربية)، وسطر sep= من إكسل. الفاصل يُكتشف من أول سجل
+    خارج الاقتباس عشان فاصلة داخل عنوان سؤال ما تخرب الاكتشاف. */
 export function parseTable(text: string): Dataset {
-  const lines = text.replace(/\r/g, "").split("\n").filter((l) => l.trim() !== "");
-  if (lines.length < 2) return { columns: [], rows: 0 };
-  const count = (ch: string) => (lines[0].match(new RegExp(ch === "\t" ? "\t" : `\\${ch}`, "g")) ?? []).length;
-  const delim = [
-    ["\t", count("\t")],
-    [";", count(";")],
-    [",", count(",")],
-    [tre("،"), count(tre("،"))],
-  ].sort((a, b) => (b[1] as number) - (a[1] as number))[0][0] as string;
+  let src = text.replace(/^\ufeff/, "");
+  const sepDirective = /^sep=(.)\r?\n/i.exec(src);
+  if (sepDirective) src = src.slice(sepDirective[0].length);
+  if (!src.trim()) return { columns: [], rows: 0 };
 
-  const splitLine = (line: string) => {
-    const out: string[] = [];
-    let cur = "";
+  const firstRecordEnd = (() => {
     let q = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
+    for (let i = 0; i < src.length; i++) {
+      if (src[i] === '"') q = !q;
+      else if (src[i] === "\n" && !q) return i;
+    }
+    return src.length;
+  })();
+  const firstRecord = src.slice(0, firstRecordEnd);
+  const countOutsideQuotes = (ch: string) => {
+    let q = false;
+    let n = 0;
+    for (const c of firstRecord) {
+      if (c === '"') q = !q;
+      else if (c === ch && !q) n++;
+    }
+    return n;
+  };
+  const delim =
+    sepDirective?.[1] ??
+    ([
+      ["\t", countOutsideQuotes("\t")],
+      [";", countOutsideQuotes(";")],
+      [",", countOutsideQuotes(",")],
+      ["\u060c", countOutsideQuotes("\u060c")],
+    ].sort((a, b) => (b[1] as number) - (a[1] as number))[0][0] as string);
+
+  // محلل سجلات كامل: الاقتباس يحمي الفواصل والأسطر داخل الخلية
+  const records: string[][] = [];
+  let row: string[] = [];
+  let cur = "";
+  let q = false;
+  const pushCell = () => {
+    row.push(cur.replace(/[\u200e\u200f\ufeff]/g, "").trim());
+    cur = "";
+  };
+  const pushRow = () => {
+    pushCell();
+    if (row.some((c) => c !== "")) records.push(row);
+    row = [];
+  };
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (q) {
       if (ch === '"') {
-        if (q && line[i + 1] === '"') {
+        if (src[i + 1] === '"') {
           cur += '"';
           i++;
-        } else q = !q;
-      } else if (ch === delim && !q) {
-        out.push(cur);
-        cur = "";
+        } else q = false;
       } else cur += ch;
-    }
-    out.push(cur);
-    return out.map((s) => s.trim());
-  };
+    } else if (ch === '"' && cur.trim() === "") {
+      q = true;
+      cur = "";
+    } else if (ch === delim) pushCell();
+    else if (ch === "\n") pushRow();
+    else if (ch !== "\r") cur += ch;
+  }
+  if (cur !== "" || row.length) pushRow();
+  if (records.length < 2) return { columns: [], rows: 0 };
 
-  const header = splitLine(lines[0]);
-  const body = lines.slice(1).map(splitLine);
+  const header = records[0];
+  const body = records.slice(1);
   const columns: Column[] = header.map((name, j) => {
     const values = body.map((r) => r[j] ?? "");
     const nums = values.map((v) => (v === "" ? null : toNumber(v)));

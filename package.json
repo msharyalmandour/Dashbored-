@@ -9,9 +9,13 @@
     "build:artifact": "tsc -b && vite build --mode artifact",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "i18n:check": "node scripts/i18n-coverage.mjs"
   },
   "dependencies": {
+    "@fontsource/alexandria": "5.3.1",
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "5.3.1",
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",
     "@sparticuz/chromium": "^153.0.0",
@@ -19,8 +23,12 @@
     "@types/three": "^0.185.4",
     "clsx": "^2.1.1",
     "docx": "^9.7.1",
+    "exceljs": "^4.4.0",
+    "jszip": "^3.10.1",
     "livekit-client": "^2.24.0",
     "lucide-react": "^1.33.0",
+    "pdfjs-dist": "^4.10.38",
+    "pptxgenjs": "^3.12.0",
     "puppeteer-core": "^25.17.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

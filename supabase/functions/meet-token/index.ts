@@ -12,12 +12,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 import { accessToken, cleanName, httpUrl, roomName } from "./lib.ts";
 import { callScript, dueMeetings, PHONE_AFTER_MS, PHONE_MONTHLY_PER_TEAM, PHONE_UNTIL_MS, phoneTargets, ringPush, twiml } from "./calls.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const LK_URL = Deno.env.get("LIVEKIT_URL") ?? "";
 const LK_KEY = Deno.env.get("LIVEKIT_API_KEY") ?? "";
 const LK_SECRET = Deno.env.get("LIVEKIT_API_SECRET") ?? "";
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digest-secret", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type, x-digest-secret", methods: "POST, OPTIONS" });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,10 +31,22 @@ async function member(req: Request): Promise<{ id: string; name: string; teamId:
   if (!p?.team_id) return null;
   return { id: data.user.id, name: p.name, teamId: p.team_id, role: p.role };
 }
-async function teamByToken(token: unknown): Promise<{ id: string; name: string } | null> {
+
+/** حالة رابط المشرفة: منتهٍ/ملغى يُرفض. قبل SQL الانتهاء (الأعمدة مو موجودة) نرجع للسلوك القديم. */
+function linkBlocked(row: { share_token_expires_at?: string | null; share_token_revoked_at?: string | null } | null): "link_revoked" | "link_expired" | null {
+  if (!row) return null;
+  if (row.share_token_revoked_at) return "link_revoked";
+  if (row.share_token_expires_at && Date.parse(row.share_token_expires_at) <= Date.now()) return "link_expired";
+  return null;
+}
+
+async function teamByToken(token: unknown): Promise<{ id: string; name: string } | { blocked: string } | null> {
   if (typeof token !== "string" || !UUID.test(token)) return null;
-  const { data } = await admin.from("teams").select("id, name").eq("share_token", token).maybeSingle();
-  return data ?? null;
+  let { data, error } = await admin.from("teams").select("id, name, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+  if (error) ({ data } = await admin.from("teams").select("id, name").eq("share_token", token).maybeSingle());
+  if (!data) return null;
+  const blocked = linkBlocked(data);
+  return blocked ? { blocked } : data;
 }
 
 /** مين بالغرفة الحين (Twirp RoomService/ListParticipants بتوكن إداري قصير) */
@@ -192,7 +205,7 @@ async function cron() {
   return { scheduled, phoned };
 }
 
-Deno.serve(async (req) => {
+Deno.serve((req) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method" });
   if (!LK_URL || !LK_KEY || !LK_SECRET) return json(200, { configured: false });
@@ -214,6 +227,7 @@ Deno.serve(async (req) => {
   if (action === "guest" || (action === "status" && body.shareToken)) {
     const team = await teamByToken(body.shareToken);
     if (!team) return json(403, { error: "bad_token" });
+    if ("blocked" in team) return json(403, { error: team.blocked });
     if (action === "status") {
       const ps = await participants(team.id);
       return json(200, { configured: true, live: ps.length > 0, count: ps.length, names: ps.map((p) => p.name).slice(0, 8) });
@@ -243,4 +257,4 @@ Deno.serve(async (req) => {
     grant: { room: roomName(me.teamId), roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true, canUpdateOwnMetadata: true },
   });
   return json(200, { configured: true, url: LK_URL, token, room: roomName(me.teamId), identity: me.id });
-});
+}));

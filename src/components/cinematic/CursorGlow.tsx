@@ -10,7 +10,7 @@ export default function CursorGlow() {
     if (!el) return;
 
     const onMove = (e: MouseEvent) => {
-      el.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(80,142,247,0.08), transparent 40%)`;
+      el.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(91, 157, 255,0.08), transparent 40%)`;
     };
     window.addEventListener("mousemove", onMove);
     return () => window.removeEventListener("mousemove", onMove);

@@ -8,7 +8,7 @@ import { TEAM_TONE, TONE_RANK, teamStatus, type TeamData, type WaitItem } from "
 /* بوابة الدكتورة — الرئيسية (DocHome2 / DocHomeM2):
    الشريط البرتقالي «أشياء تنتظرك» (3 بلاطات بالكثير، فعل واحد لكل وحدة) ← «يومك» (3 بلاطات، الجاي كريمي) ← كروت الفرق مرتبة باللي يحتاجك أكثر. */
 
-const AV = ["#8FBAFF", "#8FBAFF", "#D8E7FC", "#4C8DF6"];
+const AV = ["#5B9DFF", "#5B9DFF", "#F4F4F5", "#5B9DFF"];
 
 export function DocWaitStrip({ waits, icon, onOpen, onAll }: { waits: WaitItem[]; icon: (w: WaitItem) => ReactNode; onOpen: (w: WaitItem) => void; onAll: () => void }) {
   const list = waits.filter((w) => w.kind !== "radar");
@@ -16,7 +16,7 @@ export function DocWaitStrip({ waits, icon, onOpen, onAll }: { waits: WaitItem[]
     return (
       <section className="sd-glass sd-calm sd-in">
         <b style={{ fontSize: 22 }}>{tr("ما فيه شي ينتظرك")}</b>
-        <p style={{ margin: "4px 0 0", fontSize: 14, color: "#E9D3B8" }}>{tr("كل الطلبات ماشية مع الطلاب.")}</p>
+        <p style={{ margin: "4px 0 0", fontSize: 14, color: "#5B9DFF" }}>{tr("كل الطلبات ماشية مع الطلاب.")}</p>
       </section>
     );
   return (
@@ -28,7 +28,7 @@ export function DocWaitStrip({ waits, icon, onOpen, onAll }: { waits: WaitItem[]
         <b id="dh-wait-h" style={{ fontSize: 22 }}>
           {list.length === 1 ? tr("شي واحد ينتظرك") : tr("أشياء تنتظرك")}
         </b>
-        <span style={{ fontSize: 14, fontWeight: 700, color: "#0B1A33" }}>{tr("والباقي ماشي مع الطلاب")}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: "#050608" }}>{tr("والباقي ماشي مع الطلاب")}</span>
         {list.length > 3 && (
           <button type="button" className="dh-wait-all" onClick={onAll}>
             {tr("كلها ({0})", list.length)}
@@ -79,7 +79,7 @@ export function DocDay({ slots, nowMin, onAll }: { slots: DaySlot[]; nowMin: num
         </button>
       </div>
       {shown.length === 0 ? (
-        <p style={{ margin: "8px 0 0", fontSize: 14, color: "#ABA095" }}>{tr("ما فيه اجتماعات اليوم.")}</p>
+        <p style={{ margin: "8px 0 0", fontSize: 14, color: "#A1A1AA" }}>{tr("ما فيه اجتماعات اليوم.")}</p>
       ) : (
         <div className="dh-day">
           {shown.map((s) => {

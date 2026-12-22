@@ -1,4 +1,4 @@
-const COLORS = ["#c93f64", "#ec9312", "#8FBAFF", "#8FBAFF", "#f472b6"];
+const COLORS = ["#2F6BFF", "#EFEDE6", "#5B9DFF", "#5B9DFF", "#5B9DFF"];
 const PARTICLES = Array.from({ length: 14 }, (_, i) => ({
   angle: (360 / 14) * i + Math.random() * 20,
   distance: 60 + Math.random() * 50,

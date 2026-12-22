@@ -167,7 +167,7 @@ export default function PaperReaderCard({ onSave, compact = false, onClose, init
               </>
             ) : (
               <>
-                <button type="button" onClick={save} className="flex items-center gap-1.5 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-extrabold text-[#1A0F00]">
+                <button type="button" onClick={save} className="flex items-center gap-1.5 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-extrabold text-[#050608]">
                   <Check size={14} /> {tr("أضفها للمكتبة")}
                 </button>
                 <button type="button" onClick={() => setPaper(null)} className="flex items-center gap-1 text-xs font-semibold text-ws-muted hover:text-ws-text">

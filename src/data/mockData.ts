@@ -155,6 +155,9 @@ export const methodology: Methodology = {
   dataCollectionProcedure: "",
   dataAnalysis: "",
   ethicalConsiderations: "",
+  designJustification: "",
+  toolValidity: "",
+  toolReliability: "",
 };
 
 export const tasks: Task[] = [
@@ -465,8 +468,8 @@ export const projectMeta = {
   subtitle: "Nurses' Knowledge & Practice toward Early Delirium Detection — بحث التخرج 2026",
   deadline: "2026-12-15",
   overallProgress: 42,
-  currentStageAr: "مراجعة الأدبيات",
-  currentStageEn: "Literature Review",
+  currentStageAr: "المشكلة والأهداف والأسئلة",
+  currentStageEn: "Problem, objectives and questions",
   currentTask: "استكمال الدراسات السابقة",
   nextStep: "تحديد الفجوة المعرفية",
   nextDeadlineLabel: "Research Proposal Submission",

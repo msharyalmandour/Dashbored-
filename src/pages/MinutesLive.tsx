@@ -1,3 +1,4 @@
+import WMark from "../components/brand/WMark";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +16,7 @@ import { notifySupervisor } from "../lib/supervisorNotify";
 import { toISODate } from "../lib/date";
 import { tr } from "../lib/i18n";
 import { canTranscribeLive, extractVoice, listen } from "../lib/voice";
-import { buildMinutes, clock, emptyDraft, forgotten, loadDraft, ringPct, saveDraft, tagFromKind, TAGS, type Capture, type LiveDraft, type Tag } from "../lib/minutesLive";
+import { buildMinutes, clock, emptyDraft, forgotten, loadDraft, ringPct, saveDraft, tagFromKind, textKey, TAGS, type Capture, type LiveDraft, type Tag } from "../lib/minutesLive";
 
 /* وضع الاجتماع — القيم منقولة من design-reference/supervisor (MinLiveD/M، SupForgotM، MinSpec):
    حلقة وقت ذهبية تمتلي مرة وتتحدث كل دقيقة (بدون نبض)، «اللي انقال» سطر بسطر بوسمه، و«المحضر يتكوّن» يتجمع لحاله */
@@ -33,8 +34,8 @@ function Ring({ pct, size, children }: { pct: number; size: number; children: Re
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="-rotate-90">
         <defs>
           <linearGradient id="ml-ring" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#8FBAFF" />
-            <stop offset="1" stopColor="#4C8DF6" />
+            <stop offset="0" stopColor="#5B9DFF" />
+            <stop offset="1" stopColor="#5B9DFF" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="6" />
@@ -164,9 +165,9 @@ export default function MinutesLive() {
   const allText = useMemo(() => d.captures.map((c) => c.text).join(" "), [d.captures]);
   const openReqs = useMemo(() => forgotten(commitments, allText), [commitments, allText]);
 
-  // «خلّصنا»: نحفظ المحضر أول (ما يضيع)، وبعدها «نسيتوا شي؟»
+  // «خلّصنا»: نحفظ المحضر أول (ما يضيع)، وبعدها «نسيتوا شي؟» — مرة وحدة بس، إعادة الضغط ما تكرر المحضر
   const finish = async () => {
-    if (!currentUser || busy) return;
+    if (!currentUser || busy || ending) return;
     stopMic.current?.();
     stopMic.current = null;
     setMicOn(false);
@@ -197,15 +198,22 @@ export default function MinutesLive() {
     setEnding({ minutesId: row.id });
   };
 
-  const addForgot = (c: (typeof commitments)[number]) => add({ by: c.assignee_id, tag: "task", text: c.title, linkTaskId: c.created_task_id });
+  const addForgot = (c: (typeof commitments)[number]) => {
+    if (d.captures.some((x) => textKey(x.text) === textKey(c.title))) return; // موجودة بالمحضر — ما تتكرر
+    add({ by: c.assignee_id, tag: "task", text: c.title, linkTaskId: c.created_task_id });
+  };
 
+  const sentRef = useRef(false);
   const send = async () => {
-    if (!ending || busy) return;
+    if (!ending || busy || sentRef.current) return;
+    sentRef.current = true;
     setBusy(true);
     const fresh = buildMinutes(d);
     const toCreate = fresh.tasks.filter((t) => !t.linkTaskId);
     const due = toISODate(new Date(Date.now() + 3 * 864e5));
-    if (toCreate.length) await meetings.createActions(ending.minutesId, toCreate.map((t) => ({ text: t.text, assigneeId: t.assigneeId ?? currentUser?.id ?? "", dueDate: t.dueDate ?? due })));
+    // مالك البند عضو فريق فعليًا بس («الدكتورة»/الصوت مو مالكين)؛ غير كذا كاتب المحضر
+    const ownerOf = (id: string | null) => (id && roster.some((m) => m.id === id) ? id : (currentUser?.id ?? ""));
+    if (toCreate.length) await meetings.createActions(ending.minutesId, toCreate.map((t) => ({ text: t.text, assigneeId: ownerOf(t.assigneeId), dueDate: t.dueDate ?? due })));
     // آخر تحديث للسطور (لو أضافوا من «نسيتوا شي؟»)
     if (isSupabaseConfigured) await supabase!.from("meeting_minutes").update({ captures: d.captures, action_items: fresh.tasks.map((t) => t.text).join("\n") }).eq("id", ending.minutesId).then(() => {}, () => {});
     const r = await meetings.requestApproval(ending.minutesId);
@@ -233,7 +241,7 @@ export default function MinutesLive() {
       <div className="v3 mx-auto max-w-[640px] px-4 pb-[140px] pt-6">
         <section className="sup-glass">
           <div className="text-xs font-bold text-ws-accent3">{tr("وضع الاجتماع")}</div>
-          <h1 className="m-0 mt-1 bg-gradient-to-b from-[#EEF4FE] to-[#E9C9A0] bg-clip-text text-[26px] font-extrabold text-transparent">{tr("نبدأ الاجتماع")}</h1>
+          <h1 className="m-0 mt-1 bg-gradient-to-b from-[#F4F4F5] to-[#5B9DFF] bg-clip-text text-[26px] font-extrabold text-transparent">{tr("نبدأ الاجتماع")}</h1>
           <label className="sup-lbl block" htmlFor="ml-title">
             {tr("عنوان الاجتماع")}
           </label>
@@ -258,7 +266,7 @@ export default function MinutesLive() {
           <div className="mt-1 flex flex-wrap gap-2">
             {d.attendance.map((a) => (
               <button key={a.id} type="button" className="sup-who" aria-pressed={!!a.joinedAt} onClick={() => toggleAtt(a.id)}>
-                {a.role === "supervisor" ? <DocAvatar name={a.name} px={28} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={28} ring="#080E1C" />}
+                {a.role === "supervisor" ? <DocAvatar name={a.name} px={28} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={28} ring="#050608" />}
                 {a.name.split(/\s+/)[0]}
               </button>
             ))}
@@ -282,7 +290,7 @@ export default function MinutesLive() {
       <div className="flex">
         {d.attendance.map((a) => (
           <button key={a.id} type="button" className="ml-face" aria-pressed={!!a.joinedAt} aria-label={a.joinedAt ? tr("{0} حاضر", a.name) : tr("علّموا {0} حاضر", a.name)} onClick={() => toggleAtt(a.id)}>
-            {a.role === "supervisor" ? <DocAvatar name={a.name} px={30} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={30} ring="#080E1C" />}
+            {a.role === "supervisor" ? <DocAvatar name={a.name} px={30} /> : <Avatar initials="" name={a.name} avatar={who(a.id)?.avatar ?? undefined} px={30} ring="#050608" />}
             {a.joinedAt && <i aria-hidden>✓</i>}
           </button>
         ))}
@@ -304,7 +312,7 @@ export default function MinutesLive() {
         <span className="w-10 flex-none pt-1 text-xs text-ws-muted" dir="ltr">
           {hhmm(c.at)}
         </span>
-        {sup ? <DocAvatar name={tr("الدكتورة")} px={28} /> : p ? <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={28} ring="#080E1C" /> : <span className="ml-mic-av" aria-label={tr("من الصوت")}><Mic size={14} aria-hidden /></span>}
+        {sup ? <DocAvatar name={tr("الدكتورة")} px={28} /> : p ? <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={28} ring="#050608" /> : <span className="ml-mic-av" aria-label={tr("من الصوت")}><Mic size={14} aria-hidden /></span>}
         <div className="min-w-0 flex-1">
           {c.auto ? (
             <button type="button" className={`sup-chip${c.tag === "decision" || c.tag === "task" ? " gold" : ""}`} style={{ border: 0, cursor: "pointer", fontFamily: "inherit" }} aria-label={tr("غيّروا الوسم ({0})", TAG_LABEL[c.tag])} onClick={() => retag(c.id)}>
@@ -349,7 +357,7 @@ export default function MinutesLive() {
   const building = (
     <section className="sup-glass">
       <div className="flex items-center gap-2">
-        <span className="text-ws-accent3">✦</span>
+        <WMark size={14} className="text-ws-accent3" />
         <b className="flex-1 text-lg">{tr("المحضر يتكوّن")}</b>
         <span className="text-xs text-ws-muted">{tr("لحاله")}</span>
       </div>
@@ -366,7 +374,7 @@ export default function MinutesLive() {
           <div key={i} className="ml-built">
             <span aria-hidden className="ml-box" />
             <span className="min-w-0 flex-1" dir="auto">{t.text}</span>
-            {p && <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={22} ring="#080E1C" />}
+            {p && <Avatar initials="" name={p.name} avatar={p.avatar ?? undefined} px={22} ring="#050608" />}
           </div>
         );
       }) : <p className="m-0 text-sm text-ws-muted">{tr("لا شي للحين")}</p>}
@@ -489,7 +497,7 @@ export default function MinutesLive() {
         </Ring>
         <div className="min-w-0 flex-1">
           <span className="ml-live">{video ? tr("من اجتماع الفيديو") : tr("الاجتماع شغّال")}</span>
-          <h1 className="m-0 mt-1 truncate bg-gradient-to-b from-[#EEF4FE] to-[#E9C9A0] bg-clip-text text-[36px] font-extrabold text-transparent">{d.title}</h1>
+          <h1 className="m-0 mt-1 truncate bg-gradient-to-b from-[#F4F4F5] to-[#5B9DFF] bg-clip-text text-[36px] font-extrabold text-transparent">{d.title}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             {faces}
             {d.room && <span className="text-sm text-ws-muted">{d.room}</span>}

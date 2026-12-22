@@ -64,8 +64,8 @@ export default function Meet() {
       onJoined={() => void onJoined()}
       preJoinExtra={
         !callParam && (
-          <label className="mt-hint" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, marginTop: 10, cursor: "pointer", color: "#E9D3B8", fontSize: 14 }}>
-            <input type="checkbox" checked={wantCall} onChange={(e) => setCallTeam(e.target.checked)} style={{ width: 20, height: 20, accentColor: "#A8C8FA" }} />
+          <label className="mt-hint" style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, marginTop: 10, cursor: "pointer", color: "#5B9DFF", fontSize: 14 }}>
+            <input type="checkbox" checked={wantCall} onChange={(e) => setCallTeam(e.target.checked)} style={{ width: 20, height: 20, accentColor: "#5B9DFF" }} />
             {tr("ويسي يتصل على الفريق لما تدخل 📞")}
           </label>
         )

@@ -30,7 +30,7 @@
 .gps svg:not(.pxw) { position: absolute; left: 50%; top: 50%; width: 76%; transform: translate(-50%, -50%); fill: rgba(10, 30, 90, .15); }
 .gps circle, .gps path[id] { fill: none; stroke: rgba(10, 30, 90, .17); stroke-width: 2; }
 .gps path[id] { stroke: none; }
-.gps text { direction: ltr; unicode-bidi: bidi-override; fill: rgba(10, 30, 90, .24); font: 800 18px "Tajawal", sans-serif; }
+.gps text { direction: ltr; unicode-bidi: bidi-override; fill: rgba(10, 30, 90, .24); font: 800 18px var(--ws-font); }
 .gps .pxw { position: relative; width: 30%; height: auto; margin-bottom: -2px; }
 .gps b { position: relative; font-size: clamp(26px, 5vw, 38px); font-weight: 900; line-height: 1.15; text-shadow: 0 2px 14px rgba(10, 30, 90, .35); }
 .gps span { position: relative; font-size: 17px; font-weight: 700; text-shadow: 0 1px 10px rgba(10, 30, 90, .55); }

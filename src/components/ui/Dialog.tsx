@@ -21,7 +21,16 @@ export default function Dialog({
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     box.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); return; }
+      // حبس التركيز داخل النافذة (Tab يدور بين عناصرها بس)
+      if (e.key !== "Tab" || !box.current) return;
+      const els = box.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (!els.length) return;
+      const first = els[0], last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -42,7 +51,7 @@ export default function Dialog({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl border border-[rgba(46,121,250,.3)] bg-[rgba(10,14,22,.96)] p-6 text-ws-text shadow-[0_40px_120px_rgba(0,0,0,.6)] outline-none backdrop-blur-[18px] sm:rounded-3xl"
+        className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl border border-[rgba(91, 157, 255,.3)] bg-[rgba(24,16,8,.96)] p-6 text-ws-text shadow-[0_40px_120px_rgba(0,0,0,.6)] outline-none backdrop-blur-[18px] sm:rounded-3xl"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-kufi text-xl font-extrabold">{title}</h2>

@@ -6,6 +6,7 @@ import { isEn, tr, trx } from "../../lib/i18n";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, FileText, FlaskConical, Gauge, Inbox, ListChecks, MessageSquareText, Settings2, ShieldCheck, Users, Video } from "lucide-react";
 import { useSupervisorBoard } from "./useSupervisorBoard";
+import SvRubric from "./SvRubric";
 import { SvAvatar, SvSetupSheet, SvSetupStrip, SvWaiting, relTime } from "./SvParts";
 import type { SectionComment } from "./SvSheets";
 import { SvDocSheet, SvNoteSheet, type DocRow, type ThreadMessage } from "./SvSheets";
@@ -96,8 +97,8 @@ function Ring({ pct }: { pct: number }) {
       <svg viewBox="0 0 96 96" aria-hidden>
         <defs>
           <linearGradient id="svRingG" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#8FBAFF" />
-            <stop offset="1" stopColor="#3E73C4" />
+            <stop offset="0" stopColor="#5B9DFF" />
+            <stop offset="1" stopColor="#2F6BFF" />
           </linearGradient>
         </defs>
         <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="9" />
@@ -390,7 +391,7 @@ export default function SvTeam({
       <div style={{ display: "grid", gap: 18 }}>
         {backBtn}
         <section className="sd-glass" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(255,138,122,.12)] text-[#7AA8FF]">
+          <span className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[rgba(91, 157, 255,.12)] text-[#5B9DFF]">
             <AlertTriangle size={22} />
           </span>
           <p className="m-0 text-base font-bold text-ws-text-accent">{error}</p>
@@ -514,7 +515,7 @@ export default function SvTeam({
               <div className="mt-3 flex flex-wrap gap-2">
                 {typeLabel && <span className="sv-chip">{trx("بحث {0}", typeLabel)}</span>}
                 {daysLeft !== null && (
-                  <span className="sv-chip" style={{ color: daysLeft < 0 ? "#7AA8FF" : "#8FBAFF" }}>
+                  <span className="sv-chip" style={{ color: daysLeft < 0 ? "#5B9DFF" : "#5B9DFF" }}>
                     {daysLeft < 0 ? tr("فات موعد التسليم") : trx("التسليم بعد {0} يوم", <span key="d" className="sv-num">{daysLeft}</span>)}
                   </span>
                 )}
@@ -547,7 +548,7 @@ export default function SvTeam({
         {digest && digest.length > 0 && (
           <section className="sd-glass">
             <p className="sv-kind m-0">{trx("من زيارتكم الأخيرة ({0})", formatDateShort(seenBefore!.at))}</p>
-            <ul className="m-0 mt-2 list-none space-y-1 p-0 text-sm text-[#D9D0C6]">
+            <ul className="m-0 mt-2 list-none space-y-1 p-0 text-sm text-[#D4D4D8]">
               {digest.slice(0, 5).map((line, k) => (
                 <li key={k}>• {line}</li>
               ))}
@@ -617,7 +618,7 @@ export default function SvTeam({
                       {who && (
                         <>
                           <SvAvatar sm name={who} i={memberIndex.get(t.assigneeName ?? "") ?? 0} />
-                          <span>{who.split(/\s+/)[0]}</span>
+                          <span className="break-words">{who}</span>
                         </>
                       )}
                       {who && t.dueDate && <span aria-hidden>·</span>}
@@ -675,6 +676,13 @@ export default function SvTeam({
                 {board?.upcoming[0] && <> {trx("الاجتماع الجاي: {0} · {1}", formatDateFull(board.upcoming[0].date), <span key="t" className="sv-num">{board.upcoming[0].time}</span>)}</>}
               </p>
             ) : null}
+            {/* الاعتماد صريح: نوضّح وش ينتظر ردّها، وما فيه شي يُعتمد من نفسه */}
+            <p className="sv-foot m-0">
+              {waitingCount > 0
+                ? trx("ينتظر اعتمادكم الحين: {0} محضر · {1} قرار · {2} موعد — ما يُعتمد شي بدون ردّكم الصريح.", board?.waiting.minutes.length ?? 0, board?.waiting.decisions.length ?? 0, board?.waiting.bookings.length ?? 0)
+                : tr("ما فيه شي ينتظر اعتمادكم الحين ✓")}
+              {proposalWaiting ? <> {tr("وأقسام مكتملة بالمقترح تنتظر اعتمادكم من «المستندات» تحت.")}</> : null}
+            </p>
           </div>
         </section>
 
@@ -751,6 +759,7 @@ export default function SvTeam({
         </div>
       </div>
 
+      <SvRubric token={token} name={nameDraft} onToast={onToast} />
       {sheet === "setup" && token && (
         <SvSetupSheet token={token} name={nameDraft} onNameChange={setNameDraft} email={email} onEmailChanged={loadEmail} availability={board?.availability ?? null} busy={busy} error={boardError} save={saveAvailability} onClose={() => setSheet(null)} />
       )}
@@ -785,7 +794,7 @@ function SvMeetCard({ token }: { token: string }) {
       </span>
       <div style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}>
         <b style={{ display: "block", fontSize: 16 }}>{live ? tr("الفريق في اجتماع الحين") : tr("اجتماع فيديو مع الفريق")}</b>
-        <span style={{ fontSize: 12, color: "#E9D3B8" }}>{live ? tr("{0} داخلين", s!.names.filter(Boolean).slice(0, 3).join(tr("، ")) || s!.count) : tr("تدخلون برابطكم بدون حساب، وما ينسجل فيديو.")}</span>
+        <span style={{ fontSize: 12, color: "#5B9DFF" }}>{live ? tr("{0} داخلين", s!.names.filter(Boolean).slice(0, 3).join(tr("، ")) || s!.count) : tr("تدخلون برابطكم بدون حساب، وما ينسجل فيديو.")}</span>
       </div>
       <Link to={`/supervisor/${token}/meet`} className="sup-btn-cream" style={{ display: "flex", alignItems: "center", padding: "0 16px", minHeight: 44, flex: "none" }}>
         {tr("ادخلوا")}

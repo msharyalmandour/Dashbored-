@@ -13,7 +13,7 @@
 }
 
 .v3 { color: var(--ws-c-text); font-family: var(--ws-font); font-size: var(--ws-fs-body); line-height: var(--ws-lh-body); }
-.v3 .v3-k { font-family: "Tajawal", sans-serif; font-weight: 800; }
+.v3 .v3-k { font-family: var(--ws-font); font-weight: 800; }
 .v3 .v3-mut { color: var(--ws-c-muted); }
 .v3 .v3-eye { font-size: var(--ws-fs-label); letter-spacing: .04em; color: var(--ws-c-muted); font-weight: 700; }
 .v3 .v3-en { font-size: var(--ws-fs-label); color: var(--ws-c-en); letter-spacing: .02em; }

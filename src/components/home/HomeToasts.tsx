@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
+import { GraduationCap, X } from "lucide-react";
 import clsx from "clsx";
 import { GmailLogo, GoogleDriveLogo } from "../ui/BrandLogos";
 import { useAuth } from "../../context/AuthContext";
@@ -222,21 +222,24 @@ export default function HomeToasts() {
 
   if (!current) return null;
 
-  const supName = latest?.senderName?.trim() || project?.supervisorName?.trim() || tr("المشرف/ة");
+  const supFullName = latest?.senderName?.trim() || project?.supervisorName?.trim() || "";
+  const supName = supFullName || tr("المشرف/ة");
 
   let body: ReactNode = null;
   if (current.kind === "supervisor" && latest) {
     body = (
       <>
-        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#1A0A02]" aria-hidden>
-          {initial(supName)}
+        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#050608]" aria-hidden>
+          {/* بدون اسم حقيقي ما نعرض حرفًا مضلّلًا («م») — أيقونة المشرفة أوضح */}
+          {supFullName ? initial(supFullName) : <GraduationCap size={22} />}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <b className="truncate text-base">{tr("رسالة من {0}", supName)}</b>
+          <div className="flex flex-wrap items-center gap-2">
+            <b className="break-words text-base">{tr("رسالة من {0}", supName)}</b>
             <span className="shrink-0 text-xs text-[var(--ws-c-muted)]">· {tr("جديدة")}</span>
           </div>
-          <p className="m-0 line-clamp-2 text-sm leading-[1.6] text-[#E6DDD3]" dir="auto">
+          {/* ملاحظتها كاملة بلا قصّ — تنزل داخل البطاقة لو طالت */}
+          <p className="m-0 max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-[1.6] text-[#F4F4F5]" dir="auto">
             «{latest.body}»
           </p>
         </div>
@@ -260,7 +263,7 @@ export default function HomeToasts() {
         </span>
         <div className="min-w-0 flex-1">
           <b className="text-base">{driveState === "done" ? tr("انربط Google Drive") : tr("نربط Google Drive")}</b>
-          <p className="m-0 text-sm text-[#E6DDD3]">{driveMsg ?? tr("مجلد واحد للفريق، وينشارك مع المشرف/ة")}</p>
+          <p className="m-0 text-sm text-[#F4F4F5]">{driveMsg ?? tr("مجلد واحد للفريق، وينشارك مع المشرف/ة")}</p>
         </div>
         <div className="flex min-w-[120px] shrink-0 items-center justify-end gap-2" aria-live="polite">
           {driveState === "idle" || driveState === "error" ? (
@@ -293,7 +296,7 @@ export default function HomeToasts() {
         </span>
         <div className="min-w-0 flex-1">
           <b className="text-base">{tr("تذكيرات الإيميل")}</b>
-          <p className="m-0 text-sm text-[#E6DDD3]">
+          <p className="m-0 text-sm text-[#F4F4F5]">
             {emailState === "error" ? tr("ما انحفظ. جرّبوا مرة ثانية.") : tr("المتأخر + تقرير الفريق كل أسبوع")}
           </p>
         </div>

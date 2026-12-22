@@ -54,8 +54,10 @@ export default function LuxHome(props: {
   onSetDeadline: () => void;
   top?: ReactNode;
   aside?: ReactNode;
+  /** بطاقات ويسي والفريق آخر الصفحة */
+  more?: ReactNode;
 }) {
-  const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside, collected, target, hasSurvey } = props;
+  const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside, more, collected, target, hasSurvey } = props;
   const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches);
   const { next, all: meets } = useUpcoming(now);
   const { items: feedback, patch } = useSupervisorFeedback();
@@ -256,6 +258,8 @@ export default function LuxHome(props: {
       )}
 
       {top ? <div className="oh-rest">{top}</div> : null}
+
+      {more ? <div className="oh-rest oh-more">{more}</div> : null}
 
       {(!note || noteLater) && <StreakWin weeks={weeks.weeks} uid={uid} />}
 

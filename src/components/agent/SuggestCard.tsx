@@ -1,6 +1,6 @@
+import WMark from "../brand/WMark";
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Sparkles } from "lucide-react";
 import clsx from "clsx";
 import { tr } from "../../lib/i18n";
 
@@ -9,7 +9,7 @@ import { tr } from "../../lib/i18n";
 export default function SuggestCard({
   title,
   body,
-  icon: Icon = Sparkles,
+  icon: Icon = WMark,
   trailing,
   review = true,
   className,

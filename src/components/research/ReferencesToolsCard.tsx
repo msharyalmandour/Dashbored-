@@ -18,6 +18,12 @@ type Add = (p: {
   section: EvidencePaper["section"];
   addedById: string;
   link?: string;
+  doi?: string;
+  pmid?: string;
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
 }) => Promise<{ error?: string }>;
 
 function download(name: string, text: string) {
@@ -73,6 +79,12 @@ export default function ReferencesToolsCard({ papers, addPaper }: { papers: Evid
         section: "literature-review",
         addedById: currentUser.id,
         link: e.doi ? `https://doi.org/${e.doi}` : e.url || undefined,
+        doi: e.doi || undefined,
+        pmid: e.pmid || undefined,
+        journal: e.journal || undefined,
+        volume: e.volume || undefined,
+        issue: e.issue || undefined,
+        pages: e.pages || undefined,
       });
       if (!error) n++;
     }
@@ -129,7 +141,7 @@ export default function ReferencesToolsCard({ papers, addPaper }: { papers: Evid
               </li>
             ))}
           </ul>
-          <button type="button" onClick={addSelected} disabled={!canWrite || !found.some((x) => x.on)} className="rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-extrabold text-[#1A0F00] disabled:opacity-50">
+          <button type="button" onClick={addSelected} disabled={!canWrite || !found.some((x) => x.on)} className="rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-extrabold text-[#050608] disabled:opacity-50">
             {tr("أضيفوا المحدد ({0})", found.filter((x) => x.on).length)}
           </button>
         </div>

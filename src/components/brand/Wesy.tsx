@@ -4,7 +4,7 @@ import type { WesyInstance, WesyOutfit, WesyState } from "../../vendor/wesy-real
 
 /* ويسي بالبكسل بكل مكان. خلّينا نفس الـprops القديمة عشان الأماكن اللي تستخدمه تشتغل بدون تعديل. */
 
-export const WESY_APP = { shemagh: "#FF6A00", confetti: false, settleAfter: 8000 } as const;
+export const WESY_APP = { shemagh: "#EFEDE6", confetti: false, settleAfter: 8000 } as const;
 
 export interface WesyProps {
   state?: WesyState;

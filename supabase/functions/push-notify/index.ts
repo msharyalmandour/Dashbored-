@@ -11,12 +11,9 @@
 // الاشتراكات الميتة (404/410) تنحذف تلقائيًا. بدون أي مفتاح يدخله أحد يدويًا.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digest-secret",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type, x-digest-secret", methods: "POST, OPTIONS" });
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 
@@ -172,8 +169,11 @@ async function runChat(userId: string, messageId: string, mentions: string[] = [
 // رسالة الدكتورة (مجموعة «مع الدكتورة») → إشعار عالي الأولوية لكل الفريق. التحقق برمز الرابط نفسه (زي باقي دوال المشرف/ة)
 async function runDoc(token: string, messageId: string): Promise<{ sent: number; skipped?: string }> {
   if (!/^[0-9a-f-]{36}$/i.test(messageId) || !/^[0-9a-f-]{36}$/i.test(token)) return { sent: 0, skipped: "bad_id" };
-  const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
+  let { data: team, error: teamErr } = await admin.from("teams").select("id, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+  if (teamErr) ({ data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle());
   if (!team) return { sent: 0, skipped: "bad_token" };
+  if (team.share_token_revoked_at) return { sent: 0, skipped: "link_revoked" };
+  if (team.share_token_expires_at && Date.parse(team.share_token_expires_at) <= Date.now()) return { sent: 0, skipped: "link_expired" };
   const { data: m } = await admin.from("supervisor_messages").select("*").eq("id", messageId).maybeSingle();
   if (!m || m.team_id !== team.id || m.sender !== "supervisor") return { sent: 0, skipped: "not_found" };
   if (Date.now() - new Date(m.created_at).getTime() > 5 * 60000) return { sent: 0, skipped: "stale" };
@@ -245,7 +245,7 @@ async function runDrop(userId: string, dropId: string): Promise<{ sent: number; 
   return { sent: n };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   let body: Record<string, unknown> = {};
@@ -279,4 +279,4 @@ Deno.serve(async (req: Request) => {
     console.error("push-notify error:", err instanceof Error ? err.message : err);
     return json(500, { error: "server_error" });
   }
-});
+}));

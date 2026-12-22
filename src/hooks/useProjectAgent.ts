@@ -1,6 +1,8 @@
+import { styleHint } from "../lib/wesyStyle";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { callStudy } from "./useStudyTools";
 import type { AskColumn, AskPlan } from "../lib/surveyAsk";
+import type { MemoryKind } from "../lib/projectMemory";
 import { isEn, lang, tr } from "../lib/i18n";
 
 /** نتيجة «وكيل المشروع»: كل شي مرتبط بدراسات حقيقية (sources = مواقع الدراسات بقائمة papers).
@@ -110,10 +112,15 @@ export type AgentAction =
   | { type: "set_gap"; text: string; auto?: boolean }
   | { type: "update_task"; taskId: string; title: string; status: "todo" | "in-progress" | "done"; auto?: boolean; allowed?: boolean }
   | { type: "add_event"; title: string; date: string; time: string; eventType: "meeting" | "review" | "fieldwork" | "deadline"; location: string; auto?: boolean }
-  | { type: "remember"; note: string; auto?: boolean }
+  | { type: "remember"; note: string; kind?: MemoryKind; auto?: boolean }
   | { type: "forget"; memoryId: string; note: string; auto?: boolean }
   | { type: "add_feedback_items"; items: { comment: string; sectionKey: string; assigneeId: string | null; assigneeName: string }[]; auto?: boolean }
+  | { type: "make_output"; what: OutputWhat; format: "docx" | "pdf" | "pptx" | "xlsx"; title: string; auto?: boolean }
+  | { type: "add_requirements"; items: { kind: string; title: string; detail: string; due: string | null }[]; auto?: boolean }
   | { type: "open"; to: string; label: string };
+
+/** المخرجات اللي يقدر ويسي يجهّزها من المحادثة (تنبني من بيانات المشروع وقت التنزيل) */
+export type OutputWhat = "report" | "literature_table" | "requirements" | "themes" | "deck" | "plan";
 
 export interface AskTurn {
   role: "user" | "agent";
@@ -126,7 +133,10 @@ export async function askProjectAgent(
   history: AskTurn[],
 ): Promise<{ data?: { answer: string; actions: AgentAction[] }; message?: string }> {
   if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
-  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "ask", question: isEn ? `${question}\n\n(Reply in English.)` : question, history, lang } });
+  // «ويسي يفهمك»: سطر سياق قصير عن أسلوب السائل (من بطاقته) — يروح مع السؤال بس، ما ينحفظ ولا يطلع بالمحادثة
+  const ctx = styleHint();
+  const q = ctx ? `${ctx}\n${question}` : question;
+  const { data, error } = await supabase!.functions.invoke("project-agent", { body: { action: "ask", question: isEn ? `${q}\n\n(Reply in English.)` : q, history, lang, caps: ["ws1"] } });
   const reply = data as { answer?: string; actions?: AgentAction[]; error?: string; limitReached?: boolean; message?: string } | null;
   if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
   if (reply?.error) return { message: reply.error };
@@ -229,4 +239,77 @@ export async function readPaperPdf(file: File): Promise<{ data?: PaperReading; m
   if (reply?.error) return { message: reply.error };
   if (reply?.paper) return { data: reply.paper };
   return { message: error ? tr("قراءة الورقة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}
+
+// ───────── مهارات ويسي (2026-12-08): ثيمات الدراسات + مسودة المناقشة ─────────
+
+export interface StudyTheme {
+  name: string;
+  summary: string;
+  agree: string;
+  disagree: string;
+  gap: string;
+  studies: { id: string; title: string; cite: string }[];
+}
+export interface ThemesResult {
+  list: StudyTheme[];
+  overallGap: string;
+  missing: string;
+  count: number;
+}
+
+/** يرتّب مكتبة الأدلة ثيمات (اتفاق، تعارض، فجوة) — من دراساتكم بس */
+export async function buildThemes(): Promise<{ data?: ThemesResult; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("agent-skills", { body: { action: "themes" } });
+  const reply = data as { themes?: ThemesResult; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.themes) return { data: reply.themes };
+  return { message: error ? tr("الميزة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}
+
+export interface DiscussionDraft {
+  sections: { heading: string; paragraphs: string[] }[];
+  limitations: string[];
+  implications: string[];
+  conclusion: string;
+  check: string[];
+  references: string[];
+}
+
+/** مسودة المناقشة من نتائجكم ومكتبتكم — الاستشهادات من المكتبة بس، ومسودة تعيدون صياغتها */
+export async function draftDiscussion(results: string, lang: "en" | "ar"): Promise<{ data?: DiscussionDraft; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("agent-skills", { body: { action: "discussion", results, lang } });
+  const reply = data as { discussion?: DiscussionDraft; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.discussion) return { data: reply.discussion };
+  return { message: error ? tr("الميزة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
+}
+
+export interface PastedRequest {
+  title: string;
+  quote: string;
+  due: string | null;
+  dueLabel: string;
+  important: boolean;
+  assigneeId: string | null;
+}
+
+/** «الصق أي شي»: رسالة الدكتورة (نص أو صورة شاشة) ← طلبات يراجعها الفريق قبل ما تنضاف */
+export async function extractRequests(input: {
+  text: string;
+  image?: { data: string; type: string } | null;
+}): Promise<{ data?: { items: PastedRequest[]; note: string }; message?: string }> {
+  if (!isSupabaseConfigured) return { message: tr("هذي الميزة متاحة فقط بالوضع الحقيقي (مع حساب فريقكم).") };
+  const { data, error } = await supabase!.functions.invoke("agent-skills", {
+    body: { action: "paste", text: input.text, image: input.image?.data, imageType: input.image?.type },
+  });
+  const reply = data as { paste?: { items: PastedRequest[]; note: string }; error?: string; limitReached?: boolean; message?: string } | null;
+  if (reply?.limitReached) return { message: reply.message ?? tr("وصلتوا للحد المتاح") };
+  if (reply?.error) return { message: reply.error };
+  if (reply?.paste) return { data: reply.paste };
+  return { message: error ? tr("الميزة غير متاحة الحين — جرّبوا بعد شوي.") : tr("ما وصل الرد — حاولوا مرة ثانية.") };
 }

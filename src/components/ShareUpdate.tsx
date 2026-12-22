@@ -43,16 +43,16 @@ async function makeProgressCard(percent: number, stageAr: string | null): Promis
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   try {
-    await Promise.all([document.fonts.load("900 200px Tajawal"), document.fonts.load("700 44px Tajawal")]);
+    await Promise.all([document.fonts.load("900 200px 'IBM Plex Sans Arabic'"), document.fonts.load("700 44px 'IBM Plex Sans Arabic'")]);
   } catch {
     // نكمل بالخط الاحتياطي
   }
   // هوية Wesync الثابتة: أسود Obsidian مع توهّج Ember برتقالي
-  ctx.fillStyle = "#080808";
+  ctx.fillStyle = "#050608";
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W / 2, H * 0.48, 40, W / 2, H * 0.48, W * 0.85);
-  glow.addColorStop(0, "rgba(81,143,251,0.55)");
-  glow.addColorStop(0.45, "rgba(46,121,250,0.18)");
+  glow.addColorStop(0, "rgba(91, 157, 255,0.55)");
+  glow.addColorStop(0.45, "rgba(91, 157, 255,0.18)");
   glow.addColorStop(1, "rgba(8,8,8,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);
@@ -61,19 +61,19 @@ async function makeProgressCard(percent: number, stageAr: string | null): Promis
   drawBrandLockup(ctx, W / 2, 110, 56);
   ctx.textAlign = "center";
   ctx.direction = "rtl";
-  ctx.fillStyle = "#f59e0b";
-  ctx.font = "900 330px Tajawal, sans-serif";
+  ctx.fillStyle = "#EFEDE6";
+  ctx.font = "900 330px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(`${percent}%`, W / 2, 700);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "700 58px Tajawal, sans-serif";
+  ctx.font = "700 58px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr("من رحلة بحثنا انتهت"), W / 2, 810);
   if (stageAr) {
     ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "500 44px Tajawal, sans-serif";
+    ctx.font = "500 44px 'IBM Plex Sans Arabic', sans-serif";
     ctx.fillText(tr("مرحلتنا الحالية: {0}", stageAr), W / 2, 900);
   }
   ctx.fillStyle = "rgba(255,255,255,0.55)";
-  ctx.font = "500 34px Tajawal, sans-serif";
+  ctx.font = "500 34px 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr("بحثكم يخلص بوقته.. مو بآخر ليلة"), W / 2, H - 110);
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
 }

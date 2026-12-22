@@ -1,6 +1,6 @@
 /* ═══ صفحة الهبوط الفخمة: ليل، أفق مضيء، خطوط شعرة، وعنوان بلونين ═══ */
-.gld { --line: rgba(220,230,255,.13); --mut: #A3AFC9; --gold: #E9CFA3; min-height: 100vh; overflow-x: clip; background: #06080F; color: #F6F3EC; font-family: "Tajawal", sans-serif; }
-.gld :is(h1, h2, h3) { margin: 0; background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; font-family: "Tajawal", sans-serif !important; letter-spacing: 0; }
+.gld { --line: rgba(220,230,255,.13); --mut: #A3AFC9; --gold: #9CC4FF; min-height: 100vh; overflow-x: clip; background: #06080F; color: #F6F3EC; font-family: var(--ws-font); }
+.gld :is(h1, h2, h3) { margin: 0; background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; font-family: var(--ws-font) !important; letter-spacing: 0; }
 .gld h2 { font-size: clamp(38px, 5.4vw, 74px); font-weight: 500 !important; line-height: 1.22; }
 .gld.gld h2 em, .gld.gld h1 span + span { font-style: normal; color: #7F8DB0 !important; -webkit-text-fill-color: #7F8DB0 !important; }
 .gld a { color: inherit; text-decoration: none; }

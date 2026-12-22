@@ -355,7 +355,7 @@ export default function Tasks() {
     if (!r) return null;
     const when = r.dueDate === today ? tr("تذكير اليوم") : r.dueDate === tomorrow ? tr("تذكير بكرة") : tr("تذكير {0}", formatDateShort(r.dueDate));
     return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(112,163,251,.3)] bg-white/[0.07] px-2 py-0.5 text-xs text-ws-accent3">
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(91, 157, 255,.3)] bg-white/[0.07] px-2 py-0.5 text-xs text-ws-accent3">
         <Bell size={11} aria-hidden />
         {when}
       </span>
@@ -364,7 +364,7 @@ export default function Tasks() {
 
   const dueText = (t: Task) =>
     t.status !== "done" && isLate(t) ? (
-      <span className="font-bold text-[#7AA8FF]">{lateLabel(t.dueDate)}</span>
+      <span className="font-bold text-[#5B9DFF]">{lateLabel(t.dueDate)}</span>
     ) : (
       <span className="text-[var(--ws-c-text)]">
         {t.dueDate === today ? tr("اليوم") : t.dueDate === tomorrow ? tr("بكرة") : formatDateShort(t.dueDate)}
@@ -409,7 +409,7 @@ export default function Tasks() {
         role="listitem"
         className={clsx(
           "scroll-mt-24 flex min-h-[64px] flex-col justify-center rounded-2xl px-3 py-1.5 transition-colors sm:px-3.5",
-          late || (task.status === "done" && proof?.met === false) ? "bg-[rgba(116,166,251,.035)] shadow-[inset_0_0_0_1px_rgba(116,166,251,.14)]" : "hover:bg-white/[0.04]",
+          late || (task.status === "done" && proof?.met === false) ? "bg-[rgba(91, 157, 255,.035)] shadow-[inset_0_0_0_1px_rgba(91, 157, 255,.14)]" : "hover:bg-white/[0.04]",
           isExpanded && !late && "bg-white/[0.04]",
         )}
       >
@@ -428,11 +428,11 @@ export default function Tasks() {
               style={
                 task.status === "done"
                   ? proof?.met === false
-                    ? { boxShadow: "0 0 0 2px #8FBAFF, 0 0 0 5px rgba(116,166,251,.14)", background: "rgba(116,166,251,.08)", color: "#8FBAFF" }
-                    : { background: "#8FBAFF", color: "#091325" }
+                    ? { boxShadow: "0 0 0 2px #5B9DFF, 0 0 0 5px rgba(91, 157, 255,.14)", background: "rgba(91, 157, 255,.08)", color: "#5B9DFF" }
+                    : { background: "#5B9DFF", color: "#050608" }
                   : task.status === "in-progress"
-                    ? { boxShadow: "inset 0 0 0 1.6px #4C8DF6" }
-                    : { boxShadow: `inset 0 0 0 1.6px ${late ? "#7AA8FF" : "rgba(255,255,255,.3)"}` }
+                    ? { boxShadow: "inset 0 0 0 1.6px #5B9DFF" }
+                    : { boxShadow: `inset 0 0 0 1.6px ${late ? "#5B9DFF" : "rgba(255,255,255,.3)"}` }
               }
             >
               {task.status === "done" && <Check size={14} strokeWidth={3} />}
@@ -575,7 +575,7 @@ export default function Tasks() {
       {/* ── الترويسة (TasksLux): العنوان + تبويبات القسم + «مهمة جديدة» الزر البرتقالي الوحيد ── */}
       <LuxHead kicker={tr("شغل الفريق")} title={tr("مهامي")} sub={tr("كل اللي عليكم وعلى الفريق، مرتبة بالأقرب موعد")}>
         <SectionSwitch />
-        {isLeader && canWrite && (
+        {canWrite && (
           <button type="button" onClick={() => setShowForm((s) => !s)} className="lx-go" aria-expanded={showForm}>
             <Plus size={18} aria-hidden />
             {tr("مهمة جديدة")}
@@ -584,7 +584,7 @@ export default function Tasks() {
       </LuxHead>
 
       {/* ── إسناد مهمة جديدة (نفس الحقول ونفس الحفظ) ── */}
-      {showForm && isLeader && canWrite && (
+      {showForm && canWrite && (
         <section className="v3-g v3-rise relative mb-5 p-5 sm:p-6" aria-labelledby="new-task-title">
           <button
             type="button"
@@ -668,7 +668,7 @@ export default function Tasks() {
             </label>
           </div>
           {formError && (
-            <p className="mt-3 rounded-2xl bg-[rgba(255,138,122,.13)] px-3 py-2 text-sm font-bold text-[#7AA8FF]" role="alert">
+            <p className="mt-3 rounded-2xl bg-[rgba(91, 157, 255,.13)] px-3 py-2 text-sm font-bold text-[#5B9DFF]" role="alert">
               {formError}
             </p>
           )}
@@ -728,7 +728,7 @@ export default function Tasks() {
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
                 <div className="v3-k text-lg">{tr("كذا بتصير الصفحة")}</div>
                 <p className="v3-mut m-0 text-sm">{tr("كل مهمة لها صاحب وموعد، وتعرفون مين على وش.")}</p>
-                {isLeader && canWrite && (
+                {canWrite && (
                   <button type="button" onClick={() => setShowForm(true)} className="v3-bd mt-1 !min-h-[44px] !text-sm">
                     {tr("أضيفوا أول مهمة")}
                   </button>

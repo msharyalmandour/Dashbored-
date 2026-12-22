@@ -10,6 +10,8 @@ import type {
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { tr } from "../lib/i18n";
+import { riyadhTodayISO } from "../lib/date";
+import { dedupeActions, textKey } from "../lib/minutesLive";
 
 let channelCounter = 0;
 
@@ -45,7 +47,11 @@ export function useMeetings() {
   const [approvals, setApprovals] = useState<MinutesApprovalRow[]>([]);
   const [decisions, setDecisions] = useState<DecisionRequestRow[]>([]);
   const [availability, setAvailability] = useState<SupervisorAvailabilityRow | null>(null);
-  const [bookings, setBookings] = useState<MeetingBookingRow[]>([]);
+  const [bookings, setBookings] = useState<MeetingBookingRow[]>(() =>
+    isSupabaseConfigured
+      ? []
+      : [{ id: "demo-booking", date: riyadhTodayISO(), time: "16:00", durationMin: 30, status: "confirmed", note: "", supervisorNote: "", createdAt: new Date().toISOString() }],
+  );
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const channelIdRef = useRef<number | null>(null);
   channelIdRef.current ??= channelCounter++;
@@ -98,9 +104,13 @@ export function useMeetings() {
     return { data };
   };
 
-  /** بنود المحضر ← مهام فعلية بالموقع (مسؤول + موعد) */
+  /** بنود المحضر ← مهام فعلية بالموقع (مسؤول + موعد). بلا تكرار: نفس البند لنفس المسؤول
+      ما ينشأ مرتين لا داخل الدفعة ولا لو أُعيد الإرسال وبنود المحضر موجودة أصلًا. */
   const createActions = async (minutesId: string, items: NewAction[]) => {
-    const payload = items.filter((i) => i.text.trim()).map((i) => ({ text: i.text.trim(), assigneeId: i.assigneeId ?? "", dueDate: i.dueDate ?? "" }));
+    const existing = new Set(actions.filter((a) => a.minutesId === minutesId).map((a) => `${textKey(a.text)}|${a.assigneeId ?? ""}`));
+    const payload = dedupeActions(items.filter((i) => i.text.trim()).map((i) => ({ text: i.text.trim(), assigneeId: i.assigneeId ?? "", dueDate: i.dueDate ?? "" }))).filter(
+      (i) => !existing.has(`${textKey(i.text)}|${i.assigneeId}`),
+    );
     if (payload.length === 0) return { created: 0 };
     const r = await rpc("create_minutes_actions", { p_minutes_id: minutesId, p_actions: payload });
     return r.error ? { created: 0, error: r.error } : { created: Number((r.data as { created?: number } | null)?.created ?? payload.length) };

@@ -22,7 +22,7 @@ import { tr } from "../../lib/i18n";
 
 /* مكتب ويسي (CeoHomeD / CeoHomeM): الرئيس التنفيذي (الرسمة الكرتونية البسيطة) واقف يسلّم ورا لابتوبه، وراه شباك فيه غروب الرياض وبرج المملكة،
    مكتبة كتب بألوان الهوية (كمبيوتر بس)، هالة لمبة دافية، ومكتب خشب داكن عليه لوحة ذهبية.
-   كرت «الجاي لكم» فوق المشهد بخلفية صلبة #100906 (يسار المشهد بالكمبيوتر، وتحته بالجوال).
+   كرت «الجاي لكم» فوق المشهد بخلفية صلبة #050608 (يسار المشهد بالكمبيوتر، وتحته بالجوال).
    ويسي يتحرك مرة وحدة لما تنفتح الصفحة ويهدى (settleAfter)، وحالته حسب حالة الكرت. */
 
 function Skyline() {
@@ -30,14 +30,14 @@ function Skyline() {
     <svg className="wo-sky" viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden>
       <defs>
         <linearGradient id="wo-dusk" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#2A0E05" />
-          <stop offset=".55" stopColor="#B4430B" />
-          <stop offset=".85" stopColor="#4C8DF6" />
-          <stop offset="1" stopColor="#8FBAFF" />
+          <stop offset="0" stopColor="#050608" />
+          <stop offset=".55" stopColor="#123A7A" />
+          <stop offset=".85" stopColor="#5B9DFF" />
+          <stop offset="1" stopColor="#5B9DFF" />
         </linearGradient>
       </defs>
       <rect width="400" height="260" fill="url(#wo-dusk)" />
-      <circle cx="300" cy="215" r="34" fill="#8FBAFF" opacity=".55" />
+      <circle cx="300" cy="215" r="34" fill="#5B9DFF" opacity=".55" />
       <g fill="#140805">
         <rect x="0" y="200" width="40" height="60" />
         <rect x="34" y="176" width="26" height="84" />
@@ -64,7 +64,7 @@ const ITEM_ICON: Record<OfficeItemId, LucideIcon> = {
   papers: ScrollText,
   cap: GraduationCap,
 };
-const BOOKS = ["#E9651F", "#8FBAFF", "#7A2E1C", "#F2EBE3", "#B4430B", "#8FBAFF", "#3A1504"];
+const BOOKS = ["#EFEDE6", "#5B9DFF", "#123A7A", "#F4F4F5", "#123A7A", "#5B9DFF", "#050608"];
 
 /** رف ويسي: كل ما ساعدوه بشي (درس من الأكاديمية) تنحط قطعة على الرف مكان كتاب.
     القطعة الجديدة تطلع بحركة وحدة بس (مرة)، والباقي ثابت. */

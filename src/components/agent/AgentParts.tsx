@@ -1,7 +1,8 @@
+import WMark from "../brand/WMark";
 import { useEffect, useRef, useState } from "react";
 import { WSpin } from "../brand/WLogo";
 import { Link } from "react-router-dom";
-import { CalendarDays, Check, ChevronLeft, Clock, Flag, HelpCircle, Mic, MessageSquareText, Pause, Play, Send, ShieldCheck, Sparkles, Undo2, UserRound, X } from "lucide-react";
+import { CalendarDays, Check, ChevronLeft, Clock, Flag, HelpCircle, Mic, MessageSquareText, Pause, Play, Send, ShieldCheck, Undo2, UserRound, X } from "lucide-react";
 import clsx from "clsx";
 import AgentOrb from "../ui/AgentOrb";
 import { VoiceRecorder, canTranscribeLive, transcribeServer, uploadVoice } from "../../lib/voice";
@@ -51,7 +52,7 @@ export function NeedsList({ needs, onGo, busy }: { needs: NeedCard[]; onGo: (n: 
               </div>
               <div className="ag-need-foot">
                 <span className="ag-pill gold">
-                  <Sparkles size={12} aria-hidden /> {n.pill}
+                  <WMark size={12} aria-hidden /> {n.pill}
                 </span>
                 <span className="flex-1" />
                 <button type="button" className={clsx("ag-btn", k === 0 ? "cream" : "glass")} disabled={busy} onClick={() => onGo(n)}>
@@ -147,7 +148,7 @@ export function PlanCard({
           <b>{tr("ليش كذا؟")}</b> {why}
         </p>
       )}
-      {blocked.length > 0 && blocked.length === rows.length && <p className="m-0 mt-2 text-sm text-[#7AA8FF]">{tr("ما تقدرون توافقون على هالخطة: {0}. اطلبوها من القائد.", blocked[0].blockedWhy)}</p>}
+      {blocked.length > 0 && blocked.length === rows.length && <p className="m-0 mt-2 text-sm text-[#5B9DFF]">{tr("ما تقدرون توافقون على هالخطة: {0}. اطلبوها من القائد.", blocked[0].blockedWhy)}</p>}
       <div className="mt-3 flex items-stretch gap-2">
         <button type="button" className="ag-btn glass" disabled={running || !rows.some((r) => r.allowed)} aria-pressed={edit} onClick={() => setEdit((e) => !e)}>
           {edit ? tr("خلاص") : tr("عدّلوا")}
@@ -212,7 +213,7 @@ export function ReceiptCard({ r, failed, onUndo, undoing }: { r: Receipt; failed
             )}
           </li>
         ))}
-        {failed > 0 && <li className="ag-drow text-sm text-[#7AA8FF]">{tr("{0} ما انسوت. جرّبوها مرة ثانية من الخطة.", failed)}</li>}
+        {failed > 0 && <li className="ag-drow text-sm text-[#5B9DFF]">{tr("{0} ما انسوت. جرّبوها مرة ثانية من الخطة.", failed)}</li>}
       </ul>
     </section>
   );
@@ -226,7 +227,7 @@ export function NextList({ items, onPick }: { items: string[]; onPick: (s: strin
       <div className="flex flex-col gap-2">
         {items.map((s) => (
           <button key={s} type="button" className="ag-next" onClick={() => onPick(s)}>
-            <Sparkles size={14} className="text-ws-accent3" aria-hidden />
+            <WMark size={14} className="text-ws-accent3" aria-hidden />
             <span className="min-w-0 flex-1 text-start">{s}</span>
             <ChevronLeft size={15} aria-hidden />
           </button>

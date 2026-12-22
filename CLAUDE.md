@@ -1,5 +1,29 @@
 # Wesync — notes for Claude
 
+- **Other agents (Grok, other Claude sessions) work on this repo too** — owner asked 2026-12-08 that we work together.
+  Shared rules: `AGENTS.md`; who-does-what log: `docs/WORKLOG.md`. Read both first, log your work, review the other agent's PRs.
+- **CURRENT WORK PLAN (owner, 2026-12-21/22):** the four strategy files (Master plan, Human Experience & Onboarding,
+  Living Motion, 50 Capabilities) are traced line by line in `docs/execution/REQUIREMENTS_TRACE.md`; work order is
+  `docs/execution/IMPLEMENTATION_BACKLOG.md`. Design quality bar = the owner's references (60fps.design, scrolltide,
+  metaball loader). Owner 2026-12-22: the background must NOT be fully blue and the colour may change — read colours
+  from tokens/variables only, never hard-code a palette in a page.
+- **IDENTITY: WE / SYNC — colour values live ONLY in `AGENTS.md` §5 and `src/styles/tokens.css`** (owner decision
+  2026-12-20: black `#050608`, navy `#0B1A33`/`#123A7A`, Wesync blue `#2F6BFF`, light `#5B9DFF`/`#9CC4FF`, white primary
+  button with black text, neutral greys; `#3D5AFE`/`#6585FF`/`#A9C4FF`/`#2C46EC`/cream are OLD and banned).
+  No orange/gold/pink/purple/green. Logo = the owner's vector files in `public/brand/` (never redraw it in code or fake it with a font;
+  one solid colour; min 24px tall, below that WE alone; components `WLogo`/`WMark`/`BrandSplash`/`BrandLoader`).
+  Fonts self-hosted via @fontsource: IBM Plex Sans Arabic (body), Alexandria (Arabic headings), Anton (English headings).
+  The older notes below (orange, Amiri/gold, W wave logo, home colour cards, the 2026-12-08 and 2026-12-12 colour laws) are history only.
+- **COLOUR LAW (owner, 2026-12-12) — (superseded 2026-12-16 by WE / SYNC above):** the owner chose the master-prompt palette:
+  pure black `#000000`, Wesync blue gradient `#0D131B → #192E79 → #3250A9 → #5488BF` (sparingly), accent `#9DB4FF`,
+  cream primary buttons `#EFEDE6` with dark text `#0D131B`, neutral greys. **No orange anywhere** (the home exception is over).
+  Source of truth: `src/styles/tokens.css` (`--wx-*`). Full text: `AGENTS.md` §5.
+- **HOME exception (2026-12-09) ended 2026-12-12:** the owner's palette choice removed the orange/yellow/mint home cards;
+  home cards now use cream, accent and the blue scale with dark text. PINK AND PURPLE stay BANNED. Glossy 3D / AI decorative images
+  stay banned (only real product UI, functional flat illustrations, or real photos with meaning). Home and each section landing
+  must fit one screen on desktop (`useFitScreen`); phones scroll normally.
+- **2026-12-08 owner chose BLUE over orange for the site** («لا ما نظل» على البرتقالي) and shipped Grok's blue look
+  (`src/styles/opal.css`) to production. This overrides the orange/section-colour notes below for the SITE; leftover orange is cleanup debt.
 - Reply to the owner in Saudi-dialect Arabic; use they/them for unknown pronouns.
 - Marketing/ad visuals follow `marketing/AD_STYLE.md`: **one fixed identity** — Obsidian × Ember
   (black `#080808`, orange `#ff6a00`/`#ff8a24`/`#ffb547`, Tajawal) taken from the site itself. Owner decided

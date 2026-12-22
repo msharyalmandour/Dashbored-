@@ -4,16 +4,20 @@ import { useEffect, useMemo, useState } from "react";
 import Dialog from "../components/ui/Dialog";
 import NotificationsBell from "../components/NotificationsBell";
 import HomeToasts from "../components/home/HomeToasts";
+import ReferralPopup from "../components/growth/ReferralPopup";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { useAuth } from "../context/AuthContext";
-import { daysUntil, formatDateLong, toISODate } from "../lib/date";
+import { daysUntil, riyadhNow, riyadhTodayISO, toISODate } from "../lib/date";
+import DoctorNote from "../components/home/DoctorNote";
 import { useResearchStages } from "../hooks/useResearchStages";
 import LuxHome from "../components/home/LuxHome";
-import HomeOnboarding, { welcomePending } from "../components/home/HomeOnboarding";
+import WesyTourOffer from "../components/home/WesyTourOffer";
+import { readQuest } from "../lib/quest";
+import { BreakerRow, TeamHint, WesyHomeCard } from "../components/wesy/WesyKnows";
 import { finishedSince, stageCelebration } from "../lib/stageCelebration";
 import { STAGE_ACTION } from "../lib/nextSteps";
 import { strictReview } from "../lib/taskLinks";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { startSeen } from "./Start";
 import { useTeamStage } from "../lib/teamStage";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
@@ -26,15 +30,17 @@ import { useSurveys, useSurveyResponseCounts } from "../hooks/useSurveys";
 import { summarizeCollection } from "../lib/dataCollection";
 import { computeNextSteps } from "../lib/nextSteps";
 import { isStageReady } from "../lib/stageAdvance";
-import { getCurrentStage, getOverallProgress } from "../lib/progress";
+import { getCurrentStage, getOverallProgress, isStageDerivedDone } from "../lib/progress";
+import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { splitReminders } from "../lib/taskReminders";
 import { teamWeeks } from "../lib/homeCalm";
-import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { supabase } from "../lib/supabaseClient";
+import { clampStep } from "../lib/displayCounters";
 import { tr } from "../lib/i18n";
 
-// بالعرض التجريبي البيانات مثبّتة على أغسطس 2026، فنثبّت «اليوم» عليه عشان الحسابات تطلع منطقية
-const now = isSupabaseConfigured ? new Date() : new Date(2026, 7, 22, 6);
-const todayIso = toISODate(now);
+// «اليوم» بتوقيت الرياض بالحساب الحقيقي والعرض التجريبي
+const now = riyadhNow();
+const todayIso = riyadhTodayISO();
 
 const LAST_SEEN_STAGE_KEY = "nursync.lastSeenStage";
 
@@ -42,10 +48,13 @@ const LAST_SEEN_STAGE_KEY = "nursync.lastSeenStage";
 export default function Overview() {
   const { currentUser, mode, isLeader, canWrite, team } = useAuth();
   const navigate = useNavigate();
+  // الرئيسية صارت «طبقة الأساس» تحت كل الأقسام — التحويل لرحلة البداية بس لما الرئيسية نفسها مفتوحة
+  const onHome = useLocation().pathname === "/";
   const { stage: teamStage, loaded: stageLoaded } = useTeamStage(team?.id);
   const { stages } = useResearchStages();
   const { papers, loading: papersLoading } = useEvidencePapers();
-  const { sections, gap, questions } = useProposal();
+  const { sections, gap, aim, questions } = useProposal();
+  const { ethicalApproval } = useEthicalApproval();
   const { methodology } = useMethodology();
   const { tasks: allTasks } = useTasksData();
   const { roster, loading: rosterLoading } = useTeamRoster();
@@ -54,9 +63,20 @@ export default function Overview() {
   const { surveys } = useSurveys();
   const surveyCounts = useSurveyResponseCounts(surveys);
   const collection = summarizeCollection(surveys, surveyCounts, methodology.sampling.sampleSize);
-  const currentStage = getCurrentStage(stages);
+  // بيانات حقيقية واحدة للتقدم والمرحلة الحالية — محتوى فعلي، مو status مخزّن
+  const progressData = {
+    projectTitle: project?.title ?? null,
+    aimStatement: aim.statement,
+    proposalSections: sections,
+    researchGap: gap,
+    researchQuestions: questions,
+    methodology,
+    evidencePapers: papers,
+    ethicalApproval,
+    dataCollection: { collected: collection.collected, target: collection.target },
+  };
+  const currentStage = getCurrentStage(stages, progressData);
 
-  const [welcoming, setWelcoming] = useState(() => welcomePending(currentUser?.id ?? ""));
   const [editDeadline, setEditDeadline] = useState(false);
   const [deadlineDraft, setDeadlineDraft] = useState("");
   const [deadlineError, setDeadlineError] = useState<string | null>(null);
@@ -83,14 +103,18 @@ export default function Overview() {
   const deadline = project?.targetSubmissionDate ?? null;
   // «بدأتوا قبل؟»: فريق جديد (أسبوعين) ما حدد وين وصل ومكتبته ومقترحه فاضيين → نفتحها له مرة وحدة
   useEffect(() => {
-    if (mode !== "supabase" || !team || !currentUser) return;
+    if (!onHome || mode !== "supabase" || !team || !currentUser) return;
     // «وش هذا المكان؟» صارت اختيارية: ويسي يعرض الجولة بالرئيسية (WesyTourOffer) بدل ما نحوّلهم غصب
     const age = team.createdAt ? Date.now() - new Date(team.createdAt).getTime() : Infinity;
     if (!stageLoaded || papersLoading || !sections.length || teamStage || startSeen(team.id)) return;
     const fresh = age < 14 * 86400000;
     const empty = papers.length === 0 && sections.every((x) => !x.content.trim());
-    if (fresh && empty && !welcoming) navigate("/start", { replace: true });
-  }, [welcoming, mode, team, currentUser, stageLoaded, papersLoading, teamStage, papers.length, sections, navigate]);
+    if (!(fresh && empty)) return;
+    // رحلة البداية كلعبة أول (2026-12-09)؛ «بدأتوا قبل؟» (/start) صارت رابط من أول مستوى فيها
+    const q = currentUser ? readQuest(currentUser.id) : null;
+    if (!q?.finished && !q?.skipped) navigate("/quest", { replace: true });
+    else navigate("/start", { replace: true });
+  }, [onHome, mode, team, currentUser, stageLoaded, papersLoading, teamStage, papers.length, sections, navigate]);
   // «قبل لا تشوفها الدكتورة» — نفس المراجعة الصارمة بصفحة المهام
   const review = useMemo(
     () => strictReview({ tasks, papers, sections, deadline: deadline ?? undefined, today: todayIso, nameOf: (id) => roster.find((m) => m.id === id)?.name.split(" ")[0] ?? "" }),
@@ -99,15 +123,8 @@ export default function Overview() {
   const daysLeft = deadline ? daysUntil(deadline, now) : null;
 
   // ── تقدّم البحث ──
-  const pct = getOverallProgress(stages, {
-    proposalSections: sections,
-    researchGap: gap,
-    researchQuestions: questions,
-    methodology,
-    evidencePapers: papers,
-    dataCollection: { collected: collection.collected, target: collection.target },
-  });
-  const stagesDone = stages.filter((s) => s.status === "done").length;
+  const pct = getOverallProgress(stages, progressData);
+  const stagesDone = stages.filter((s) => isStageDerivedDone(s, progressData)).length;
   // ── سلسلة الفريق بالأسابيع + هل خصم الاستمرار شغّال (السيرفر هو اللي يقرر) ──
   const weeksRun = useMemo(() => teamWeeks(allTasks.map((t) => t.completedAt), todayIso), [allTasks]);
   const [streakOk, setStreakOk] = useState<boolean | null>(null);
@@ -121,7 +138,7 @@ export default function Overview() {
       !!currentStage &&
       isStageReady(
         currentStage,
-        { dataCollection: { collected: collection.collected, target: collection.target }, proposalSections: sections, researchGap: gap, researchQuestions: questions, methodology, evidencePapers: papers },
+        progressData,
         project?.title ?? "",
       ),
     todayIso,
@@ -156,6 +173,10 @@ export default function Overview() {
       <ErrorBoundary>
         <HomeToasts />
       </ErrorBoundary>
+      {/* تسويق مهذب: ما يطلع وقت موعد تسليم قريب ولا بعد إغلاقه لفترة */}
+      <ErrorBoundary>
+        <ReferralPopup daysToDeadline={daysLeft} />
+      </ErrorBoundary>
 
       <LuxHome
         firstName={firstName}
@@ -178,22 +199,34 @@ export default function Overview() {
         stagesTotal={stages.length}
         canWrite={canWrite}
         onSetDeadline={openDeadlineEditor}
+        more={
+          <>
+            <TeamHint tasks={tasks} roster={roster} isLeader={isLeader} />
+            <BreakerRow tasks={tasks} meId={currentUser?.id ?? ""} todayIso={todayIso} />
+            <WesyHomeCard />
+          </>
+        }
         aside={
           <div className="hidden self-start lg:block">
             <NotificationsBell />
           </div>
         }
         top={
-          mode === "supabase" ? (
-            <ErrorBoundary>
-              <HomeAway />
-            </ErrorBoundary>
-          ) : undefined
+          <>
+            <DoctorNote note={team?.supervisorNote} name={project?.supervisorName} />
+            {onHome && <WesyTourOffer firstName={firstName} inline />}
+            <QuestResume uid={currentUser?.id ?? ""} />
+            {mode === "supabase" ? (
+              <ErrorBoundary>
+                <HomeAway />
+              </ErrorBoundary>
+            ) : null}
+          </>
         }
       />
-      <HomeOnboarding firstName={firstName} onWelcomed={() => setWelcoming(false)} />
+      {/* «خلّوا ويسينك جاهز» (SetupGuide بالـLayout) صار بدل HomeOnboarding — نفس خطواتها وأكثر (2026-12-09) */}
 
-      {mode !== "supabase" && <p className="v3-mut relative mt-3 text-center text-xs">{tr("عرض تجريبي — التاريخ مثبّت على {0}", formatDateLong(todayIso))}</p>}
+      {mode !== "supabase" && <p className="v3-mut relative mt-3 text-center text-xs">{tr("عرض تجريبي. التاريخ اليوم بتوقيت الرياض، والبيانات مثال.")}</p>}
 
       <Dialog open={editDeadline} onClose={() => setEditDeadline(false)} title={tr("موعد التسليم")}>
         <div className="flex flex-col gap-3">
@@ -235,5 +268,18 @@ function MeetLiveStripHome() {
     <div className="mb-2.5 empty:hidden lg:mb-[18px]">
       <MeetLiveStrip />
     </div>
+  );
+}
+
+/** «كمّلوا تجهيز مساحتكم»: لو بدأ التجهيز (/quest) وما خلّصه ولا تخطاه — شريط صغير يرجّعه لنفس المستوى */
+function QuestResume({ uid }: { uid: string }) {
+  const q = uid ? readQuest(uid) : null;
+  if (!q || q.finished || q.skipped) return null;
+  return (
+    <Link to="/quest" className="ox-quest">
+      <b>{tr("كمّلوا تجهيز مساحتكم")}</b>
+      <span>{q.v === 2 ? tr("الخطوة {0} من 3", String(clampStep(q.level, 3))) : tr("باقي خطوات قليلة")}</span>
+      <i aria-hidden>←</i>
+    </Link>
   );
 }

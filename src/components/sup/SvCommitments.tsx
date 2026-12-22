@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { tr } from "../../lib/i18n";
 import { formatDateShort, formatWeekday } from "../../lib/date";
 import { receiptFileUrl, supervisorAck, supervisorCommitments, supervisorFulfil, supervisorSetImportant, timingLabel, type SupImpact, type SupItem } from "../../lib/commitments";
+import { safeHref } from "../../../supabase/functions/_shared/guard.ts";
 import { ImpactCard, Ledger, ReceiptCard, SupIcons, type LedgerRow } from "./SupParts";
 
 /** صفحة الدكتورة: إيصالات طلباتها اللي خلصت + أثر ملاحظاتها + سجل الوعود */
@@ -97,6 +98,22 @@ export default function SvCommitments({ token, name, teamName, openTarget, onToa
             onNote={() => setNoteFor(noteFor === c.id ? null : c.id)}
             onOpenFile={c.has_proof ? () => void openFile(c.id) : undefined}
           />
+          {(() => {
+            const proofHref = safeHref(c.proof_url);
+            return proofHref ? (
+            <a
+              href={proofHref}
+              target="_blank"
+              rel="noreferrer"
+              className="sup-glass flex min-h-[44px] items-center gap-2 text-sm font-bold text-ws-accent3"
+            >
+              {tr("رابط التسليم ↗")}
+              <span className="min-w-0 truncate font-normal text-ws-muted" dir="ltr">
+                {proofHref.replace(/^https:\/\//, "")}
+              </span>
+            </a>
+            ) : null;
+          })()}
           {noteFor === c.id && !c.receipt_ack_at && (
             <form
               className="sup-glass flex flex-col gap-2"

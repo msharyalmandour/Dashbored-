@@ -66,14 +66,48 @@ export function clock(ms: number): string {
 /** نسبة الحلقة: تمتلي مرة وحدة لين المدة المخططة، وتتحدث كل دقيقة */
 export const ringPct = (elapsedMs: number, plannedMin: number) => Math.min(1, Math.floor(elapsedMs / 60000) / Math.max(1, plannedMin));
 
-/** المحضر من اللي انقال: النقاش (النقاط)، القرارات، البنود، المفتوح (الأسئلة) */
+/** مفتاح مقارنة النصوص: يوحّد الهمزات/التاء/المسافات وعلامات الترقيم عشان التكرار ما يفلت بصياغة قريبة */
+export const textKey = (s: string) =>
+  s
+    .replace(/[إأآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[ً-ْـ]/g, "")
+    .replace(/[؟?!.,،:؛«»"'()·\-–—]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+/** يشيل المكرر (نفس النص بعد التوحيد) ويبقي أول نسخة — المحضر ما يتكرر فيه السطر مرتين */
+export function dedupeLines(lines: string[]): string[] {
+  const seen = new Set<string>();
+  return lines.filter((l) => {
+    const k = textKey(l);
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** بنود بلا تكرار: نفس النص لنفس المسؤول مرة وحدة (لو اختلف المسؤول يبقون بندين) */
+export function dedupeActions<T extends { text: string; assigneeId?: string | null }>(items: T[]): T[] {
+  const seen = new Set<string>();
+  return items.filter((i) => {
+    const k = `${textKey(i.text)}|${i.assigneeId ?? ""}`;
+    if (!textKey(i.text) || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** المحضر من اللي انقال: النقاش (النقاط)، القرارات، البنود، المفتوح (الأسئلة) — كلها بلا سطور مكررة */
 export function buildMinutes(d: Pick<LiveDraft, "captures">) {
   const by = (t: Tag) => d.captures.filter((c) => c.tag === t && c.text.trim());
   return {
-    discussion: by("point").map((c) => c.text.trim()).join("\n"),
-    decisions: by("decision").map((c) => c.text.trim()).join("\n"),
-    tasks: by("task").map((c) => ({ text: c.text.trim(), assigneeId: c.by, dueDate: c.dueDate ?? null, linkTaskId: c.linkTaskId ?? null })),
-    open: by("question").map((c) => c.text.trim()).join("\n"),
+    discussion: dedupeLines(by("point").map((c) => c.text.trim())).join("\n"),
+    decisions: dedupeLines(by("decision").map((c) => c.text.trim())).join("\n"),
+    tasks: dedupeActions(by("task").map((c) => ({ text: c.text.trim(), assigneeId: c.by, dueDate: c.dueDate ?? null, linkTaskId: c.linkTaskId ?? null }))),
+    open: dedupeLines(by("question").map((c) => c.text.trim())).join("\n"),
   };
 }
 

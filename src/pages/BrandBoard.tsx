@@ -35,7 +35,7 @@ export default function BrandBoard() {
   const [sync, setSync] = useState(0);
   const now = wesyMood();
   return (
-    <main dir="rtl" className="min-h-screen bg-[#080808] px-4 py-10 text-ws-text-accent sm:px-10">
+    <main dir="rtl" className="min-h-screen bg-[#050608] px-4 py-10 text-ws-text-accent sm:px-10">
       <h1 className="m-0 text-[34px] font-extrabold text-ws-text">لوحة الهوية</h1>
       <p className="m-0 mt-1 text-base text-ws-muted">الشعار وويسي بكل حالاته — نفس ملفات brand/.</p>
 

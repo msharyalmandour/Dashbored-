@@ -13,7 +13,7 @@ const icon: Record<ApprovalStatus, typeof Clock> = {
   none: Minus,
   pending: Clock,
   approved: CheckCheck,
-  auto_approved: CheckCheck,
+  auto_approved: Clock,
   changes_requested: Pencil,
 };
 

@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import PixelWesy from "../brand/PixelWesy";
+import { PageFallback } from "./RouteFallback";
+import { claimFirstLoad } from "../../lib/loadingGate";
 import { tr } from "../../lib/i18n";
 
-const LINES = [tr("نرتّب مساحة فريقكم…"), tr("نجيب مهامكم ومواعيدكم…"), tr("نجهّز آخر المستجدات…"), tr("لحظات ونكون جاهزين")];
+const LINES = [tr("ويسي يرتّب مساحة فريقكم…"), tr("ويسي يجيب مهامكم ومواعيدكم…"), tr("ويسي يجهّز آخر المستجدات…"), tr("لحظات ونكون جاهزين")];
 
 /* الشاشة تنركّب أكثر من مرة بنفس التحميل (App ثم Layout): الوقت على مستوى الملف عشان الكلام يكمل وما يعيد من أول */
 let startedAt = 0;
@@ -16,11 +18,14 @@ const lineAt = () => {
 
 /** شاشة التحميل الأول: ويسي يمشي فوق الأفق. index.html يرسمه واقف بنفس المكان من أول لحظة. */
 export default function AppSplash() {
+  // أول تحميل بالجلسة = ويسي، وأي ظهور بعده = هيكل هادي (loadingGate)
+  const [first] = useState(() => claimFirstLoad(typeof window === "undefined" ? null : window.sessionStorage) === "brand" || (startedAt > 0 && performance.now() - lastSeen < 3000));
   const [i, setI] = useState(lineAt);
   useEffect(() => {
     const t = setInterval(() => setI(lineAt()), 500);
     return () => clearInterval(t);
   }, []);
+  if (!first) return <PageFallback />;
   return (
     <div className="wsp" role="status" aria-live="polite">
       <span className="wsp-hz" aria-hidden />

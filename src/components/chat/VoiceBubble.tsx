@@ -56,7 +56,7 @@ export default function VoiceBubble({ meta }: { meta: VoiceMeta }) {
         </button>
         <div aria-hidden className="vm-wave !h-[26px] flex-1">
           {peaks.map((v, i) => (
-            <i key={i} style={{ height: Math.max(5, Math.round(v * 26)), background: i < done ? "#8FBAFF" : "rgba(255,244,234,.75)" }} />
+            <i key={i} style={{ height: Math.max(5, Math.round(v * 26)), background: i < done ? "#5B9DFF" : "rgba(255,244,234,.75)" }} />
           ))}
         </div>
         <span className="whitespace-nowrap text-xs text-ws-text-accent" dir="ltr">
@@ -69,7 +69,7 @@ export default function VoiceBubble({ meta }: { meta: VoiceMeta }) {
       {failed && <p className="m-0 mt-1 text-xs text-ws-muted">{meta.path ? tr("ما قدرنا نشغّله الحين — جرّبوا بعد شوي.") : tr("الفويس لسا يرفع…")}</p>}
       {meta.gist && (
         <div className="mt-2 text-sm leading-[1.6] text-ws-text" dir="auto">
-          <span className="font-bold text-ws-accent3">✦ {tr("الزبدة:")}</span> {meta.gist}
+          <span className="font-bold text-ws-accent3">{tr("الزبدة:")}</span> {meta.gist}
         </div>
       )}
       {meta.transcript && (

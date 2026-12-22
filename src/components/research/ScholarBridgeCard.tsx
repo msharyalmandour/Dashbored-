@@ -6,7 +6,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useEvidencePapers } from "../../hooks/useEvidencePapers";
 import { useSearchLog } from "../../hooks/useSearchLog";
 import { useTeamRoster } from "../../hooks/useTeamRoster";
-import { SEARCH_DATABASES, extractDois, extractTitleLines, resolveDoi, resolveTitle, scholarUrl, type ResolvedPaper } from "../../lib/scholarBridge";
+import { SEARCH_DATABASES, extractDois, extractPmids, extractTitleLines, resolveDoi, resolvePmid, resolveTitle, scholarUrl, type ResolvedPaper } from "../../lib/scholarBridge";
 import { tr } from "../../lib/i18n";
 
 /** جسر قوقل سكولار: ما نقدر نبحث فيه من الموقع، لكن نفتحه لكم جاهز، نسجّل وش بحثتوا (وويسي يعرفه)،
@@ -46,11 +46,16 @@ export default function ScholarBridgeCard({ suggestions }: { suggestions: string
     setNote(null);
     setSaved(null);
     const dois = extractDois(pasted).slice(0, 10);
-    const titles = extractTitleLines(pasted).slice(0, Math.max(0, 10 - dois.length));
+    const pmids = extractPmids(pasted).slice(0, Math.max(0, 10 - dois.length));
+    const titles = extractTitleLines(pasted).slice(0, Math.max(0, 10 - dois.length - pmids.length));
     const out: ResolvedPaper[] = [];
     for (const d of dois) {
       const p = await resolveDoi(d);
       if (p) out.push(p);
+    }
+    for (const id of pmids) {
+      const p = await resolvePmid(id);
+      if (p && !out.some((o) => (p.doi && o.doi === p.doi) || o.pmid === p.pmid)) out.push(p);
     }
     let missed = 0;
     for (const t of titles) {
@@ -78,6 +83,12 @@ export default function ScholarBridgeCard({ suggestions }: { suggestions: string
         section: "literature-review",
         addedById: currentUser.id,
         link: p.link || undefined,
+        doi: p.doi || undefined,
+        pmid: p.pmid || undefined,
+        journal: p.journal || undefined,
+        volume: p.volume || undefined,
+        issue: p.issue || undefined,
+        pages: p.pages || undefined,
       });
       if (!error) n++;
     }
@@ -150,7 +161,7 @@ export default function ScholarBridgeCard({ suggestions }: { suggestions: string
 
       <div className="space-y-2">
         <p className="text-xs font-bold text-brand-950/70">{tr("3) ألصقوا الدراسات اللي اخترتوها")}</p>
-        <textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={4} dir="ltr" className={field} placeholder={"https://doi.org/10.1016/j.ijnurstu.2019.103456\nKnowledge and practice of nurses toward early delirium detection"} />
+        <textarea value={pasted} onChange={(e) => setPasted(e.target.value)} rows={4} dir="ltr" className={field} placeholder={"https://doi.org/10.1016/j.ijnurstu.2019.103456\nhttps://pubmed.ncbi.nlm.nih.gov/12345678/\nKnowledge and practice of nurses toward early delirium detection"} />
         <p className="text-xs text-brand-950/45">{tr("من نتيجة قوقل سكولار: افتحوا الدراسة وانسخوا رابطها أو DOI، أو انسخوا عنوانها. سطر لكل دراسة (حتى 10).")}</p>
         <button type="button" onClick={convert} disabled={busy || pasted.trim().length < 10} className="inline-flex items-center gap-1.5 rounded-full border border-brand-300 px-4 py-1.5 text-xs font-bold text-brand-800 hover:bg-surface-muted disabled:opacity-50">
           {busy && <WSpin size={13} />}

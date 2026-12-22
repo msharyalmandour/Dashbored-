@@ -9,13 +9,20 @@
 //  receipt_file : برمز رابطها — رابط مؤقت لملف الإثبات
 // الإرسال عبر Resend. أسرار لازمة: RESEND_API_KEY، EMAIL_FROM (مثل «Wesync <noreply@نطاقكم>»)، وSITE_URL اختياري.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { storageOwnedByTeam } from "../_shared/guard.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "POST, OPTIONS" });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** حالة رابط المشرفة: منتهٍ/ملغى يُرفض. قبل SQL الانتهاء (الأعمدة مو موجودة) نرجع للسلوك القديم. */
+function linkBlocked(row: { share_token_expires_at?: string | null; share_token_revoked_at?: string | null } | null): "link_revoked" | "link_expired" | null {
+  if (!row) return null;
+  if (row.share_token_revoked_at) return "link_revoked";
+  if (row.share_token_expires_at && Date.parse(row.share_token_expires_at) <= Date.now()) return "link_expired";
+  return null;
+}
+
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const MAX_REQUESTS_PER_DAY = 5;
 const MIN_SECONDS_BETWEEN_REQUESTS = 60;
@@ -83,7 +90,7 @@ async function sendEmail(to: string, subject: string, html: string, text: string
   return { ok: true };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
 
@@ -104,8 +111,11 @@ Deno.serve(async (req: Request) => {
     if (!UUID.test(token)) return json(400, { error: "invalid_token" });
     if (!EMAIL.test(email) || email.length > 254) return json(400, { error: "invalid_email" });
 
-    const { data: team } = await admin.from("teams").select("id, name").eq("share_token", token).maybeSingle();
+    let { data: team, error: teamErr } = await admin.from("teams").select("id, name, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+    if (teamErr) ({ data: team } = await admin.from("teams").select("id, name").eq("share_token", token).maybeSingle());
     if (!team) return json(404, { error: "invalid_token" });
+    const blockedSub = linkBlocked(team);
+    if (blockedSub) return json(403, { error: blockedSub });
     // إيميل عضو بالفريق نفسه (غالبًا طالب يجرّب رابط المشرفة) — الإشعارات لازم تروح للمشرفة مو للفريق
     const { data: members } = await admin.from("profiles").select("email").eq("team_id", team.id);
     if ((members ?? []).some((m: { email: string | null }) => (m.email ?? "").trim().toLowerCase() === email)) return json(400, { error: "member_email" });
@@ -448,10 +458,13 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
     const token = String(body.token ?? "");
     const id = String(body.commitmentId ?? "");
     if (!UUID.test(token) || !UUID.test(id)) return json(400, { error: "bad_request" });
-    const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
+    let { data: team, error: teamErr } = await admin.from("teams").select("id, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+    if (teamErr) ({ data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle());
     if (!team) return json(404, { error: "invalid_token" });
+    const blockedTok = linkBlocked(team);
+    if (blockedTok) return json(403, { error: blockedTok });
     const { data: c } = await admin.from("commitments").select("proof_path").eq("id", id).eq("team_id", team.id).maybeSingle();
-    if (!c?.proof_path || !String(c.proof_path).startsWith(`${team.id}/`)) return json(404, { error: "no_file" });
+    if (!c?.proof_path || !storageOwnedByTeam(String(c.proof_path), team.id)) return json(404, { error: "no_file" });
     const { data: signed } = await admin.storage.from("drops").createSignedUrl(c.proof_path, 3600);
     if (!signed?.signedUrl) return json(500, { error: "sign_failed" });
     return json(200, { url: signed.signedUrl });
@@ -461,8 +474,11 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
   if (action === "digest_status") {
     const token = String(body.token ?? "");
     if (!UUID.test(token)) return json(400, { error: "invalid_token" });
-    const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
+    let { data: team, error: teamErr } = await admin.from("teams").select("id, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+    if (teamErr) ({ data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle());
     if (!team) return json(404, { error: "invalid_token" });
+    const blockedTok = linkBlocked(team);
+    if (blockedTok) return json(403, { error: blockedTok });
     const { data: sub } = await admin.from("supervisor_email_subscriptions").select("*").eq("team_id", team.id).maybeSingle();
     return json(200, { digest: sub?.digest === "weekly" ? "weekly" : "instant" });
   }
@@ -472,8 +488,11 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
     const token = String(body.token ?? "");
     const mode = String(body.mode ?? "");
     if (!UUID.test(token) || !["instant", "weekly"].includes(mode)) return json(400, { error: "bad_request" });
-    const { data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle();
+    let { data: team, error: teamErr } = await admin.from("teams").select("id, share_token_expires_at, share_token_revoked_at").eq("share_token", token).maybeSingle();
+    if (teamErr) ({ data: team } = await admin.from("teams").select("id").eq("share_token", token).maybeSingle());
     if (!team) return json(404, { error: "invalid_token" });
+    const blockedTok = linkBlocked(team);
+    if (blockedTok) return json(403, { error: blockedTok });
     const { error } = await admin.from("supervisor_email_subscriptions").update({ digest: mode }).eq("team_id", team.id);
     if (error) return json(500, { error: "db_error" });
     return json(200, { ok: true });
@@ -497,8 +516,8 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
       const base = `${site}/#/supervisor/${team.share_token}`;
       const { data: proj } = await admin.from("research_projects").select("id").eq("team_id", sub.team_id).order("created_at").limit(1).maybeSingle();
       const [apprs, decs, books, done, due, papers, msgs] = await Promise.all([
-        // اللي عدّى 48 ساعة انحسب معتمد تلقائيًا — ما نقول لها «بانتظار اعتمادكم»
-        admin.from("minutes_approvals").select("minutes_id, requested_at").eq("team_id", sub.team_id).eq("status", "pending").gte("requested_at", new Date(Date.now() - 48 * 3600e3).toISOString()),
+        // الصمت مو موافقة: كل محضر pending ينتظر اعتمادها الصريح مهما طال — الملخص الأسبوعي هو التذكير
+        admin.from("minutes_approvals").select("minutes_id, requested_at").eq("team_id", sub.team_id).eq("status", "pending"),
         admin.from("decision_requests").select("id, question").eq("team_id", sub.team_id).eq("status", "open"),
         admin.from("meeting_bookings").select("id, booking_date, booking_time").eq("team_id", sub.team_id).eq("status", "pending").gte("booking_date", today),
         admin.from("tasks").select("title").eq("team_id", sub.team_id).eq("status", "done").gte("completed_at", weekAgo).limit(50),
@@ -542,4 +561,4 @@ ${c.proof_name ? `<div style="${EMAIL_BOX}"><b dir="auto">${esc(c.proof_name)}</
   }
 
   return json(400, { error: "unknown_action" });
-});
+}));

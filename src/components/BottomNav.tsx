@@ -110,13 +110,13 @@ export default function BottomNav() {
                 type="button"
                 role="menuitem"
                 className="dr-menu-i"
-                style={{ background: "rgba(105,158,251,.12)" }}
+                style={{ background: "rgba(91, 157, 255,.12)" }}
                 onClick={() => {
                   setMenu(false);
                   navigate("/drop");
                 }}
               >
-                <span className="dr-ic" style={{ background: "rgba(116,166,251,.14)", color: "#8FBAFF" }} aria-hidden>
+                <span className="dr-ic" style={{ background: "rgba(91, 157, 255,.14)", color: "#5B9DFF" }} aria-hidden>
                   <Download size={16} />
                 </span>
                 {tr("ارموا أي شي")}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { EthicalApproval, EthicalAttachments, EthicalPrinciples } from "../data/types";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import { mergeSiteLocal, saveSiteEthicsLocal } from "../lib/ethicsDual";
 
 interface RowDb {
   research_project_id: string;
@@ -39,6 +40,14 @@ interface RowDb {
   ref_number: string | null;
   meeting_date: string | null;
   approval_letter_file_id: string | null;
+  site_applies?: boolean | null;
+  site_org_name?: string | null;
+  site_outcome?: EthicalApproval["outcome"] | null;
+  site_ref_number?: string | null;
+  site_submitted_date?: string | null;
+  site_decision_date?: string | null;
+  site_na_reason?: string | null;
+  site_letter_file_id?: string | null;
   updated_at: string;
 }
 
@@ -84,6 +93,14 @@ function mapRow(row: RowDb): EthicalApproval {
     refNumber: row.ref_number,
     meetingDate: row.meeting_date,
     approvalLetterFileId: row.approval_letter_file_id,
+    siteApplies: row.site_applies ?? null,
+    siteOrgName: row.site_org_name ?? "",
+    siteOutcome: row.site_outcome ?? "pending",
+    siteRefNumber: row.site_ref_number ?? null,
+    siteSubmittedDate: row.site_submitted_date ?? null,
+    siteDecisionDate: row.site_decision_date ?? null,
+    siteNaReason: row.site_na_reason ?? "",
+    siteLetterFileId: row.site_letter_file_id ?? null,
     updatedAt: row.updated_at,
   };
 }
@@ -176,7 +193,7 @@ export function useEthicalApproval() {
   const load = useCallback(async () => {
     if (!isSupabaseConfigured) return;
     const { data } = await supabase!.from("ethical_approval").select("*").single();
-    if (data) setEthicalApproval(mapRow(data as RowDb));
+    if (data) setEthicalApproval(mergeSiteLocal(mapRow(data as RowDb)));
     setLoading(false);
   }, []);
 
@@ -217,6 +234,15 @@ export function useEthicalApproval() {
     if (updates.refNumber !== undefined) dbUpdates.ref_number = updates.refNumber;
     if (updates.meetingDate !== undefined) dbUpdates.meeting_date = updates.meetingDate;
     if (updates.approvalLetterFileId !== undefined) dbUpdates.approval_letter_file_id = updates.approvalLetterFileId;
+    const sitePatch: Partial<EthicalApproval> = {};
+    if (updates.siteApplies !== undefined) { dbUpdates.site_applies = updates.siteApplies; sitePatch.siteApplies = updates.siteApplies; }
+    if (updates.siteOrgName !== undefined) { dbUpdates.site_org_name = updates.siteOrgName; sitePatch.siteOrgName = updates.siteOrgName; }
+    if (updates.siteOutcome !== undefined) { dbUpdates.site_outcome = updates.siteOutcome; sitePatch.siteOutcome = updates.siteOutcome; }
+    if (updates.siteRefNumber !== undefined) { dbUpdates.site_ref_number = updates.siteRefNumber; sitePatch.siteRefNumber = updates.siteRefNumber; }
+    if (updates.siteSubmittedDate !== undefined) { dbUpdates.site_submitted_date = updates.siteSubmittedDate; sitePatch.siteSubmittedDate = updates.siteSubmittedDate; }
+    if (updates.siteDecisionDate !== undefined) { dbUpdates.site_decision_date = updates.siteDecisionDate; sitePatch.siteDecisionDate = updates.siteDecisionDate; }
+    if (updates.siteNaReason !== undefined) { dbUpdates.site_na_reason = updates.siteNaReason; sitePatch.siteNaReason = updates.siteNaReason; }
+    if (updates.siteLetterFileId !== undefined) { dbUpdates.site_letter_file_id = updates.siteLetterFileId; sitePatch.siteLetterFileId = updates.siteLetterFileId; }
     if (updates.principles) {
       for (const [key, value] of Object.entries(updates.principles)) {
         dbUpdates[principleColumn[key as keyof EthicalPrinciples]] = value;
@@ -233,8 +259,18 @@ export function useEthicalApproval() {
       .from("ethical_approval")
       .update(dbUpdates)
       .eq("research_project_id", projectId);
+    if (error && Object.keys(sitePatch).length) {
+      // قبل SQL المالك أعمدة جهة البحث ما انشأت: نحفظها على الجهاز ونعيد بقية الحقول بدونها
+      if (projectId) saveSiteEthicsLocal(String(projectId), sitePatch);
+      const rest = { ...dbUpdates };
+      for (const k of Object.keys(rest)) if (k.startsWith("site_")) delete rest[k];
+      if (Object.keys(rest).length > 1) {
+        const retry = await supabase!.from("ethical_approval").update(rest).eq("research_project_id", projectId);
+        if (!retry.error) return { error: undefined as string | undefined, pendingSql: true };
+      } else return { error: undefined as string | undefined, pendingSql: true };
+    }
     if (error) load();
-    return { error: error?.message };
+    return { error: error?.message, pendingSql: false };
   };
 
   return { ethicalApproval, loading, updateEthicalApproval };

@@ -27,7 +27,7 @@ export function relTime(iso: string | null | undefined): string {
   return formatDateShort(iso.slice(0, 10));
 }
 
-const AV_BG = ["linear-gradient(135deg,#FFD9A8,#4C8DF6)", "linear-gradient(135deg,#FFE7C2,#8FBAFF)", "linear-gradient(135deg,#F7C9A8,#E9774A)", "linear-gradient(135deg,#F2EBE3,#C9B8A6)"];
+const AV_BG = ["linear-gradient(135deg,#5B9DFF,#5B9DFF)", "linear-gradient(135deg,#5B9DFF,#5B9DFF)", "linear-gradient(135deg,#5B9DFF,#EFEDE6)", "linear-gradient(135deg,#F4F4F5,#A1A1AA)"];
 export function SvAvatar({ name, initials, i, active, sm }: { name: string; initials?: string; i: number; active?: boolean | null; sm?: boolean }) {
   const letter = avatarLetter(name || initials);
   return (
@@ -113,12 +113,13 @@ export function SvWaiting({ board, busy, error, leaving, respond }: WaitingProps
         </p>
       )}
       {minutes.map((m) => {
-        const hours = Math.max(0, Math.ceil((new Date(m.autoApprovesAt).getTime() - Date.now()) / 3600_000));
+        // الصمت مو موافقة: المحضر ينتظر اعتمادًا صريحًا، وبعد 48 ساعة يصير «تذكير» بس
+        const waitedH = Math.max(0, Math.floor((Date.now() - new Date(m.requestedAt).getTime()) / 3600_000));
         const commenting = noteFor === m.id;
         return (
           <article key={m.id} id={`sv-open-minutes-${m.id}`} className={`sv-req${leaving.includes(m.id) ? " leaving" : ""}`}>
             <p className="sv-kind m-0">
-              {tr("محضر اجتماع")} <span>· {trx("يُعتمد تلقائيًا بعد {0} ساعة", hours)}</span>
+              {tr("محضر اجتماع")} <span>· {waitedH >= 48 ? trx("ينتظر اعتمادكم من {0} ساعة — ما يُعتمد بدون ردّكم", waitedH) : tr("ينتظر اعتمادكم الصريح")}</span>
             </p>
             <h3 className="sv-req-t">{trx("اجتماع {0}", formatDateFull(m.meetingDate))}</h3>
             <p className="sv-req-d">{m.discussion}</p>
@@ -308,9 +309,9 @@ function DigestChoice({ token }: { token: string }) {
             ["weekly", tr("ملخص الخميس بس"), tr("إيميل واحد مرتب كل أسبوع")],
           ] as const
         ).map(([k, t, d]) => (
-          <button key={k} type="button" role="radio" aria-checked={mode === k} disabled={mode === null} onClick={() => pick(k)} className={`rounded-2xl p-3 text-start ${mode === k ? "bg-ws-text text-[#050A14]" : "bg-white/[0.04] text-ws-text shadow-[inset_0_0_0_1px_rgba(255,240,225,.12)]"}`}>
+          <button key={k} type="button" role="radio" aria-checked={mode === k} disabled={mode === null} onClick={() => pick(k)} className={`rounded-2xl p-3 text-start ${mode === k ? "bg-ws-text text-[#050608]" : "bg-white/[0.04] text-ws-text shadow-[inset_0_0_0_1px_rgba(255,240,225,.12)]"}`}>
             <span className="block text-sm font-extrabold">{t}</span>
-            <span className={`block text-xs ${mode === k ? "text-[#4A3A2E]" : "text-ws-muted"}`}>{d}</span>
+            <span className={`block text-xs ${mode === k ? "text-[#A1A1AA]" : "text-ws-muted"}`}>{d}</span>
           </button>
         ))}
       </div>
@@ -399,7 +400,7 @@ export function SvSetupSheet({
                       </option>
                     ))}
                   </select>
-                  <button onClick={() => setWindows((x) => x.filter((y) => y.key !== w.key))} aria-label={tr("حذف")} className="grid h-11 w-11 place-items-center rounded-full text-ws-muted hover:text-[#7AA8FF]">
+                  <button onClick={() => setWindows((x) => x.filter((y) => y.key !== w.key))} aria-label={tr("حذف")} className="grid h-11 w-11 place-items-center rounded-full text-ws-muted hover:text-[#5B9DFF]">
                     <Trash2 size={16} />
                   </button>
                   <input type="time" value={w.start} onChange={(e) => setWindows((x) => x.map((y) => (y.key === w.key ? { ...y, start: e.target.value } : y)))} aria-label={tr("من")} className="sv-in !px-2.5" />

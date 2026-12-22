@@ -8,12 +8,14 @@
 // نموذج سريع واحد بمخطط JSON صارم. المتغيرات: ANTHROPIC_API_KEY، ELEVENLABS_API_KEY (اختياري).
 import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { storageOwnedByTeam } from "../_shared/guard.ts";
 import { CATCHUP_SCHEMA, CATCHUP_SYSTEM, normalizeCatchup, normalizeSummary, MEETING_SYSTEM, normalizeVoice, riyadhToday, SUMMARY_SCHEMA, SUMMARY_SYSTEM, transcript, VOICE_SCHEMA, VOICE_SYSTEM, type Line } from "./lib.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
-const MODEL = "claude-haiku-5-5";
+const MODEL = "claude-haiku-4-5";
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "POST, OPTIONS" });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 // حدود شهرية لكل فريق (عدّاد agent_runs) — سخية، بس تمنع الإسراف
@@ -61,7 +63,7 @@ async function chatLines(teamId: string, names: Map<string, string>, since?: str
   return { lines, last: rows.length ? rows[rows.length - 1].created_at : null };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
@@ -160,7 +162,7 @@ Deno.serve(async (req: Request) => {
       const key = Deno.env.get("ELEVENLABS_API_KEY");
       if (!key) return json(200, { text: null, reason: "not_configured" });
       const path = String(body.path ?? "");
-      if (!path.startsWith(`${teamId}/voice/`)) return json(400, { error: "bad_path" });
+      if (!storageOwnedByTeam(path, teamId, "voice")) return json(400, { error: "bad_path" });
       if (!active) return json(200, { text: null, reason: "read_only" });
       if (!(await underLimit(teamId, "voice-stt"))) return json(200, { text: null, reason: "ai_limit" });
       const { data: file, error } = await admin.storage.from("drops").download(path);
@@ -185,4 +187,4 @@ Deno.serve(async (req: Request) => {
     console.error("chat-intel:", action, e instanceof Error ? e.message : e);
     return json(200, { error: "ai_failed" });
   }
-});
+}));

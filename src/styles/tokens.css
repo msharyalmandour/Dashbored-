@@ -1,49 +1,81 @@
-/* ───────────── Wesync — tokens الراحة البصرية (مصدر واحد للألوان والخط والحركة) ─────────────
-   مبنية على دراسات الراحة البصرية للشاشات الداكنة:
-   - نص أساسي مو أبيض صافي، ونص ثانوي ما ينزل تحت #ABA095 (تباين مريح بدون وهج).
-   - البرتقالي لثلاث أشياء بس: الزر الأساسي، والعنصر الحالي، والموعد. الأحمر الهادي للمتأخر بس، والأخضر للخلصان.
-   - توهّج الخلفية خفيف (≤ .22).
-   - الحركة عند الدخول (مرة وحدة) وعند التفاعل بس — ولا حركة تشتغل للأبد.
-   الهوية ثابتة: Obsidian × Ember + Tajawal. */
+/* ───────────── Wesync — tokens (مصدر واحد للألوان والخط والحركة) ─────────────
+   هوية WE / SYNC (اعتمدها المالك ٢٠٢٦-١٢-١٦، البرومبت v3 القسم ٢) — بدون برتقالي بأي مكان:
+   - تدرّج ويسنك (للخلفيات بس: الترحيب، الهيرو، أيقونة التطبيق، اللحظات الكبيرة):
+     #9CC4FF ← #5B9DFF ← #2F6BFF ← #123A7A. الكتابة والشعار فوقه بالأسود.
+   - أزرق ويسنك #2F6BFF: الأزرار المهمة، التقدّم، الحالة النشطة، الروابط، لمسات صغيرة. مو خلفية صفحة كاملة.
+     للنص الأزرق الصغير على الأسود نستخدم #5B9DFF (من نفس التدرّج) عشان التباين AA.
+   - الأسود #050608: الأساس، والنص على الفاتح. الكريمي #EFEDE6: الزر الأساسي على الأسود (نصّه أسود). الأبيض #FFFFFF.
+   - رمادي محايد للحدود والنص الثانوي والأسطح الثانوية.
+   - المسموح: أسود على التدرّج، أسود على الأزرق، أزرق على الأسود، أسود على الكريمي، أبيض على الأسود. ممنوع أزرق على كريمي.
+   أي لون جديد يمر من هنا (--wx-*) — لا تكتبون hex جديد بالصفحات. */
 
 :root {
+  /* لوحة الهوية */
+  --wx-black: #050608;
+  --wx-white: #FFFFFF;
+  --wx-blue: #2F6BFF;
+  --wx-blue-text: #5B9DFF;
+  --wx-blue-light: #9CC4FF;
+  --wx-blue-deep: #123A7A;
+  --wx-cream: #FFFFFF;
+  --wx-on-cream: #050608;
+  --wx-grey-100: #F4F4F5;
+  --wx-grey-300: #D4D4D8;
+  --wx-grey-400: #A1A1AA;
+  --wx-grey-600: #52525B;
+  --wx-grad: linear-gradient(135deg, #9CC4FF 0%, #5B9DFF 45%, #2F6BFF 75%, #123A7A 100%);
+  /* أسماء المرحلة ٢ القديمة، باقية عشان الملفات اللي تستخدمها (نفس قيم الهوية الجديدة) */
+  --wx-navy-0: var(--wx-black);
+  --wx-navy-1: var(--wx-blue-deep);
+  --wx-blue-2: var(--wx-blue);
+  --wx-blue-3: var(--wx-blue-text);
+  --wx-accent: var(--wx-blue-text);
+
+  /* الخط: Alexandria للعناوين العربية، Anton للعناوين الإنجليزية والشعار، IBM Plex Sans Arabic للنص (يغطي اللاتيني) */
+  --ws-font: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --ws-font-head-ar: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
+  --ws-font-head-en: "Anton", "Alexandria", sans-serif;
+
+  /* الزر الأساسي */
+  --ws-btn-bg: var(--wx-cream);
+  --ws-btn-ink: var(--wx-on-cream);
+
   /* الألوان */
-  --ws-c-bg: #06090F;
+  --ws-c-bg: #050608;
   --ws-c-surface: rgba(255, 255, 255, 0.06);
   --ws-c-surface-2: rgba(255, 255, 255, 0.025);
   --ws-c-border: rgba(255, 255, 255, 0.09);
   --ws-c-border-hover: rgba(255, 255, 255, 0.16);
-  --ws-c-text: #F2EBE3;
-  --ws-c-text-accent: #E9D3B8;
-  --ws-c-muted: #ABA095;
-  --ws-c-en: #9C9187;
-  --ws-c-accent: #3E73C4;
-  --ws-c-accent-2: #4C8DF6;
-  --ws-c-accent-3: #8FBAFF;
-  --ws-c-on-accent: #060B16;
-  --ws-c-late: #7AA8FF;
-  --ws-c-danger: #7AA8FF;
-  --ws-c-ok: #7FD6A0;
-  --ws-c-done: #8FBAFF;
-  --ws-c-warn: #8FBAFF;
+  --ws-c-text: #F4F4F5;
+  --ws-c-text-accent: #5B9DFF;
+  --ws-c-muted: #A1A1AA;
+  --ws-c-en: #A1A1AA;
+  --ws-c-accent: #2F6BFF;
+  --ws-c-accent-2: #5B9DFF;
+  --ws-c-accent-3: #5B9DFF;
+  --ws-c-on-accent: #050608;
+  --ws-c-late: #5B9DFF;
+  --ws-c-danger: #5B9DFF;
+  --ws-c-ok: #5B9DFF;
+  --ws-c-done: #5B9DFF;
+  --ws-c-warn: #5B9DFF;
   --ws-glow-opacity: 0.22;
 
   /* الحواف: ثلاث قيم بس */
-  --ws-r-s: 12px;
-  --ws-r-m: 20px;
-  --ws-r-l: 28px;
+  --ws-r-s: 10px;
+  --ws-r-m: 14px;
+  --ws-r-l: 18px;
 
-  /* الحدود: اثنتين بس (عادي وبارز) + حدّ الكرت البرتقالي */
+  /* الحدود: اثنتين بس (عادي وبارز) + حدّ الكرت */
   --ws-line: rgba(255, 255, 255, 0.10);
   --ws-line-strong: rgba(255, 255, 255, 0.20);
-  --ws-card-line: rgba(76,141,246,0.3);
-  --ws-card-bg: rgba(8,14,28,0.72);
+  --ws-card-line: rgba(91, 157, 255,0.3);
+  --ws-card-bg: rgba(5, 6, 8, 0.72);
 
-  /* الزر الأساسي: تدرّج واحد */
-  --ws-grad-primary: linear-gradient(to left, #8FBAFF, #3E73C4);
+  /* تدرّج اللمسات (التقدّم والهيرو) */
+  --ws-grad-primary: var(--wx-grad);
 
   /* الخط */
-  --ws-font: "Tajawal", ui-sans-serif, system-ui, sans-serif;
   --ws-fs-body: 16px;
   --ws-lh-body: 1.7;
   --ws-fs-label: 14px;
@@ -59,60 +91,120 @@
   --ws-hover-lift: -2px;
 
   /* وضع الورقة (أكتب) */
-  --ws-paper-bg: radial-gradient(120% 90% at 50% 40%, #F1E6CF 0, #EADBBE 70%, #DCC7A2 100%);
-  --ws-paper-ink: #3B2A1E;
-  --ws-paper-head: #2C1E14;
-  --ws-paper-caret: #B04A1E;
-  --ws-paper-en: #8A6E50;
-  --ws-paper-margin: rgba(170, 70, 50, 0.28);
+  --ws-paper-bg: radial-gradient(120% 90% at 50% 40%, #F4F4F5 0, #EFEDE6 70%, #D4D4D8 100%);
+  --ws-paper-ink: #050608;
+  --ws-paper-head: #050608;
+  --ws-paper-caret: #050608; /* ممنوع أزرق على كريمي */
+  --ws-paper-en: #52525B;
+  --ws-paper-margin: rgba(5, 6, 8, 0.18);
 }
+
+/* ───────────── نظام التصميم (المرحلة ٥، البرومبت v3 A7) ─────────────
+   مكوّنات src/components/ds تستخدم هالقيم بس. لا قيمة جديدة بالصفحات. */
+:root {
+  /* المسافات: 4 / 8 / 12 / 16 / 24 / 32 / 48 */
+  --ds-1: 4px;
+  --ds-2: 8px;
+  --ds-3: 12px;
+  --ds-4: 16px;
+  --ds-5: 24px;
+  --ds-6: 32px;
+  --ds-7: 48px;
+  /* الحواف: 12 / 20 / 28 (+ كبسولة) */
+  --ds-r-s: 10px;
+  --ds-r-m: 14px;
+  --ds-r-l: 18px;
+  --ds-r-pill: 999px;
+  /* ظل واحد */
+  --ds-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  /* الحركة: 150–250ms ease-out، وما توقف أي إدخال */
+  --ds-fast: 150ms;
+  --ds-base: 200ms;
+  --ds-slow: 250ms;
+  --ds-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* الأسطح (رمادي محايد على الأسود) */
+  --ds-bg: var(--wx-black);
+  --ds-surface: #0B1A33;
+  --ds-surface-2: #123A7A;
+  --ds-line: rgba(255, 255, 255, 0.1);
+  --ds-line-strong: rgba(255, 255, 255, 0.2);
+  /* النص */
+  --ds-text: var(--wx-white);
+  --ds-text-2: var(--wx-grey-400);
+  --ds-accent: var(--wx-blue);
+  --ds-accent-text: var(--wx-blue-text);
+  /* مقاسات الخط: قليلة — 12 تسمية · 14 ثانوي · 16 أساسي · 20 عنوان صغير · 28 عنوان · 40 عنوان كبير */
+  --ds-fs-xs: 12px;
+  --ds-fs-s: 14px;
+  --ds-fs-m: 16px;
+  --ds-fs-l: 20px;
+  --ds-fs-xl: 28px;
+  --ds-fs-2xl: 40px;
+  --ds-font: var(--ws-font);
+  /* العناوين الكبيرة: Alexandria بالعربي، Anton بالإنجليزي. العناوين الصغيرة (كروت): Alexandria بالعربي، Plex بالإنجليزي */
+  --ds-font-display: var(--ws-font-head-ar);
+  --ds-font-title: var(--ws-font-head-ar);
+  /* أصغر هدف لمس */
+  --ds-hit: 44px;
+}
+[dir="rtl"] { --ds-font-display: var(--ws-font-head-ar); --ds-font-title: var(--ws-font-head-ar); }
+[dir="ltr"] { --ds-font-display: var(--ws-font-head-en); --ds-font-title: var(--ws-font); }
 
 /* نفس القيم كـ Tailwind theme: bg-ws-bg، text-ws-muted، border-ws-line … */
 @theme {
-  --color-ws-bg: #06090F;
+  --color-wx-black: #050608;
+  --color-wx-blue: #2F6BFF;
+  --color-wx-blue-text: #5B9DFF;
+  --color-wx-navy-0: #050608;
+  --color-wx-navy-1: #123A7A;
+  --color-wx-blue-2: #2F6BFF;
+  --color-wx-blue-3: #5B9DFF;
+  --color-wx-accent: #5B9DFF;
+  --color-wx-cream: #FFFFFF;
+  --color-ws-bg: #050608;
   --color-ws-glass: rgba(255, 255, 255, 0.06);
   --color-ws-line: rgba(255, 255, 255, 0.09);
-  --color-ws-text: #F2EBE3;
-  --color-ws-text-accent: #E9D3B8;
-  --color-ws-muted: #ABA095;
-  --color-ws-en: #9C9187;
-  --color-ws-accent: #3E73C4;
-  --color-ws-accent2: #4C8DF6;
-  --color-ws-accent3: #8FBAFF;
-  --color-ws-late: #7AA8FF;
-  --color-ws-danger: #7AA8FF;
-  --color-ws-ok: #7FD6A0;
-  --color-ws-done: #8FBAFF;
-  --color-ws-warn: #8FBAFF;
+  --color-ws-text: #F4F4F5;
+  --color-ws-text-accent: #5B9DFF;
+  --color-ws-muted: #A1A1AA;
+  --color-ws-en: #A1A1AA;
+  --color-ws-accent: #2F6BFF;
+  --color-ws-accent2: #5B9DFF;
+  --color-ws-accent3: #5B9DFF;
+  --color-ws-late: #5B9DFF;
+  --color-ws-danger: #5B9DFF;
+  --color-ws-ok: #5B9DFF;
+  --color-ws-done: #5B9DFF;
+  --color-ws-warn: #5B9DFF;
   --ease-ws: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* الحواف: rounded-xl صغير، rounded-2xl وسط، rounded-3xl كبير */
-  --radius-xl: 12px;
-  --radius-2xl: 20px;
-  --radius-3xl: 28px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --radius-3xl: 18px;
 
   /* أحمر وأصفر تحذيري: درجتين بس لكل واحد (فاتح للنص، غامق للخلفية الصلبة) — دلالة مو هوية */
-  --color-rose-50: #3A1714;
-  --color-rose-100: #4A1C18;
-  --color-rose-200: #7AA8FF;
-  --color-rose-300: #7AA8FF;
-  --color-rose-400: #7AA8FF;
-  --color-rose-500: #E5534B;
-  --color-rose-600: #E5534B;
-  --color-rose-700: #E5534B;
-  --color-rose-800: #E5534B;
-  --color-amber-50: #33240F;
-  --color-amber-100: #3D2B12;
-  --color-amber-200: #8FBAFF;
-  --color-amber-300: #8FBAFF;
-  --color-amber-400: #8FBAFF;
-  --color-amber-500: #4C8DF6;
-  --color-amber-600: #4C8DF6;
-  --color-amber-700: #4C8DF6;
-  --color-amber-800: #4C8DF6;
-  --color-emerald-300: #7FD6A0;
-  --color-emerald-400: #7FD6A0;
-  --color-emerald-500: #7FD6A0;
+  --color-rose-50: #050608;
+  --color-rose-100: #050608;
+  --color-rose-200: #5B9DFF;
+  --color-rose-300: #5B9DFF;
+  --color-rose-400: #5B9DFF;
+  --color-rose-500: #5B9DFF;
+  --color-rose-600: #5B9DFF;
+  --color-rose-700: #5B9DFF;
+  --color-rose-800: #5B9DFF;
+  --color-amber-50: #050608;
+  --color-amber-100: #050608;
+  --color-amber-200: #5B9DFF;
+  --color-amber-300: #5B9DFF;
+  --color-amber-400: #5B9DFF;
+  --color-amber-500: #5B9DFF;
+  --color-amber-600: #5B9DFF;
+  --color-amber-700: #5B9DFF;
+  --color-amber-800: #5B9DFF;
+  --color-emerald-300: #5B9DFF;
+  --color-emerald-400: #5B9DFF;
+  --color-emerald-500: #5B9DFF;
 }
 
 /* «قلّل الحركة»: مفتاح بالإعدادات (data-reduce-motion على <html>) أو إعداد الجهاز — يوقف كل حركة وانتقال بالموقع */

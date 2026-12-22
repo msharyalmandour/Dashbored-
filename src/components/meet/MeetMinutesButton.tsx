@@ -79,7 +79,7 @@ export default function MeetMinutesButton({ info, title, apologies = [] }: { inf
         {busy ? tr("ويسي يكتب المحضر…") : tr("ويسي يكتب المحضر من النص")}
       </button>
       {note && (
-        <p className="mt-hint" role="status" style={{ color: "#E9D3B8" }}>
+        <p className="mt-hint" role="status" style={{ color: "#5B9DFF" }}>
           {note}
         </p>
       )}

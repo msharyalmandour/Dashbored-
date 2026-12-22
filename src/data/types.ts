@@ -35,8 +35,14 @@ export interface Team {
   priceTier?: string | null;
   /** true لين أول تفعيل اشتراك حقيقي — يميّز الأيام الثلاثة المجانية عن التجديد */
   isOnTrial: boolean;
+  /** عرض البداية (٢٠٪ على الشهري) ساري لين هالتاريخ — ينحط بأول دفعة وقت التجربة (lib/plans introEligible) */
+  introUntil?: string | null;
   /** رمز رابط المشرف الأكاديمي (وضع Supabase الحقيقي فقط) */
   shareToken?: string;
+  /** انتهاء صلاحية رابط المشرفة (بعد SQL 2026-12-19؛ قبله null = بدون حد) */
+  shareTokenExpiresAt?: string | null;
+  /** إلغاء رابط المشرفة من القائدة (بعد SQL 2026-12-19) */
+  shareTokenRevokedAt?: string | null;
   /** آخر ملاحظة أرسلها المشرف الأكاديمي عبر رابطه (وضع Supabase الحقيقي فقط) */
   supervisorNote?: string | null;
   supervisorNoteAt?: string | null;
@@ -140,6 +146,12 @@ export interface Methodology {
   dataAnalysis: string;
   /** الاعتبارات الأخلاقية بالمنهجية (Methods Template item g، مُقيَّم بالروبريك) */
   ethicalConsiderations: string;
+  /** تبرير اختيار تصميم الدراسة وربطه بسؤال البحث (KAU — عمود design_justification، PENDING SQL) */
+  designJustification: string;
+  /** صدق أداة جمع البيانات (تحكيم/صدق محتوى/بناء — عمود tool_validity، PENDING SQL) */
+  toolValidity: string;
+  /** ثبات أداة جمع البيانات (ألفا/إعادة اختبار — عمود tool_reliability، PENDING SQL) */
+  toolReliability: string;
 }
 
 export type TaskStatus = "todo" | "in-progress" | "done" | "overdue";
@@ -157,6 +169,8 @@ export interface Task {
   sectionKey?: string;
   /** وقت الإكمال (من القاعدة) — لقياس المساهمة والتقرير الأسبوعي */
   completedAt?: string | null;
+  /** مين أكملها فعلًا (عمود PENDING؛ قبله undefined ونرجع للمسندة له) */
+  completedById?: string | null;
   /** العدد المطلوب للإثبات (مثل 5 دراسات) — من القاعدة، وإلا يُستنتج من العنوان */
   targetCount?: number | null;
   /** «من رمية»: الرمية اللي طلعت منها المهمة */
@@ -235,6 +249,15 @@ export interface EvidencePaper {
   section: EvidenceSection;
   reviewStatus: "collected" | "reviewed";
   link?: string;
+  /** معرّفات موثقة (أعمدة evidence_papers بعد SQL المالك 2026-12-19) */
+  doi?: string;
+  pmid?: string;
+  /** بيانات ببليوغرافية للتوثيق الكامل (APA/Vancouver) — أعمدة PENDING للمالك؛
+      قبل تشغيله تُحفظ الدراسة بدونها ولا تنكسر الإضافة */
+  journal?: string;
+  volume?: string;
+  issue?: string;
+  pages?: string;
   addedById: string;
 }
 
@@ -278,6 +301,18 @@ export interface ResearchProject {
   abstract: string;
   /** اسم المشرف الأكاديمي — يظهر بصفحة عنوان المقترح المُصدَّرة */
   supervisorName: string;
+  /** حقول KAU (أعمدة PENDING_2026-12-19_kau_fields.sql؛ قبل تشغيله ترجع فارغة والعنوان/المستخلص
+      العربيان يرجعان لـ title/abstract القديمين — انظر lib/kauFields) */
+  titleAr: string;
+  titleEn: string;
+  abstractAr: string;
+  abstractEn: string;
+  /** أهمية البحث */
+  significance: string;
+  /** حدود البحث */
+  limitations: string;
+  /** الجدة والإسهام في المعرفة */
+  noveltyContribution: string;
   /** معرّف مجلد Google Drive الخاص بالفريق — null لين أول رفع ملف فعلي (يُنشأ تلقائيًا وقتها) */
   driveFolderId?: string | null;
 }
@@ -342,6 +377,10 @@ export interface ResearchSearchResult {
   /** الحقول التالية تجي من وكيل المصادر الحقيقية (PubMed/OpenAlex/Crossref) — اختيارية عشان نتائج بحث الويب القديمة تبقى تشتغل */
   journal?: string;
   doi?: string | null;
+  pmid?: string | null;
+  volume?: string;
+  issue?: string;
+  pages?: string;
   source?: "pubmed" | "openalex" | "crossref" | "semanticscholar" | "googlescholar" | "web";
   /** عدد مرات الاقتباس (من Google Scholar أو OpenAlex أو Crossref) */
   citedBy?: number | null;
@@ -462,11 +501,21 @@ export interface EthicalApproval {
   refNumber: string | null;
   meetingDate: string | null;
   approvalLetterFileId: string | null;
+  /** مسار جهة البحث (P1-C) — اختيارية: قبل SQL المالك تنحفظ على الجهاز */
+  siteApplies?: boolean | null;
+  siteOrgName?: string;
+  siteOutcome?: EthicalOutcome;
+  siteRefNumber?: string | null;
+  siteSubmittedDate?: string | null;
+  siteDecisionDate?: string | null;
+  siteNaReason?: string;
+  siteLetterFileId?: string | null;
   updatedAt: string;
 }
 
 
-/** حالة اعتماد المشرفة للمحضر. «auto_approved» = ما ردّت خلال 48 ساعة (الصمت = موافقة، تُحسب عند القراءة) */
+/** حالة اعتماد المشرفة للمحضر — الاعتماد صريح منها بس؛ الصمت مو موافقة.
+    «auto_approved» قيمة قديمة (كانت تُحسب بعد 48 ساعة صمت) تبقى بالنوع للتوافق وتُعرض كانتظار. */
 export type ApprovalStatus = "none" | "pending" | "approved" | "changes_requested" | "auto_approved";
 
 export interface MinutesActionRow {

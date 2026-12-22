@@ -61,11 +61,14 @@ export default function MoyasarPayment({
   description,
   label,
   metadata,
+  bare = false,
 }: {
   amount: number;
   description: string;
   label: string;
   metadata: Record<string, string>;
+  /** بدون الإطار والعنوان (نافذة الدفع الجديدة ترسم إطارها) */
+  bare?: boolean;
 }) {
   const { team, currentUser } = useAuth();
   const formRef = useRef<HTMLDivElement>(null);
@@ -102,6 +105,13 @@ export default function MoyasarPayment({
   }, [ready, team, currentUser, amount, description, metaKey]);
 
   if (!team || !currentUser) return null;
+
+  if (bare)
+    return error ? (
+      <p className="text-sm font-semibold">{error}</p>
+    ) : (
+      <div key={`${amount}-${metaKey}`} ref={formRef} className="mysr-form" />
+    );
 
   return (
     <div className="rounded-2xl border border-amber-accent-200 bg-paper p-4">

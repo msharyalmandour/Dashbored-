@@ -52,7 +52,7 @@ const baseItems: PaletteItem[] = [
   { to: "/methodology", label: tr("افتح قسم: المنهجية"), icon: FlaskConical, action: true, keywords: tr("افتح قسم methods") },
   { to: "/ethical-approval", label: tr("افتح قسم: الموافقة الأخلاقية"), icon: FileCheck2, action: true, keywords: tr("افتح قسم ethics") },
   { to: "/collect", label: tr("افتح قسم: أجمع وأحلّل"), icon: ClipboardList, action: true, keywords: tr("افتح قسم جمع تحليل collect") },
-  { to: "/research-search?tab=studies", label: tr("ابحث عن دراسات لبحثكم"), icon: Search, action: true, keywords: tr("بحث دراسات ابحاث pubmed scholar") },
+  { to: "/research-search/studies", label: tr("ابحث عن دراسات لبحثكم"), icon: Search, action: true, keywords: tr("بحث دراسات ابحاث pubmed scholar") },
   { to: "/stats", label: tr("احسب حجم العينة"), icon: Calculator, action: true, keywords: tr("عينة sample size كوكران") },
   { to: "/feedback", label: tr("أضف ملاحظات المشرفة"), icon: MessageSquareText, action: true, keywords: tr("ملاحظات دكتورة مشرفة feedback") },
   { to: "/", label: tr("الرئيسية"), icon: LayoutDashboard },

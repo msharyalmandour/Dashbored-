@@ -110,6 +110,11 @@ export function buildBillingFacts(f: BillingFactsInput): string {
   const tierLabel = f.priceTier === "legacy" ? "سعرهم القديم الثابت" : members <= 1 ? "سعر الطالب لحاله" : f.isFounder ? "سعر الفرق المؤسِّسة الثابت" : "سعر الفريق";
   lines.push(`- عدد أعضاء فريقها الحالي ${f.memberCount} (${tierLabel}): الشهري ${t.month} للطالب (${t.month * members} للفريق كامل)، الفصل ${t.semester} للطالب، والسنة الدراسية ${t.year} للطالب (${t.year * members} للفريق).`);
 
+  if (f.priceTier !== "legacy") {
+    lines.push(
+      `- عرض البداية: ٢٠٪ خصم على الاشتراك الشهري لأول ٣ شهور (٩٠ يوم من أول دفعة)، بشرط إن أول دفعة تصير قبل ما تخلص التجربة المجانية. سعره الشهري لفريقها ${Math.round(t.month * 0.8 * 100) / 100} للطالب بدل ${t.month}. ما يشمل الفصل والسنة.`,
+    );
+  }
   if (f.payments.length === 0) {
     lines.push("- الدفعات المسجّلة بالنظام لفريقها: لا توجد أي دفعة مسجّلة.");
   } else {

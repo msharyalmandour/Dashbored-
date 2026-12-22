@@ -35,6 +35,13 @@ describe("export", () => {
     expect(back[0]).toMatchObject({ title: "Delirium in ICU", year: 2010, authors: "Devon HA, Zerwic J" });
     expect(parseRis(toRis([paper()]))[0].title).toBe("Delirium in ICU");
   });
+  it("التصدير يستخدم DOI/PMID المحفوظة لا المستخرجة من الرابط", () => {
+    const p = paper({ doi: "10.1111/stored.1", pmid: "38123456", link: "https://pubmed.ncbi.nlm.nih.gov/38123456/" });
+    expect(toBibtex([p])).toContain("doi = {10.1111/stored.1}");
+    expect(toBibtex([p])).toContain("pmid = {38123456}");
+    expect(toRis([p])).toContain("DO  - 10.1111/stored.1");
+    expect(toRis([p])).toContain("AN  - PMID:38123456");
+  });
 });
 
 describe("sameStudy", () => {

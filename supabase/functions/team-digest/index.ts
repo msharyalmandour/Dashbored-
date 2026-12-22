@@ -7,12 +7,9 @@
 // الروابط بالإيميل لازم تكون #/… لأن الموقع يستخدم HashRouter (/tasks بدون # = 404 على Vercel).
 // أسرار لازمة: RESEND_API_KEY، EMAIL_FROM (وSITE_URL اختياري). سر الجدولة: تولّده القاعدة (Vault) — راجع supabase/PENDING_digest_secret_and_cron.sql
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-digest-secret",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const CORS = corsBag({ headers: "authorization, x-client-info, apikey, content-type, x-digest-secret", methods: "POST, OPTIONS" });
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" } });
 
@@ -73,6 +70,20 @@ ${footer ? `<p style="margin:0 0 6px">${footer}</p>` : ""}<!--WS_FOOTER--><p sty
 </td></tr>
 </table>
 </div>`;
+}
+
+/** سطر هادي بالأسبوع (المرحلة ١٣): شغل انسجل وما ظهر باسم بعض الأعضاء. ما يقرأ تقييم الزملاء. لو الجدول لسه ما انبنى نكمّل من المهام بس. */
+async function gentleQuiet(teamId: string, members: { id: string; name: string }[], doneIds: string[], today: string): Promise<string> {
+  const since = riyadhDate(-14);
+  const seen = new Set(doneIds.filter(Boolean));
+  const ev = await admin.from("contribution_events").select("actor_id").eq("team_id", teamId).gte("happened_on", since).lte("happened_on", today).limit(500);
+  if (!ev.error) for (const row of (ev.data ?? []) as { actor_id: string | null }[]) if (row.actor_id) seen.add(row.actor_id);
+  if (!seen.size || members.length < 2) return "";
+  const quiet = members.filter((m) => m.id && !seen.has(m.id));
+  if (!quiet.length || quiet.length === members.length) return "";
+  const names = quiet.slice(0, 4).map((m) => esc(String(m.name ?? "").split(" ")[0] || "عضو"));
+  const more = quiet.length > 4 ? ` و${quiet.length - 4} غيرهم` : "";
+  return `<p style="margin:14px 0 0">من أسبوعين فيه شغل مسجّل للفريق، وما ظهر باسم ${names.join("، ")}${more}. لو الشغل صار بمكان ثاني، يمديهم يسجّلونه من <a href="${esc(`${site()}/#/team/contribution`)}" style="color:#E6DBD1">صفحة المساهمة</a>.</p>`;
 }
 
 const section = (title: string, items: string[], empty?: string) =>
@@ -148,6 +159,8 @@ async function buildWeekly(teamId: string, audience: "supervisor" | "team"): Pro
   const current = ((stages ?? []) as { title_ar: string; status: string; progress: number }[]).find((s) => s.status !== "done");
   const totalDone = all.filter((t) => t.status === "done").length;
 
+  const doneRecent = all.filter((t) => t.status === "done" && (t.completed_at ?? "").slice(0, 10) >= riyadhDate(-14));
+  const quiet = await gentleQuiet(teamId, (members ?? []) as { id: string; name: string }[], doneRecent.map((t) => t.assignee_id), today);
   const who = (t: T) => esc(first.get(t.assignee_id) ?? "؟");
   const line = (t: T) => `${esc(t.title)} — ${who(t)}${t.due_date ? ` <span style="color:#ABA095">(${esc(arDate(t.due_date))})</span>` : ""}`;
 
@@ -158,7 +171,7 @@ ${overdue.length ? `<br>⚠️ <b>${overdue.length}</b> مهمة متأخرة` :
 ${current ? `<br>🎯 المرحلة الحالية: ${esc(current.title_ar)} (${Math.round(current.progress ?? 0)}٪)` : ""}
 <br>📝 ملاحظات المشرف/ة: ${fbResolvedWeek} انحلّت هالأسبوع، ${fbOpen} مفتوحة
 ${project?.target_submission_date ? `<br>🏁 موعد التسليم: ${esc(arDate(project.target_submission_date))}` : ""}
-</p>`;
+</p>${quiet}`;
 
   const html = layout(
     audience === "supervisor" ? `تقرير الأسبوع — ${team.name ?? "الفريق"}` : "تقرير أسبوعكم",
@@ -175,7 +188,7 @@ ${project?.target_submission_date ? `<br>🏁 موعد التسليم: ${esc(arD
     audience === "supervisor" ? `${site()}/#/supervisor/${team.share_token}` : `${site()}/#/`,
     audience === "supervisor" ? "افتح لوحة الفريق" : "افتحوا Wesync",
   );
-  const text = `${team.name ?? "الفريق"}: أنجزوا ${doneWeek.length} مهمة هالأسبوع، ${overdue.length} متأخرة، ${upcoming.length} موعدها الأسبوع الجاي.`;
+  const text = `${team.name ?? "الفريق"}: أنجزوا ${doneWeek.length} مهمة هالأسبوع، ${overdue.length} متأخرة، ${upcoming.length} موعدها الأسبوع الجاي.${quiet ? " وفيه أعضاء ما ظهر باسمهم شغل بهالأسبوعين." : ""}`;
   return { subject: audience === "supervisor" ? `تقرير الأسبوع: ${team.name ?? "فريقكم"}` : "تقرير أسبوعكم في Wesync", html, text };
 }
 
@@ -311,7 +324,7 @@ async function secretOk(given: string | null): Promise<boolean> {
   return data === true;
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method_not_allowed" });
   let body: Record<string, unknown> = {};
@@ -341,4 +354,4 @@ Deno.serve(async (req: Request) => {
     console.error("team-digest error:", err instanceof Error ? err.message : err);
     return json(500, { error: "server_error" });
   }
-});
+}));

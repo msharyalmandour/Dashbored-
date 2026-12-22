@@ -1,15 +1,15 @@
-import PixelWesy from "../components/brand/PixelWesy";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
-import { Gift, Users } from "lucide-react";
+import { ChevronRight, Gift, Info, Users } from "lucide-react";
 import WLogo from "../components/brand/WLogo";
 import { useAuth } from "../context/AuthContext";
 import { demoCredentials, teamMembers } from "../data/mockData";
-import CheckMail, { LightFan } from "../components/auth/CheckMail";
+import Logo from "../components/Logo";
 import LangToggle from "../components/ui/LangToggle";
 import { tr } from "../lib/i18n";
 import { clearSignupRef, parseRef, storedSignupRef } from "../lib/signupSource";
-import "../styles/bright.css";
+import "../styles/auth-ws.css";
+import "../styles/auth-cosmos.css";
 
 /** اقتراحات جاهزة بخانة "الجامعة" وقت التسجيل — الحقل نص حر أصلًا
     (datalist)، فأي جامعة مو بالقائمة تُكتب يدويًا بدون أي قيد */
@@ -37,20 +37,20 @@ const saudiUniversities = [
   tr("جامعة الإمام محمد بن سعود الإسلامية"),
 ];
 
-/** بعد الدخول: حروف wesync تنط مكانها وحدة وحدة، وبعدها تنفتح مساحتهم */
-const LETTERS: [string, number, number, number][] = [["w", -96, 6, -12], ["e", -50, -16, 8], ["s", -14, 8, -6], ["y", 26, -10, 10], ["n", 66, 12, -8], ["c", 104, -6, 12]];
+/** لحظة انتقال سينمائية عند نجاح الدخول: تلاشي لطبقة داكنة + تكبير خفيف
+    للشعار — بدل القطع الفجائي المباشر للوحة الفريق */
 function SuccessTransition() {
   return (
-    <div className="hop" role="status" aria-label={tr("أهلًا بكم")}>
-      <div dir="ltr" aria-hidden>
-        {LETTERS.map(([l, x, y, r], i) => <b key={l} style={{ left: x, top: y, "--r": `${r}deg`, animationDelay: `${i * 0.05}s` } as React.CSSProperties}>{l}</b>)}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050608] animate-[success-fade_0.5s_ease-out_forwards]">
+      <div className="animate-[success-pulse_0.65s_ease-out_forwards]">
+        <Logo size={72} />
       </div>
     </div>
   );
 }
 
 export default function Login() {
-  const { currentUser, mode, loginAsMock, signInWithPassword, signUpWithPassword, resetPassword, resendSignup } =
+  const { currentUser, mode, loginAsMock, signInWithPassword, signUpWithPassword, resetPassword } =
     useAuth();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -74,12 +74,6 @@ export default function Login() {
   // فعلي بهذي الزيارة، مو كل مرة يفتح فيها كومبوننت اللوقن
   const wasLoggedInOnMount = useRef(!!currentUser);
   const [celebrating, setCelebrating] = useState(false);
-  // أمان: بعد ثانيتين ونص نوقف حركة الظهور، عشان النموذج يبان حتى لو المتصفح ما شغّل الحركة
-  const [blDone, setBlDone] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setBlDone(true), 2500);
-    return () => clearTimeout(t);
-  }, []);
   const [readyToNavigate, setReadyToNavigate] = useState(false);
 
   useLayoutEffect(() => {
@@ -90,7 +84,7 @@ export default function Login() {
 
   useEffect(() => {
     if (!celebrating) return;
-    const t = setTimeout(() => setReadyToNavigate(true), 900);
+    const t = setTimeout(() => setReadyToNavigate(true), 650);
     return () => clearTimeout(t);
   }, [celebrating]);
 
@@ -107,10 +101,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetError, setResetError] = useState<string | null>(null);
-  // وين أرسلنا الرابط: يبدّل النموذج بشاشة «شيّكوا بريدكم». (?sent= للمعاينة وقت التطوير بس)
-  const [sent, setSent] = useState<{ email: string; kind: "signup" | "reset" } | null>(
-    import.meta.env.DEV && searchParams.get("sent") ? { email: searchParams.get("sent")!, kind: "signup" } : null,
-  );
+  const [resetSent, setResetSent] = useState(false);
   const [resetSubmitting, setResetSubmitting] = useState(false);
 
   const [universityId, setUniversityId] = useState("");
@@ -165,7 +156,7 @@ export default function Login() {
     if (result.error) setError(result.error);
     else if (isSignUp) {
       clearSignupRef();
-      setSent({ email: email.trim(), kind: "signup" });
+      setError(tr("تم إنشاء الحساب! تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل دخولك."));
     }
   };
 
@@ -176,7 +167,7 @@ export default function Login() {
     const result = await resetPassword(resetEmail);
     setResetSubmitting(false);
     if (result.error) setResetError(result.error);
-    else setSent({ email: resetEmail.trim(), kind: "reset" });
+    else setResetSent(true);
   };
 
   const handleMockSubmit = (e: React.FormEvent) => {
@@ -204,400 +195,273 @@ export default function Login() {
     };
   const clearValidity = (e: React.ChangeEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity("");
 
-  const inputClass =
-    "w-full rounded-2xl border border-[#2A3448] bg-white/[.06] px-[18px] py-3.5 text-base text-white outline-none transition-[border-color,box-shadow] placeholder:text-[#7F8BA5] focus:border-[#3E73C4] focus:shadow-[0_0_0_4px_rgba(62,115,196,.18)]";
-  const glowButtonClass =
-    "w-full rounded-full bg-white py-4 text-lg font-bold text-[#0A0D14] shadow-[0_14px_30px_-10px_rgba(62,115,196,.7)] hover:-translate-y-0.5 transition hover:bg-[#E6EEFF] disabled:opacity-60";
   // في النسخة التجريبية (mock) ما فيه إنشاء حساب، فعنوان الإنشاء يطلع بس بالوضع الحقيقي
   const signUpView = isSignUp && mode === "supabase";
+  const switchTo = (up: boolean) => {
+    setIsSignUp(up);
+    setError(null);
+  };
 
-  if (sent) {
-    return (
-      <div className="bl done">
-        <div className="bl-auth cm-page">
-          <div className="form">
-            <LightFan />
-            <Link to="/" aria-label={tr("Wesync — الصفحة الرئيسية")} className="cm-logo"><WLogo size={32} />Wesync</Link>
-            <main>
-              <CheckMail
-                email={sent.email}
-                kind={sent.kind}
-                onResend={() => (sent.kind === "signup" ? resendSignup(sent.email) : resetPassword(sent.email))}
-                onBack={() => {
-                  setSent(null);
-                  setIsSignUp(false);
-                  setIsForgotPassword(false);
-                  setPassword("");
-                }}
-              />
-            </main>
-          </div>
-          <aside className="side" aria-hidden><LightFan /></aside>
-        </div>
-      </div>
-    );
-  }
-
+  /* التسجيل والدخول بنفس تركيب شاشة اشتراك TradingView (طلب المالك 2026-12-09): مسرح كوني، عنوان كبير، شريط، تبويبين،
+     كرت داكن فيه الحقول كسطور، وزر أبيض واحد. نفس المنطق بالضبط: التسجيل، الدخول، الاسترجاع، رابط الفريق، رمز الدعوة، الإحالة، والتجريبي. */
   return (
-    <div className={`bl${blDone ? " done" : ""}`}>
-      <div className="bl-auth">
-        <div className="form">
-          <div className="lf" aria-hidden>
-            {(signUpView ? ["team", "pink", "mint", "yellow", "purple"] : ["turq", "purple", "yellow", "pink", "mint"]).map((k, i) => (
-              <span key={k} className={`l${i}`}><img src={`/lux/ph-${k}.webp`} alt="" /></span>
-            ))}
+    <div className="au2 photo">
+      {/* صورة حقيقية غامقة متدرّجة فوق (الاتجاه A اللي اختاره المالك 2026-12-09) */}
+      <div className="au2-photo" style={{ backgroundImage: `url(/auth/${signUpView ? "community" : "walk"}.webp)` }} aria-hidden />
+      <header className="au2-top">
+        <Link to="/" className="au2-back" aria-label={tr("Wesync — الصفحة الرئيسية")}>
+          <ChevronRight size={22} aria-hidden />
+          {tr("رجوع")}
+        </Link>
+        <span className="au2-logo">
+          <WLogo size={34} />
+        </span>
+        <LangToggle className="border-white/15 !bg-transparent !text-white hover:bg-white/5" />
+      </header>
+
+      <main className="au2-main">
+        <span className="au2-kick">Wesync</span>
+        <h1 key={isForgotPassword ? "f" : signUpView ? "s" : "l"}>{isForgotPassword ? tr("نسيتوها؟") : signUpView ? tr("ابدأوا") : tr("هلا من جديد")}</h1>
+        {inviteTeamId && mode === "supabase" ? (
+          <span className="au2-pill">
+            <Users size={16} aria-hidden />
+            {tr("دعوة انضمام لفريق بحثي")}
+          </span>
+        ) : !inviteTeamId && referralCode && mode === "supabase" && signUpView ? (
+          <span className="au2-pill" title={tr("لما تبدأون فعليًا تاخذون أسبوعين هدية أنتم وهم، ولما تشتركون شهر")}>
+            <Gift size={16} aria-hidden />
+            {tr("دعوة من فريق — هدية لكم ولهم")}
+          </span>
+        ) : (
+          <span className="au2-pill" title={tr("ما نطلب بطاقة دفع، وما فيه تجديد تلقائي")}>
+            {isForgotPassword ? tr("نرسل لكم رابط على بريدكم") : signUpView ? tr("14 يوم مجانًا · بدون بطاقة") : tr("كمّلوا من وين وقفتوا")}
+            <Info size={16} aria-hidden />
+          </span>
+        )}
+
+        {mode === "supabase" && !isForgotPassword && (
+          <div className="au2-tabs" role="tablist" aria-label={tr("حساب جديد أو دخول")}>
+            <button type="button" role="tab" aria-selected={isSignUp} onClick={() => switchTo(true)}>
+              {tr("حساب جديد")}
+            </button>
+            <button type="button" role="tab" aria-selected={!isSignUp} onClick={() => switchTo(false)}>
+              {tr("دخول")}
+            </button>
           </div>
-          <main className="flex w-full flex-1 flex-col justify-center py-6">
-            <div className="bl-pop mx-auto w-full max-w-[480px] text-white">
-              <div className="mb-7 space-y-5">
-                <div className="flex items-center justify-between gap-3">
-                  <Link to="/" aria-label={tr("Wesync — الصفحة الرئيسية")} className="flex items-center gap-2.5 font-kufi text-xl font-extrabold">
-                    <WLogo size={32} />
-                    Wesync
-                  </Link>
-                  <div className="flex items-center gap-3">
-                  {mode === "supabase" && !isForgotPassword && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsSignUp((v) => !v);
-                        setError(null);
+        )}
+
+        <div className="au2-box">
+          {mode === "supabase" && isForgotPassword ? (
+            resetSent ? (
+              <p className="au2-ok">{tr("تم إرسال رابط إعادة تعيين كلمة المرور لبريدك — تحقق منه واضغط الرابط لتعيين كلمة مرور جديدة.")}</p>
+            ) : (
+              <form onSubmit={handleResetSubmit} className="au2-form">
+                <div className="au2-card">
+                  <label className="au2-row">
+                    <span>{tr("البريد الجامعي")}</span>
+                    <input
+                      required
+                      type="email"
+                      autoComplete="email"
+                      value={resetEmail}
+                      onChange={(e) => {
+                        clearValidity(e);
+                        setResetEmail(e.target.value);
                       }}
-                      className="text-sm text-[#A3AFC9]"
-                    >
-                      {isSignUp ? (
-                        <>{tr("عندك حساب؟ ")}<span className="text-[#8FBAFF]">{tr("ادخل")}</span>
-                        </>
-                      ) : (
-                        <>{tr("ما عندك حساب؟ ")}<span className="text-[#8FBAFF]">{tr("أنشئ واحد")}</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-                    <LangToggle className="border-white/15 !bg-white/10 !text-white" />
-                  </div>
+                      onInvalid={arabicInvalidHandler(tr("البريد الإلكتروني مطلوب"), tr("صيغة البريد الإلكتروني غير صحيحة"))}
+                      placeholder="you@example.com"
+                      dir="ltr"
+                    />
+                  </label>
                 </div>
-                <div>
-                  <h1 className="text-[40px] font-black leading-[1.15] sm:text-[48px]">
-                    {isForgotPassword ? (
-                      tr("استرجاع كلمة المرور")
-                    ) : signUpView ? (
-                      <>{tr("ابدأوا بحثكم")}<br /><span className="bl-mark in" style={{ ["--m" as string]: "#FFC93C" }}>{tr("بالترتيب الصح.")}</span></>
-                    ) : (
-                      <>{tr("هلا")} <span className="bl-mark in" style={{ ["--m" as string]: "#5EE0C0" }}>{tr("من جديد")}</span></>
-                    )}
-                  </h1>
-                  {signUpView && !isForgotPassword && (
-                    <p className="mt-2 font-light text-[#A3AFC9]">{tr("14 يوم مجانًا كاملة، بدون بطاقة دفع.")}</p>
-                  )}
-                  {inviteTeamId && mode === "supabase" && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#8FBAFF]">
-                      <Users size={13} />{tr("دعوة انضمام لفريق بحثي — أكملوا التسجيل بالأسفل")}</span>
-                  )}
-                  {!inviteTeamId && referralCode && mode === "supabase" && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#8FBAFF]">
-                      <Gift size={13} />{tr("دعوة من فريق بحثي — أنشئوا حسابكم وابدأوا تجربة 14 يوم مجانية. لما تبدأون فعليًا تاخذون أسبوعين هدية أنتم وهم، ولما تشتركون شهر 🎉")}</span>
-                  )}
-                </div>
-              </div>
-
-              {mode === "supabase" && isForgotPassword ? (
-                <>
-                    <form onSubmit={handleResetSubmit} className="space-y-3">
-                      <label className="block text-sm">
-                        <span className="mb-2 block font-semibold">{tr("البريد الجامعي")}</span>
-                        <input
-                          required
-                          type="email"
-                          autoComplete="email"
-                          value={resetEmail}
-                          onChange={(e) => {
-                            clearValidity(e);
-                            setResetEmail(e.target.value);
-                          }}
-                          onInvalid={arabicInvalidHandler(
-                            tr("البريد الإلكتروني مطلوب"),
-                            tr("صيغة البريد الإلكتروني غير صحيحة"),
-                          )}
-                          className={inputClass}
-                          placeholder="you@example.com"
-                          dir="ltr"
-                        />
-                      </label>
-
-                      {resetError && (
-                        <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
-                          {resetError}
-                        </p>
-                      )}
-
-                      <button type="submit" disabled={resetSubmitting} className={glowButtonClass}>
-                        {resetSubmitting ? "..." : tr("إرسال رابط إعادة التعيين")}
-                      </button>
-                    </form>
-
-                  <button
-                    onClick={() => {
-                      setIsForgotPassword(false);
-                      setResetError(null);
-                    }}
-                    className="mt-4 w-full text-center text-sm font-semibold text-[#8FBAFF] hover:underline"
-                  >{tr("الرجوع لتسجيل الدخول")}</button>
-                </>
-              ) : mode === "supabase" ? (
-                <>
-                  <form onSubmit={handleSubmit} className="space-y-3">
-                    {isSignUp && (
-                      <label className="block text-sm">
-                        <span className="mb-2 block font-semibold">{tr("الاسم الكامل")}</span>
-                        <input
-                          required
-                          value={name}
-                          onChange={(e) => {
-                            clearValidity(e);
-                            setName(e.target.value);
-                          }}
-                          onInvalid={arabicInvalidHandler(tr("الاسم الكامل مطلوب"))}
-                          className={inputClass}
-                          placeholder={tr("مثال: سارة العتيبي")}
-                        />
-                      </label>
-                    )}
-                    {isSignUp && (
-                      <div className="text-sm">
-                        <span className="mb-2 block font-semibold">{tr("نخاطبك بـ")}</span>
-                        <div className="flex rounded-full border border-[#2A3448] bg-white/[.06] p-1">
-                          {(
-                            [
-                              ["female", tr("أنتِ")],
-                              ["male", tr("أنتَ")],
-                            ] as const
-                          ).map(([g, label]) => (
-                            <button
-                              key={g}
-                              type="button"
-                              onClick={() => setGender(g)}
-                              aria-pressed={gender === g}
-                              className={`flex-1 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors ${
-                                gender === g
-                                  ? "bg-white text-[#0A0D14]"
-                                  : "text-[#A3AFC9] hover:text-white"
-                              }`}
-                            >
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    <label className="block text-sm">
-                      <span className="mb-2 block font-semibold">{tr("البريد الجامعي")}</span>
-                      <input
-                        required
-                        type="email"
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => {
-                          clearValidity(e);
-                          setEmail(e.target.value);
-                        }}
-                        onInvalid={arabicInvalidHandler(
-                          tr("البريد الإلكتروني مطلوب"),
-                          tr("صيغة البريد الإلكتروني غير صحيحة"),
-                        )}
-                        className={inputClass}
-                        placeholder="you@example.com"
-                        dir="ltr"
-                      />
-                    </label>
-                    <label className="block text-sm">
-                      <span className="mb-2 block font-semibold">{tr("كلمة المرور")}</span>
-                      <input
-                        required
-                        type="password"
-                        autoComplete={isSignUp ? "new-password" : "current-password"}
-                        minLength={6}
-                        value={password}
-                        onChange={(e) => {
-                          clearValidity(e);
-                          setPassword(e.target.value);
-                        }}
-                        onInvalid={arabicInvalidHandler(
-                          tr("كلمة المرور مطلوبة"),
-                          tr("كلمة المرور لازم تكون 6 أحرف على الأقل"),
-                        )}
-                        className={inputClass}
-                        placeholder="••••••••"
-                        dir="ltr"
-                      />
-                    </label>
-
-                    {isSignUp && !inviteTeamId && !manualTeamCode.trim() && (
-                      <label className="block text-sm">
-                        <span className="mb-2 block font-semibold">{tr("الجامعة ")}<span className="font-normal text-[#7F8BA5]">{tr("(اختياري)")}</span>
-                        </span>
-                        <input
-                          list="university-options"
-                          value={university}
-                          onChange={(e) => setUniversity(e.target.value)}
-                          className={inputClass}
-                          placeholder={tr("مثال: جامعة الملك سعود")}
-                        />
-                        <datalist id="university-options">
-                          {saudiUniversities.map((u) => (
-                            <option key={u} value={u} />
-                          ))}
-                        </datalist>
-                      </label>
-                    )}
-                    {isSignUp && !inviteTeamId && showManualTeamCode && (
-                      <label className="block text-sm">
-                        <span className="mb-2 block font-semibold">{tr("رمز دعوة الفريق")}</span>
-                        <input
-                          value={manualTeamCode}
-                          onChange={(e) => setManualTeamCode(e.target.value)}
-                          className={inputClass}
-                          placeholder={tr("الصقيه من صفحة الفريق عند قائدة فريقكم")}
-                          dir="ltr"
-                        />
-                      </label>
-                    )}
-                    {error && (
-                      <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
-                        {error}
-                      </p>
-                    )}
-
-                    <button type="submit" disabled={submitting} className={glowButtonClass}>
-                      {submitting ? "..." : isSignUp ? tr("أنشئ حسابي") : tr("تسجيل الدخول")}
-                    </button>
-                    {isSignUp && !inviteTeamId && !showManualTeamCode && (
-                      <button
-                        type="button"
-                        onClick={() => setShowManualTeamCode(true)}
-                        className="block w-full text-center text-sm text-[#A3AFC9]"
-                      >{tr("عندك رمز دعوة من فريقك؟ ")}<span className="text-[#8FBAFF]">{tr("ادخله هنا")}</span>
-                      </button>
-                    )}
-                  </form>
-
-                  {!isSignUp && (
-                    <button
-                      onClick={() => {
-                        setIsForgotPassword(true);
-                        setError(null);
+                {resetError && <p className="au2-err" role="alert">{resetError}</p>}
+                <button type="submit" disabled={resetSubmitting} className="au2-cta">
+                  {resetSubmitting ? "..." : tr("إرسال رابط إعادة التعيين")}
+                </button>
+              </form>
+            )
+          ) : mode === "supabase" ? (
+            <form onSubmit={handleSubmit} className="au2-form">
+              <div className="au2-card">
+                {isSignUp && (
+                  <label className="au2-row">
+                    <span>{tr("الاسم الكامل")}</span>
+                    <input
+                      required
+                      value={name}
+                      onChange={(e) => {
+                        clearValidity(e);
+                        setName(e.target.value);
                       }}
-                      className="mt-3 w-full text-center text-xs font-semibold text-[#A3AFC9] hover:text-[#8FBAFF] hover:underline"
-                    >{tr("نسيت كلمة المرور؟")}</button>
-                  )}
-
-                </>
-              ) : (
-                <>
-                  <form onSubmit={handleMockSubmit} className="space-y-3">
-                    <label className="block text-sm">
-                      <span className="mb-2 block font-semibold">{tr("الرقم الجامعي")}</span>
-                      <input
-                        required
-                        inputMode="numeric"
-                        value={universityId}
-                        onChange={(e) => setUniversityId(e.target.value)}
-                        className={inputClass}
-                        placeholder="442100154"
-                        dir="ltr"
-                      />
-                    </label>
-                    <label className="block text-sm">
-                      <span className="mb-2 block font-semibold">{tr("كلمة المرور")}</span>
-                      <input
-                        required
-                        type="password"
-                        value={mockPassword}
-                        onChange={(e) => setMockPassword(e.target.value)}
-                        className={inputClass}
-                        placeholder="••••••••"
-                        dir="ltr"
-                      />
-                    </label>
-
-                    {mockError && (
-                      <p className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700">
-                        {mockError}
-                      </p>
-                    )}
-
-                    <button type="submit" className={glowButtonClass}>{tr("تسجيل الدخول")}</button>
-                  </form>
-
-                  <button
-                    onClick={() => setShowDemoCreds((s) => !s)}
-                    className="mt-4 w-full text-center text-sm font-semibold text-[#8FBAFF] hover:underline"
-                  >
-                    {showDemoCreds ? tr("إخفاء بيانات الدخول التجريبية") : tr("عرض بيانات الدخول التجريبية")}
-                  </button>
-
-                  {showDemoCreds && (
-                    <div className="mt-3 space-y-1.5 rounded-xl bg-white/[.06] p-3">
-                      {demoCredentials.map((c) => {
-                        const member = teamMembers.find((m) => m.id === c.memberId)!;
-                        return (
-                          <button
-                            key={c.memberId}
-                            type="button"
-                            onClick={() => {
-                              setUniversityId(c.universityId);
-                              setMockPassword(c.password);
-                              setMockError(null);
-                            }}
-                            className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-xs hover:bg-black/5"
-                          >
-                            <span className="font-semibold text-[#3a3330]">
-                              {member.name}
-                              {member.role === "leader" && (
-                                <span className="ms-1 text-[#8FBAFF]">{tr("(قائدة الفريق)")}</span>
-                              )}
-                            </span>
-                            <span className="font-mono text-[#A3AFC9]" dir="ltr">
-                              {c.universityId} / {c.password}
-                            </span>
-                          </button>
-                        );
-                      })}
+                      onInvalid={arabicInvalidHandler(tr("الاسم الكامل مطلوب"))}
+                      placeholder={tr("مثال: سارة العتيبي")}
+                      autoComplete="name"
+                    />
+                  </label>
+                )}
+                {isSignUp && (
+                  <div className="au2-row seg">
+                    <span>{tr("نخاطبك بـ")}</span>
+                    <div className="au2-seg" role="radiogroup">
+                      {(
+                        [
+                          ["female", tr("أنتِ")],
+                          ["male", tr("أنتَ")],
+                        ] as const
+                      ).map(([g, label]) => (
+                        <button key={g} type="button" role="radio" aria-checked={gender === g} onClick={() => setGender(g)}>
+                          {label}
+                        </button>
+                      ))}
                     </div>
-                  )}
-
-                  <p className="mt-6 text-center text-xs text-[#A3AFC9]">{tr("هذا تسجيل دخول تجريبي بمحاكاة بوابة الطالب — لتفعيل تسجيل دخول حقيقي بالبريد الجامعي وكلمة المرور، أضف مفاتيح Supabase في متغيرات البيئة (راجع ملف .env.example).")}</p>
-                </>
-              )}
-            </div>
-          </main>
-          <footer className="pb-1 text-center text-xs tracking-wide text-[#A3AFC9]">{tr("منصة إدارة أبحاث التمريض")}</footer>
-        </div>
-
-        {/* الجنب: صور حقيقية ملوّنة — كولاج للتسجيل، وصورة + ويسي للدخول */}
-        <aside className="side" aria-hidden>
-          {signUpView ? (
-            <div className="bl-mosaic">
-              {[["purple", "#7B61FF", tr("اكتبوا")], ["team", "#3E73C4", tr("الفريق")], ["mint", "#3ED6A0", tr("راجعوا")], ["poster", "#7B61FF", tr("قدّموا")], ["yellow", "#FFC93C", tr("حلّلوا")]].map(([k, c, t], i) => (
-                <div key={k} className="bl-tile bl-pop" style={{ background: c, animationDelay: `${0.1 + i * 0.12}s` }}>
-                  <img src={`/lux/ph-${k}.webp`} alt="" style={{ objectPosition: "center 30%" }} />
-                  <span className="bl-tag">{t}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="bl-tile bl-pop" style={{ height: "100%", borderRadius: 36, background: "#5EE0C0" }}>
-              <img src="/lux/ph-turq.webp" alt="" style={{ objectPosition: "center 40%" }} />
-              <div className="bl-fl" style={{ position: "absolute", top: 44, insetInlineStart: 36, zIndex: 2 }}>
-                <div className="bl-card bl-bub" style={{ width: 330 }}>
-                  <PixelWesy head act="wave" size={52} />
-                  <div><b>{tr("ويسي")}</b><p>{tr("هلا من جديد. فريقكم ينتظركم، نكمّل من وين وقفتوا؟")}</p></div>
-                </div>
+                  </div>
+                )}
+                <label className="au2-row">
+                  <span>{tr("البريد الجامعي")}</span>
+                  <input
+                    required
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      clearValidity(e);
+                      setEmail(e.target.value);
+                    }}
+                    onInvalid={arabicInvalidHandler(tr("البريد الإلكتروني مطلوب"), tr("صيغة البريد الإلكتروني غير صحيحة"))}
+                    placeholder="you@example.com"
+                    dir="ltr"
+                  />
+                </label>
+                <label className="au2-row">
+                  <span>{tr("كلمة المرور")}</span>
+                  <input
+                    required
+                    type="password"
+                    autoComplete={isSignUp ? "new-password" : "current-password"}
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => {
+                      clearValidity(e);
+                      setPassword(e.target.value);
+                    }}
+                    onInvalid={arabicInvalidHandler(tr("كلمة المرور مطلوبة"), tr("كلمة المرور لازم تكون 6 أحرف على الأقل"))}
+                    placeholder="••••••••"
+                    dir="ltr"
+                  />
+                </label>
+                {isSignUp && !inviteTeamId && !manualTeamCode.trim() && (
+                  <label className="au2-row">
+                    <span>
+                      {tr("الجامعة ")}
+                      <small>{tr("(اختياري)")}</small>
+                    </span>
+                    <input list="university-options" value={university} onChange={(e) => setUniversity(e.target.value)} placeholder={tr("مثال: جامعة الملك سعود")} />
+                    <datalist id="university-options">
+                      {saudiUniversities.map((u) => (
+                        <option key={u} value={u} />
+                      ))}
+                    </datalist>
+                  </label>
+                )}
+                {isSignUp && !inviteTeamId && showManualTeamCode && (
+                  <label className="au2-row">
+                    <span>{tr("رمز دعوة الفريق")}</span>
+                    <input value={manualTeamCode} onChange={(e) => setManualTeamCode(e.target.value)} placeholder={tr("الصقيه من صفحة الفريق عند قائدة فريقكم")} dir="ltr" />
+                  </label>
+                )}
               </div>
-            </div>
+              {error && <p className="au2-err" role="alert">{error}</p>}
+              <button type="submit" disabled={submitting} className="au2-cta">
+                {submitting ? "..." : isSignUp ? tr("أنشئ حسابي") : tr("تسجيل الدخول")}
+              </button>
+              {isSignUp && !inviteTeamId && !showManualTeamCode && (
+                <button type="button" onClick={() => setShowManualTeamCode(true)} className="au2-link">
+                  {tr("عندك رمز دعوة من فريقك؟ ")}
+                  <b>{tr("ادخله هنا")}</b>
+                </button>
+              )}
+              {!isSignUp && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsForgotPassword(true);
+                    setError(null);
+                  }}
+                  className="au2-link"
+                >
+                  {tr("نسيت كلمة المرور؟")}
+                </button>
+              )}
+            </form>
+          ) : (
+            <>
+              <form onSubmit={handleMockSubmit} className="au2-form">
+                <div className="au2-card">
+                  <label className="au2-row">
+                    <span>{tr("الرقم الجامعي")}</span>
+                    <input required inputMode="numeric" value={universityId} onChange={(e) => setUniversityId(e.target.value)} placeholder="442100154" dir="ltr" />
+                  </label>
+                  <label className="au2-row">
+                    <span>{tr("كلمة المرور")}</span>
+                    <input required type="password" value={mockPassword} onChange={(e) => setMockPassword(e.target.value)} placeholder="••••••••" dir="ltr" />
+                  </label>
+                </div>
+                {mockError && <p className="au2-err" role="alert">{mockError}</p>}
+                <button type="submit" className="au2-cta">
+                  {tr("تسجيل الدخول")}
+                </button>
+              </form>
+              <button onClick={() => setShowDemoCreds((s) => !s)} className="au2-link">
+                {showDemoCreds ? tr("إخفاء بيانات الدخول التجريبية") : tr("عرض بيانات الدخول التجريبية")}
+              </button>
+              {showDemoCreds && (
+                <div className="au2-card au2-demo">
+                  {demoCredentials.map((c) => {
+                    const member = teamMembers.find((m) => m.id === c.memberId)!;
+                    return (
+                      <button
+                        key={c.memberId}
+                        type="button"
+                        onClick={() => {
+                          setUniversityId(c.universityId);
+                          setMockPassword(c.password);
+                          setMockError(null);
+                        }}
+                      >
+                        <span>
+                          {member.name}
+                          {member.role === "leader" && <small>{tr("(قائدة الفريق)")}</small>}
+                        </span>
+                        <span dir="ltr">
+                          {c.universityId} / {c.password}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
-        </aside>
-      </div>
+          {mode === "supabase" && isForgotPassword && (
+            <button
+              onClick={() => {
+                setIsForgotPassword(false);
+                setResetSent(false);
+                setResetError(null);
+              }}
+              className="au2-link"
+            >
+              {tr("الرجوع لتسجيل الدخول")}
+            </button>
+          )}
+        </div>
+        <p className="au2-legal">
+          {tr("بالمتابعة توافقون على ")}
+          <Link to="/legal/terms">{tr("الشروط")}</Link>
+          {tr(" و")}
+          <Link to="/legal/privacy">{tr("الخصوصية")}</Link>
+        </p>
+      </main>
     </div>
   );
 }

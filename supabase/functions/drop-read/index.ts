@@ -29,15 +29,14 @@ import {
   arabicLayerBroken,
 } from "./lib.ts";
 import { fetchLink, URL_RE } from "./links.ts";
+import { storageOwnedByTeam } from "../_shared/guard.ts";
 import { ESCALATE_BELOW, MAX_DROP_CHARS, MAX_FILE_BYTES, MAX_FILES_PER_DROP, MAX_IMAGE_BYTES, MAX_ATTACH_BYTES, MAX_LINKS, MAX_SCANNED_PDF_BYTES, MIN_TEXT_PER_PAGE, MODEL_FAST, MODEL_STRONG, monthlyLimit } from "./limits.ts";
+import { bindRequest, corsBag } from "../_shared/cors.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const corsHeaders = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "GET, POST, OPTIONS" });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 const clip = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n).trimEnd()}…`);
 
@@ -120,7 +119,7 @@ async function classifyWithEscalation(content: Block[], ctx: Ctx, forceStrong = 
   return { out, used, inTok: usage.in, outTok: usage.out };
 }
 
-Deno.serve(async (req: Request) => {
+Deno.serve((req: Request) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   let dropId = "";
   const fail = async (code: ErrorCode, extra: Record<string, unknown> = {}) => {
@@ -200,7 +199,7 @@ Deno.serve(async (req: Request) => {
         hashParts.push(await sha256Hex(`url:${url}`));
       } else {
         const path = it.storage_path ?? "";
-        if (!path.startsWith(`${teamId}/${dropId}/`)) return fail("failed");
+        if (!storageOwnedByTeam(path, teamId, dropId)) return fail("failed");
         const { data: blob } = await admin.storage.from("drops").download(path);
         if (!blob) return fail("unreadable");
         const bytes = new Uint8Array(await blob.arrayBuffer());
@@ -329,4 +328,4 @@ Deno.serve(async (req: Request) => {
     console.error("drop-read error:", err instanceof Error ? err.message : err);
     return fail("failed");
   }
-});
+}));

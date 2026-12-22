@@ -1,4 +1,4 @@
-import { Sparkles, X } from "lucide-react";
+import { Lightbulb, X } from "lucide-react";
 import { tr } from "../../lib/i18n";
 
 /** «اقترح»: حلقات تطلع من تحت اللوحة وفوقها طلبات جاهزة — الضغطة ترسلها */
@@ -8,7 +8,7 @@ export default function SuggestRings({ items, onPick, onClose }: { items: string
       <button type="button" className="sr-out" tabIndex={-1} aria-hidden onClick={onClose} />
       <div className="sr-rings" aria-hidden><i /><i /><i /><i /><i /></div>
       <div className="sr-in">
-        <p><Sparkles size={16} aria-hidden />{tr("اقترح")}</p>
+        <p><Lightbulb size={16} aria-hidden />{tr("اقترح")}</p>
         {items.map((q, i) => (
           <button key={q} type="button" autoFocus={i === 0} style={{ animationDelay: `${0.12 + i * 0.05}s` }} onClick={() => onPick(q)}>{q}</button>
         ))}

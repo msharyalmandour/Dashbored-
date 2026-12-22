@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useTeamRoster } from "../hooks/useTeamRoster";
 import { GoogleDriveLogo, GoogleLogo } from "../components/ui/BrandLogos";
 import { getDriveStatus, startMemberJoin, type DriveStatus } from "../lib/driveTeam";
+import { isGoogleOAuthUrl } from "../../supabase/functions/_shared/guard.ts";
 import { isLinked, useDriveMembers } from "../lib/driveMembers";
 import { tr } from "../lib/i18n";
 
@@ -33,7 +34,7 @@ export default function DriveJoin() {
     setBusy(true);
     setErr(null);
     const r = await startMemberJoin();
-    if (r.data?.url) {
+    if (r.data?.url && isGoogleOAuthUrl(r.data.url)) {
       window.location.href = r.data.url;
       return;
     }
@@ -72,7 +73,7 @@ export default function DriveJoin() {
       </ul>
       <span className="min-h-8 flex-1 md:flex-none" />
       {err && (
-        <p className="m-0 mb-3 text-center text-sm text-[#7AA8FF]" role="alert">
+        <p className="m-0 mb-3 text-center text-sm text-[#5B9DFF]" role="alert">
           {err}
         </p>
       )}

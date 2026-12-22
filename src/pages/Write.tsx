@@ -1,6 +1,7 @@
+import WMark from "../components/brand/WMark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Check, Maximize2, Minimize2, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Maximize2, Minimize2 } from "lucide-react";
 import { PageHeader, Panel, Segmented, StatusChip, ghostBtn, primaryBtn } from "../components/ui/page";
 
 /* مساحة الكتابة — القسم الأفخم في ويسينك 2026.
@@ -239,7 +240,7 @@ export default function Write() {
         <Panel title="ويسي يقترح" hint="إرشاد كتابة لهذا القسم">
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-brand-800/40 text-brand-800">
-              <Sparkles size={13} />
+              <WMark size={13} />
             </span>
             <p className="text-[15px] leading-[1.9] text-brand-950/70">{section.hint}</p>
           </div>

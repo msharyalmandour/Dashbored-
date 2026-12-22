@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -7,6 +8,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // رقم النسخة: الموقع يقارنه بـ /version.json (يجي من النت دايمًا) — لو المتصفح شغّال على نسخة قديمة مخزّنة يحدّث نفسه
 const BUILD_ID = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 12) || String(Date.now())
+
+const BOOT = `(function(){try{var d=JSON.parse(document.getElementById("fast-boot").textContent),h=(location.hash.slice(1)||"/").split("?")[0],u=!!localStorage.getItem("nursync.currentUserId"),b=d.w.length,w=d.w;for(var i=0;!u&&i<localStorage.length;i++)u=/^sb-.+-auth-token/.test(localStorage.key(i));if(u)w=w.concat(d.l,d.r[h]||[]);w.forEach(function(n,k){var e=document.createElement("link"),c=d.f[n].slice(-4)===".css";e.rel=c?"preload":"modulepreload";if(c)e.as="style";e.crossOrigin="";e.fetchPriority=k<b?"high":"low";e.href="/"+d.f[n];document.head.appendChild(e)})}catch(e){}})()`
 
 /** فتح أسرع: ملفات التطبيق كانت تنزل وحدة ورا الثانية (main ← القاموس ← Root ← Layout ← الصفحة).
     هنا نحط بالصفحة سكربت صغير يطلبها كلها مع بعض من أول لحظة، حسب المسار ومين داخل،
@@ -47,10 +50,13 @@ function fastBoot(): Plugin {
           const file = pages.get(name)
           if (file) routes[path] = collect(src(`/src${file}.tsx`)).filter((n) => !base.includes(n) && !layout.includes(n))
         }
-        const script = `(function(){try{var f=${JSON.stringify(files)},r=${JSON.stringify(routes)},l=${JSON.stringify(layout)},h=(location.hash.slice(1)||"/").split("?")[0],u=!!localStorage.getItem("nursync.currentUserId");for(var i=0;!u&&i<localStorage.length;i++)u=/^sb-.+-auth-token/.test(localStorage.key(i));var w=${JSON.stringify(base)};if(u)w=w.concat(l,r[h]||[]);w.forEach(function(n,k){var e=document.createElement("link"),c=/\\.css$/.test(f[n]);e.rel=c?"preload":"modulepreload";if(c)e.as="style";e.crossOrigin="";e.fetchPriority=k<${base.length}?"high":"low";e.href="/"+f[n];document.head.appendChild(e)})}catch(e){}})()`
+        // القائمة تتغير كل بناء، فنحطها كبيانات (ما تنفّذ)، والسكربت نفسه ثابت وبصمته مسموحة في CSP
+        const data = JSON.stringify({ f: files, r: routes, l: layout, w: base }).replace(/</g, '\\u003c')
+        const hash = createHash('sha256').update(BOOT).digest('base64')
+        if (!readFileSync(new URL('./vercel.json', import.meta.url), 'utf8').includes(`'sha256-${hash}'`)) throw new Error(`fastBoot: حطوا 'sha256-${hash}' في script-src داخل vercel.json`)
         return html
           .replace(/<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/, `<link rel="stylesheet" crossorigin href="$1" media="print" fetchpriority="high" data-app-css>`)
-          .replace('</head>', `  <script>${script}</script>\n  </head>`)
+          .replace('</head>', `  <script type="application/json" id="fast-boot">${data}</script>\n    <script>${BOOT}</script>\n  </head>`)
       },
     },
   }

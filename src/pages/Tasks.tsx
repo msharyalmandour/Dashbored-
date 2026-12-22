@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "r
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Bell,
+  ArrowLeft,
   Check,
+  Flag,
   MapPin,
   FileText,
   ListChecks,
@@ -370,9 +372,9 @@ export default function Tasks() {
 
   const dueText = (t: Task) =>
     t.status !== "done" && isLate(t) ? (
-      <span className="font-bold text-[#5B9DFF]">{lateLabel(t.dueDate)}</span>
+      <span className="tk-late">{lateLabel(t.dueDate)}</span>
     ) : (
-      <span className="text-[var(--ws-c-text)]">
+      <span>
         {t.dueDate === today ? tr("اليوم") : t.dueDate === tomorrow ? tr("بكرة") : formatDateShort(t.dueDate)}
       </span>
     );
@@ -387,7 +389,6 @@ export default function Tasks() {
     const reminders = (byTask.get(task.id) ?? []).slice().sort((a, b) => a.dueDate.localeCompare(b.dueDate));
     const place = placeOf(task);
     const proof = proofOf(task);
-    const sub = task.description;
     const menu: ThreeDotsMenuItem[] = [
       {
         label: isExpanded ? tr("اقفل التفاصيل") : taskComments.length ? tr("التعليقات ({0}) والمرفق", num(taskComments.length)) : tr("التعليقات والمرفق"),
@@ -413,7 +414,7 @@ export default function Tasks() {
         key={task.id}
         id={`task-${task.id}`}
         role="listitem"
-        className={clsx("tk-r scroll-mt-24", late && "late", task.status === "done" && "done", isExpanded && "open")}
+        className={clsx("tk-r scroll-mt-24", task.status === "in-progress" && "go", late && "late", task.status === "done" && "done", isExpanded && "open")}
         style={{ "--i": Math.min(n, 9) } as CSSProperties}
       >
         <div className="tk-m">
@@ -429,65 +430,10 @@ export default function Tasks() {
             <span className={task.status === "in-progress" ? "go" : undefined}>{task.status === "done" && <Check size={22} strokeWidth={3} />}</span>
           </button>
 
-          <div className="min-w-0">
-            <button
-              type="button"
-              onClick={() => setExpandedTaskId(isExpanded ? null : task.id)}
-              aria-expanded={isExpanded}
-              className="flex min-h-[28px] w-full flex-wrap items-center gap-x-2 gap-y-1 text-start"
-            >
-              <span className="tk-t" dir="auto" title={task.title}>
-                {task.title}
-              </span>
-              {task.priority === "high" && task.status !== "done" && <span className="v3-st late text-xs">{tr("أولوية عالية")}</span>}
-              {reminderBadge(task)}
-              {task.status !== "done" && <TaskWaitBadge edges={deps.edges} tasks={depTasks} taskId={task.id} />}
-              {taskAttachments[task.id] && <FileText size={13} className="text-[var(--ws-c-muted)]" aria-label={tr("فيها مرفق")} />}
-              {taskComments.length > 0 && (
-                <span className="inline-flex items-center gap-0.5 text-xs text-[var(--ws-c-muted)]">
-                  <MessageCircle size={12} aria-hidden />
-                  {num(taskComments.length)}
-                </span>
-              )}
-            </button>
-            {(place || proof || task.dropId || task.source === "supervisor") && (
-              <div className="mt-1 flex flex-wrap items-center gap-2">
-                {place && (
-                  <Link to={place.route} className="tk-place" aria-label={tr("افتحوا مكان الشغل: {0}", place.label)}>
-                    <MapPin size={13} aria-hidden />
-                    {place.label}
-                  </Link>
-                )}
-                {proof && (
-                  <span className={clsx("tk-proof", proof.met ? "met" : task.status === "done" ? "warn" : "")}>
-                    {task.status === "done" && !proof.met ? tr("خلصت بدون دليل · {0}", proof.label) : proof.label}
-                  </span>
-                )}
-                {task.source === "supervisor" && (
-                  <span className="tk-place tk-doc">
-                    <MessageSquareQuote size={13} aria-hidden />
-                    {tr("من الدكتورة")}
-                  </span>
-                )}
-                {task.dropId && (
-                  <Link to={`/drop?d=${task.dropId}`} className="tk-place tk-drop" aria-label={tr("افتحوا الرمية اللي طلعت منها المهمة")}>
-                    <Download size={13} aria-hidden />
-                    {tr("من رمية")}
-                  </Link>
-                )}
-              </div>
-            )}
-            {sub && !isExpanded && <div className="tk-sub" dir="auto">{sub}</div>}
-            {/* الجوال: مين · الموعد · الحالة تحت العنوان */}
-            <div className="tk-w">
-              <span className="flex items-center gap-1.5">
-                <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
-                {firstName(task.assigneeId)}
-              </span>
-              {dueText(task)}
-              {task.status === "in-progress" && statusChip(task)}
-            </div>
-          </div>
+          <button type="button" className="tk-o" onClick={() => setExpandedTaskId(isExpanded ? null : task.id)} aria-expanded={isExpanded}>
+            <span className="tk-t" dir="auto">{task.title}</span>
+            {task.priority === "high" && task.status !== "done" && <Flag size={18} fill="currentColor" className="tk-hi" aria-label={tr("أولوية عالية")} />}
+          </button>
 
           <ThreeDotsMenu
             items={menu}
@@ -495,8 +441,29 @@ export default function Tasks() {
           />
         </div>
 
+        <div className="tk-w">
+          <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
+          <span className="tk-who">
+            <b>{firstName(task.assigneeId)}</b>
+            {dueText(task)}
+          </span>
+          {taskComments.length > 0 && <span className="tk-c"><MessageCircle size={17} aria-hidden />{num(taskComments.length)}</span>}
+          {place && <Link to={place.route} className="tk-go" aria-label={tr("افتحوا مكان الشغل: {0}", place.label)}>{task.status === "done" ? tr("شوفوه") : tr("اشتغلوا")}<ArrowLeft size={18} className="ltr:rotate-180" aria-hidden /></Link>}
+        </div>
+        {task.status === "done" && proof && !proof.met && <p className="tk-warn">{tr("خلصت بدون دليل · {0}", proof.label)}</p>}
+        {task.status !== "done" && <TaskWaitBadge edges={deps.edges} tasks={depTasks} taskId={task.id} />}
+
         {isExpanded && (
           <div className="tk-d">
+            <div className="flex flex-wrap items-center gap-2">
+              {task.status === "in-progress" && statusChip(task)}
+              {task.priority === "high" && task.status !== "done" && <span className="v3-st late">{tr("أولوية عالية")}</span>}
+              {place && <span className="tk-place"><MapPin size={15} aria-hidden />{place.label}</span>}
+              {proof && <span className={clsx("tk-proof", proof.met && "met")}>{proof.label}</span>}
+              {task.source === "supervisor" && <span className="tk-place tk-doc"><MessageSquareQuote size={15} aria-hidden />{tr("من الدكتورة")}</span>}
+              {task.dropId && <Link to={`/drop?d=${task.dropId}`} className="tk-place tk-drop" aria-label={tr("افتحوا الرمية اللي طلعت منها المهمة")}><Download size={15} aria-hidden />{tr("من رمية")}</Link>}
+              {reminderBadge(task)}
+            </div>
             {task.commitmentId && <ReceiptProof task={task} />}
             {task.description && (
               <p className="m-0 whitespace-pre-wrap text-sm leading-7 text-[var(--ws-c-text)]" dir="auto">

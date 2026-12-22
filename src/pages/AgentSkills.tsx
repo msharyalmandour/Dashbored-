@@ -1,3 +1,4 @@
+import { PickCards } from "../components/kit/Kit";
 import WMark from "../components/brand/WMark";
 import { useState } from "react";
 import { Copy, Download, Layers, PenLine } from "lucide-react";
@@ -81,24 +82,10 @@ export default function AgentSkills() {
 
   return (
     <div className="skl">
-      <div className="skl-head">
-        <span className="skl-kick">{tr("ويسي")}</span>
-        <h1>{tr("مهارات ويسي")}</h1>
-        <p>{tr("شغل كبير يختصر عليكم أيام: يرتّب دراساتكم ثيمات، ويجهّز لكم مسودة المناقشة من نتائجكم. كل استشهاد من مكتبتكم، وما يخترع أرقام.")}</p>
-      </div>
-
-      <div className="skl-tools" role="tablist" aria-label={tr("المهارات")}>
-        <button type="button" role="tab" aria-selected={tool === "themes"} className="skl-tool" onClick={() => setTool("themes")}>
-          <Layers size={22} />
-          <b>{tr("ثيمات الدراسات")}</b>
-          <span>{tr("يقسم مكتبة الأدلة لثيمات: وين تتفق الدراسات، وين تختلف، ووش الفجوة. جاهزة تبنون عليها مراجعة الأدبيات.")}</span>
-        </button>
-        <button type="button" role="tab" aria-selected={tool === "discussion"} className="skl-tool" onClick={() => setTool("discussion")}>
-          <PenLine size={22} />
-          <b>{tr("مسودة المناقشة")}</b>
-          <span>{tr("تكتبون نتائجكم، وويسي يقارنها بدراسات مكتبتكم ويطلع مسودة Discussion مرتبة مع المراجع.")}</span>
-        </button>
-      </div>
+      <PickCards label={tr("المهارات")} value={tool} onChange={setTool} items={[
+        { id: "themes", label: tr("ثيمات الدراسات"), hint: tr("وين تتفق، وين تختلف، ووش الفجوة"), art: "blocks" },
+        { id: "discussion", label: tr("مسودة المناقشة"), hint: tr("نتائجكم مقابل دراسات مكتبتكم"), art: "pencil" },
+      ]} />
 
       {tool === "themes" ? (
         <section className="skl-panel">

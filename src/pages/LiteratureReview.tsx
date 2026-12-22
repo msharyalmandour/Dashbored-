@@ -1,12 +1,13 @@
+import { HNum, HRing, HeroData } from "../components/hero/HeroData";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import clsx from "clsx";
 import { BookMarked, ExternalLink } from "lucide-react";
 import EmptyState from "../components/ui/EmptyState";
-import { ResearchHeader, glassCard, themeLabelAr } from "../components/ui/researchUi";
+import { glassCard, themeLabelAr } from "../components/ui/researchUi";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import type { LiteratureTheme } from "../data/types";
-import { tre } from "../lib/i18n";
+import { tr, tre } from "../lib/i18n";
 
 const themeOrder: LiteratureTheme[] = [
   "Delirium",
@@ -36,7 +37,6 @@ export default function LiteratureReview() {
   if (collected === 0) {
     return (
       <div className="space-y-6">
-        <ResearchHeader title={tre("مراجعة الأدبيات")} subtitle={tre("المحاور وكل دراسة فيها، مجموعة من مكتبة أدلتكم.")} />
         <div className={clsx(glassCard, "p-2")}>
           <EmptyState
             icon={BookMarked}
@@ -52,10 +52,11 @@ export default function LiteratureReview() {
 
   return (
     <div className="rv" dir="rtl">
-      <p className="rv-k">{tre("مراجعة بحثكم")}</p>
-      <h1>{themeLabelAr[current.theme as LiteratureTheme] ?? tre("دراساتكم")}</h1>
-      <p className="rv-sub">{tre("{0} من {1} دراسة راجعتوها", reviewed, collected)}</p>
-      <i className="rv-line" style={{ width: `${pct}%` }} />
+      <HeroData>
+        <HRing pct={pct} label={tr("راجعتوها")} />
+        <HNum n={reviewed} of={collected} label={tr("دراسة")} />
+        <HNum n={themes.length} label={tr("موضوع")} />
+      </HeroData>
       <div className="rv-themes">
         {themes.map(({ theme, studies }) => (
           <button key={theme} type="button" className={theme === current.theme ? "on" : ""} onClick={() => { setPicked(theme); setStudyId(null); }}>
@@ -87,11 +88,11 @@ export default function LiteratureReview() {
           return (
             <article className="rd-read">
               <p className="rd-k">{[study.authors, study.year, study.country, study.studyDesign].filter(Boolean).join(" · ")}</p>
-              <h3>{study.title}</h3>
-              {bits.map(([k, v]) => (
+              <h2 data-own-color="" dir="auto">{study.title}</h2>
+              {bits.filter(([, v]) => v).map(([k, v]) => (
                 <section key={k}>
                   <p>{k}</p>
-                  <div>{v || "—"}</div>
+                  <div dir="auto">{v}</div>
                 </section>
               ))}
               <div className="rd-acts">

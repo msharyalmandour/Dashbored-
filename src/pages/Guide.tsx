@@ -136,7 +136,7 @@ export default function Guide() {
         </div>
         <button
           onClick={startTour}
-          className="flex shrink-0 items-center gap-2 rounded-xl bg-amber-accent-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-accent-600"
+          className="flex shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 text-base font-bold text-[#050608]"
         >
           <Compass size={16} />{tr("ابدأ الجولة التعريفية")}</button>
       </Card>

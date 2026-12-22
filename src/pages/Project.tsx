@@ -1,3 +1,5 @@
+import Pond from "../components/hero/Pond";
+import { HNum, HeroData } from "../components/hero/HeroData";
 import { useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { BookA, CalendarCheck, FileStack, FileUp, LayoutGrid, ListChecks, MessagesSquare, PenLine, Tags, Users } from "lucide-react";
@@ -50,21 +52,18 @@ export default function Project() {
 
   return (
     <div className="pw">
-      <header className="pw-head">
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="pw-eyebrow">{tr("مساحة المشروع")}</span>
-          <h1 dir="auto">{project?.title || tr("مشروعكم البحثي")}</h1>
-        </div>
-        <div className="pw-meta">
-          {deadline && (
-            <span className="pw-pill">
-              {tr("التسليم {0}", fmtDate(deadline))}
-              {daysLeft !== null && daysLeft >= 0 ? ` · ${tr("باقي {0} يوم", daysLeft)}` : ""}
-            </span>
-          )}
-          {project?.supervisorName && <span className="pw-pill mut">{project.supervisorName}</span>}
-          <span className="pw-pill mut">{tr("{0} أعضاء", roster.length)}</span>
-        </div>
+      <HeroData>
+        <HNum n={papers.length} label={tr("دراسة")} />
+        <HNum n={counts.files ?? 0} of={requirements.length || undefined} label={tr("متطلب معتمد")} />
+        {daysLeft !== null && daysLeft >= 0 ? <HNum n={daysLeft} unit={tr("يوم")} label={tr("للتسليم")} /> : <HNum n={roster.length} label={tr("أعضاء")} />}
+      </HeroData>
+      <header className="pw-now has-pond">
+        <Pond />
+        <h2 dir="auto">{project?.title || tr("مشروعكم البحثي")}</h2>
+        <p>
+          {deadline && <span>{tr("التسليم {0}", fmtDate(deadline))}</span>}
+          {project?.supervisorName && <span>{project.supervisorName}</span>}
+        </p>
       </header>
 
       <nav className="pw-tabs" role="tablist" aria-label={tr("أجزاء المشروع")}>

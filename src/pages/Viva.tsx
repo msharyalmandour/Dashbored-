@@ -1,3 +1,6 @@
+import Pond from "../components/hero/Pond";
+import { Art } from "../components/kit/Kit";
+import { HNum, HRing, HeroData } from "../components/hero/HeroData";
 import { useState } from "react";
 import { WSpin } from "../components/brand/WLogo";
 import { Check, Copy, GraduationCap, Lightbulb, MessagesSquare, Presentation, Wand2 } from "lucide-react";
@@ -93,10 +96,16 @@ export default function Viva() {
         <i /><i />
         <em>{tr("جاهزين")}</em>
       </FeatureIntro>
-      <div>
-        <h1 className="text-xl font-extrabold text-brand-950">{tr("تدريب المناقشة")}</h1>
-        <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("الذكاء يقرأ مقترحكم الفعلي ويسألكم مثل اللجنة تمامًا: أسئلة متوقعة من محتواكم أنتم (وأسئلة على النقاط الضعيفة أو الناقصة)، مع تلميح لاتجاه الجواب — بدون ما يكتب الجواب عنكم. وفيه مخطط شرائح لعرضكم.")}</p>
-      </div>
+      <HeroData>
+        <HNum n={result?.questions.length ?? 0} label={tr("سؤال متوقّع")} />
+        <HRing pct={result?.questions.length ? (readyCount / result.questions.length) * 100 : 0} label={tr("جاهزين له")} />
+        <HNum n={result?.slides.length ?? 0} label={tr("شريحة")} />
+      </HeroData>
+      <section className="vv has-pond">
+        <Pond />
+        <Art name="talk" />
+        <h2>{tr("اسمعوا أسئلة اللجنة قبل اللجنة")}</h2>
+      </section>
 
       {!hasAiAccess(team) && isSupabaseConfigured && <AiLockedCard feature={tr("تدريب المناقشة")} />}
       {!isSupabaseConfigured && (

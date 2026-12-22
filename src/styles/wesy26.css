@@ -11,7 +11,7 @@
 
 .fs { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .pg .fs h2, .pg .fs h3 { margin: 0; font-family: Alexandria, var(--ws-font); }
-.fs-stage { position: relative; display: grid; justify-items: center; align-content: center; gap: 18px; min-height: 420px; padding: 30px 18px; overflow: hidden; border-radius: 38px; background: #123A9A; text-align: center; }
+.fs-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 18px; min-height: 420px; padding: 30px 18px; overflow: hidden; border-radius: 38px; background: #123A9A; text-align: center; }
 .fs-stage > * { position: relative; } .fs-stage > .pond { position: absolute; }
 .pg .fs-stage h2 { font-size: 30px; font-weight: 600; line-height: 1.35; }
 .fs-lens { position: relative; width: 210px; height: 124px; } .fs-lens .art { position: absolute; left: 50%; top: 50%; width: 132px; translate: -50% -50%; animation: fs-in .8s cubic-bezier(.16,1.2,.3,1) backwards; }

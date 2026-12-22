@@ -1,3 +1,5 @@
+import { Art } from "../components/kit/Kit";
+import { HNum, HeroActs, HeroData } from "../components/hero/HeroData";
 import { useMemo, useRef, useState } from "react";
 import { Check, ClipboardPaste, FileUp, Link2, Plus, Undo2, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -183,17 +185,18 @@ export default function Requests() {
 
   return (
     <div className="rq">
-      <div className="rq-head">
-        <div>
-          <span className="rq-kick">{tr("الدكتورة")}</span>
-          <h1>{tr("طلبات الدكتورة")}</h1>
-          <p>{tr("كل شي طلبته منكم بمكان واحد: مين ماسكه، متى موعده، ووين تسلّمونه. لما تسلّمون يوصلها إيصال لحاله.")}</p>
-        </div>
+      <HeroData>
+        <HNum n={open.length} label={tr("مطلوبة")} />
+        <HNum n={late.length} label={tr("متأخرة")} />
+        <HNum n={done.length} label={tr("سلّمناها")} />
+        <HNum n={seen} label={tr("شافتها الدكتورة")} />
+      </HeroData>
+      <HeroActs>
         {canWrite && (
-          <div className="rq-actions" style={{ marginTop: 0 }}>
+          <div className="rq-top-acts">
             <button
               type="button"
-              className="rq-btn white"
+              className="hbtn"
               onClick={() => {
                 setPasting((v) => !v);
                 setAdding(false);
@@ -204,7 +207,7 @@ export default function Requests() {
             </button>
             <button
               type="button"
-              className="rq-btn"
+              className="hbtn"
               onClick={() => {
                 setAdding((v) => !v);
                 setPasting(false);
@@ -215,7 +218,7 @@ export default function Requests() {
             </button>
           </div>
         )}
-      </div>
+      </HeroActs>
 
       {pasting && (
         <PasteBox
@@ -272,25 +275,6 @@ export default function Requests() {
           </div>
         </div>
       )}
-
-      <div className="rq-stats">
-        <div className="rq-stat on">
-          <b>{open.length}</b>
-          <span>{tr("مطلوبة")}</span>
-        </div>
-        <div className="rq-stat">
-          <b>{late.length}</b>
-          <span>{tr("متأخرة")}</span>
-        </div>
-        <div className="rq-stat">
-          <b>{done.length}</b>
-          <span>{tr("سلّمناها")}</span>
-        </div>
-        <div className="rq-stat">
-          <b>{seen}</b>
-          <span>{tr("شافتها الدكتورة")}</span>
-        </div>
-      </div>
 
       {pending.length > 0 && (
         <section className="rq-sec">
@@ -357,8 +341,9 @@ export default function Requests() {
             <p className="rq-empty">{tr("نحمّل الطلبات…")}</p>
           ) : shown.length === 0 ? (
             <p className="rq-empty">
+              <Art name="inbox" />
               {open.length === 0
-                ? tr("ما فيه طلبات مفتوحة. أي شي تطلبه الدكتورة بالاجتماع أو الواتساب، أضيفوه هنا عشان ما يضيع.")
+                ? tr("ما عليكم طلبات الحين")
                 : tr("ما فيه طلبات بهالفلتر.")}
             </p>
           ) : (

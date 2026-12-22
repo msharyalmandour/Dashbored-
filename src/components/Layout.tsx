@@ -13,6 +13,7 @@ import FocusHost from "./opal/FocusHost";
 import SectionTabs from "./SectionTabs";
 import PageHero from "./hero/PageHero";
 import "../styles/hero.css";
+import "../styles/places26.css";
 import { sectionOf } from "../lib/sectionOf";
 import StageWatchers from "./modals/StageWatchers";
 import SetupGuide from "./setup/SetupGuide";

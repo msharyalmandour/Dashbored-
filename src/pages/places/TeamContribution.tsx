@@ -1,3 +1,4 @@
+import { HNum, HeroActs, HeroData } from "../../components/hero/HeroData";
 import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Check, ChevronLeft, ChevronRight, Plus, Users } from "lucide-react";
@@ -218,16 +219,16 @@ export default function TeamContribution() {
           <Back size={16} aria-hidden="true" /> {tr("الفريق")}
         </Link>
       </div>
-      <header className="tc-head">
-        <div>
-          <h1 data-own-color="">{tr("مساهمة الفريق")}</h1>
-          <p>{tr("هذي حقائق انسجلت، مو درجة ولا ترتيب.")}</p>
-          <p>{tr("تُجمع تلقائيًا من شغلكم بالمنصة: مهام مكتملة، كتابة أقسام، دراسات مضافة، محاضر وحضور اجتماعات، ردود على المشرفة، ملفات ومتطلبات — وفوقها ما تسجّلونه يدويًا.")}</p>
-        </div>
+      <HeroData>
+        <HNum n={people.length} label={tr("أعضاء")} />
+        <HNum n={facts.length} label={tr("شغل مسجّل")} />
+      </HeroData>
+      <HeroActs>
         <Button icon={<Plus size={18} />} onClick={() => { setKind("note"); setDay(today); setLogOpen(true); }}>
           {tr("سجّل شغل")}
         </Button>
-      </header>
+      </HeroActs>
+      <p className="tc-note">{tr("حقائق انسجلت، مو درجة ولا ترتيب.")}</p>
       {pack.pendingSql && <p className="tc-pending">{tr("الحفظ على هالجهاز لين يتشغّل جدول المساهمة للفريق.")}</p>}
       <Tabs
         label={tr("مساهمة الفريق")}

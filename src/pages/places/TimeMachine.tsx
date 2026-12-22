@@ -1,3 +1,4 @@
+import { HNum, HeroData } from "../../components/hero/HeroData";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Check, ExternalLink, History, RotateCcw } from "lucide-react";
@@ -91,13 +92,16 @@ export default function TimeMachine() {
 
   const head = (
     <header className="tmc-head">
-      <p className="tmc-eyebrow">
+      <HeroData>
+        <HNum n={items.length} label={tr("نسخة محفوظة")} />
+      </HeroData>
+      <p className="tmc-eyebrow hide-title">
         <History size={16} aria-hidden="true" /> {tr("آلة الزمن")}
       </p>
-      <h1 className="tmc-title" data-own-color="">
+      <h1 className="tmc-title hide-title" data-own-color="">
         {tr("تاريخ بحثكم")}
       </h1>
-      <p className="tmc-sub">{tr("كل نسخة قديمة من المقترح والهدف والفجوة والمنهجية: مين غيّرها ومتى، وقارنوها بالحالي، ورجّعوها لو تبون.")}</p>
+      <p className="tmc-sub hide-title">{tr("كل نسخة قديمة من المقترح والهدف والفجوة والمنهجية: مين غيّرها ومتى، وقارنوها بالحالي، ورجّعوها لو تبون.")}</p>
     </header>
   );
 

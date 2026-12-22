@@ -11,7 +11,7 @@ import PixelWesy from "../brand/PixelWesy";
 import { num } from "../v3/WriteHeader";
 import { tr, trx } from "../../lib/i18n";
 
-export type PhoneRow = { id: string; to: string; title: string; meta: string; late?: boolean };
+export type PhoneRow = { id: string; to: string; title: string; meta: string; late?: boolean; /** رابط الاجتماع نفسه لو محفوظ */ href?: string };
 
 /** رسمة الصفحة ولونها، تنحط بأي كرت */
 function Pic({ to }: { to: string }) {
@@ -24,7 +24,7 @@ function Pic({ to }: { to: string }) {
   );
 }
 
-/** رئيسية الجوال: سماء، ثم خطوات اليوم على خط واحد (الحالية أكبرها)، ثم كروت مرسومة كرتين بالصف */
+/** الرئيسية لكل الشاشات: سماء، ثم خطوات اليوم على خط واحد (الحالية أكبرها)، ثم كروت مرسومة كرتين بالصف */
 export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock }: {
   firstName: string;
   hello: string;
@@ -90,7 +90,9 @@ export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysL
         )}
         {rows.map((r) => (
           <li key={r.id}>
-            <Link to={r.to} className="hph-row"><b dir="auto">{r.title}</b><small className={r.late ? "late" : undefined}>{r.meta}</small></Link>
+            {r.href
+              ? <a href={r.href} target="_blank" rel="noreferrer" className="hph-row"><b dir="auto">{r.title}</b><small>{r.meta}</small></a>
+              : <Link to={r.to} className="hph-row"><b dir="auto">{r.title}</b><small className={r.late ? "late" : undefined}>{r.meta}</small></Link>}
           </li>
         ))}
         {!step && rows.length === 0 && <li className="now"><p className="hph-row">{tr("اليوم فاضي. كمّلوا بحثكم بهدوء.")}</p></li>}

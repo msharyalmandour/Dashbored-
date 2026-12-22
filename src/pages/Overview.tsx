@@ -29,7 +29,7 @@ import { useSurveys, useSurveyResponseCounts } from "../hooks/useSurveys";
 import { summarizeCollection } from "../lib/dataCollection";
 import { computeNextSteps } from "../lib/nextSteps";
 import { isStageReady } from "../lib/stageAdvance";
-import { getCurrentStage, getOverallProgress, isStageDerivedDone } from "../lib/progress";
+import { getCurrentStage, getOverallProgress } from "../lib/progress";
 import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { splitReminders } from "../lib/taskReminders";
 import { teamWeeks } from "../lib/homeCalm";
@@ -123,7 +123,6 @@ export default function Overview() {
 
   // ── تقدّم البحث ──
   const pct = getOverallProgress(stages, progressData);
-  const stagesDone = stages.filter((s) => isStageDerivedDone(s, progressData)).length;
   // ── سلسلة الفريق بالأسابيع + هل خصم الاستمرار شغّال (السيرفر هو اللي يقرر) ──
   const weeksRun = useMemo(() => teamWeeks(allTasks.map((t) => t.completedAt), todayIso), [allTasks]);
   const [streakOk, setStreakOk] = useState<boolean | null>(null);
@@ -195,8 +194,6 @@ export default function Overview() {
         hasSurvey={surveys.length > 0}
         weeks={weeksRun}
         streakOk={streakOk}
-        stagesDone={stagesDone}
-        stagesTotal={stages.length}
         canWrite={canWrite}
         onSetDeadline={openDeadlineEditor}
         more={

@@ -675,8 +675,27 @@ html[dir="rtl"] .mw div { flex-direction: row-reverse; }
 .ad-bits i { position: absolute; top: -24px; animation: ad-fall 2.4s cubic-bezier(.3,.2,.6,1) both; }
 @keyframes ad-fall { from { transform: rotate(var(--r)); } to { transform: translate(40px, 108vh) rotate(calc(var(--r) + 540deg)) rotateX(720deg); } }
 
+/* ── مكان الجواب وهو يتجهز ── */
+.ag-ghost { height: 120px; margin-top: 12px; border-radius: 24px; background: rgba(255,255,255,.12); }
+
+/* ── ويسي يقرا الرد ── */
+.ra-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0; border: 0; background: none; color: #A9C9FF; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ra { position: fixed; inset: 0; z-index: 275; display: flex; flex-direction: column; overflow: hidden; background: #FBFAF7; color: #14171F; animation: wow-in .25s ease-out both; }
+.ra::before { content: ""; position: absolute; inset: auto -20% -12%; height: 52%; background: linear-gradient(0deg, #4C8DF6 20%, rgba(143,186,255,.75) 55%, transparent); filter: blur(24px); opacity: .55; transform: translateY(40%); transition: transform 1s cubic-bezier(.2,.8,.2,1), opacity 1s; }
+.ra.on::before { opacity: 1; transform: none; animation: ra-breathe 2.8s ease-in-out 1s infinite alternate; }
+@keyframes ra-breathe { to { transform: translateY(12%) scaleX(1.06); } }
+.ra-text { position: relative; flex: 1; width: 100%; max-width: 640px; min-height: 0; margin: 0 auto; padding: calc(56px + env(safe-area-inset-top)) 24px 40px; overflow-y: auto; }
+.ra-text p { margin: 0; font-size: 21px; line-height: 1.9; }
+.ra-text .ra-ask { width: fit-content; max-width: 86%; margin: 0 0 24px; margin-inline-start: auto; padding: 12px 18px; border-radius: 22px; background: #EFECE6; font-size: 17px; line-height: 1.5; }
+.ra-text span { color: #6A6F7B; transition: color .35s; }
+.ra-text span.said { color: #14171F; }
+.ra-ctl { position: relative; display: flex; justify-content: center; gap: 14px; padding: 12px 24px calc(28px + env(safe-area-inset-bottom)); }
+.ra-ctl button { display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 50%; background: #fff; color: #14171F; cursor: pointer; }
+.ra-ctl .x { background: #14171F; color: #fff; }
+.ra-ctl button:focus-visible { outline: 3px solid #14171F; outline-offset: 3px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .pw i, .ag-bands::before, .ad, .ad *, .tw path, .mw span, .th *, .sm-c svg, .fr, .fr *, .wt, .wt *, .cb-b, .hop *, .nf *, .lvl *, .sw, .sw *, .sp, .sp *, .sr *, .fi, .fi *, .lh2 *, .fd *, .gp *, .lf *, .cm-fan path, .wr *, .dk-dots, .dk-card, .oh-date > *, .oh-say > span, .oh-step, .ds, .ds *, .hy, .hy *, .wsp-hz, .route-wait, .app-splash__line, .wc, .wc *, .lk-cap, .wl0, .wl0 *, .tn, .tn *, .pp-sink, .pf-fan .pp, .pp-ghost { animation: none !important; transition: none !important; }
+  .ra, .ra::before, .pw i, .ag-bands::before, .ad, .ad *, .tw path, .mw span, .th *, .sm-c svg, .fr, .fr *, .wt, .wt *, .cb-b, .hop *, .nf *, .lvl *, .sw, .sw *, .sp, .sp *, .sr *, .fi, .fi *, .lh2 *, .fd *, .gp *, .lf *, .cm-fan path, .wr *, .dk-dots, .dk-card, .oh-date > *, .oh-say > span, .oh-step, .ds, .ds *, .hy, .hy *, .wsp-hz, .route-wait, .app-splash__line, .wc, .wc *, .lk-cap, .wl0, .wl0 *, .tn, .tn *, .pp-sink, .pf-fan .pp, .pp-ghost { animation: none !important; transition: none !important; }
   .tn-fan > span:nth-child(2) { transform: translateX(84px) rotate(11deg) scale(.86); z-index: 0; }
   .tn-fan > span:nth-child(1) { z-index: 1; }
   .tn-fan > span:nth-child(3) { transform: translateX(-84px) rotate(-11deg) scale(.86); z-index: 0; }

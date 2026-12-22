@@ -903,7 +903,7 @@ a:hover > .logo-tile, button:hover > .logo-tile { transform: scale(1.12); }
 .skeleton { position: relative; overflow: hidden; }
 .skeleton::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-  background: linear-gradient(100deg, transparent 20%, rgba(143, 186, 255, 0.14) 50%, transparent 80%);
+  background: linear-gradient(150deg, transparent 25%, rgba(190, 215, 255, 0.24) 50%, transparent 75%);
   animation: sk-shimmer 1.6s ease-in-out infinite;
 }
 @keyframes sk-shimmer { to { transform: translateX(100%); } }

@@ -17,6 +17,8 @@ import StreamedText from "../ui/StreamedText";
 import ThinkingLine from "../ui/ThinkingLine";
 import AiLockedCard from "../AiLockedCard";
 import PaperReaderCard from "../research/PaperReaderCard";
+import ReadAloud from "./ReadAloud";
+import Skeleton from "../ui/Skeleton";
 import SuggestRings from "./SuggestRings";
 import StylePicker from "../wesy/StylePicker";
 import { getWesyStyle, withStyle } from "../../lib/wesyStyle";
@@ -54,6 +56,12 @@ function placeFor(pathname: string): string {
   if (pathname === "/") return homeSection.label;
   return morePages.find((m) => pathname === m.to || pathname.startsWith(`${m.to}/`))?.label ?? "Wesync";
 }
+
+/** سؤالهم اللي قبل هالرد */
+const askBefore = (turns: Turn[], id: Turn["id"]) => {
+  const t = turns.slice(0, turns.findIndex((x) => x.id === id)).findLast((x) => x.role === "user");
+  return t?.role === "user" ? t.text : undefined;
+};
 
 /** الكرة العائمة + Ctrl K. اللوحة نفسها (وبياناتها) ما تنحمّل إلا لما تنفتح */
 export default function AgentPanel() {
@@ -402,6 +410,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                               <p className="m-0 whitespace-pre-wrap">
                                 <StreamedText text={t.text} at={t.at} />
                               </p>
+                              <ReadAloud text={t.text} ask={askBefore(turns, t.id)} />
                               {!!t.links?.length && (
                                 <div className="mt-2 flex flex-wrap gap-2">
                                   {t.links.map((l) => (
@@ -436,7 +445,10 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                       {busy && (
                         <li className="ag-say">
                           <AgentOrb size={26} state="thinking" />
-                          <ThinkingLine steps={THINKING_STEPS} />
+                          <div className="min-w-0 flex-1">
+                            <ThinkingLine steps={THINKING_STEPS} />
+                            <Skeleton className="ag-ghost" />
+                          </div>
                         </li>
                       )}
                       <div ref={endRef} />

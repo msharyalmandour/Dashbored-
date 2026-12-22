@@ -1,3 +1,4 @@
+import { HNum, HeroActs, HeroData } from "../../components/hero/HeroData";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Brain, Check, ExternalLink, History, MessageCircle, Plus, RotateCcw, Search, X } from "lucide-react";
@@ -156,7 +157,12 @@ export default function MemoryLane() {
 
   const head = (
     <header className="ml-head">
-      <div className="ml-head__text">
+      <HeroData>
+        <HNum n={counts.confirmed} label={tr("معتمد")} />
+        <HNum n={counts.suggested} label={tr("مقترح")} />
+        <HNum n={counts.outdated} label={tr("قديم")} />
+      </HeroData>
+      <div className="ml-head__text hide-title">
         <p className="ml-eyebrow">
           <Brain size={16} aria-hidden="true" /> {tr("ذاكرة المشروع")}
         </p>
@@ -170,11 +176,11 @@ export default function MemoryLane() {
           </p>
         )}
       </div>
-      <div className="ml-head__acts">
+      <HeroActs>
         <Button icon={<Plus size={18} />} onClick={() => setAdding(true)} disabled={!currentUser}>
           {tr("أضف ذكرى")}
         </Button>
-      </div>
+      </HeroActs>
     </header>
   );
 

@@ -1,32 +1,16 @@
-/* شعار WE / SYNC (ملفات المالك كـ mask بلون واحد). loading = الحركة الوحيدة المسموح تتكرر.
-   loading: WE وSYNC يتحركون عكس بعض ويرجعون يتقابلون · sync: يدخلون من جهتين ويتلاقون مرة وحدة. */
-.wl { display: inline-block; flex: none; vertical-align: middle; position: relative; }
-.wl-mark { display: block; position: relative; color: inherit; }
-.wl.wl-mark { display: inline-block; }
-.wl-mark > i, .wl-we-only {
-  position: absolute; inset: 0; background: currentColor;
-  -webkit-mask: var(--wl-src) center / contain no-repeat; mask: var(--wl-src) center / contain no-repeat;
-}
-.wl-mark > .wl-p-we { --wl-src: url("/brand/wesync-part-we.svg"); }
-.wl-mark > .wl-p-sync { --wl-src: url("/brand/wesync-part-sync.svg"); }
-.wl-we-only { position: relative; display: inline-block; --wl-src: url("/brand/wesync-part-we-tight.svg"); }
-/* أيقونة التطبيق: تدرّج ويسنك وشعار أسود (62.5٪ من العرض، حواف 22.4٪ مثل wesync-app-icon.svg) */
-.wl-tile { border-radius: 22.4%; background: var(--wx-grad); color: var(--wx-black); overflow: hidden; }
-.wl-tile > .wl-mark { position: absolute; left: 18.75%; top: 19.9%; width: 62.5%; height: 60.2%; }
-.wl-loading .wl-p-we { animation: wl-a 1.6s cubic-bezier(.6,0,.3,1) infinite; }
-.wl-loading .wl-p-sync { animation: wl-b 1.6s cubic-bezier(.6,0,.3,1) infinite; }
-@keyframes wl-a { 0%, 100% { transform: none; } 50% { transform: translateX(-13%); } }
-@keyframes wl-b { 0%, 100% { transform: none; } 50% { transform: translateX(13%); } }
-.wl-sync .wl-p-we { animation: wl-in-r .8s cubic-bezier(.2,.9,.2,1.05) both; }
-.wl-sync .wl-p-sync { animation: wl-in-l .8s cubic-bezier(.2,.9,.2,1.05) both; }
-@keyframes wl-in-r { from { transform: translateX(60%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes wl-in-l { from { transform: translateX(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
+/* شعار W بالموجة. loading = الحركة الوحيدة المسموح تتكرر: موجتين تتباعد وترجع W وحدة · sync: تتقابل مرة وحدة. */
+.wl { display: inline-block; flex: none; vertical-align: middle; overflow: visible; }
+.wl-loading .wl-a { animation: wl-a .98s cubic-bezier(.37,0,.63,1) infinite alternate; }
+.wl-loading .wl-b { animation: wl-b .98s cubic-bezier(.37,0,.63,1) infinite alternate; }
+@keyframes wl-a { to { transform: translate(-22px, -10px); } }
+@keyframes wl-b { to { transform: translate(22px, 10px); opacity: .35; } }
+.wl-sync .wl-a { animation: wl-a .8s cubic-bezier(.2,.8,.2,1) reverse both; }
+.wl-sync .wl-b { animation: wl-b .8s cubic-bezier(.2,.8,.2,1) reverse both; }
 @media (prefers-reduced-motion: reduce) {
-  .wl-loading .wl-p-we, .wl-loading .wl-p-sync, .wl-sync .wl-p-we, .wl-sync .wl-p-sync { animation: none; }
+  .wl-loading .wl-a, .wl-loading .wl-b, .wl-sync .wl-a, .wl-sync .wl-b { animation: none; }
   .wl-loading, .wl-sync { animation: wl-fade 200ms ease-out both; }
 }
-html[data-reduce-motion="true"] .wl-loading .wl-p-we, html[data-reduce-motion="true"] .wl-loading .wl-p-sync,
-html[data-reduce-motion="true"] .wl-sync .wl-p-we, html[data-reduce-motion="true"] .wl-sync .wl-p-sync { animation: none; }
+html[data-reduce-motion="true"] :is(.wl-loading, .wl-sync) :is(.wl-a, .wl-b) { animation: none; }
 @keyframes wl-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ويسي */
@@ -36,7 +20,7 @@ html[data-reduce-motion="true"] .wl-sync .wl-p-we, html[data-reduce-motion="true
 
 
 /* ── شاشة الترحيب (BrandSplash): صورة الفريق من Higgsfield (اختيار المالك ٢٠٢٦-١٢-١٦) مع تظليل أسود،
-   والشعار والسطر بالأبيض (أبيض على أسود). WE من اليمين وSYNC من اليسار يتلاقون، والسطر والزر يطلعون بعدها.
+   والشعار والسطر بالأبيض (أبيض على أسود). موجتين من الجهتين تتلاقى وتصير W وحدة، والسطر والزر يطلعون بعدها.
    كل الحركة تخلص قبل ثانيتين (1.85s). «قلّل الحركة» = آخر لقطة بدون حركة. ── */
 .bs {
   position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -44,13 +28,13 @@ html[data-reduce-motion="true"] .wl-sync .wl-p-we, html[data-reduce-motion="true
   background: linear-gradient(180deg, rgba(5, 6, 8, 0.45) 0%, rgba(5, 6, 8, 0.6) 55%, rgba(5, 6, 8, 0.88) 100%),
     url("/brand/splash-team.webp") center 35% / cover no-repeat var(--wx-black);
 }
-.bs-mark { position: relative; width: min(46vw, 210px); aspect-ratio: 3814 / 3670; }
+.bs-mark { position: relative; width: min(46vw, 210px); aspect-ratio: 178 / 90; }
 .bs-mark > i {
   position: absolute; inset: 0; background: currentColor;
   -webkit-mask: var(--bs-src) center / contain no-repeat; mask: var(--bs-src) center / contain no-repeat;
 }
-.bs-we { --bs-src: url("/brand/wesync-part-we.svg"); animation: bs-in-r 0.9s cubic-bezier(.2,.9,.2,1.04) both; }
-.bs-sync { --bs-src: url("/brand/wesync-part-sync.svg"); animation: bs-in-l 0.9s cubic-bezier(.2,.9,.2,1.04) both; }
+.bs-we { --bs-src: url("/brand/wesync-w.svg"); animation: bs-in-r 0.9s cubic-bezier(.2,.9,.2,1.04) both; }
+.bs-sync { --bs-src: url("/brand/wesync-w.svg"); animation: bs-in-l 0.9s cubic-bezier(.2,.9,.2,1.04) both; }
 @keyframes bs-in-r { from { transform: translateX(110vw); } to { transform: none; } }
 @keyframes bs-in-l { from { transform: translateX(-110vw); } to { transform: none; } }
 .bs-line {

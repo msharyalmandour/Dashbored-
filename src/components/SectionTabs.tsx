@@ -18,7 +18,7 @@ function useSection() {
 export function SectionSwitch() {
   const s = useSection();
   if (!s) return null;
-  return <Segmented label={s.section.label} value={s.active?.to ?? ""} items={s.section.pages.map((p) => ({ id: p.to, label: p.label, to: p.to }))} />;
+  return <Segmented label={s.section.label} value={s.active?.to ?? ""} items={s.section.pages.filter((p) => !p.hidden).map((p) => ({ id: p.to, label: p.label, to: p.to }))} />;
 }
 
 /** تبويبات القسم فوق الصفحة (للصفحات اللي ما تعرضها بترويستها) */

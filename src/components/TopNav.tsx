@@ -3,7 +3,7 @@ import { Menu, Search as SearchIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { tr } from "../lib/i18n";
 import Avatar from "./ui/Avatar";
-import WLogo from "./brand/WLogo";
+import LiveWesy from "./brand/LiveWesy";
 import { SetupChip } from "./setup/SetupGuide";
 import NotificationsBell from "./NotificationsBell";
 
@@ -25,9 +25,9 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
           <Menu size={18} aria-hidden />
           <span className="hidden sm:inline">{tr("الأقسام")}</span>
         </button>
-        {/* الشعار من ملفات المالك فقط (AGENTS §5) — كان حرف «و» مرسومًا بخط (P2-B) */}
+        {/* فوق: ويسي البكسل الحي (طلب المالك ٢٠٢٦-١٢-٢٢) */}
         <Link to="/" className="me-auto flex min-h-11 shrink-0 items-center gap-2.5" aria-label="Wesync">
-          <WLogo size={32} />
+          <LiveWesy size={46} />
           <b className="hidden text-[21px] font-extrabold text-white sm:inline" dir="ltr">Wesync</b>
         </Link>
 
@@ -35,7 +35,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <button
             onClick={() => window.dispatchEvent(new Event("nursync:open-command-palette"))}
-            aria-label="بحث سريع"
+            aria-label={tr("بحث سريع")}
             className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.07] text-white/85 transition-colors hover:bg-white/15"
           >
             <SearchIcon size={17} />

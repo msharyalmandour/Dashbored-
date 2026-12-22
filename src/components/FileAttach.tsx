@@ -6,6 +6,8 @@ import type { FileItem } from "../data/types";
 import { g, isFemaleUser } from "../lib/gender";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { tr } from "../lib/i18n";
+import Pond from "./hero/Pond";
+import "../styles/files26.css";
 
 type Kind = FileItem["kind"];
 type AttachState = "idle" | "dragging" | "uploading" | "done" | "error";
@@ -162,39 +164,33 @@ export default function FileAttach({
       }}
       onDragLeave={() => setState((s) => (s === "dragging" ? "idle" : s))}
       onDrop={onDrop}
-      onClick={() => state !== "uploading" && inputRef.current?.click()}
-      className={clsx(
-        "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-all",
-        state === "dragging" && "scale-[1.01] border-brand-400 bg-brand-50",
-        state === "uploading" && "border-brand-200 bg-brand-50",
-        state === "done" && "border-brand-400 bg-brand-50 ring-4 ring-brand-100",
-        state === "error" && "border-rose-300 bg-rose-50",
-        state === "idle" && "border-brand-100 bg-surface-muted hover:border-brand-200 hover:bg-brand-50/50",
-      )}
+      className="upz has-pond"
+      data-state={state}
     >
-      {state === "uploading" ? (
-        <UploadCloud size={26} className="animate-bounce text-brand-500" />
-      ) : state === "done" ? (
-        <Check size={26} className="text-brand-500" />
-      ) : state === "error" ? (
-        <AlertTriangle size={26} className="text-rose-500" />
-      ) : (
-        <Paperclip size={22} className="text-brand-950/35" />
-      )}
-      <p className="text-sm font-semibold text-brand-950/70">
-        {state === "uploading"
-          ? tr("جاري الإرفاق...")
-          : state === "done"
-            ? tr("تم الإرفاق بنجاح!")
-            : state === "error"
-              ? tr("فشل الرفع لدرايف — حاول مرة ثانية")
-              : g(
-                  isFemale,
-                  tr("اسحبي الملف هنا أو اضغطي للاختيار"),
-                  tr("اسحب الملف هنا أو اضغط للاختيار"),
-                )}
-      </p>
-      <input ref={inputRef} type="file" className="hidden" onChange={onInputChange} />
+      <Pond />
+      {/* ورق وصور تنزل للمجلد: تطلع مرة، وتتحرك وقت السحب والرفع */}
+      <div className="upz-s" aria-hidden>
+        <i className="a"><s /><s /><s /></i>
+        <i className="b"><svg viewBox="0 0 60 60"><circle cx="42" cy="17" r="7" fill="#FFD25A" /><path d="M4 54 22 26l12 16 7-8 15 20z" fill="#2F6BFF" /></svg></i>
+        <i className="c"><s /><s /><s /><s /></i>
+        <i className="d"><u /><u /><u /></i>
+        <svg className="f" viewBox="0 0 220 130"><path d="M6 26q0-14 14-14h56l18 18h108q12 0 12 12v76H6z" fill="#8FB4F5" /><path className="lid" d="M2 58q-1-12 11-12h194q12 0 11 12l-8 60q-1 10-12 10H22q-11 0-12-10z" fill="#fff" /></svg>
+      </div>
+      <div className="upz-t">
+        <b role="status">
+          {state === "uploading"
+            ? tr("جاري الإرفاق...")
+            : state === "done"
+              ? tr("تم الإرفاق بنجاح!")
+              : state === "error"
+                ? tr("فشل الرفع لدرايف — حاول مرة ثانية")
+                : state === "dragging"
+                  ? tr("اتركه هنا")
+                  : tr("ارموا ملفكم هنا")}
+        </b>
+        <button type="button" className="hbtn" disabled={state === "uploading"} onClick={() => inputRef.current?.click()}>{tr("اختاروا ملف")}</button>
+      </div>
+      <input ref={inputRef} type="file" className="hidden" onChange={onInputChange} aria-label={btnLabel} tabIndex={-1} />
     </div>
   );
 }

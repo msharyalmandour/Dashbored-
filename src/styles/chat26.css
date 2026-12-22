@@ -1,0 +1,45 @@
+/* ═══ المحادثة 2026-12-22: كرتين للمجموعات، فقاعات واضحة، وخانة بيضا ═══ */
+.gcs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; }
+.gc { position: relative; display: grid; align-content: space-between; gap: 16px; min-height: 134px; padding: 16px; overflow: hidden; border-radius: 32px; background: #1B2542; color: #fff; text-decoration: none; transition: transform .35s cubic-bezier(.16,1,.3,1); } .gc-on { background: #123A9A; } .gc > *:not(.pond, i) { position: relative; } .gc:active { transform: scale(.98); }
+.gc b { display: block; font: 600 20px/1.4 Alexandria, var(--ws-font); } .gc small { font-size: 14px; color: #D5E0FF; }
+.gc .gr-lock { width: 48px; height: 48px; background: #fff; color: #123A9A; box-shadow: none; } .gc .gr-docav { background: #C9DCFF; color: #0B1220; box-shadow: none; }
+.gc > i { position: absolute; top: 16px; inset-inline-end: 16px; display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 99px; background: #fff; color: #0B1220; font-size: 16px; font-style: normal; font-weight: 700; }
+
+.pg .tc-head { gap: 10px; padding: 12px 14px; border-radius: 999px; background: #10172A; } .pg .tc-faces { margin: 0; } .pg .tc-faces > * + * { margin-inline-start: -14px; } .pg .tc-faces > * { box-shadow: 0 0 0 3px #10172A; }
+.pg .tc-sub { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 1.35; color: #fff; } .tc-sub b { display: block; font-size: 16px; font-weight: 600; } .tc-sub small { font-size: 14px; color: #B4C1DA; }
+.pg .tc-round { width: 48px; height: 48px; border: 0; border-radius: 50%; background: #1F2B4E; } .pg .tc-round[aria-pressed="true"] { background: #fff; }
+.pg .tc-search { min-height: 54px; border: 0; border-radius: 999px; background: #1B2542; }
+
+.pg .tc-list { gap: 10px; padding-top: 22px; } .pg .tc-day, .pg .dc-day { padding: 6px 16px; border: 0; background: #1B2542; color: #D5E0FF; font-size: 14px; font-weight: 500; }
+.pg .tc-bubble, .pg .dc-b { padding: 12px 18px; border: 0; border-radius: 26px 26px 26px 8px; background: #1B2542; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff; font-size: 17px; font-weight: 400; line-height: 1.65; }
+.pg .tc-row.me .tc-bubble, .pg .dc-m.mine .dc-b { border-radius: 26px 26px 8px 26px; background: #2458E6; color: #fff; }
+[dir="ltr"] .pg .tc-bubble, [dir="ltr"] .pg .dc-b { border-radius: 26px 26px 8px 26px; } [dir="ltr"] .pg .tc-row.me .tc-bubble, [dir="ltr"] .pg .dc-m.mine .dc-b { border-radius: 26px 26px 26px 8px; }
+.pg .tc-bubble.agent, .pg .dc-b.cream { background: #F4F7FE; color: #0B1220; } .pg .tc-bubble.agent .tc-name { color: #1E4FCC; } .pg .tc-bubble.agent .tc-meta { color: #55617A; }
+.pg .tc-name { color: #9CC4FF; font-weight: 600; } .pg .tc-meta, .pg .tc-row.me .tc-meta { color: #C4D3F5; } .pg .tc-row.me :is(.tc-read, .tc-sent) { color: #fff; } .pg .tc-row.me :is(.tc-mention, .tc-text a) { color: #fff; background: rgba(255,255,255,.18); }
+.pg .tc-bubble.gone { background: none; box-shadow: inset 0 0 0 1.5px #2C3A63; } .pg .tc-ref { border: 0; border-radius: 18px; background: rgba(5,10,30,.42); } .pg .tc-bubble.agent .tc-ref { color: #fff; background: #16213E; } .pg .tc-quote { border: 0; border-radius: 16px; background: rgba(5,10,30,.35); color: #fff; } .pg .tc-quote b { color: #C9DCFF; }
+.pg .tc-event { border: 0; border-radius: 24px; background: #10172A; } .pg .tc-menu { border: 0; border-radius: 26px; background: #1B2542; } .pg .tc-mentions { border: 0; border-radius: 26px; background: #1B2542; }
+.pg .tc-poll-opt { min-height: 52px; border: 0; border-radius: 18px; background: rgba(5,10,30,.4); }
+.pg .tc-today { border: 0; border-radius: 24px; background: #10172A; }
+
+/* الكتابة: خانة وحدة بيضا بعرض المحادثة */
+.pg .tc-composer { inset-inline: 14px; max-width: 772px; } .pg .tc-composer .gr-to { justify-content: center; width: fit-content; margin: 0 auto; padding: 5px 14px; border-radius: 99px; background: #050608; color: #C9DCFF; font-size: 14px; font-weight: 500; } .pg .tc-typing { min-height: 8px; }
+.pg .tc-box { padding: 7px; border: 0; border-radius: 34px; background: #fff; box-shadow: 0 18px 50px #050608; } .pg .tc-box:focus-within { outline: 3px solid #5B9DFF; outline-offset: 3px; }
+html:root .pg .tc-box textarea.tc-input { min-height: 50px; padding: 12px 8px; border: 0 !important; background: none !important; box-shadow: none !important; color: #0B1220 !important; font-size: 17px; } html:root .pg .tc-box .tc-input::placeholder { color: #55617A !important; opacity: 1; }
+.pg .tc-plus { width: 50px; height: 50px; border: 0; border-radius: 50%; background: #DCE7FD; color: #0B1220; } .pg .tc-send { width: 50px; height: 50px; border-radius: 50%; background: #2458E6; color: #fff; box-shadow: none; } .pg .tc-send:disabled { opacity: 1; background: #DCE7FD; color: #55617A; }
+.pg .tc-replying { border: 0; border-radius: 22px; background: #DCE7FD; color: #0B1220; } .pg .tc-replying b { color: #1E4FCC; } .pg .tc-replying .tc-icon { color: #0B1220; }
+@media (min-width: 768px) { .pg .tc-composer { inset-inline: 40px; bottom: 34px; } .gc { min-height: 156px; padding: 22px; } .gc b { font-size: 26px; } .gc small { font-size: 16px; } }
+@media (min-width: 1024px) { .pg .tc-composer { inset-inline: 40px calc(32px + 320px + 24px); } }
+/* الخانة تاخذ مكان ويسي العايم؛ وهو موجود بالمحادثة بـ @ويسي */
+body:has(.ly-page.on :is(.tc-composer, .gr-comp)) :is(.wt-hint, .wesy-float) { display: none; }
+@media (max-width: 767px) { .gc { min-height: 118px; gap: 10px; padding: 14px; } .gc b { font-size: 18px; } .gc :is(.gr-lock, .gr-docav) { width: 40px !important; height: 40px !important; } .pg .tc-faces > :nth-child(n+4) { display: none; } .tc-empty .cb { max-height: 150px; } }
+
+.pg .tc-empty h2, .pg .gr-empty { font: 600 28px/1.4 Alexandria, var(--ws-font); color: #fff; } .pg .tc-empty p { color: #C8D2E7; } .pg .tc-chip { min-height: 48px; border: 0; border-radius: 999px; background: #1B2542; font-size: 15px; font-weight: 500; }
+.pg .tc-panel .hg-card { border: 0; border-radius: 30px; background: #10172A; box-shadow: none; } .pg .tc-panel h2 { font: 600 19px/1.4 Alexandria, var(--ws-font); }
+.pg .tc-skel { border-radius: 24px; background: #1B2542; }
+
+/* مع الدكتورة */
+.pg .gr-panel.doc { padding: 0; background: none; box-shadow: none; min-height: calc(100dvh - 330px); } .pg .gr-msgs { max-height: calc(100dvh - 450px); } .pg .gr-empty { font-size: 20px; }
+.pg .gr-comp.doc { padding: 0; background: none; box-shadow: none; } .pg .gr-comp .gr-to { justify-content: center; font-size: 14px; font-weight: 500; color: #C9DCFF; }
+.pg .dc-input { align-items: center; gap: 6px; padding: 7px; border-radius: 34px; background: #fff; } html:root .pg .gr-comp .dc-input textarea { min-height: 50px; border: 0 !important; background: none !important; box-shadow: none !important; color: #0B1220 !important; font-size: 17px; } html:root .pg .gr-comp .dc-input textarea::placeholder { color: #55617A !important; opacity: 1; }
+.pg .gr-comp .dc-send { flex: none; display: grid; place-items: center; width: 50px; min-height: 50px; padding: 0; border-radius: 50%; background: #2458E6; color: #fff; box-shadow: none; } .pg .gr-comp .dc-send:disabled { background: #DCE7FD; color: #55617A; }
+.pg .dc-card { border-radius: 24px; } .pg .gr-rsvp { border-radius: 99px; font-size: 15px; font-weight: 600; }

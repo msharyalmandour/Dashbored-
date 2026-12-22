@@ -239,6 +239,8 @@ const ROUTE_GROUPS: [string, RouteGroup][] = [
   ["/supervisor-email", "public"],
   ["/welcome", "public"],
   ["/welcome-bright", "public"],
+  ["/welcome-grok", "public"],
+  ["/welcome-wesync", "public"],
   ["/welcome-lux", "public"],
   ["/welcome-v3", "public"],
   // للمشرف العام / صفحات داخلية (قائمة التكرارات: docs/DUPLICATES.md)

@@ -18,6 +18,8 @@ interface ToastContextValue {
   showToast: (t: ToastInput) => void;
 }
 
+import { wesyDo } from "../lib/agentBus";
+
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
 const toneClasses: Record<ToastTone, string> = {
@@ -33,6 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const showToast = useCallback((t: ToastInput) => {
     const id = idCounter++;
+    if (t.tone !== "rose") wesyDo("cheer");
     setToasts((prev) => [...prev, { ...t, id }]);
     setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== id)), 4000);
   }, []);

@@ -1,22 +1,20 @@
 import { AwayStrip, useTeamTime } from "../components/sup/StudentTime";
 import { MeetLiveStrip } from "../components/meet/MeetLive";
 import { useEffect, useMemo, useState } from "react";
-import { PartyPopper } from "lucide-react";
 import Dialog from "../components/ui/Dialog";
-import NotificationsBell from "../components/NotificationsBell";
 import HomeToasts from "../components/home/HomeToasts";
 import ReferralPopup from "../components/growth/ReferralPopup";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { useAuth } from "../context/AuthContext";
-import { useToast } from "../context/ToastContext";
 import { daysUntil, riyadhNow, riyadhTodayISO, toISODate } from "../lib/date";
-import { STAGE_CATALOG, stageTitle } from "../lib/journeyEngine";
 import DoctorNote from "../components/home/DoctorNote";
 import { useResearchStages } from "../hooks/useResearchStages";
-import HomeDash from "../components/home/HomeDash";
+import LuxHome from "../components/home/LuxHome";
 import WesyTourOffer from "../components/home/WesyTourOffer";
 import { readQuest } from "../lib/quest";
 import { BreakerRow, TeamHint, WesyHomeCard } from "../components/wesy/WesyKnows";
+import { finishedSince, stageCelebration } from "../lib/stageCelebration";
+import { STAGE_ACTION } from "../lib/nextSteps";
 import { strictReview } from "../lib/taskLinks";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { startSeen } from "./Start";
@@ -31,13 +29,13 @@ import { useSurveys, useSurveyResponseCounts } from "../hooks/useSurveys";
 import { summarizeCollection } from "../lib/dataCollection";
 import { computeNextSteps } from "../lib/nextSteps";
 import { isStageReady } from "../lib/stageAdvance";
-import { getCurrentStage, getOverallProgress, isStageDerivedDone } from "../lib/progress";
+import { getCurrentStage, getOverallProgress } from "../lib/progress";
 import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { splitReminders } from "../lib/taskReminders";
 import { teamWeeks } from "../lib/homeCalm";
 import { supabase } from "../lib/supabaseClient";
 import { clampStep } from "../lib/displayCounters";
-import { isEn, tr } from "../lib/i18n";
+import { tr } from "../lib/i18n";
 
 // «اليوم» بتوقيت الرياض بالحساب الحقيقي والعرض التجريبي
 const now = riyadhNow();
@@ -52,13 +50,12 @@ export default function Overview() {
   // الرئيسية صارت «طبقة الأساس» تحت كل الأقسام — التحويل لرحلة البداية بس لما الرئيسية نفسها مفتوحة
   const onHome = useLocation().pathname === "/";
   const { stage: teamStage, loaded: stageLoaded } = useTeamStage(team?.id);
-  const { showToast } = useToast();
-  const { stages, loading: stagesLoading } = useResearchStages();
+  const { stages } = useResearchStages();
   const { papers, loading: papersLoading } = useEvidencePapers();
   const { sections, gap, aim, questions } = useProposal();
   const { ethicalApproval } = useEthicalApproval();
   const { methodology } = useMethodology();
-  const { tasks: allTasks, loading: tasksLoading } = useTasksData();
+  const { tasks: allTasks } = useTasksData();
   const { roster, loading: rosterLoading } = useTeamRoster();
   const rosterReady = !rosterLoading && roster.length > 0;
   const { project, updateProject } = useResearchProject();
@@ -83,21 +80,20 @@ export default function Overview() {
   const [deadlineDraft, setDeadlineDraft] = useState("");
   const [deadlineError, setDeadlineError] = useState<string | null>(null);
 
-  // احتفال انتقال المرحلة (مثل قبل)
+  // احتفال انتقال المرحلة: مرة وحدة لكل جهاز، وبس لو تقدموا فعلًا
   useEffect(() => {
-    if (!currentStage) return;
+    if (!stages.length) return;
     try {
       const last = localStorage.getItem(LAST_SEEN_STAGE_KEY);
-      const name = stageTitle(currentStage.stageKey, isEn ? "en" : "ar");
-      if (last && last !== name) {
-        showToast({ title: tr("أنجزتم مرحلة بحثية كاملة."), desc: tr("وصلتوا لمرحلة {0}", name), icon: PartyPopper, tone: "amber" });
-      }
-      localStorage.setItem(LAST_SEEN_STAGE_KEY, name);
+      const won = finishedSince(stages, last, currentStage);
+      if (won) stageCelebration.show({ order: won.order, title: won.titleAr, nextTitle: currentStage?.titleAr, nextTo: (currentStage && STAGE_ACTION[currentStage.stageKey]?.to) || "/" });
+      if (currentStage) localStorage.setItem(LAST_SEEN_STAGE_KEY, currentStage.titleAr);
+      else localStorage.removeItem(LAST_SEEN_STAGE_KEY);
     } catch {
       // بدون تخزين: بدون احتفال
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStage?.stageKey]);
+  }, [stages.length, currentStage?.titleAr]);
 
   // التذكيرات («تذكير: …») مو مهام لحالها — نفس منطق صفحة المهام
   const tasks = useMemo(() => splitReminders(allTasks).visible, [allTasks]);
@@ -127,7 +123,6 @@ export default function Overview() {
 
   // ── تقدّم البحث ──
   const pct = getOverallProgress(stages, progressData);
-  const stagesDone = stages.filter((s) => isStageDerivedDone(s, progressData)).length;
   // ── سلسلة الفريق بالأسابيع + هل خصم الاستمرار شغّال (السيرفر هو اللي يقرر) ──
   const weeksRun = useMemo(() => teamWeeks(allTasks.map((t) => t.completedAt), todayIso), [allTasks]);
   const [streakOk, setStreakOk] = useState<boolean | null>(null);
@@ -181,9 +176,10 @@ export default function Overview() {
         <ReferralPopup daysToDeadline={daysLeft} />
       </ErrorBoundary>
 
-      <HomeDash
+      <LuxHome
+        front={onHome}
         firstName={firstName}
-        meId={currentUser?.id ?? ""}
+        uid={currentUser?.id ?? ""}
         now={now}
         todayIso={todayIso}
         pct={pct}
@@ -198,34 +194,19 @@ export default function Overview() {
         hasSurvey={surveys.length > 0}
         weeks={weeksRun}
         streakOk={streakOk}
-        stagesDone={stagesDone}
-        stagesTotal={stages.length}
-        stagesLoading={stagesLoading}
-        rosterLoading={rosterLoading}
-        tasksLoading={tasksLoading}
         canWrite={canWrite}
         onSetDeadline={openDeadlineEditor}
-        project={project ? { id: project.id, title: project.title } : null}
-        stageList={[...stages]
-          .sort((a, b) => {
-            const at = STAGE_CATALOG.findIndex((s) => s.key === a.stageKey);
-            const bt = STAGE_CATALOG.findIndex((s) => s.key === b.stageKey);
-            return (at < 0 ? 99 : at) - (bt < 0 ? 99 : bt);
-          })
-          .map((s) => ({ title: stageTitle(s.stageKey, isEn ? "en" : "ar"), status: isStageDerivedDone(s, progressData) ? "done" : s.status }))}
-        guide={onHome ? <WesyTourOffer firstName={firstName} inline /> : null}
-        wesy={<WesyHomeCard />}
-        breaker={<BreakerRow tasks={tasks} meId={currentUser?.id ?? ""} todayIso={todayIso} />}
-        teamHint={<TeamHint tasks={tasks} roster={roster} isLeader={isLeader} />}
-        showNoteModal={onHome}
-        aside={
-          <div className="hidden self-start lg:block">
-            <NotificationsBell />
-          </div>
+        more={
+          <>
+            <TeamHint tasks={tasks} roster={roster} isLeader={isLeader} />
+            <BreakerRow tasks={tasks} meId={currentUser?.id ?? ""} todayIso={todayIso} />
+            <WesyHomeCard />
+          </>
         }
         top={
           <>
             <DoctorNote note={team?.supervisorNote} name={project?.supervisorName} />
+            {onHome && <WesyTourOffer firstName={firstName} inline />}
             <QuestResume uid={currentUser?.id ?? ""} />
             {mode === "supabase" ? (
               <ErrorBoundary>

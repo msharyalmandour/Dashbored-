@@ -3,7 +3,6 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabaseClient";
 import { LuxHead } from "../components/lux/Lux";
-import { V3Glow } from "../components/v3/WriteHeader";
 import { tr } from "../lib/i18n";
 
 /* حلقة النمو (B11Loop) — للمشرف العام بس: كل أسبوع كم فريق جديد ومن وين جا، تكلفة الفريق (الإنفاق يندخل يدوي)،
@@ -51,7 +50,6 @@ export default function AdminGrowth() {
   };
   return (
     <div className="v3 relative">
-      <V3Glow />
       <LuxHead kicker={tr("الإدارة")} title={tr("حلقة النمو")} sub={tr("كل أسبوع: كم فريق جديد، من وين، بكم، وكم منهم بدأ فعليًا")} />
       {err && <p className="lx-card text-sm text-ws-muted">{err}</p>}
       {weeks && (

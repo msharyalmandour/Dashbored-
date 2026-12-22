@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Eye, Lock } from "lucide-react";
+import Pond from "../hero/Pond";
 import { avatarLetter } from "../../lib/avatarLetter";
 import { tr } from "../../lib/i18n";
+import "../../styles/chat26.css";
 
 /* المجموعتين (GroupsIntro / ChatGuard): «مع الدكتورة» بهوية كريمية دافية، و«الفريق بس» بزجاج داكن وقفل.
    الشريط فوق ثابت دايمًا، وكل تبويب فيه سطر يقول مين يشوف. */
@@ -18,57 +20,22 @@ export function DocAv({ name, size = 36 }: { name: string; size?: number }) {
 }
 
 export function GroupTabs({ active, docName, unreadDoc, unreadTeam }: { active: Group; docName: string; unreadDoc: number; unreadTeam: number }) {
+  const card = (g: Group, to: string, pic: ReactNode, title: string, who: string, unread: number) => {
+    const on = active === g;
+    return (
+      <Link to={to} className={`gc${on ? " has-pond gc-on" : ""}`} aria-current={on ? "page" : undefined}>
+        {on && <Pond />}
+        {pic}
+        <span><b>{title}</b><small>{who}</small></span>
+        {unread > 0 && <i>{unread}</i>}
+      </Link>
+    );
+  };
   return (
-    <nav className="gr-tabs" aria-label={tr("المجموعات")}>
-      <Link to="/chat?g=doc" className={active === "doc" ? "gr-tab doc on" : "gr-tab doc"} aria-current={active === "doc" ? "page" : undefined}>
-        <DocAv name={docName} />
-        <span className="gr-tab-m">
-          <b>{tr("مع الدكتورة")}</b>
-          <span>{tr("{0} تشوف كل شي", docName)}</span>
-        </span>
-        {unreadDoc > 0 && <i className="gr-badge">{unreadDoc}</i>}
-      </Link>
-      <Link to="/chat" className={active === "team" ? "gr-tab team on" : "gr-tab team"} aria-current={active === "team" ? "page" : undefined}>
-        <span className="gr-lock" aria-hidden>
-          <Lock size={16} />
-        </span>
-        <span className="gr-tab-m">
-          <b>{tr("الفريق بس")}</b>
-          <span>{tr("خاص · الدكتورة ما تشوفه")}</span>
-        </span>
-        {unreadTeam > 0 && <i className="gr-badge">{unreadTeam}</i>}
-      </Link>
+    <nav className="gcs" aria-label={tr("المجموعات")}>
+      {card("team", "/chat", <span className="gr-lock" aria-hidden><Lock size={20} /></span>, tr("الفريق بس"), tr("الدكتورة ما تشوفه"), unreadTeam)}
+      {card("doc", "/chat?g=doc", <DocAv name={docName} size={48} />, tr("مع الدكتورة"), tr("تشوف كل رسالة"), unreadDoc)}
     </nav>
-  );
-}
-
-export function GroupBanner({ group, docName }: { group: Group; docName: string }) {
-  return group === "doc" ? (
-    <div className="gr-banner doc">
-      <DocAv name={docName} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <b>{tr("هذا القروب مع {0}", docName)}</b>
-        <span>{tr("كل رسالة هنا تشوفها الدكتورة · اكتبوا بأسلوب رسمي ولطيف")}</span>
-      </div>
-      <span className="gr-pill">
-        <Eye size={16} aria-hidden />
-        {tr("تشوف")}
-      </span>
-    </div>
-  ) : (
-    <div className="gr-banner team">
-      <span className="gr-lock" aria-hidden>
-        <Lock size={16} />
-      </span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <b>{tr("الفريق بس · خاص")}</b>
-        <span>{tr("أنتم بس. الدكتورة ما تشوف هذا القروب أبد")}</span>
-      </div>
-      <span className="gr-pill">
-        <Lock size={16} aria-hidden />
-        {tr("خاص")}
-      </span>
-    </div>
   );
 }
 

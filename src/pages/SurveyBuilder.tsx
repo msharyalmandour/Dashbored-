@@ -15,13 +15,16 @@ import {
   Lightbulb,
   Lock,
   MessageCircle,
-  Plus,
   Send,
   Target,
   Trash2,
   X,
 } from "lucide-react";
 import Card from "../components/ui/Card";
+import PixelWesy from "../components/brand/PixelWesy";
+import Pond from "../components/hero/Pond";
+import { MiniBars } from "../components/kit/Kit";
+import { WxPath } from "../components/wx/Wx";
 import Term from "../components/Term";
 import SurveyRunner from "../components/survey/SurveyRunner";
 import AskSurveyData from "../components/survey/AskSurveyData";
@@ -41,6 +44,7 @@ import {
   lessons,
   lintQuestion,
   lintSurvey,
+  likertOptions,
   qTypeMeta,
   questionTemplates,
   type QType,
@@ -63,12 +67,9 @@ const steps: { id: Step; label: string; icon: typeof Target }[] = [
 
 function Coach({ title, children, tone = "info" }: { title: string; children: React.ReactNode; tone?: "info" | "warn" }) {
   return (
-    <div className={`rounded-2xl border p-4 ${tone === "warn" ? "border-amber-accent-400/40 bg-amber-accent-500/10" : "border-brand-200/60 bg-brand-500/[0.06]"}`}>
-      <p className="flex items-center gap-2 text-sm font-extrabold text-brand-950">
-        {tone === "warn" ? <AlertTriangle size={15} className="text-amber-accent-600" /> : <Lightbulb size={15} className="text-brand-500" />}
-        {title}
-      </p>
-      <div className="mt-1.5 text-xs leading-relaxed text-brand-950/65">{children}</div>
+    <div className={`coach${tone === "warn" ? " warn" : ""}`}>
+      <PixelWesy head act="wave" rounds={1} size={42} />
+      <div><p>{title}</p><div className="bd">{children}</div></div>
     </div>
   );
 }
@@ -76,22 +77,32 @@ function Coach({ title, children, tone = "info" }: { title: string; children: Re
 function TipRow({ tip }: { tip: Tip }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={`rounded-xl border px-3 py-2 text-xs ${tip.level === "warn" ? "border-amber-accent-400/40 bg-amber-accent-500/10" : "border-brand-100 bg-surface-muted"}`}>
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-2 text-start font-bold text-brand-950">
-        {tip.level === "warn" ? <AlertTriangle size={13} className="shrink-0 text-amber-accent-600" /> : <Lightbulb size={13} className="shrink-0 text-brand-500" />}
-        <span className="flex-1">{tip.title}</span>
-        <span className="text-xs font-semibold text-brand-950/40">{open ? tr("إخفاء") : tr("ليش؟")}</span>
+    <div className={`tip${tip.level === "warn" ? " warn" : ""}`}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {tip.level === "warn" ? <AlertTriangle size={18} className="shrink-0" aria-hidden /> : <Lightbulb size={18} className="shrink-0" aria-hidden />}
+        <span>{tip.title}</span>
+        <span>{open ? tr("إخفاء") : tr("ليش؟")}</span>
       </button>
       {open && (
-        <div className="mt-2 space-y-1.5 leading-relaxed text-brand-950/70">
+        <div>
           <p>{tip.why}</p>
-          {tip.bad && <p className="rounded-xl bg-rose-500/10 px-2 py-1 text-rose-500">✗ {tip.bad}</p>}
-          {tip.good && <p className="rounded-xl bg-ws-accent3/10 px-2 py-1 text-ws-accent3">✓ {tip.good}</p>}
+          {tip.bad && <p>✗ {tip.bad}</p>}
+          {tip.good && <p>✓ {tip.good}</p>}
         </div>
       )}
     </div>
   );
 }
+
+/** رسمة صغيرة لكل نوع سؤال */
+const QT: Record<QType, React.ReactNode> = {
+  single: <><circle cx="9" cy="10" r="5" fill="#7FB2FF" /><path d="M19 10h14" /><circle cx="9" cy="26" r="5" /><path d="M19 26h10" /></>,
+  multi: <><rect x="4" y="5" width="10" height="10" rx="3" fill="#7FB2FF" /><path d="M19 10h14" /><rect x="4" y="21" width="10" height="10" rx="3" fill="#7FB2FF" /><path d="M19 26h10" /></>,
+  likert: <><path d="M4 18h28" /><circle cx="6" cy="18" r="4" fill="#1E2A4C" /><circle cx="18" cy="18" r="4" fill="#1E2A4C" /><circle cx="30" cy="18" r="5" fill="#FFD25A" /></>,
+  number: <><rect x="4" y="7" width="28" height="22" rx="7" /><path d="M12 14l3-2v12M20 13h6l-4 5h1a3 3 0 0 1 0 6h-3" /></>,
+  text: <><path d="M5 9h26M5 18h26M5 27h14" /></>,
+};
+const TypeIcon = ({ t }: { t: QType }) => <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{QT[t]}</svg>;
 
 function QuestionCard({
   q,
@@ -113,83 +124,48 @@ function QuestionCard({
   onDuplicate: () => void;
 }) {
   const tips = useMemo(() => lintQuestion(q), [q]);
-  const input = "w-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300 disabled:opacity-60";
   return (
-    <Card className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500/10 text-xs font-extrabold text-brand-600">{i + 1}</span>
+    <Card className="qc" as="section">
+      <div className="qc-h">
+        <span className="qc-n num">{i + 1}</span>
         <select
           disabled={locked}
           value={q.type}
+          aria-label={tr("نوع السؤال")}
+          title={qTypeMeta[q.type].hint}
           onChange={(e) => {
             const type = e.target.value as QType;
             onChange({ ...q, type, options: type === "single" || type === "multi" ? (q.options?.length ? q.options : ["", ""]) : undefined });
           }}
-          className="rounded-xl border border-brand-100 bg-paper px-2 py-1.5 text-xs font-bold text-brand-950 outline-none"
         >
           {(Object.keys(qTypeMeta) as QType[]).map((t) => (
-            <option key={t} value={t}>
-              {qTypeMeta[t].label}
-            </option>
+            <option key={t} value={t}>{qTypeMeta[t].label}</option>
           ))}
         </select>
-        <label className="flex items-center gap-1.5 text-xs font-semibold text-brand-950/60">
-          <input disabled={locked} type="checkbox" checked={q.required} onChange={(e) => onChange({ ...q, required: e.target.checked })} className="accent-brand-500" />{tr("مطلوب")}</label>
-        <div className="ms-auto flex items-center gap-1">
-          <button disabled={locked || i === 0} onClick={() => onMove(-1)} title={tr("فوق")} className="rounded-xl p-1.5 text-brand-950/50 hover:bg-surface-muted disabled:opacity-30">
-            <ArrowUp size={14} />
-          </button>
-          <button disabled={locked || i === total - 1} onClick={() => onMove(1)} title={tr("تحت")} className="rounded-xl p-1.5 text-brand-950/50 hover:bg-surface-muted disabled:opacity-30">
-            <ArrowDown size={14} />
-          </button>
-          <button disabled={locked} onClick={onDuplicate} title={tr("نسخ")} className="rounded-xl p-1.5 text-brand-950/50 hover:bg-surface-muted disabled:opacity-30">
-            <Copy size={14} />
-          </button>
-          <button disabled={locked} onClick={onDelete} title={tr("حذف")} className="rounded-xl p-1.5 text-rose-500 hover:bg-rose-500/10 disabled:opacity-30">
-            <Trash2 size={14} />
-          </button>
-        </div>
+        <label>{tr("مطلوب")}<input disabled={locked} type="checkbox" checked={q.required} onChange={(e) => onChange({ ...q, required: e.target.checked })} /></label>
       </div>
-      <p className="text-xs text-brand-950/45">{qTypeMeta[q.type].hint}</p>
-      <textarea
-        disabled={locked}
-        value={q.text}
-        onChange={(e) => onChange({ ...q, text: e.target.value })}
-        rows={2}
-        placeholder={q.type === "likert" ? tr("اكتبوا «عبارة» مثل: أشعر بالرضا عن التدريب الميداني.") : tr("اكتبوا نص السؤال…")}
-        className={input}
-      />
+      <textarea disabled={locked} value={q.text} dir="auto" onChange={(e) => onChange({ ...q, text: e.target.value })} rows={2} aria-label={tr("نص السؤال {0}", i + 1)} placeholder={q.type === "likert" ? tr("اكتبوا «عبارة» مثل: أشعر بالرضا عن التدريب الميداني.") : tr("اكتبوا نص السؤال…")} />
       {(q.type === "single" || q.type === "multi") && (
-        <div className="space-y-1.5">
+        <div className={`qc-o ${q.type}`}>
           {(q.options ?? []).map((o, k) => (
-            <div key={k} className="flex items-center gap-2">
-              <input
-                disabled={locked}
-                value={o}
-                onChange={(e) => onChange({ ...q, options: (q.options ?? []).map((x, j) => (j === k ? e.target.value : x)) })}
-                placeholder={tr("خيار {0}", k + 1)}
-                className={input}
-              />
-              <button
-                disabled={locked || (q.options ?? []).length <= 2}
-                onClick={() => onChange({ ...q, options: (q.options ?? []).filter((_, j) => j !== k) })}
-                className="rounded-xl p-1.5 text-brand-950/40 hover:text-rose-500 disabled:opacity-30"
-              >
-                <X size={14} />
+            <div key={k}>
+              <input disabled={locked} value={o} dir="auto" onChange={(e) => onChange({ ...q, options: (q.options ?? []).map((x, j) => (j === k ? e.target.value : x)) })} placeholder={tr("خيار {0}", k + 1)} aria-label={tr("خيار {0}", k + 1)} />
+              <button type="button" aria-label={tr("احذفوا الخيار")} disabled={locked || (q.options ?? []).length <= 2} onClick={() => onChange({ ...q, options: (q.options ?? []).filter((_, j) => j !== k) })}>
+                <X size={18} aria-hidden />
               </button>
             </div>
           ))}
-          <button disabled={locked || (q.options ?? []).length >= 12} onClick={() => onChange({ ...q, options: [...(q.options ?? []), ""] })} className="text-xs font-bold text-brand-600 hover:underline disabled:opacity-40">{tr("+ خيار")}</button>
+          <button type="button" disabled={locked || (q.options ?? []).length >= 12} onClick={() => onChange({ ...q, options: [...(q.options ?? []), ""] })}>{tr("+ خيار")}</button>
         </div>
       )}
-      {q.type === "likert" && <p className="rounded-xl bg-surface-muted px-3 py-2 text-xs text-brand-950/55">{tr("الخيارات ثابتة: أوافق بشدة · أوافق · محايد · لا أوافق · لا أوافق بشدة")}</p>}
-      {tips.length > 0 && (
-        <div className="space-y-1.5">
-          {tips.map((t) => (
-            <TipRow key={t.title} tip={t} />
-          ))}
-        </div>
-      )}
+      {q.type === "likert" && <div className="qc-l">{likertOptions.map((x) => <span key={x}>{x}</span>)}</div>}
+      {tips.map((t) => <TipRow key={t.title} tip={t} />)}
+      <div className="qc-t">
+        <button type="button" disabled={locked || i === 0} onClick={() => onMove(-1)} aria-label={tr("فوق")}><ArrowUp size={19} aria-hidden /></button>
+        <button type="button" disabled={locked || i === total - 1} onClick={() => onMove(1)} aria-label={tr("تحت")}><ArrowDown size={19} aria-hidden /></button>
+        <button type="button" disabled={locked} onClick={onDuplicate} aria-label={tr("نسخ")}><Copy size={18} aria-hidden /></button>
+        <button type="button" disabled={locked} onClick={onDelete} aria-label={tr("حذف")}><Trash2 size={18} aria-hidden /></button>
+      </div>
     </Card>
   );
 }
@@ -276,46 +252,30 @@ export default function SurveyBuilder() {
     }
   };
 
+  const stepDone: Record<Step, boolean> = { goal: !!s.goal.trim(), questions: s.questions.length > 0 && s.questions.every((q) => q.text.trim()), consent: !!s.consentText.trim(), preview: false, publish: s.status === "open", results: responses.length > 0 };
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link to="/surveys" className="rounded-xl border border-brand-100 p-2 text-brand-950/50 hover:bg-surface-muted" title={tr("رجوع")}>
-          <ChevronLeft size={16} className="rotate-180" />
-        </Link>
-        <input
-          disabled={!edit}
-          value={s.title}
-          onChange={(e) => update(s.id, { title: e.target.value.slice(0, 160) })}
-          placeholder={tr("عنوان الاستبيان (مثال: رضا الطالبات عن التدريب الميداني)")}
-          className="min-w-0 flex-1 rounded-xl border border-transparent bg-transparent px-2 py-1.5 font-display text-xl font-extrabold text-brand-950 outline-none placeholder:text-brand-950/25 focus:border-brand-200"
-        />
-        <span className="text-xs font-semibold text-brand-950/40">{saving ? tr("يحفظ…") : tr("محفوظ ✓")}</span>
-        <span
-          className={`rounded-full px-3 py-1 text-xs font-extrabold ${
-            s.status === "open" ? "bg-ws-accent3/15 text-ws-accent3" : s.status === "closed" ? "bg-rose-100 text-rose-700" : "bg-surface-muted text-brand-950/60"
-          }`}
-        >
-          {s.status === "open" ? tr("مفتوح") : s.status === "closed" ? tr("مغلق") : tr("مسوّدة")}
-        </span>
+    <div className="sk sb">
+      <div className="sb-top has-pond">
+        <Pond />
+        <div>
+          <Link to="/surveys" aria-label={tr("رجوع")}><ChevronLeft size={20} className="rtl:rotate-180" aria-hidden /></Link>
+          <small>{saving ? tr("يحفظ…") : tr("محفوظ ✓")}</small>
+          <em>{s.status === "open" ? tr("مفتوح") : s.status === "closed" ? tr("مغلق") : tr("مسوّدة")}</em>
+        </div>
+        <textarea rows={1} disabled={!edit} value={s.title} dir="auto" aria-label={tr("عنوان الاستبيان")} onChange={(e) => update(s.id, { title: e.target.value.replace(/\n/g, " ").slice(0, 160) })} placeholder={tr("عنوان الاستبيان (مثال: رضا الطالبات عن التدريب الميداني)")} />
+        <small>{tr("{0} سؤال", s.questions.length)}{responses.length > 0 && <> · {tr("{0} رد", responses.length)}</>}</small>
       </div>
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {steps.map((st, i) => (
-          <button
-            key={st.id}
-            onClick={() => {
-              setStep(st.id);
-              if (st.id === "results") reload();
-            }}
-            className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2 text-sm font-bold transition-colors ${
-              step === st.id ? "border-brand-500 bg-brand-500/10 text-brand-800" : "border-brand-100 bg-paper text-brand-950/60 hover:bg-surface-muted"
-            }`}
-          >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-500/10 text-xs font-extrabold">{i + 1}</span>
-            {st.label}
-          </button>
-        ))}
-      </div>
+      <WxPath
+        items={steps.map((st) => ({ key: st.id, label: st.label, done: stepDone[st.id] }))}
+        activeKey={step}
+        onPick={(k) => {
+          setStep(k as Step);
+          if (k === "results") reload();
+        }}
+        label={tr("رحلة الاستبيان")}
+      />
 
       {!edit && <Coach title={tr("وضع القراءة")} tone="warn">{tr("اشتراك فريقكم غير فعّال حاليًا — تقدرون تشوفون الاستبيان بس ما تقدرون تعدّلونه.")}</Coach>}
 
@@ -353,27 +313,15 @@ export default function SurveyBuilder() {
             <p>{lessons.validated.body}</p>
             <Link to="/tools-library" className="mt-1.5 inline-block font-bold text-brand-600 underline">{tr("شوفوا مكتبة أدوات القياس ←")}</Link>
           </Coach>
-          <button onClick={() => setStep("questions")} className="rounded-2xl bg-brand-500 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-brand-600">{tr("التالي: الأسئلة")}</button>
+          <button onClick={() => setStep("questions")} type="button" className="nx">{tr("التالي: الأسئلة")}</button>
         </div>
       )}
 
       {step === "questions" && (
         <div className="space-y-4">
-          <Card tone="cream" className="space-y-2.5">
-            <p className="flex items-center gap-2 text-sm font-extrabold text-brand-950">
-              <Lightbulb size={15} className="text-brand-500" />{tr("3 قواعد لسؤال ممتاز")}</p>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {lessons.rules.map((r) => (
-                <div key={r.n} className="rounded-xl bg-paper px-3 py-2.5">
-                  <p className="text-xs font-extrabold text-brand-600">
-                    {r.n}. {r.title}
-                  </p>
-                  <p className="mt-0.5 text-xs text-brand-950/60">{r.text}</p>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-brand-950/45">{tr("نراجع صياغة كل سؤال تلقائيًا ونعطيكم ملاحظات. اضغطوا «ليش؟» تحت أي ملاحظة عشان تفهمون السبب — أنواع مثل ")}<Term id="likert">{tr("ليكرت")}</Term>{tr(" و")}<Term id="bias">{tr("التحيّز")}</Term>{tr(" مشروحة بالضغط.")}</p>
-          </Card>
+          <Coach title={tr("3 قواعد لسؤال ممتاز")}>
+            <ul className="m-0 grid list-none gap-1 p-0">{lessons.rules.map((r) => <li key={r.n}><b>{r.title}:</b> {r.text}</li>)}</ul>
+          </Coach>
 
           {responses.length > 0 && (
             <Coach title={tr("الأسئلة مقفولة لأن فيه ردود")} tone="warn">
@@ -402,10 +350,10 @@ export default function SurveyBuilder() {
           {!locked && (
             <Card className="space-y-3">
               <p className="text-sm font-extrabold text-brand-950">{tr("أضيفوا سؤال")}</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="qt">
                 {(Object.keys(qTypeMeta) as QType[]).map((t) => (
-                  <button key={t} onClick={() => add(t)} className="flex items-center gap-1.5 rounded-xl border border-brand-200 bg-paper px-3 py-2 text-xs font-bold text-brand-800 hover:bg-surface-muted">
-                    <Plus size={13} />
+                  <button key={t} type="button" onClick={() => add(t)} title={qTypeMeta[t].hint}>
+                    <TypeIcon t={t} />
                     {qTypeMeta[t].label}
                   </button>
                 ))}
@@ -480,7 +428,7 @@ export default function SurveyBuilder() {
               ))}
             </Card>
           )}
-          <button onClick={() => setStep("consent")} className="rounded-2xl bg-brand-500 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-brand-600">{tr("التالي: الموافقة")}</button>
+          <button onClick={() => setStep("consent")} type="button" className="nx">{tr("التالي: الموافقة")}</button>
         </div>
       )}
 
@@ -512,7 +460,7 @@ export default function SurveyBuilder() {
             />
             <p className="text-xs text-brand-950/45">{tr("عبّوا كل ما بين [أقواس] قبل النشر.")}</p>
           </Card>
-          <button onClick={() => setStep("preview")} className="rounded-2xl bg-brand-500 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-brand-600">{tr("التالي: جرّبوا")}</button>
+          <button onClick={() => setStep("preview")} type="button" className="nx">{tr("التالي: جرّبوا")}</button>
         </div>
       )}
 
@@ -697,18 +645,7 @@ export default function SurveyBuilder() {
                   <p className="text-sm font-bold text-brand-950">
                     {i + 1}. {r.q.text || "—"} <span className="text-xs font-medium text-brand-950/40">{trx("({0} إجابة)", r.n)}</span>
                   </p>
-                  {(r.kind === "freq" || r.kind === "likert") &&
-                    r.rows.map((row) => (
-                      <div key={row.label} className="flex items-center gap-2 text-xs">
-                        <span className="w-32 shrink-0 truncate text-brand-950/70">{row.label}</span>
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-brand-100">
-                          <div className="h-full rounded-full bg-brand-500" style={{ width: `${row.percent}%` }} />
-                        </div>
-                        <span dir="ltr" className="w-20 shrink-0 text-end font-semibold text-brand-950/60">
-                          {row.count} ({row.percent}%)
-                        </span>
-                      </div>
-                    ))}
+                  {(r.kind === "freq" || r.kind === "likert") && <MiniBars rows={r.rows.map((row) => ({ label: row.label, value: row.percent, note: `${row.count} (${row.percent}%)` }))} />}
                   {(r.kind === "likert" || r.kind === "number") && r.stats && (
                     <p dir="ltr" className="text-start text-xs font-semibold text-brand-950/60">
                       M = {r.stats.mean.toFixed(2)} · SD = {r.stats.sd.toFixed(2)} · n = {r.stats.n}

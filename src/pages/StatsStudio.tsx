@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import Pond from "../components/hero/Pond";
+import { HNum, HeroData } from "../components/hero/HeroData";
+import { Art, MiniBars, PickCards } from "../components/kit/Kit";
+import { useCountUp } from "../hooks/useCountUp";
+import "../styles/write.css";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { BarChart3, Calculator, Check, Copy, Compass, Download, FileUp, FlaskConical, Lightbulb, TableProperties, TriangleAlert } from "lucide-react";
+import { BarChart3, ChevronDown, Check, Copy, Compass, Download, FileUp, FlaskConical, TableProperties, TriangleAlert } from "lucide-react";
 import { useSurveyResponseCounts, useSurveyResponses, useSurveys } from "../hooks/useSurveys";
 import { datasetToCsv, downloadText, responsesToDataset, toCsv } from "../lib/surveyResults";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import Card from "../components/ui/Card";
-import { PageHeader, Segmented } from "../components/ui/page";
-import PhotoCard, { PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import Term from "../components/Term";
 import {
   alphaLabel,
@@ -64,54 +66,39 @@ function CopyButton({ text, label = tre("نسخ") }: { text: string; label?: str
   );
 }
 
-function NumberField({
-  label,
-  hint,
-  value,
-  onChange,
-  step,
-  suffix,
-}: {
-  label: ReactNode;
-  hint?: string;
-  value: number;
-  onChange: (v: number) => void;
-  step?: number;
-  suffix?: string;
-}) {
+/** رقم يتغيّر بالسحب أو بالكتابة، والنتيجة تتحرك معه */
+function NumberField({ label, hint, value, onChange, step = 1, suffix, max, min = 0 }: { label: ReactNode; hint?: string; value: number; onChange: (v: number) => void; step?: number; suffix?: string; max: number; min?: number }) {
+  const v = Number.isFinite(value) ? value : 0;
   return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-bold text-brand-950/70">{label}</span>
-      <div className="flex items-center gap-2">
-        <input
-          type="number"
-          value={Number.isFinite(value) ? value : ""}
-          step={step}
-          onChange={(e) => onChange(e.target.value === "" ? NaN : Number(e.target.value))}
-          className="w-full rounded-xl border border-brand-100 px-3 py-2 text-sm outline-none focus:border-brand-300"
-        />
-        {suffix && <span className="shrink-0 text-xs text-brand-950/50">{suffix}</span>}
-      </div>
-      {hint && <span className="mt-1 block text-xs leading-snug text-brand-950/45">{hint}</span>}
-    </label>
+    <div className="nrg">
+      <label className="nrg-t">
+        <span>{label}</span>
+        <span className="nrg-v">
+          <input type="number" value={Number.isFinite(value) ? value : ""} step={step} onChange={(e) => onChange(e.target.value === "" ? NaN : Number(e.target.value))} />
+          {suffix && <i>{suffix}</i>}
+        </span>
+      </label>
+      <input type="range" min={min} max={max} step={step} value={Math.min(max, v)} aria-label={typeof label === "string" ? label : hint} style={{ "--v": `${(Math.min(max, Math.max(min, v)) - min) / (max - min) * 100}%` } as CSSProperties} onChange={(e) => onChange(Number(e.target.value))} />
+      {hint && <small>{hint}</small>}
+    </div>
   );
 }
 
 function ResultBox({ result, note }: { result: SampleSizeResult | null; note?: string }) {
-  if (!result) {
-    return <p className="rounded-2xl bg-amber-accent-50 px-4 py-3 text-sm font-medium text-amber-accent-700">{tre("عبّوا القيم بشكل صحيح لتظهر النتيجة.")}</p>;
-  }
+  const n = useCountUp(result?.n ?? 0);
+  if (!result) return <p className="kt" role="status">{tre("عبّوا القيم بشكل صحيح لتظهر النتيجة.")}</p>;
+  // كل شكل = مجموعة مشاركين، 60 شكل بالكثير. الباهت = تعويض الانسحاب
+  const per = Math.max(1, Math.ceil(result.withAttrition / 60));
+  const solid = Math.round(result.n / per);
+  const all = Math.ceil(result.withAttrition / per);
   return (
-    <div className="rounded-2xl bg-brand-500/10 p-4 ring-1 ring-brand-500/25">
-      <p className="text-xs font-bold text-brand-950/55">{tre("حجم العينة المطلوب")}</p>
-      <p className="mt-1 text-3xl font-extrabold text-brand-950">
-        {result.n.toLocaleString("en-GB")} <span className="text-sm font-bold text-brand-950/50">{note ?? tre("مشارك")}</span>
-      </p>
-      {result.withAttrition !== result.n && (
-        <p className="mt-2 text-sm font-semibold text-brand-950/75">{tre("مع تعويض الانسحاب: وزّعوا استبيانات على ")}<b className="text-brand-600">{result.withAttrition.toLocaleString("en-GB")}</b>
-        </p>
-      )}
-      <p className="mt-3 text-xs leading-relaxed text-brand-950/50">{result.formula}</p>
+    <div className="sz-r has-pond">
+      <Pond />
+      <p>{tre("حجم العينة المطلوب")}</p>
+      <div className="sz-n"><b>{n.toLocaleString("en-GB")}</b><span>{note ?? tre("مشارك")}</span></div>
+      <div className="sz-d" aria-hidden>{Array.from({ length: all }, (_, i) => <i key={i} className={i < solid ? undefined : "x"} style={{ "--i": i } as CSSProperties} />)}</div>
+      {result.withAttrition !== result.n && <p>{tre("مع تعويض الانسحاب: وزّعوا استبيانات على ")}<b>{result.withAttrition.toLocaleString("en-GB")}</b></p>}
+      <small dir="ltr">{result.formula}</small>
     </div>
   );
 }
@@ -164,82 +151,64 @@ function SampleSizeTab() {
   ];
 
   return (
-    <div className="space-y-4">
-      <Card tone="cream">
-        <h3 className="mb-1 flex items-center gap-2 text-base font-bold text-brand-950">
-          <Calculator size={18} className="text-brand-500" />{tre("كم مشارك تحتاجون؟")}</h3>
-        <p className="mb-4 text-xs leading-relaxed text-brand-950/55">{tre("حجم العينة ما يكون رقم عشوائي — يُحسب بمعادلة، والمشرفة غالبًا تطلب أن تكتبوا كيف حسبتوه. اختاروا نوع دراستكم:")}</p>
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-          {kinds.map(([id, label, hint]) => (
-            <button
-              key={id}
-              onClick={() => setKind(id)}
-              className={`rounded-2xl border p-3 text-start transition-colors ${
-                kind === id ? "border-brand-500 bg-brand-500/10 ring-1 ring-brand-500/40" : "border-brand-100 bg-paper hover:bg-surface-muted"
-              }`}
-            >
-              <span className="block text-sm font-extrabold text-brand-950">{label}</span>
-              <span className="mt-0.5 block text-xs text-brand-950/55">{hint}</span>
-            </button>
-          ))}
-        </div>
-      </Card>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <Card className="space-y-3">
+    <div className="sk">
+      <HeroData>
+        <HNum n={result?.n ?? 0} label={tr("حجم العينة")} />
+        <HNum n={result?.withAttrition ?? 0} label={tr("وزّعوا على")} />
+      </HeroData>
+      <PickCards small label={tre("كم مشارك تحتاجون؟")} value={kind} onChange={setKind} items={kinds.map(([id, label, hint], k) => ({ id, label, hint, art: ["ticks", "ruler", "talk", "route"][k] }))} />
+      <div className="sz">
+        <ResultBox result={result} note={kind === "two" ? tre("لكل مجموعة") : tre("مشارك")} />
+        <Card>
           {(kind === "prop" || kind === "mean") && (
             <NumberField
               label={tre("حجم المجتمع (اختياري)")}
               hint={tre("إجمالي عدد الممرضات/الطلبة اللي تختارون منهم. اتركوه 0 لو ما تعرفونه.")}
-              value={population}
+              value={population} max={5000} step={10}
               onChange={setPopulation}
             />
           )}
           {kind === "prop" && (
             <>
-              <NumberField label={tre("النسبة المتوقعة %")} hint={tre("لو ما تعرفون اتركوها 50 — أحفظ خيار يعطي أكبر عينة.")} value={p} onChange={setP} suffix="%" />
-              <NumberField label={<Term id="margin">{tre("هامش الخطأ المقبول %")}</Term>} hint={tre("عادةً 5%.")} value={margin} onChange={setMargin} suffix="%" />
+              <NumberField label={tre("النسبة المتوقعة %")} hint={tre("لو ما تعرفون اتركوها 50 — أحفظ خيار يعطي أكبر عينة.")} value={p} max={99}  onChange={setP} suffix="%" />
+              <NumberField label={<Term id="margin">{tre("هامش الخطأ المقبول %")}</Term>} hint={tre("عادةً 5%.")} value={margin} max={20}  onChange={setMargin} suffix="%" />
             </>
           )}
           {kind === "mean" && (
             <>
-              <NumberField label={tre("الانحراف المعياري المتوقع")} hint={tre("من دراسة سابقة مشابهة (أو تجربة صغيرة).")} value={sdev} onChange={setSdev} />
-              <NumberField label={tre("هامش الخطأ المقبول (بنفس وحدة المتوسط)")} value={marginMean} onChange={setMarginMean} />
+              <NumberField label={tre("الانحراف المعياري المتوقع")} hint={tre("من دراسة سابقة مشابهة (أو تجربة صغيرة).")} value={sdev} max={50}  onChange={setSdev} />
+              <NumberField label={tre("هامش الخطأ المقبول (بنفس وحدة المتوسط)")} value={marginMean} max={20} step={0.5} onChange={setMarginMean} />
             </>
           )}
           {(kind === "prop" || kind === "mean") && (
-            <NumberField label={<Term id="confidence">{tre("مستوى الثقة %")}</Term>} hint={tre("عادةً 95%.")} value={confidence} onChange={setConfidence} suffix="%" />
+            <NumberField label={<Term id="confidence">{tre("مستوى الثقة %")}</Term>} hint={tre("عادةً 95%.")} value={confidence} max={99} min={80} onChange={setConfidence} suffix="%" />
           )}
           {kind === "two" && (
             <NumberField
               label={<Term id="effect-size">{tre("حجم الأثر المتوقع (d)")}</Term>}
               hint={tre("0٫2 صغير، 0٫5 متوسط (الأشهر)، 0٫8 كبير. الأفضل تأخذونه من دراسة مشابهة.")}
-              value={d}
+              value={d} max={1.5} 
               onChange={setD}
               step={0.1}
             />
           )}
           {kind === "corr" && (
-            <NumberField label={tre("قوة الارتباط المتوقعة (r)")} hint={tre("0٫1 ضعيف، 0٫3 متوسط، 0٫5 قوي.")} value={r} onChange={setR} step={0.05} />
+            <NumberField label={tre("قوة الارتباط المتوقعة (r)")} hint={tre("0٫1 ضعيف، 0٫3 متوسط، 0٫5 قوي.")} value={r} max={0.9}  onChange={setR} step={0.05} />
           )}
           {(kind === "two" || kind === "corr") && (
-            <NumberField label={<Term id="power">{tre("قوة الاختبار (Power) %")}</Term>} hint={tre("عادةً 80%.")} value={power} onChange={setPower} suffix="%" />
+            <NumberField label={<Term id="power">{tre("قوة الاختبار (Power) %")}</Term>} hint={tre("عادةً 80%.")} value={power} max={99} min={50} onChange={setPower} suffix="%" />
           )}
           <NumberField
             label={tre("نسبة الانسحاب أو الاستبيانات الناقصة %")}
             hint={tre("عادةً 10–20%. نزيدها على العينة عشان تضمنون الحجم المطلوب.")}
-            value={loss}
+            value={loss} max={50} 
             onChange={setLoss}
             suffix="%"
           />
         </Card>
-        <div className="space-y-3">
-          <ResultBox result={result} note={kind === "two" ? tre("لكل مجموعة") : tre("مشارك")} />
-          <Card tone="teal" className="text-xs leading-relaxed text-brand-950/65">
-            <p className="mb-1 flex items-center gap-1.5 font-bold text-brand-950">
-              <Lightbulb size={14} className="text-brand-600" />{tre(" كيف تكتبونها بالمقترح؟")}</p>{tre("اكتبوا نوع المعادلة والقيم اللي استخدمتوها (مستوى الثقة، هامش الخطأ، الحجم المتوقع للأثر، نسبة الانسحاب) ثم الرقم النهائي. لو المشرفة تطلب برنامج معين (مثل G*Power) تأكدوا من الرقم فيه — نتائجنا تقريبية وتطابقه غالبًا.")}</Card>
-        </div>
       </div>
+      <details className="wxf"><summary><span className="wxf-a" aria-hidden><Art name="pencil" /></span><span className="wxf-t"><b>{tre(" كيف تكتبونها بالمقترح؟")}</b></span><ChevronDown size={22} aria-hidden /></summary>
+        <div className="wxf-b"><p className="m-0 text-base leading-loose">{tre("اكتبوا نوع المعادلة والقيم اللي استخدمتوها (مستوى الثقة، هامش الخطأ، الحجم المتوقع للأثر، نسبة الانسحاب) ثم الرقم النهائي. لو المشرفة تطلب برنامج معين (مثل G*Power) تأكدوا من الرقم فيه — نتائجنا تقريبية وتطابقه غالبًا.")}</p></div></details>
     </div>
   );
 }
@@ -247,16 +216,7 @@ function SampleSizeTab() {
 // ───────────────────────── تبويب: أي اختبار؟ ─────────────────────────
 
 function Opt<T extends string | number | boolean>({ v, cur, set, children }: { v: T; cur: T | null; set: (v: T) => void; children: React.ReactNode }) {
-return (
-  <button
-    onClick={() => set(v)}
-    className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-      cur === v ? "border-brand-500 bg-brand-500 text-white" : "border-brand-100 bg-paper text-brand-950/70 hover:bg-surface-muted"
-    }`}
-  >
-    {children}
-  </button>
-);
+  return <button type="button" aria-pressed={cur === v} className={`opt${cur === v ? " on" : ""}`} onClick={() => set(v)}>{children}</button>;
 }
 
 function ChooserTab({ goToAnalyze }: { goToAnalyze: () => void }) {
@@ -566,6 +526,7 @@ function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData
       const cats = cols.filter((c) => !c.numeric || new Set(c.values.filter(Boolean)).size <= 5);
       return (
         <div className="space-y-4">
+          {nums.length > 0 && <MiniBars dir="ltr" rows={nums.map((c) => { const d = describe(c.nums); return { label: c.name, value: d.mean, note: `${f2(d.mean)} ± ${f2(d.sd)}` }; })} />}
           {nums.length > 0 && (
             <ResultTable
               head={[tre("المتغير"), "N", tre("المتوسط"), tre("الانحراف"), tre("الوسيط"), tre("أقل"), tre("أعلى"), tre("ناقص")]}
@@ -580,10 +541,7 @@ function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData
             .map((c) => (
               <div key={c.name}>
                 <p className="mb-1.5 text-xs font-extrabold text-brand-950/70">{c.name}</p>
-                <ResultTable
-                  head={[tre("الفئة"), tre("التكرار"), tre("النسبة %")]}
-                  rows={frequencies(c.values).map((f) => [f.value, f.count, f2(f.percent)])}
-                />
+                <MiniBars dir="ltr" rows={frequencies(c.values).map((f) => ({ label: f.value, value: f.percent, note: `${f.count} (${f2(f.percent)}%)` }))} />
               </div>
             ))}
           <p className="text-xs text-brand-950/45">{tre("استخدموا المتوسط ± الانحراف للمتغيرات الرقمية، والتكرار والنسبة للفئوية. لو الوسيط بعيد عن المتوسط فالبيانات ملتوية.")}</p>
@@ -612,6 +570,7 @@ function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData
         const i = interpretT(r, outcome.name);
         return (
           <div className="space-y-4">
+            <MiniBars dir="ltr" rows={r.groups.map((g) => ({ label: g.label, value: g.mean, note: `${f2(g.mean)} ± ${f2(g.sd)}` }))} />
             <ResultTable head={[tre("المجموعة"), "N", tre("المتوسط"), tre("الانحراف")]} rows={r.groups.map((g) => [g.label, g.n, f2(g.mean), f2(g.sd)])} />
             <ResultTable
               head={[tre("الاختبار"), "t", "df", "p", tre("فرق المتوسطين"), "CI 95%", "Cohen's d"]}
@@ -625,7 +584,8 @@ function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData
       const i = interpretAnova(r, outcome.name);
       return (
         <div className="space-y-4">
-          <ResultTable head={[tre("المجموعة"), "N", tre("المتوسط"), tre("الانحراف")]} rows={r.groups.map((g) => [g.label, g.n, f2(g.mean), f2(g.sd)])} />
+          <MiniBars dir="ltr" rows={r.groups.map((g) => ({ label: g.label, value: g.mean, note: `${f2(g.mean)} ± ${f2(g.sd)}` }))} />
+            <ResultTable head={[tre("المجموعة"), "N", tre("المتوسط"), tre("الانحراف")]} rows={r.groups.map((g) => [g.label, g.n, f2(g.mean), f2(g.sd)])} />
           <ResultTable head={[tre("الاختبار"), "F", "df", "p", "η²"]} rows={[["ANOVA", f2(r.F), `${r.df1}, ${r.df2}`, fmtP(r.p), f2(r.etaSq)]]} />
           <Interpretation {...i} warnings={warnings} />
         </div>
@@ -648,7 +608,8 @@ function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData
       const i = interpretT(r, tre("الفرق بين القياسين"));
       return (
         <div className="space-y-4">
-          <ResultTable head={[tre("القياس"), "N", tre("المتوسط"), tre("الانحراف")]} rows={r.groups.map((g) => [g.label, g.n, f2(g.mean), f2(g.sd)])} />
+          <MiniBars dir="ltr" rows={r.groups.map((g) => ({ label: g.label, value: g.mean, note: `${f2(g.mean)} ± ${f2(g.sd)}` }))} />
+            <ResultTable head={[tre("القياس"), "N", tre("المتوسط"), tre("الانحراف")]} rows={r.groups.map((g) => [g.label, g.n, f2(g.mean), f2(g.sd)])} />
           <ResultTable
             head={[tre("الاختبار"), "t", "df", "p", tre("متوسط الفرق"), "CI 95%", "Cohen's d"]}
             rows={[[tre("t المترابط"), f2(r.t), r.df, fmtP(r.p), f2(r.meanDiff), `[${f2(r.ci[0])}, ${f2(r.ci[1])}]`, f2(r.cohenD)]]}
@@ -752,6 +713,13 @@ function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData
 
   return (
     <div className="space-y-4">
+      {cols.length > 0 && (
+        <HeroData>
+          <HNum n={data.rows} label={tr("صف")} />
+          <HNum n={cols.length} label={tr("عمود")} />
+          <HNum n={cols.filter((c) => c.numeric).length} label={tr("رقمي")} />
+        </HeroData>
+      )}
       {isSupabaseConfigured && (
         <Card tone="teal" className="space-y-3">
           <h3 className="flex items-center gap-2 text-base font-bold text-brand-950">
@@ -800,14 +768,13 @@ function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData
         <h3 className="flex items-center gap-2 text-base font-bold text-brand-950">
           <TableProperties size={18} className="text-brand-500" />{tre("1. ضعوا بياناتكم")}</h3>
         <p className="text-xs leading-relaxed text-brand-950/55">{tre("انسخوا الجدول من Excel أو Google Sheets (أول سطر = أسماء الأعمدة) والصقوه هنا، أو ارفعوا ملف CSV. البيانات تتحلل بمتصفحكم ولا تنرفع لأي سيرفر. لا تحطون أسماء المشاركين.")}</p>
-        <textarea
+        <div className="st-paste"><textarea
           value={raw}
           onChange={(e) => load(e.target.value)}
           rows={6}
           dir="auto"
           placeholder={tre("الجنس\tالعمر\tالدرجة\nأنثى\t25\t34\nذكر\t28\t29")}
-          className="w-full rounded-xl border border-brand-100 bg-paper px-3 py-2 font-mono text-xs outline-none focus:border-brand-300"
-        />
+        /></div>
         <div className="flex flex-wrap items-center gap-2">
           <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onChange={onFile} className="hidden" />
           <button
@@ -827,21 +794,7 @@ function AnalyzeTab({ data, setData, initialSurveyId }: { data: Dataset; setData
           <Card className="space-y-3">
             <h3 className="flex items-center gap-2 text-base font-bold text-brand-950">
               <FlaskConical size={18} className="text-brand-500" />{tre("2. وش تبون تحللون؟")}</h3>
-            <div className="flex flex-wrap gap-2">
-              {analyses.map(([id, label]) => (
-                <button
-                  key={id}
-                  onClick={() => {
-                    setAnalysis(id);
-                    setA(-1);
-                    setB(-1);
-                  }}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${analysis === id ? "bg-brand-500 text-white" : "bg-surface-muted text-brand-950/60 hover:bg-brand-100"}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <PickCards small label={tre("2. وش تبون تحللون؟")} value={analysis} onChange={(id) => { setAnalysis(id); setA(-1); setB(-1); }} items={analyses.map(([id, label], k) => ({ id, label, art: ["bars", "crew", "rewind", "route", "ruler"][k] }))} />
             {analysis === "difference" && (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <ColumnSelect label={tre("النتيجة اللي تقيسونها (رقمي)")} cols={cols} value={a} onChange={setA} only="numeric" />
@@ -880,44 +833,20 @@ export default function StatsStudio() {
   const [tab, setTab] = useState<Tab>(surveyParam ? "analyze" : "size");
   const [data, setData] = useState<Dataset>({ columns: [], rows: 0 });
 
-  const tabs: { id: Tab; label: string; when: string; icon: typeof Calculator }[] = [
-    { id: "size", label: tre("حجم العينة"), when: tre("كم مشارك أحتاج؟"), icon: Calculator },
-    { id: "choose", label: tre("أي اختبار؟"), when: tre("وش الاختبار المناسب لبحثي؟"), icon: Compass },
-    { id: "analyze", label: tre("حلّلوا بياناتكم"), when: tre("الصق بياناتك واحصل على النتيجة"), icon: BarChart3 },
+  const tabs: { id: Tab; label: string; when: string; art: string }[] = [
+    { id: "size", label: tre("حجم العينة"), when: tre("كم مشارك أحتاج؟"), art: "crew" },
+    { id: "choose", label: tre("أي اختبار؟"), when: tre("وش الاختبار المناسب لبحثي؟"), art: "compass" },
+    { id: "analyze", label: tre("حلّلوا بياناتكم"), when: tre("الصق بياناتك واحصل على النتيجة"), art: "bars" },
   ];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        kicker={tr("اجمع وحلّل")}
-        title={tr("استوديو الإحصاء")}
-        subtitle={tr("حلّلوا بياناتكم وخذوا النتيجة مكتوبة بالعربي وجاهزة للبحث — بدون SPSS.")}
-        action={<Segmented items={tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={setTab} />}
-      />
-      <p className="-mt-3 text-sm text-brand-950/50">{tabs.find((t) => t.id === tab)?.when}</p>
-
-      <div dir="rtl" lang="ar">
-        <PhotoGrid cols={3}>
-          {tabs.map((t, i) => (
-            <PhotoCard
-              key={t.id}
-              photo={photoFor("collect", i)}
-              pill={tab === t.id ? tr("مفتوح") : tr("اضغط")}
-              tag={tab === t.id ? tr("الحالي") : tr("أداة")}
-              tagState={tab === t.id ? "go" : "plain"}
-              title={t.label}
-              meta={t.when}
-              onClick={() => setTab(t.id)}
-            />
-          ))}
-        </PhotoGrid>
-      </div>
-
+    <div className="sk">
+      <PickCards label={tr("استوديو الإحصاء")} value={tab} onChange={setTab} items={tabs.map((t) => ({ id: t.id, label: t.label, hint: t.when, art: t.art }))} />
       {tab === "size" && <SampleSizeTab />}
       {tab === "choose" && <ChooserTab goToAnalyze={() => setTab("analyze")} />}
       {tab === "analyze" && <AnalyzeTab data={data} setData={setData} initialSurveyId={surveyParam} />}
 
-      <p className="text-center text-xs text-brand-950/40">{tre("الحسابات تعمل بمتصفحكم وتمّ التحقق منها بقيم مرجعية معروفة، لكنها أداة مساعدة: راجعوا نتائجكم النهائية مع المشرفة أو برنامج معتمد.")}</p>
+      <p className="fine">{tre("الحسابات تعمل بمتصفحكم وتمّ التحقق منها بقيم مرجعية معروفة، لكنها أداة مساعدة: راجعوا نتائجكم النهائية مع المشرفة أو برنامج معتمد.")}</p>
     </div>
   );
 }

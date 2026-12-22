@@ -156,8 +156,8 @@ html[dir="ltr"] .gk :is(h1, h2, h3) {
   -webkit-mask: var(--gk-src) center / contain no-repeat;
   mask: var(--gk-src) center / contain no-repeat;
 }
-.gk-we { --gk-src: url("/brand/wesync-part-we.svg"); }
-.gk-sync { --gk-src: url("/brand/wesync-part-sync.svg"); }
+.gk-we { --gk-src: url("/brand/wesync-w.svg"); }
+.gk-sync { --gk-src: url("/brand/wesync-w.svg"); }
 .gk-wave {
   inset: 18%;
   background: radial-gradient(circle, color-mix(in srgb, var(--wx-blue-text) 80%, transparent), transparent 68%);

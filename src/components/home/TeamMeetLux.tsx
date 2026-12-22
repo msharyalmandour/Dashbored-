@@ -24,12 +24,12 @@ const rise = (i: number) => ({ ["--v3-i" as string]: i }) as CSSProperties;
 
 /** لون كل عضو (تدرج الأفاتار + هالة الضوء) — ثابت حسب ترتيبه بالفريق */
 export const PALETTE = [
-  { from: "#5B9DFF", to: "#5B9DFF", tint: "rgba(91, 157, 255,.7)" },
-  { from: "#5B9DFF", to: "#5B9DFF", tint: "rgba(91, 157, 255,.6)" },
-  { from: "#5B9DFF", to: "#5B9DFF", tint: "rgba(255,225,190,.45)" },
-  { from: "#5B9DFF", to: "#EFEDE6", tint: "rgba(91, 157, 255,.6)" },
-  { from: "#5B9DFF", to: "#5B9DFF", tint: "rgba(240,190,140,.5)" },
-  { from: "#5B9DFF", to: "#EFEDE6", tint: "rgba(91, 157, 255,.55)" },
+  { from: "#FFE08A", to: "#8FBAFF", tint: "rgba(116,166,251,.7)" },
+  { from: "#FFC27A", to: "#4C8DF6", tint: "rgba(85,146,251,.6)" },
+  { from: "#FFF3E2", to: "#E7D3BC", tint: "rgba(192,214,253,.45)" },
+  { from: "#4C8DF6", to: "#D9500A", tint: "rgba(58,122,233,.6)" },
+  { from: "#F6DDBF", to: "#D9AE82", tint: "rgba(131,170,236,.5)" },
+  { from: "#FFD3A0", to: "#E07A2E", tint: "rgba(116,166,251,.55)" },
 ];
 
 /** الصفر العربي «0» يبان نقطة، فنكتب الصفر 0 */
@@ -205,10 +205,11 @@ export function useUpcoming(now: Date) {
           .filter(Boolean),
         fromBooking: true,
       }));
-    const next = [...fromEvents, ...fromBookings]
+    const all = [...fromEvents, ...fromBookings];
+    const next = all
       .filter((m) => dateAt(m.date, m.time).getTime() >= now.getTime())
       .sort((a, b) => dateAt(a.date, a.time).getTime() - dateAt(b.date, b.time).getTime())[0];
-    return { next, events, supervisor };
+    return { next, all, events, supervisor };
   }, [events, bookings, project?.supervisorName, now]);
 }
 

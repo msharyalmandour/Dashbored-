@@ -44,6 +44,7 @@ interface AuthContextValue {
     source?: string,
   ) => Promise<AuthResult>;
   resetPassword: (email: string) => Promise<AuthResult>;
+  resendSignup: (email: string) => Promise<AuthResult>;
   updatePassword: (password: string) => Promise<AuthResult>;
   cancelPasswordRecovery: () => void;
   /** قائد الفريق فقط — يعدّل جامعة الفريق من صفحة الفريق */
@@ -114,6 +115,7 @@ function AuthProviderMock({ children }: { children: ReactNode }) {
     signInWithPassword: async () => ({ error: tr("Supabase غير مفعّل") }),
     signUpWithPassword: async () => ({ error: tr("Supabase غير مفعّل") }),
     resetPassword: async () => ({ error: tr("Supabase غير مفعّل") }),
+    resendSignup: async () => ({ error: tr("Supabase غير مفعّل") }),
     updatePassword: async () => ({ error: tr("Supabase غير مفعّل") }),
     cancelPasswordRecovery: () => {},
     updateTeamUniversity: async () => ({ error: tr("Supabase غير مفعّل") }),
@@ -312,6 +314,11 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
     supabase!.auth.signOut();
   };
 
+  const resendSignup = async (email: string) => {
+    const { error } = await supabase!.auth.resend({ type: "signup", email });
+    return error ? { error: error.message } : {};
+  };
+
   const resetPassword = async (email: string) => {
     const { error } = await supabase!.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin + window.location.pathname,
@@ -346,6 +353,7 @@ function AuthProviderSupabase({ children }: { children: ReactNode }) {
     signInWithPassword,
     signUpWithPassword,
     resetPassword,
+    resendSignup,
     updatePassword,
     cancelPasswordRecovery,
     updateTeamUniversity,

@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import WLogo from "./brand/WLogo";
+import "../styles/nav26.css";
+import PixelWesy from "./brand/PixelWesy";
 import { NavLink, useLocation } from "react-router-dom";
-import { Award, Compass, ScrollText, CreditCard, Flag, House, Lock, LogOut, MoreHorizontal, Search, ShieldCheck, Volume2, VolumeX, X } from "lucide-react";
+import { Award, ChevronDown, Compass, ScrollText, CreditCard, Flag, House, Lock, LogOut, MoreHorizontal, Search, ShieldCheck, Volume2, VolumeX, X } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../context/AuthContext";
 import { useChatUnread } from "../hooks/useTeamChat";
@@ -22,9 +24,21 @@ import ThemeSwitcher from "./ThemeSwitcher";
 import LangToggle from "./ui/LangToggle";
 import { tr } from "../lib/i18n";
 
-/* القائمة الجانبية (HomeLux / TasksLux / MeetLux): لوحة زجاجية عائمة، الصفحة الحالية حبة كريمية + «أنتم هنا»،
-   «مهامي» بند لحاله تحت شغل الفريق، وتحت: «تعلّموا Wesync n/16» + بطاقة الشخص (الجرس والإعدادات واللغة والصوت والمزيد).
-   على الديسكتوب ما فيه شريط علوي — أدواته انتقلت لبطاقة الشخص. */
+/* القائمة (٢٠٢٦-١٢-٢٢، المالك: «الشريط الجانبي غيّره»): ما عادت سطور طويلة.
+   أربع أزرار للي ينفتح كل يوم، وتحتها أقسام بصور؛ القسم ينفتح ويطلع صفحاته، وواحد بس مفتوح بالمرة.
+   البحث يطلع النتائج على طول، وتحت: بطاقة الشخص (الجرس والإعدادات واللغة والصوت والمزيد). */
+
+/** صورة كل قسم، ووين الوجه فيها */
+const PIC: Record<string, [string, string]> = {
+  wesy: ["/ph/s3.webp", "50% 22%"],
+  write: ["/ph/w1.webp", "50% 34%"],
+  collect: ["/ph/c2.webp", "40% 18%"],
+  team: ["/ph/t1.webp", "50% 34%"],
+  supervisor: ["/ph/m1.webp", "50% 30%"],
+  more: ["/ph/o3.webp", "50% 40%"],
+};
+/** اللي ينفتح كل يوم: فوق، وما يتكرر بالأقسام */
+const QUICK = ["/tasks", "/chat", "/wesy"];
 
 export default function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
   const { currentUser, isSuperAdmin, logout, isLeader } = useAuth();
@@ -35,6 +49,33 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
   const [shareDoor, setShareDoor] = useState<DoorId | null>(null);
   const [menu, setMenu] = useState(false);
   const [q, setQ] = useState("");
+  const [sec, setSec] = useState<string | null>(null);
+  const side = useRef<HTMLElement>(null);
+  const shut = useRef(onClose);
+  useEffect(() => {
+    shut.current = onClose;
+  });
+  // الدرج نافذة: التركيز يدخله، Esc يقفله، والصفحة وراه ثابتة
+  useEffect(() => {
+    if (!open) return;
+    const back = document.activeElement as HTMLElement | null;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    side.current?.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || side.current?.querySelector(".lx-menu")) return;
+      e.preventDefault();
+      shut.current?.();
+    };
+    window.addEventListener("keydown", key, true);
+    return () => {
+      window.removeEventListener("keydown", key, true);
+      document.body.style.overflow = overflow;
+      setQ("");
+      setSec(null);
+      back?.focus?.({ preventScroll: true });
+    };
+  }, [open]);
   const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const [syncOn, setSyncOn] = useState(isSyncSoundOn);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -59,107 +100,106 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
   const items = allMenuItems();
   const sideNext = doors.next ? DOOR_ORDER.find((d) => !doors.isOpen(d) && items.some((it) => doorOfItem(it) === d)) : undefined;
   const nextItem = sideNext ? items.find((it) => doorOfItem(it) === sideNext) : undefined;
-  const LockedIcon = nextItem?.icon;
   const needle = q.trim().toLowerCase();
   const match = (it: MenuItem) => !needle || `${it.label} ${it.hint ?? ""} ${it.to}`.toLowerCase().includes(needle);
 
-  const link = (it: MenuItem, i: number) => {
+  // القسم المفتوح: اللي ضغطوه، وإلا قسم الصفحة الحالية
+  const here = MENU_GROUPS.find((g) => current && g.items.includes(current) && !QUICK.includes(current.to))?.id ?? null;
+  const openSec = sec ?? here;
+  const countOf = (it: MenuItem) => {
+    const first = !!it.section && items.find((x) => x.section === it.section) === it;
+    const navId = it.to === "/tasks" ? "tasks" : it.to === "/wesy" ? "wesy" : first ? it.section : undefined;
+    return { navId, first, badge: ((navId && landed[navId]) || 0) + (it.to === "/chat" && current !== it ? unread : 0) };
+  };
+
+  const link = (it: MenuItem, kind: "q" | "p") => {
     const active = current === it;
-    // شارات «انحطت هنا» و«رسائل جديدة» على أول بند من كل قسم (نفس أرقام الأقسام القديمة)
-    const firstOfSection = !!it.section && items.find((x) => x.section === it.section) === it;
-    const navId = it.to === "/tasks" ? "tasks" : it.to === "/wesy" ? "wesy" : firstOfSection ? it.section : undefined;
-    const badge = (navId && landed[navId]) || 0;
+    const { navId, first, badge } = countOf(it);
     const door = doorOfItem(it);
-    const fresh = !!door && firstOfSection && doors.fresh.includes(door);
+    const fresh = !!door && first && doors.fresh.includes(door);
     return (
-      <NavLink key={it.to} data-nav-id={navId} data-learn={it.to === "/drop" ? "drop" : undefined} to={active ? pathname : it.to} onClick={onClose} aria-current={active ? "page" : undefined} className={clsx("lx-link am-link", active && "on", fresh && "door-new")} style={{ animationDelay: `${i * 18}ms` }}>
-        <it.icon size={18} strokeWidth={1.8} aria-hidden />
-        <span className="min-w-0 flex-1 leading-tight">
-          <span className="block truncate">{it.label}</span>
-          {it.hint && <span className="am-hint block truncate">{it.hint}</span>}
-        </span>
-        {!!badge && (
-          <span className="hd-badge" dir="ltr" aria-label={tr("{0} أشياء جديدة", badge)}>
-            +{badge}
-          </span>
-        )}
-        {it.to === "/chat" && unread > 0 && !active && (
-          <span className="lx-count" dir="ltr" aria-label={tr("{0} رسائل جديدة", unread)}>
-            {unread > 99 ? "99+" : unread}
-          </span>
-        )}
-        {active && <span className="lx-here">{tr("مفتوح")}</span>}
+      <NavLink key={it.to} data-nav-id={navId} data-learn={it.to === "/drop" ? "drop" : undefined} to={active ? pathname : it.to} onClick={onClose} aria-current={active ? "page" : undefined} className={clsx(kind === "q" ? "nv-q" : "nv-p", active && "on", fresh && "door-new")}>
+        <i aria-hidden>{it.to === "/wesy" ? <PixelWesy head act="wave" rounds={1} size={34} /> : <it.icon size={kind === "q" ? 26 : 22} strokeWidth={2.1} />}</i>
+        <span>{kind === "q" && it.to === "/chat" ? tr("المحادثة") : kind === "q" && it.to === "/wesy" ? tr("ويسي") : it.label}</span>
+        {badge > 0 && <b className="nv-n" dir="ltr" aria-label={tr("{0} أشياء جديدة", badge)}>{badge > 99 ? "99+" : badge}</b>}
       </NavLink>
     );
   };
 
-  let n = 0;
   return (
     <>
-      {open && <div className="am-scrim" onClick={onClose} aria-hidden />}
-      <aside className={clsx("lx-side am-drawer print:hidden", open && "open")} aria-label={tr("كل الأقسام")} aria-hidden={!open} inert={!open}>
-        <div className="flex items-center gap-2.5 px-3 pb-3 pt-1.5">
-          <WLogo size={30} />
-          <b className="flex-1 text-[21px] font-extrabold text-ws-text" dir="ltr">
-            Wesync
-          </b>
-          <button type="button" className="am-x" onClick={onClose} aria-label={tr("إغلاق القائمة")}>
-            <X size={18} />
-          </button>
-        </div>
-        <label className="am-search">
-          <Search size={15} aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("ابحثوا بالأقسام")} aria-label={tr("ابحثوا بالأقسام")} />
-        </label>
+      <div className={clsx("sdr-back print:hidden", open && "in")} onClick={onClose} aria-hidden />
+      <aside ref={side} className={clsx("lx-side sdr nv-side print:hidden", open ? "in" : "translate-x-full ltr:-translate-x-full")} aria-label={tr("كل الأقسام")} aria-hidden={!open} inert={!open}>
+        <header className="nv-top">
+          <WLogo size={44} label="Wesync" />
+          <label className="nv-find">
+            <Search size={21} aria-hidden />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("وين نروح؟")} aria-label={tr("ابحثوا بالأقسام")} />
+          </label>
+          <button type="button" className="nv-x" data-first onClick={onClose} aria-label={tr("إغلاق القائمة")}><X size={24} /></button>
+        </header>
 
-        <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" aria-label={tr("التنقل")}>
-          {!needle && (
-            <NavLink to="/" end onClick={onClose} aria-current={homeActive ? "page" : undefined} className={clsx("lx-link am-link", homeActive && "on")} data-nav-id="home">
-              <House size={18} strokeWidth={1.8} aria-hidden />
-              <span className="flex-1">{tr("الرئيسية")}</span>
-              {homeActive && <span className="lx-here">{tr("أنتم هنا")}</span>}
-            </NavLink>
-          )}
-          {MENU_GROUPS.map((g) => {
-            const list = g.items.filter((it) => shown(it) && match(it));
-            const lockedHere = !needle && nextItem && sideNext && g.items.includes(nextItem);
-            if (!list.length && !lockedHere) return null;
-            return (
-              <div key={g.id} className="flex flex-col gap-0.5">
-                <div className="lx-group">{g.label}</div>
-                {list.map((it) => link(it, n++))}
-                {lockedHere && LockedIcon && (
-                  <div className="lx-link door-locked" aria-disabled="true" title={DOOR_HINT[sideNext!]}>
-                    <LockedIcon size={18} strokeWidth={1.8} aria-hidden />
-                    <span className="min-w-0 flex-1 leading-tight">
-                      <span className="block truncate">{nextItem!.label}</span>
-                      <span className="block truncate text-xs font-medium text-ws-muted">{DOOR_HINT[sideNext!]}</span>
-                    </span>
-                    <Lock size={14} className="flex-none text-ws-accent3" aria-hidden />
-                  </div>
-                )}
+        <nav className="nv" aria-label={tr("التنقل")}>
+          {needle ? (
+            <div className="nv-res">
+              {items.filter((it) => !it.hidden && shown(it) && match(it)).map((it) => link(it, "p"))}
+              {!items.some((it) => !it.hidden && shown(it) && match(it)) && <p>{tr("ما لقينا قسم بهالاسم.")}</p>}
+            </div>
+          ) : (
+            <>
+              <div className="nv-quick">
+                <NavLink to="/" end onClick={onClose} aria-current={homeActive ? "page" : undefined} className={clsx("nv-q", homeActive && "on")} data-nav-id="home">
+                  <i aria-hidden><House size={26} strokeWidth={2.1} /></i>
+                  <span>{tr("الرئيسية")}</span>
+                </NavLink>
+                {QUICK.map((to) => items.find((it) => it.to === to)!).filter(shown).map((it) => link(it, "q"))}
               </div>
-            );
-          })}
-          {needle && !items.some((it) => shown(it) && match(it)) && <p className="px-3 py-4 text-sm text-ws-muted">{tr("ما لقينا قسم بهالاسم.")}</p>}
-
-          {doors.ready && (doors.next || doors.all) && (
-            <button type="button" className="door-all" onClick={() => doors.setAll(!doors.all)}>
-              {doors.all ? tr("رتّبوها حسب مرحلتكم") : tr("كل الأبواب")}
-            </button>
-          )}
-
-          {isSuperAdmin && (
-            <NavLink to="/admin/subscriptions" onClick={onClose} className={({ isActive }) => clsx("lx-link mt-2", isActive && "on")}>
-              <ShieldCheck size={18} strokeWidth={1.8} aria-hidden />
-              <span className="flex-1">{tr("إدارة الاشتراكات")}</span>
-            </NavLink>
-          )}
-          {isSuperAdmin && (
-            <NavLink to="/admin/growth" onClick={onClose} className={({ isActive }) => clsx("lx-link", isActive && "on")}>
-              <ShieldCheck size={18} strokeWidth={1.8} aria-hidden />
-              <span className="flex-1">{tr("حلقة النمو")}</span>
-            </NavLink>
+              {MENU_GROUPS.map((g, i) => {
+                const list = g.items.filter((it) => !it.hidden && !QUICK.includes(it.to) && shown(it));
+                const locked = nextItem && sideNext && g.items.includes(nextItem) ? nextItem : undefined;
+                if (!list.length && !locked) return null;
+                const wide = openSec === g.id;
+                const news = list.reduce((sum, it) => sum + countOf(it).badge, 0);
+                return (
+                  <section key={g.id} className={clsx("nv-s", wide && "wide")} style={{ "--i": i } as CSSProperties}>
+                    <button type="button" className="nv-h" aria-expanded={wide} aria-controls={`nv-${g.id}`} onClick={() => setSec(wide ? "" : g.id)}>
+                      <img src={PIC[g.id][0]} alt="" style={{ objectPosition: PIC[g.id][1] }} loading="lazy" decoding="async" />
+                      <span>{g.label}</span>
+                      {news > 0 && !wide && <b className="nv-n" dir="ltr">{news}</b>}
+                      <ChevronDown size={24} aria-hidden />
+                    </button>
+                    <div className="nv-b" id={`nv-${g.id}`} inert={!wide}>
+                      <div>
+                        <div className="nv-g">
+                          {list.map((it) => link(it, "p"))}
+                          {locked && (
+                            <div className="nv-p lock" aria-disabled="true">
+                              <i aria-hidden><Lock size={20} /></i>
+                              <span>{locked.label}<small>{DOOR_HINT[sideNext!]}</small></span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                );
+              })}
+              {doors.ready && (doors.next || doors.all) && (
+                <button type="button" className="nv-all" onClick={() => doors.setAll(!doors.all)}>
+                  {doors.all ? tr("رتّبوها حسب مرحلتكم") : tr("كل الأبواب")}
+                </button>
+              )}
+              {isSuperAdmin && (
+                <div className="nv-g">
+                  {([["/admin/subscriptions", tr("إدارة الاشتراكات")], ["/admin/growth", tr("حلقة النمو")]] as const).map(([to, label]) => (
+                    <NavLink key={to} to={to} onClick={onClose} className={({ isActive }) => clsx("nv-p", isActive && "on")}>
+                      <i aria-hidden><ShieldCheck size={22} /></i>
+                      <span>{label}</span>
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </nav>
 

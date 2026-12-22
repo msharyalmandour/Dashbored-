@@ -1,3 +1,4 @@
+import { HNum, HeroData } from "../../components/hero/HeroData";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Check, ExternalLink, History, RotateCcw } from "lucide-react";
@@ -27,9 +28,9 @@ const KIND_LABEL: Record<ContentVersion["kind"], string> = {
 
 function Diff({ before, after }: { before: string; after: string }) {
   const parts = useMemo(() => diffWords(before, after), [before, after]);
-  if (!parts.length) return <p className="tm-muted">{tr("النسختين فاضيات.")}</p>;
+  if (!parts.length) return <p className="tmc-muted">{tr("النسختين فاضيات.")}</p>;
   return (
-    <div className="tm-diff" dir="auto" aria-label={tr("المقارنة: المشطوب كان بالنسخة القديمة، والمعلّم جديد")}>
+    <div className="tmc-diff" dir="auto" aria-label={tr("المقارنة: المشطوب كان بالنسخة القديمة، والمعلّم جديد")}>
       {parts.map((p, i) =>
         p.op === "same" ? (
           <span key={i}>{p.text}</span>
@@ -90,55 +91,58 @@ export default function TimeMachine() {
   };
 
   const head = (
-    <header className="tm-head">
-      <p className="tm-eyebrow">
+    <header className="tmc-head">
+      <HeroData>
+        <HNum n={items.length} label={tr("نسخة محفوظة")} />
+      </HeroData>
+      <p className="tmc-eyebrow hide-title">
         <History size={16} aria-hidden="true" /> {tr("آلة الزمن")}
       </p>
-      <h1 className="tm-title" data-own-color="">
+      <h1 className="tmc-title hide-title" data-own-color="">
         {tr("تاريخ بحثكم")}
       </h1>
-      <p className="tm-sub">{tr("كل نسخة قديمة من المقترح والهدف والفجوة والمنهجية: مين غيّرها ومتى، وقارنوها بالحالي، ورجّعوها لو تبون.")}</p>
+      <p className="tmc-sub hide-title">{tr("كل نسخة قديمة من المقترح والهدف والفجوة والمنهجية: مين غيّرها ومتى، وقارنوها بالحالي، ورجّعوها لو تبون.")}</p>
     </header>
   );
 
   if (tm.loading)
     return (
-      <div className="tm">
+      <div className="tmc">
         {head}
         <Skeleton lines={6} block />
       </div>
     );
   if (tm.ready === false)
     return (
-      <div className="tm">
+      <div className="tmc">
         {head}
         <EmptyState icon={History} title={tr("آلة الزمن تنتظر تحديث قاعدة البيانات")} why={tr("أول ما ينشغل التحديث، كل تعديل بعده تنحفظ نسخته هنا.")} />
       </div>
     );
   if (tm.error)
     return (
-      <div className="tm">
+      <div className="tmc">
         {head}
         <EmptyState icon={History} title={tr("ما قدرنا نفتح التاريخ")} why={tr("الاتصال تعثّر. نصوصكم بأمان.")} action={tr("جرّبوا مرة ثانية")} onAction={() => void tm.reload()} />
       </div>
     );
   if (!items.length)
     return (
-      <div className="tm">
+      <div className="tmc">
         {head}
         <EmptyState icon={History} title={tr("لسا ما فيه نسخ")} why={tr("أول ما تعدّلون قسم بالمقترح أو المنهجية، تنحفظ النسخة اللي قبله هنا تلقائي.")} action={tr("افتحوا المقترح")} onAction={() => navigate("/proposal")} />
       </div>
     );
 
   return (
-    <div className={`tm ${item ? "has-item" : ""}`}>
+    <div className={`tmc ${item ? "has-item" : ""}`}>
       {head}
-      <div className="tm-grid">
-        <nav className="tm-items" aria-label={tr("العناصر اللي لها نسخ")}>
+      <div className="tmc-grid">
+        <nav className="tmc-items" aria-label={tr("العناصر اللي لها نسخ")}>
           <ul>
             {items.map((it) => (
               <li key={it.key}>
-                <button type="button" className="tm-item" aria-current={it.key === selKey} onClick={() => (setSelKey(it.key), setSelVersion(null), setView("diff"))}>
+                <button type="button" className="tmc-item" aria-current={it.key === selKey} onClick={() => (setSelKey(it.key), setSelVersion(null), setView("diff"))}>
                   <b>{it.title}</b>
                   <span>
                     {tr("{0} نسخة", it.versions.length)} · {when(it.last)}
@@ -149,35 +153,35 @@ export default function TimeMachine() {
           </ul>
         </nav>
 
-        <section className="tm-detail" aria-live="polite">
+        <section className="tmc-detail" aria-live="polite">
           {!item ? (
-            <p className="tm-pick">{tr("اختاروا قسم من القائمة عشان تشوفون نسخه.")}</p>
+            <p className="tmc-pick">{tr("اختاروا قسم من القائمة عشان تشوفون نسخه.")}</p>
           ) : (
             <>
-              <div className="tm-detail__head">
-                <button type="button" className="tm-back" onClick={() => setSelKey(null)}>
+              <div className="tmc-detail__head">
+                <button type="button" className="tmc-back" onClick={() => setSelKey(null)}>
                   <ArrowRight size={16} aria-hidden="true" /> {tr("كل الأقسام")}
                 </button>
                 <h2>{item.title}</h2>
-                <button type="button" className="tm-link" onClick={() => navigate(entityRoute(item.entity))}>
+                <button type="button" className="tmc-link" onClick={() => navigate(entityRoute(item.entity))}>
                   {tr("افتحوه للتعديل")} <ExternalLink size={14} aria-hidden="true" />
                 </button>
               </div>
 
-              <ol className="tm-lane">
+              <ol className="tmc-lane">
                 {item.versions.map((v) => {
                   const text = snapshotText(v.entity, v.snapshot);
                   const active = version?.id === v.id;
                   return (
-                    <li key={v.id} className={`tm-v ${active ? "is-active" : ""}`}>
-                      <button type="button" className="tm-v__btn" aria-pressed={active} onClick={() => setSelVersion(v.id)}>
-                        <span className="tm-v__top">
+                    <li key={v.id} className={`tmc-v ${active ? "is-active" : ""}`}>
+                      <button type="button" className="tmc-v__btn" aria-pressed={active} onClick={() => setSelVersion(v.id)}>
+                        <span className="tmc-v__top">
                           <time dateTime={v.createdAt}>{when(v.createdAt)}</time>
-                          <span className={`tm-kind tm-kind--${v.kind}`}>{KIND_LABEL[v.kind]}</span>
+                          <span className={`tmc-kind tmc-kind--${v.kind}`}>{KIND_LABEL[v.kind]}</span>
                         </span>
-                        <span className="tm-v__who">{tr("كتبها/عدّلها: {0}", nameOf(v.changedBy))}</span>
-                        <span className="tm-v__sum">{changeSummary(text, tm.currentOf(item.entity, item.entityKey))}</span>
-                        {v.reason && <span className="tm-v__why">{v.reason}</span>}
+                        <span className="tmc-v__who">{tr("كتبها/عدّلها: {0}", nameOf(v.changedBy))}</span>
+                        <span className="tmc-v__sum">{changeSummary(text, tm.currentOf(item.entity, item.entityKey))}</span>
+                        {v.reason && <span className="tmc-v__why">{v.reason}</span>}
                       </button>
                     </li>
                   );
@@ -185,9 +189,9 @@ export default function TimeMachine() {
               </ol>
 
               {version && (
-                <article className="tm-compare">
-                  <div className="tm-compare__bar">
-                    <div className="tm-seg" role="radiogroup" aria-label={tr("طريقة العرض")}>
+                <article className="tmc-compare">
+                  <div className="tmc-compare__bar">
+                    <div className="tmc-seg" role="radiogroup" aria-label={tr("طريقة العرض")}>
                       <button type="button" role="radio" aria-checked={view === "diff"} onClick={() => setView("diff")}>
                         {tr("قارنها بالحالي")}
                       </button>
@@ -196,7 +200,7 @@ export default function TimeMachine() {
                       </button>
                     </div>
                     {view === "diff" && (
-                      <p className="tm-legend">
+                      <p className="tmc-legend">
                         <del>{tr("كان")}</del> <ins>{tr("صار")}</ins>
                       </p>
                     )}
@@ -204,21 +208,21 @@ export default function TimeMachine() {
                   {view === "diff" ? (
                     <Diff before={snapshotText(version.entity, version.snapshot)} after={tm.currentOf(item.entity, item.entityKey)} />
                   ) : (
-                    <div className="tm-diff" dir="auto">
+                    <div className="tmc-diff" dir="auto">
                       {snapshotText(version.entity, version.snapshot) || tr("(فاضية)")}
                     </div>
                   )}
-                  <label className="tm-reason">
+                  <label className="tmc-reason">
                     {tr("ليش تغيّر؟ (اختياري، يشوفه الفريق)")}
                     <input
-                      className="tm-input"
+                      className="tmc-input"
                       maxLength={400}
                       value={reasonDraft[version.id] ?? version.reason}
                       onChange={(e) => setReasonDraft({ ...reasonDraft, [version.id]: e.target.value })}
                       onBlur={() => void saveReason(version)}
                     />
                   </label>
-                  <div className="tm-compare__acts">
+                  <div className="tmc-compare__acts">
                     <Button icon={<RotateCcw size={18} />} loading={busy} disabled={!currentUser} onClick={() => void restore(version)}>
                       {tr("رجّعوا هذي النسخة")}
                     </Button>
@@ -231,7 +235,7 @@ export default function TimeMachine() {
       </div>
 
       {toast && (
-        <div className="tm-toast">
+        <div className="tmc-toast">
           <Toast icon={Check} title={toast.text} undo={toast.undo} />
         </div>
       )}

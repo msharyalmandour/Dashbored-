@@ -1,10 +1,12 @@
-import { useState } from "react";
-import { WSpin } from "../components/brand/WLogo";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import WLogo, { WSpin } from "../components/brand/WLogo";
+import PixelWesy from "../components/brand/PixelWesy";
 import { Link } from "react-router-dom";
-import { CheckCircle2, } from "lucide-react";
-import Logo from "../components/Logo";
+import { ArrowRight, Check } from "lucide-react";
+import "../styles/kit.css";
+import "../styles/visit.css";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
-import { tr, trx } from "../lib/i18n";
+import { tr } from "../lib/i18n";
 
 const majors = [tr("تمريض"), tr("طب"), tr("صيدلة"), tr("علوم صحية / مختبرات"), tr("هندسة"), tr("حاسب وتقنية"), tr("إدارة أعمال"), tr("تربية وعلم نفس"), tr("علوم"), tr("آداب وعلوم إنسانية"), tr("قانون"), tr("تخصص آخر")];
 const stages = [tr("بكالوريوس"), tr("ماجستير"), tr("دكتوراه"), tr("غير ذلك")];
@@ -51,36 +53,33 @@ type Answers = {
 
 const empty: Answers = { major: "", stage: "", experience: "", teamSize: "", coordination: [], pains: [], hours: "", features: [], price: "", notes: "" };
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors ${
-        active ? "border-amber-400 bg-amber-400/15 text-amber-200" : "border-white/20 bg-white/[0.04] text-white/65 hover:bg-white/10"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
+type Multi = "coordination" | "pains" | "features";
+type Single = "major" | "stage" | "experience" | "teamSize" | "hours" | "price";
+type Step =
+  | { k: Single; q: string; img: string; options: string[] }
+  | { k: Multi; q: string; img: string; options: string[]; max?: number }
+  | { k: "notes"; q: string; img: string };
 
-function Q({ n, title, hint, children }: { n: number; title: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-md sm:p-6">
-      <h2 className="flex items-start gap-3 text-base font-extrabold text-white">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-xs text-amber-300">{n}</span>
-        <span>{title}</span>
-      </h2>
-      {hint && <p className="mt-1 ps-10 text-xs text-white/40">{hint}</p>}
-      <div className="mt-4 flex flex-wrap gap-2 ps-0 sm:ps-10">{children}</div>
-    </section>
-  );
-}
+/** سؤال واحد بكل شاشة، وصورته معه */
+const STEPS: Step[] = [
+  { k: "major", q: tr("تخصصكم؟"), img: "/ph/s1.webp", options: majors },
+  { k: "stage", q: tr("مرحلتكم الدراسية؟"), img: "/auth/walk.webp", options: stages },
+  { k: "experience", q: tr("هل عملتم على بحث تخرج أو رسالة؟"), img: "/ph/w1.webp", options: experience },
+  { k: "teamSize", q: tr("كم عدد فريقكم؟"), img: "/ph/t1.webp", options: teamSize },
+  { k: "coordination", q: tr("كيف تنسّقون شغل البحث؟"), img: "/ph/m3.webp", options: coordination },
+  { k: "pains", q: tr("أكثر شي يتعبكم؟"), img: "/ph/w4.webp", options: pains, max: 3 },
+  { k: "hours", q: tr("كم ساعة بالأسبوع تروح على التنسيق؟"), img: "/ph/o3.webp", options: hours },
+  { k: "features", q: tr("وش أهم شي تبونه بالمنصة؟"), img: "/ph/t3.webp", options: features, max: 3 },
+  { k: "price", q: tr("كم ممكن تدفعون شهريًا للفرد؟"), img: "/ph/m4.webp", options: prices },
+  { k: "notes", q: tr("تبون تقولون لنا شي ثاني؟"), img: "/ph/c1.webp" },
+];
 
 /** استبيان عام قصير (بدون تسجيل دخول) — يفهمنا وش يعاني منه الطلبة ببحوثهم بكل التخصصات. */
 export default function Survey() {
   const [a, setA] = useState<Answers>(empty);
+  const [at, setAt] = useState(-1);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -117,136 +116,89 @@ export default function Survey() {
     setDone(true);
   };
 
-  const shell = "relative min-h-screen bg-[#050b12] text-white";
-  const bg = <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050608] via-[#061318] to-[#03060a]" />;
+  const step = at >= 0 ? STEPS[at] : null;
+  const multi = step && (step.k === "coordination" || step.k === "pains" || step.k === "features") ? step : null;
+  const need = step && ((step.k === "major" && !a.major) || (step.k === "stage" && !a.stage) || (step.k === "pains" && !a.pains.length));
+  const go = (n: number) => setAt(Math.max(-1, Math.min(STEPS.length - 1, n)));
+  // اختيار واحد: نعطي لمعة الاختيار لحظة، ثم ننتقل لحالنا
+  const pick = (v: string) => {
+    if (!step || step.k === "notes") return;
+    if (multi) return toggle(multi.k, v, multi.max);
+    set(step.k as Single, v);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => go(at + 1), 420);
+  };
+  const chosen = (v: string) => !!step && step.k !== "notes" && (multi ? a[multi.k].includes(v) : a[step.k as Single] === v);
+  const full = !!multi?.max && a[multi.k].length >= multi.max;
 
-  if (done) {
-    return (
-      <div className={`${shell} flex items-center justify-center px-6`}>
-        {bg}
-        <div className="relative max-w-md text-center">
-          <CheckCircle2 size={48} className="mx-auto text-amber-300" />
-          <h1 className="mt-5 font-display text-2xl font-extrabold">{tr("شكرًا لكم 🌱")}</h1>
-          <p className="mt-3 text-sm leading-relaxed text-white/60">{tr("إجاباتكم توصل لنا مباشرة وتساعدنا نبني الشي اللي يحتاجه الطلبة فعلًا.")}</p>
-          <Link to="/" className="mt-7 inline-block rounded-full bg-gradient-to-b from-amber-300 to-amber-500 px-7 py-3 text-sm font-extrabold text-neutral-950">{tr("تعرّفوا على Wesync")}</Link>
-        </div>
+  const frame = (img: string, key: string, body: ReactNode) => (
+    <main className="vs">
+      <div className="vs-pic" key={img} aria-hidden><img src={img} alt="" /></div>
+      <div className="vs-top">
+        <Link to="/" aria-label="Wesync"><WLogo size={30} /></Link>
+        {step && <span className="num" dir="ltr">{at + 1}/{STEPS.length}</span>}
       </div>
-    );
-  }
-
-  return (
-    <div className={shell}>
-      {bg}
-      <div className="relative mx-auto max-w-2xl px-5 py-10">
-        <header className="mb-8 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <Logo size={34} />
-            <span className="font-display text-lg font-extrabold">Wesync</span>
-          </Link>
-          <span className="text-xs font-semibold text-white/35">{tr("دقيقتين تقريبًا")}</span>
-        </header>
-
-        <h1 className="font-display text-3xl font-extrabold leading-snug sm:text-4xl">{tr("وش يتعبكم بـ")}<span className="text-amber-300">{tr("بحث التخرج")}</span>{tr("؟")}</h1>
-        <p className="mt-3 text-sm leading-relaxed text-white/60">{tr("نبني Wesync عشان يسهّل على فرق البحث في كل التخصصات: تنسيق الفريق، متابعة المشرف، الإحصاء، والمواعيد. إجاباتكم تحدد وش نبني أول. مجهولة، وما نطلب بيانات شخصية.")}</p>
-
-        <div className="mt-8 space-y-4">
-          <Q n={1} title={tr("تخصصكم؟")}>
-            {majors.map((m) => (
-              <Chip key={m} active={a.major === m} onClick={() => set("major", m)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-          <Q n={2} title={tr("مرحلتكم الدراسية؟")}>
-            {stages.map((m) => (
-              <Chip key={m} active={a.stage === m} onClick={() => set("stage", m)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-          <Q n={3} title={tr("هل عملتم على بحث تخرج أو رسالة؟")}>
-            {experience.map((m) => (
-              <Chip key={m} active={a.experience === m} onClick={() => set("experience", m)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-          <Q n={4} title={tr("كم عدد فريقكم؟")}>
-            {teamSize.map((m) => (
-              <Chip key={m} active={a.teamSize === m} onClick={() => set("teamSize", m)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-          <Q n={5} title={tr("كيف تنسّقون شغل البحث؟")} hint={tr("تقدرون تختارون أكثر من خيار")}>
-            {coordination.map((m) => (
-              <Chip key={m} active={a.coordination.includes(m)} onClick={() => toggle("coordination", m)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-          <Q n={6} title={tr("أكثر شي يتعبكم؟")} hint={tr("اختاروا حتى 3 (مطلوب)")}>
-            {pains.map((m) => (
-              <Chip key={m} active={a.pains.includes(m)} onClick={() => toggle("pains", m, 3)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-          <Q n={7} title={tr("كم ساعة بالأسبوع تروح على التنسيق والمتابعة (بدل الشغل العلمي نفسه)؟")}>
-            {hours.map((m) => (
-              <Chip key={m} active={a.hours === m} onClick={() => set("hours", m)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-          <Q n={8} title={tr("لو فيه منصة تحل هذا، أي ميزات تهمكم أكثر؟")} hint={tr("اختاروا حتى 3")}>
-            {features.map((m) => (
-              <Chip key={m} active={a.features.includes(m)} onClick={() => toggle("features", m, 3)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-          <Q n={9} title={tr("كم ممكن تدفعون شهريًا للفرد مقابل منصة كهذي؟")}>
-            {prices.map((m) => (
-              <Chip key={m} active={a.price === m} onClick={() => set("price", m)}>
-                {m}
-              </Chip>
-            ))}
-          </Q>
-
-          <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-6">
-            <h2 className="flex items-start gap-3 text-base font-extrabold">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-xs text-amber-300">10</span>{tr("أي اقتراح أو صعوبة ثانية؟ ")}<span className="text-xs font-normal text-white/40">{tr("(اختياري)")}</span>
-            </h2>
-            <textarea
-              value={a.notes}
-              onChange={(e) => set("notes", e.target.value.slice(0, 800))}
-              rows={3}
-              className="mt-3 w-full rounded-2xl border border-white/20 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-300/60"
-              placeholder={tr("اكتبوا بحريّة…")}
-            />
-            <label className="mt-4 block text-xs text-white/50">{tr("تبون نخبركم لما تجهز؟ اتركوا بريدكم ")}<span className="text-white/30">{tr("(اختياري)")}</span>
-              <input
-                type="email"
-                dir="ltr"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="mt-1.5 w-full rounded-full border border-white/20 bg-white/[0.04] px-4 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-amber-300/60"
-              />
-            </label>
-          </section>
-        </div>
-
-        {error && <p className="mt-4 rounded-2xl bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300">{error}</p>}
-
-        <button
-          onClick={submit}
-          disabled={!ready || busy}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-amber-300 to-amber-500 py-3.5 text-sm font-extrabold text-neutral-950 shadow-[0_12px_30px_-10px_rgba(91, 157, 255,0.6)] transition-opacity disabled:opacity-40"
-        >{trx("{0}إرسال الإجابات", busy && <WSpin size={16} />)}</button>
-        {!ready && <p className="mt-2 text-center text-xs text-white/40">{tr("أجيبوا على التخصص والمرحلة وأكثر ما يتعبكم عشان يتفعّل الإرسال.")}</p>}
-      </div>
-    </div>
+      <section className="vs-card" key={key}>{body}</section>
+    </main>
   );
+
+  if (done)
+    return frame("/ph/t2.webp", "done", (
+      <div className="vs-end">
+        <PixelWesy act="cheer" size={150} />
+        <h1>{tr("شكرًا لكم")}</h1>
+        <p>{tr("إجاباتكم توصل لنا مباشرة، وتساعدنا نبني الشي اللي تحتاجونه.")}</p>
+        <Link to="/" className="nx vs-a">{tr("تعرّفوا على Wesync")}</Link>
+      </div>
+    ));
+
+  if (!step)
+    return frame("/ph/t3.webp", "start", (
+      <div className="vs-end">
+        <PixelWesy act="wave" size={120} />
+        <h1>{tr("وش يتعبكم ببحث التخرج؟")}</h1>
+        <p>{tr("عشر أسئلة، دقيقتين تقريبًا. ما نطلب اسمكم.")}</p>
+        <button type="button" className="nx" onClick={() => go(0)}>{tr("نبدأ")}</button>
+      </div>
+    ));
+
+  return frame(step.img, step.k, (
+    <>
+      <div className="vs-bar" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={at + 1} aria-label={tr("تقدّمكم")}>
+        {STEPS.map((x, i) => <i key={x.k} className={i <= at ? "on" : undefined} />)}
+      </div>
+      <h1 id="vs-q">{step.q}</h1>
+      {multi && <p className="vs-hint">{multi.max ? tr("اختاروا لين {0}", multi.max) : tr("تقدرون تختارون أكثر من خيار")}</p>}
+      {step.k === "notes" ? (
+        <div className="vs-notes">
+          <textarea value={a.notes} onChange={(e) => set("notes", e.target.value.slice(0, 800))} rows={4} placeholder={tr("اكتبوا بحريّة…")} aria-labelledby="vs-q" />
+          <label>
+            {tr("نخبركم لما نجهز؟ اتركوا بريدكم")}
+            <input type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          </label>
+          {error && <p className="vs-err" role="alert">{error}</p>}
+        </div>
+      ) : (
+        <div className={`vs-o${step.options.length > 6 ? " many" : ""}`} role={multi ? "group" : "radiogroup"} aria-labelledby="vs-q">
+          {step.options.map((o, i) => {
+            const on = chosen(o);
+            return (
+              <button key={o} type="button" role={multi ? "checkbox" : "radio"} aria-checked={on} disabled={full && !on} style={{ "--i": i } as CSSProperties} onClick={() => pick(o)}>
+                <span>{o}</span>
+                <i aria-hidden>{on && <Check size={17} strokeWidth={3.2} />}</i>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <footer className="vs-f">
+        <button type="button" className="vs-b" aria-label={tr("السابق")} onClick={() => go(at - 1)}><ArrowRight size={24} className="ltr:rotate-180" aria-hidden /></button>
+        {step.k === "notes" ? (
+          <button type="button" className="nx" onClick={submit} disabled={!ready || busy}>{busy ? <WSpin size={22} /> : tr("إرسال الإجابات")}</button>
+        ) : (
+          <button type="button" className="nx" disabled={!!need} onClick={() => go(at + 1)}>{tr("التالي")}</button>
+        )}
+      </footer>
+    </>
+  ));
 }

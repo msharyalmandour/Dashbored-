@@ -1,7 +1,6 @@
-import { useFitScreen } from "../hooks/useFitScreen";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AlertCircle, Check, Eye, FileDown, Lightbulb, Paperclip } from "lucide-react";
+import { AlertCircle, Check, Eye, FileDown, Paperclip } from "lucide-react";
 import { recordAuthorship } from "../lib/authorship";
 import { celebrate } from "../lib/celebrate";
 import AuthorshipSeal from "../components/write/AuthorshipSeal";
@@ -11,7 +10,8 @@ import QuestionSuggestions from "../components/QuestionSuggestions";
 import SectionDrafts from "../components/write/SectionDrafts";
 import SectionTasks from "../components/write/SectionTasks";
 import { TYPE_LABEL } from "../components/v3/WriteHeader";
-import { WxBlock, WxChips, WxField, WxHead, WxKV, WxMode, WxRail, WxSecHead, bi, countWords, type RailItem } from "../components/wx/Wx";
+import { DaysLeft, WxBlock, WxField, WxFold, WxHead, WxKV, WxPath, WxRail, WxSheet, bi, countWords, type RailItem } from "../components/wx/Wx";
+import { HDots, HNum } from "../components/hero/HeroData";
 import { useAuth } from "../context/AuthContext";
 import { useProposal } from "../hooks/useProposal";
 import { useResearchProject } from "../hooks/useResearchProject";
@@ -74,8 +74,6 @@ const SECTION_HINT: Partial<Record<ProposalSectionKey, () => ReactNode>> = {
 };
 
 export default function Proposal() {
-  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): الرأس ثابت، والعمودين ينزلون من داخل
-  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const { sections, gap, aim, questions, updateSection, setSectionOwner, updateGap, updateAimStatement, setResearchQuestions } = useProposal();
   const { project, updateProject } = useResearchProject();
   const { canWrite, currentUser } = useAuth();
@@ -168,7 +166,7 @@ export default function Proposal() {
     return () => setAgentContext(null);
   }, [activeLabel]);
 
-  const items: RailItem[] = ordered.map((s) => ({ key: s.key, label: bi(s.labelAr, s.labelEn), en: s.labelEn, done: s.status === "done" }));
+  const items: RailItem[] = ordered.map((s) => ({ key: s.key, label: bi(s.labelAr, s.labelEn), en: s.labelEn, done: s.status === "done", fill: Math.min(1, countWords(s.key === "aim" ? aim.statement : s.key === "questions" ? questions.map((q) => q.text).join(" ") : s.key === "gap" ? gap.gapStatement : s.content) / (s.key === "aim" || s.key === "questions" || s.key === "gap" ? 25 : 200)) }));
   const totalWords = ordered.reduce((n, x) => n + countWords(x.content), 0);
   const absOk = abstractWords >= 150 && abstractWords <= 250;
 
@@ -241,63 +239,68 @@ export default function Proposal() {
         ))}
       </div>
 
-      <div className={fitH ? "wx-screen print:hidden fit" : "wx-screen print:hidden"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
+      <div className="wx-screen print:hidden">
         <WxHead
-          page={tr("المقترح البحثي")}
-          say={tr("قسم قسم، وأنا جنبكم. أعطيكم مسودة تعدّلونها، والكلام الأخير كلامكم.")}
-          ask={tr("وش الناقص في مقترحنا البحثي؟")}
           live={{ proposal: doneCount }}
+          data={
+            <>
+              <HDots done={ordered.map((x) => x.status === "done")} label={tr("{0} من {1} أقسام خلصت", String(doneCount), String(ordered.length))} />
+              <HNum n={totalWords} label={tr("كلمة انكتبت")} />
+              <DaysLeft />
+            </>
+          }
         />
 
         <div className="wx-grid">
           <div className="wx-main">
-            <WxChips items={items} activeKey={active?.key} onPick={pick} label={tr("أقسام المقترح")} />
+            <WxPath items={items} activeKey={active?.key} onPick={pick} label={tr("أقسام المقترح")} />
 
             {active && (
               <>
-                {/* القسم المفتوح: العنوان فوق، النصيحة، بعدها المحرر */}
-                <section className="wx-block" aria-labelledby="wx-sec-title">
-                  <WxSecHead
-                    id="wx-sec-title"
-                    step={tr("القسم {0} من {1}", String(Math.min(activeIdx + 1, ordered.length)), String(ordered.length))}
-                    title={bi(active.labelAr, active.labelEn)}
-                    en={active.labelEn}
-                    side={<WxMode paper={paper} onChange={setPaper} />}
-                  />
-                  {SECTION_HINT[active.key] && (
-                    <div className="wx-card navy">
-                      <p className="wx-tip m-0">
-                        <Lightbulb size={18} aria-hidden />
-                        <span>{SECTION_HINT[active.key]!()}</span>
-                      </p>
-                    </div>
-                  )}
-                </section>
-
                 {showThread && (
-                  <WxBlock title={tr("من الفجوة للهدف")} sub={tr("الهدف والأسئلة يطلعون من الفجوة — هذي تتعبّى من قسم «الفجوة المعرفية».")}>
-                    <div className="wx-card">
-                      <div className="wx-thread">
-                        {thread(tr("اللي نعرفه"), gap.whatWeKnow.join("، "), "", tr("لسا ما انكتب"))}
-                        {thread(tr("اللي ما نعرفه"), gap.whatWeDontKnow.join("، "), "", tr("لسا ما انكتب"))}
-                        {thread(tr("الفجوة"), gap.gapStatement, "gap", tr("اكتبوا الفجوة أول"))}
-                        {thread(tr("هدفنا"), active.key === "questions" ? aim.statement : "", "aim", active.key === "questions" ? tr("اكتبوا الهدف أول") : tr("تكتبونه تحت ↓"))}
-                      </div>
-                    </div>
-                  </WxBlock>
+                  <div className="wx-thread">
+                    {thread(tr("اللي نعرفه"), gap.whatWeKnow.join("، "), "", tr("لسا ما انكتب"))}
+                    {thread(tr("اللي ما نعرفه"), gap.whatWeDontKnow.join("، "), "", tr("لسا ما انكتب"))}
+                    {thread(tr("الفجوة"), gap.gapStatement, "gap", tr("اكتبوا الفجوة أول"))}
+                    {thread(tr("هدفنا"), active.key === "questions" ? aim.statement : "", "aim", active.key === "questions" ? tr("اكتبوا الهدف أول") : tr("تكتبونه تحت ↓"))}
+                  </div>
                 )}
 
-                <WxBlock
-                  id="wx-write"
-                  title={active.key === "gap" ? tr("صياغة الفجوة") : active.key === "questions" ? tr("أسئلة البحث") : active.key === "aim" ? tr("هدف الدراسة") : tr("الكتابة")}
-                  sub={active.key === "questions" ? tr("سؤال بكل سطر") : active.key === "gap" ? tr("سطر لكل نقطة بالقائمتين") : undefined}
-                  meta={
-                    <>
-                      <b className="num">{words}</b> {tr("كلمة")}
-                    </>
-                  }
+                <WxSheet
+                  step={tr("القسم {0} من {1}", String(Math.min(activeIdx + 1, ordered.length)), String(ordered.length))}
+                  title={bi(active.labelAr, active.labelEn)}
+                  en={active.labelEn}
+                  tip={SECTION_HINT[active.key]?.()}
+                  meta={<><b className="num">{words}</b> {tr("كلمة")}</>}
+                  paper={paper}
+                  onPaper={setPaper}
+                  foot={<>
+                      <span className="info">
+                        {tr("ينحفظ لما تطلعون من الحقل")}
+                        {typing.names.length > 0 ? (
+                          <span className="live"> · {typing.names.length === 1 ? tr("{0} يكتب الحين", typing.names[0]) : tr("{0} يكتبون الحين", typing.names.join(tr(" و")))}</span>
+                        ) : savedAt ? (
+                          <span className="live"> · {tr("انحفظ ✓")}</span>
+                        ) : null}
+                      </span>
+                      {canWrite && !sectionAttachments[active.key] && <FileAttach compact onAttach={(m) => attachToSection(active.key, m)} buttonClassName="wx-btn sm" />}
+                      <button type="button" className="wx-btn sm" onClick={draftPrompt}>
+                        <AgentWave size={15} />
+                        {showThread ? tr("مسودة من الفجوة") : tr("اكتب لي مسودة")}
+                      </button>
+                      {canWrite &&
+                        (active.status === "done" ? (
+                          <button type="button" className="wx-btn sm" onClick={() => saved(updateSection(active.key, { status: "in-progress" }))}>
+                            <Check size={15} aria-hidden />
+                            {tr("خلص · رجّعه للكتابة")}
+                          </button>
+                        ) : (
+                          <button type="button" className="wx-btn white" onClick={markDoneAndNext} disabled={words === 0}>
+                            {next ? tr("خلص، القسم الجاي ←") : tr("خلص ✓")}
+                          </button>
+                        ))}
+                    </>}
                 >
-                  <div className={`wx-card${paper ? " wx-paper" : ""}`}>
                     <SectionDrafts
                       sectionKey={active.key}
                       content={active.content ?? ""}
@@ -367,34 +370,7 @@ export default function Proposal() {
                       </p>
                     )}
 
-                    <div className="wx-foot">
-                      <span className="info">
-                        {tr("ينحفظ لما تطلعون من الحقل")}
-                        {typing.names.length > 0 ? (
-                          <span className="live"> · {typing.names.length === 1 ? tr("{0} يكتب الحين", typing.names[0]) : tr("{0} يكتبون الحين", typing.names.join(tr(" و")))}</span>
-                        ) : savedAt ? (
-                          <span className="live"> · {tr("انحفظ ✓")}</span>
-                        ) : null}
-                      </span>
-                      {canWrite && !sectionAttachments[active.key] && <FileAttach compact onAttach={(m) => attachToSection(active.key, m)} buttonClassName="wx-btn sm" />}
-                      <button type="button" className="wx-btn sm" onClick={draftPrompt}>
-                        <AgentWave size={15} />
-                        {showThread ? tr("مسودة من الفجوة") : tr("اكتب لي مسودة")}
-                      </button>
-                      {canWrite &&
-                        (active.status === "done" ? (
-                          <button type="button" className="wx-btn sm" onClick={() => saved(updateSection(active.key, { status: "in-progress" }))}>
-                            <Check size={15} aria-hidden />
-                            {tr("خلص · رجّعه للكتابة")}
-                          </button>
-                        ) : (
-                          <button type="button" className="wx-btn white" onClick={markDoneAndNext} disabled={words === 0}>
-                            {next ? tr("خلص، القسم الجاي ←") : tr("خلص ✓")}
-                          </button>
-                        ))}
-                    </div>
-                  </div>
-                </WxBlock>
+                </WxSheet>
 
                 {gapRelated && !gap.connectsToAim && (
                   <div className="wx-card blue" role="note">
@@ -413,22 +389,15 @@ export default function Proposal() {
                   </div>
                 )}
 
-                <WxBlock title={tr("مين ماسك القسم")} sub={tr("المسؤول ومهام هالقسم — تطلع بمهام الفريق")}>
-                  <div className="wx-card">
-                    <SectionTasks sectionKey={active.key} ownerId={active.ownerId} onOwner={(id) => saved(setSectionOwner(active.key, id))} />
-                  </div>
-                </WxBlock>
+                <div className="wxs-own">
+                  <SectionTasks sectionKey={active.key} ownerId={active.ownerId} onOwner={(id) => saved(setSectionOwner(active.key, id))} />
+                </div>
               </>
             )}
 
-            <div className="wx-pair">
-              <WxBlock
-                id="wx-abs"
-                title={
-                  <>
-                    {tr("الملخص")} {!isEn && <span className="text-sm text-[#A1A1AA]">Abstract</span>}
-                  </>
-                }
+            <h3 className="wxf-h">{tr("باقي المستند")}</h3>
+            <div className="wxf-l">
+               <WxFold id="wx-abs" art="book" title={tr("الملخص")}
                 sub={tr("تكتبونه آخر شي، بعد ما تخلص الأقسام")}
                 meta={
                   <span style={{ color: absOk ? "#5B9DFF" : undefined }}>
@@ -436,7 +405,7 @@ export default function Proposal() {
                   </span>
                 }
               >
-                <div className="wx-card">
+                <div>
                   <WxField
                     ariaLabel={tr("المستخلص بالعربية")}
                     value={kau.abstractAr}
@@ -446,21 +415,15 @@ export default function Proposal() {
                     rows={7}
                   />
                 </div>
-              </WxBlock>
+              </WxFold>
 
-              <WxBlock
-                id="wx-info"
-                title={tr("معلومات البحث")}
+              <WxFold id="wx-info" art="sign" title={tr("معلومات البحث")}
                 sub={tr("تطلع بأول المستند وبنموذج الأخلاقيات")}
-                meta={
-                  canWrite ? (
-                    <button type="button" className="wx-link" onClick={() => setEditInfo((v) => !v)} aria-expanded={editInfo}>
-                      {editInfo ? tr("تم") : tr("عدّل")}
-                    </button>
-                  ) : undefined
-                }
               >
-                <div className="wx-card blue">
+                <div>
+                  {canWrite && <button type="button" className="wx-link" onClick={() => setEditInfo((v) => !v)} aria-expanded={editInfo}>
+                      {editInfo ? tr("تم") : tr("عدّل")}
+                    </button>}
                   {!editInfo ? (
                     <div data-learn="topic">
                       <WxKV k={tr("العنوان")}>
@@ -559,11 +522,8 @@ export default function Proposal() {
                     </div>
                   )}
                 </div>
-              </WxBlock>
-            </div>
-            <WxBlock
-              id="wx-kau"
-              title={tr("حقول KAU")}
+              </WxFold>
+            <WxFold id="wx-kau" art="stamp" title={tr("حقول KAU")}
               sub={tr("العنوان والمستخلص باللغتين، والأهمية والحدود والجدة — تطلع بالمستند والتصدير")}
               meta={
                 <>
@@ -571,7 +531,7 @@ export default function Proposal() {
                 </>
               }
             >
-              <div className="wx-card">
+              <div>
                 <div className="wx-fields">
                   <WxField label={tr("العنوان بالإنجليزية")} en="Title (English)" value={kau.titleEn} maxLength={300} onSave={(v) => saved(updateProject({ titleEn: v.trim() }))} placeholder={tr("English title of the study")} />
                   <WxField label={tr("المستخلص بالإنجليزية")} en="Abstract (English)" value={kau.abstractEn} rows={5} onSave={(v) => saved(updateProject({ abstractEn: v }))} placeholder={tr("Background, aim, methods, and conclusion…")} />
@@ -580,7 +540,8 @@ export default function Proposal() {
                   <WxField label={tr("الجدة والإسهام")} en="Novelty & contribution" value={kau.noveltyContribution} rows={4} onSave={(v) => saved(updateProject({ noveltyContribution: v }))} placeholder={tr("وش الجديد بدراستكم؟ ووش إسهامها بالمعرفة؟")} />
                 </div>
               </div>
-            </WxBlock>
+            </WxFold>
+            </div>
           </div>
 
           <aside className="wx-side">

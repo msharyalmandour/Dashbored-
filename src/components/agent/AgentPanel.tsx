@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, BarChart3, BookOpen, Clock, History, Mic, Plus, Send, SquarePen, Undo2, Users, X } from "lucide-react";
+import { AlertCircle, BarChart3, BookOpen, Clock, History, Lightbulb, Mic, Plus, Send, SlidersHorizontal, SquarePen, Undo2, Users, X } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -18,6 +18,11 @@ import StreamedText from "../ui/StreamedText";
 import ThinkingLine from "../ui/ThinkingLine";
 import AiLockedCard from "../AiLockedCard";
 import PaperReaderCard from "../research/PaperReaderCard";
+import ReadAloud from "./ReadAloud";
+import Skeleton from "../ui/Skeleton";
+import SuggestRings from "./SuggestRings";
+import StylePicker from "../wesy/StylePicker";
+import { getWesyStyle, withStyle } from "../../lib/wesyTone";
 import AgentStreak from "./AgentStreak";
 import { Initial, ListenView, NeedsList, NextList, PlanCard, ReceiptCard, type Person } from "./AgentParts";
 import { useAgentRun } from "./useAgentRun";
@@ -29,6 +34,8 @@ import { homeSection, morePages, sectionForPath } from "../../lib/navSections";
 import { hasAiAccess } from "../../lib/plans";
 import { isSupabaseConfigured } from "../../lib/supabaseClient";
 import { isEn, tr } from "../../lib/i18n";
+import PixelWesy from "../brand/PixelWesy";
+import { pageSceneFor } from "../../data/pageScenes";
 
 /* ويسي (المرحلة 7) — مكان واحد: الكرة أو Ctrl K تفتح نفس اللوحة من أي صفحة.
    520px على الديسكتوب (بالجهة البعيدة عن القائمة) وشاشة كاملة على الجوال.
@@ -53,6 +60,12 @@ function placeFor(pathname: string): string {
   if (pathname === "/") return homeSection.label;
   return morePages.find((m) => pathname === m.to || pathname.startsWith(`${m.to}/`))?.label ?? "Wesync";
 }
+
+/** سؤالهم اللي قبل هالرد */
+const askBefore = (turns: Turn[], id: Turn["id"]) => {
+  const t = turns.slice(0, turns.findIndex((x) => x.id === id)).findLast((x) => x.role === "user");
+  return t?.role === "user" ? t.text : undefined;
+};
 
 /** الكرة العائمة + Ctrl K. اللوحة نفسها (وبياناتها) ما تنحمّل إلا لما تنفتح */
 export default function AgentPanel() {
@@ -96,7 +109,7 @@ export default function AgentPanel() {
         title={tr("ويسي · Ctrl K")}
         data-learn="agent"
         data-agent-launcher=""
-        className={clsx("fixed bottom-6 start-6 z-40 hidden rounded-full transition-transform hover:scale-[1.03] print:hidden md:start-[320px]", !open && !onWesyPage && "md:flex")}
+        className={clsx("wesy-float fixed bottom-6 end-6 z-40 hidden rounded-full transition-transform hover:scale-[1.03] print:hidden", !open && !onWesyPage && "md:flex")}
       >
         <AgentOrb size={56} />
       </button>
@@ -131,6 +144,8 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
   const [recent, setRecent] = useState<Receipt[]>([]);
   const [study, setStudy] = useState<{ key: number; files: File[] } | null>(null);
   const [more, setMore] = useState(false);
+  const [suggest, setSuggest] = useState(false);
+  const [styling, setStyling] = useState(false);
   const [ctxLabel, setCtxLabel] = useState<string | null>(null);
   // محادثات الفريق المحفوظة (wesy_threads): كل محادثة ترجع لها من «المحادثات»
   const [threadId, setThreadIdState] = useState<string | null>(cachedThread);
@@ -182,15 +197,16 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
   // Esc يقفل (أو يرجع من «نسمعك»)، والتركيز يروح لخانة الكتابة على الديسكتوب
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (listen) setListen(false);
+      if (e.key !== "Escape" || styling) return;
+      if (suggest) setSuggest(false);
+      else if (listen) setListen(false);
       else onClose();
     };
     window.addEventListener("keydown", key);
     if (window.matchMedia("(min-width: 768px)").matches) inputRef.current?.focus();
     else panelRef.current?.focus();
     return () => window.removeEventListener("keydown", key);
-  }, [listen, onClose]);
+  }, [listen, suggest, styling, onClose]);
 
   // ── سياق: الموضوع · المقترح % · الفريق · الاجتماع ──
   const filled = sections.filter((s) => s.content.trim()).length;
@@ -245,7 +261,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
     const tid = threadId ?? (await createThread(me.id, q).catch(() => null));
     if (tid && tid !== threadId) setThreadId(tid);
     if (tid) void saveMessage(tid, me.id, "user", q).catch(() => undefined);
-    const r = await askProjectAgent(q, history);
+    const r = await askProjectAgent(withStyle(q, getWesyStyle(me.id)), history);
     setBusy(false);
     const actions = r.data?.actions ?? [];
     const writes = actions.filter(isWrite);
@@ -356,6 +372,18 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
     inputRef.current?.focus();
   };
 
+  // «اقترح»: من وضعهم الحالي، مو قائمة ثابتة
+  const mine = tasks.filter((t) => t.assigneeId === me.id && t.status !== "done").length;
+  const hints = [
+    nextMeeting ? tr("جهّز أجندة اجتماعنا الجاي") : null,
+    feedback.some((f) => f.status === "open") ? tr("لخّص لي ملاحظات المشرف/ة المفتوحة") : null,
+    mine ? tr("بأي مهمة أبدأ اليوم؟") : null,
+    proposalPct < 100 ? tr("وش الناقص بالمقترح؟") : null,
+    tr("وين وقفنا بالبحث؟"),
+    tr("رتّب لنا أسبوعنا"),
+    tr("وش أكثر شي بتسأل عنه اللجنة؟"),
+  ].filter((x): x is string => !!x).slice(0, 5);
+
   const started = turns.length > 0;
   const hello = me.name.split(" ")[0];
   const hasText = !!text.trim();
@@ -365,6 +393,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
       <div aria-hidden className="ag-scrim" onClick={onClose} />
       <aside ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr("ويسي")} className={clsx("ag-panel", !started && !listen && "ag-now")}>
         <span aria-hidden className="ag-panel-glow" />
+        <span aria-hidden className={clsx("ag-bands", busy && "on")} />
         {listen ? (
           <ListenView
             teamId={team?.id ?? null}
@@ -382,6 +411,11 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                 <b className="block text-lg">{tr("ويسي")}</b>
                 <span className="ag-head-sub block text-xs leading-snug">{tr("يعرف بحثكم · ما يسوي شي بدون موافقتكم")}</span>
               </div>
+              {aiOk && (
+                <button type="button" className="ag-x" onClick={() => setStyling(true)} aria-label={tr("أسلوب ويسي")} title={tr("أسلوب ويسي")}>
+                  <SlidersHorizontal size={18} />
+                </button>
+              )}
               <button type="button" className="ag-x" onClick={() => void openThreads()} aria-label={tr("المحادثات")} aria-pressed={showThreads} title={tr("محادثات الفريق المحفوظة")}>
                 <History size={18} />
               </button>
@@ -439,6 +473,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                     <PaperReaderCard key={study.key} compact initialFiles={study.files} onClose={() => setStudy(null)} onSave={(p) => insertEvidencePaper({ ...p, addedById: currentUser.id })} />
                   ) : !started ? (
                     <>
+                      <PixelWesy className="ag-px" act={pageSceneFor(pathname)?.act ?? "wave"} size={104} rounds={2} />
                       <div className="ag-m-only ag-hello">
                         <span className="text-base font-bold">{tr("هلا {0}", hello)}</span>
                         <h2 className="ag-h1">{tr("وش نخلّص اليوم؟")}</h2>
@@ -476,6 +511,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                                   {tr("اعرضوا الخطة ({0} خطوات)", t.replay.actions.length)}
                                 </button>
                               )}
+                              <ReadAloud text={t.text} ask={askBefore(turns, t.id)} />
                               {!!t.links?.length && (
                                 <div className="mt-2 flex flex-wrap gap-2">
                                   {t.links.map((l) => (
@@ -510,7 +546,10 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                       {busy && (
                         <li className="ag-say">
                           <AgentOrb size={26} state="thinking" />
-                          <ThinkingLine steps={THINKING_STEPS} />
+                          <div className="min-w-0 flex-1">
+                            <ThinkingLine steps={THINKING_STEPS} />
+                            <Skeleton className="ag-ghost" />
+                          </div>
                         </li>
                       )}
                       <div ref={endRef} />
@@ -586,6 +625,10 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                     <div className="min-w-0 flex-1">
                       <AgentStreak />
                     </div>
+                    <button type="button" className="ag-hint" aria-expanded={suggest} disabled={busy} onClick={() => setSuggest(true)}>
+                      <Lightbulb size={16} aria-hidden />
+                      {tr("اقترح")}
+                    </button>
                     <button type="submit" className={clsx("ag-sq lg ag-send", hasText && "on")} disabled={busy || !hasText} aria-label={tr("أرسلوا")}>
                       <Send size={18} className="rtl:-scale-x-100" />
                     </button>
@@ -596,7 +639,18 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
             )}
           </div>
         )}
+        {suggest && (
+          <SuggestRings
+            items={hints}
+            onClose={() => setSuggest(false)}
+            onPick={(s) => {
+              setSuggest(false);
+              void send(s);
+            }}
+          />
+        )}
       </aside>
+      {styling && <StylePicker uid={me.id} onClose={() => setStyling(false)} />}
     </>
   );
 }

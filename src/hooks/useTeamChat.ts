@@ -205,7 +205,7 @@ function useStore() {
 /** محادثة الفريق: الرسائل لحظيًا + إرسال ورد وتعديل وحذف (حذف ناعم: «انحذفت الرسالة») */
 export function useTeamChat() {
   const s = useStore();
-  const { currentUser } = useAuth();
+  const { currentUser, mode } = useAuth();
   const [now, setNow] = useState(() => Date.now());
 
   // «يكتب الحين…» يختفي بعد 4 ثواني بدون إشارة جديدة
@@ -369,7 +369,8 @@ export function useTeamChat() {
 
   return {
     messages: s?.messages ?? [],
-    loaded: s?.loaded ?? false,
+    // نسخة العرض ما فيها رسائل محفوظة: نعرض الحالة الفاضية بدل تحميل ما يخلص
+    loaded: s?.loaded ?? mode !== "supabase",
     unavailable: s?.unavailable ?? false,
     typers: (s?.typers ?? []).filter((t) => now - t.at < 4000).map((t) => t.id),
     reads: s?.reads ?? {},

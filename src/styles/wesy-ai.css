@@ -54,7 +54,7 @@
   padding: 16px 16px 12px 20px;
   border: 1px solid transparent;
   background:
-    linear-gradient(180deg, #160c07, #0d0705) padding-box,
+    linear-gradient(180deg, #0F1626, #0d0705) padding-box,
     linear-gradient(135deg, rgba(91, 157, 255, 0.6), rgba(91, 157, 255,0.12) 40%, rgba(91, 157, 255,0.4)) border-box;
   box-shadow: 0 30px 80px -30px rgba(91, 157, 255,0.5);
 }

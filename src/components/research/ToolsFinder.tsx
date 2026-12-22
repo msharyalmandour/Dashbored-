@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PlanetWait } from "../wow/Waits";
 import { WSpin } from "../brand/WLogo";
 import { Link } from "react-router-dom";
 import { BookmarkPlus, Check, ExternalLink, Ruler, Search, ShieldAlert } from "lucide-react";
@@ -92,10 +93,7 @@ export default function ToolsFinder() {
             ))}
           </div>
         )}
-        {busy && (
-          <p className="mt-3 flex items-center gap-2 text-xs text-brand-950/55" role="status">
-            <WSpin size={13} />{tr("نبحث عن دراسات تطوير وتحقق للمقاييس ونستخرج بيانات كل أداة — ياخذ غالبًا 15–20 ثانية. تقدرون تتنقلون لقسم ثاني وننبّهكم لما يجهز.")}</p>
-        )}
+        {busy && <PlanetWait title={tr("ندوّر لكم مقاييس")} sub={tr("ياخذ غالبًا 15–20 ثانية. تقدرون تطلعون وننبّهكم لما يجهز.")} />}
         {message && (
           <p className="mt-3 rounded-xl bg-amber-accent-50 px-3 py-2.5 text-sm font-medium text-amber-accent-700">{message}</p>
         )}

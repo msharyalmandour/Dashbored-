@@ -18,6 +18,7 @@ import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clip, extractJson, mergeCandidates, searchOpenAlex, searchPubmed, type Candidate } from "./scholarly.ts";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
+import { coerceKind, isDuplicateNote, normalizeMemoryRows, selectForAgent } from "../_shared/memory.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -253,6 +254,15 @@ type Db = any;
 
 /** لقطة المشروع تُبنى بصلاحيات المستخدم (RLS) — الوكيل ما يشوف إلا اللي يشوفه الفريق */
 // deno-lint-ignore no-explicit-any
+/** ذاكرة المشروع: الأعمدة الجديدة (U1) لو انشأت، وإلا الشكل القديم (id, note) */
+async function fetchMemory(db: Db, pid: string): Promise<{ data: unknown[] }> {
+  const cols = "id, note, created_at, kind, status, source_type, source_id, source_quote, source_at, reason, superseded_by";
+  const v2 = await db.from("project_memory").select(cols).eq("research_project_id", pid).in("status", ["confirmed", "suggested"]).order("created_at", { ascending: false }).limit(120);
+  if (!v2.error) return { data: v2.data ?? [] };
+  const v1 = await db.from("project_memory").select("id, note, created_at").eq("research_project_id", pid).order("created_at").limit(30);
+  return { data: v1.data ?? [] };
+}
+
 async function buildSnapshot(db: Db, teamId: string, userId: string): Promise<{ snapshot: Record<string, any>; roster: Member[]; taskRefs: Map<string, TaskRef>; memoryRefs: Map<string, string> }> {
   // تاريخ الرياض (UTC+3) — عشان «بكرة» و«الأحد الجاي» تنحسب صح
   const riyadh = new Date(Date.now() + 3 * 3600000);
@@ -272,7 +282,7 @@ async function buildSnapshot(db: Db, teamId: string, userId: string): Promise<{ 
     db.from("calendar_events").select("title, event_date, event_time, event_type").eq("team_id", teamId).gte("event_date", today).order("event_date").limit(8),
     pid ? db.from("supervisor_feedback").select("comment, status").eq("research_project_id", pid).eq("status", "open").limit(10) : { data: [] },
     db.from("decision_requests").select("question, status").eq("team_id", teamId).eq("status", "open").limit(5),
-    pid ? db.from("project_memory").select("id, note").eq("research_project_id", pid).order("created_at").limit(30) : { data: [] },
+    pid ? fetchMemory(db, pid) : { data: [] },
     pid ? db.from("literature_search_log").select("database, query_text, results_count, selected_count, created_at").eq("research_project_id", pid).order("created_at", { ascending: false }).limit(40) : { data: [] },
   ]);
   // مساحة البحث (2026-12-09): المتطلبات المعتمدة والثيمات — لو الجداول لسا ما انشأت نرجّع فاضي
@@ -300,8 +310,8 @@ async function buildSnapshot(db: Db, teamId: string, userId: string): Promise<{ 
     byDb.set(r.database, cur);
   }
   // ذاكرة المشروع: قرارات الفريق وحقائقه الثابتة — رموز M1.. يحوّلها الخادم لرقم السجل الحقيقي
-  const mem = ((memory?.data ?? []) as { id: string; note: string }[]).slice(0, 30);
-  const memoryRefs = new Map<string, string>(mem.map((m, i) => [`M${i + 1}`, m.id]));
+  // الذاكرة المنظمة (U1): المعتمد أول ثم المقترح، والقديم/المرفوض ما يوصل للنموذج أبدًا
+  const { memory: agentMemory, refs: memoryRefs } = selectForAgent(normalizeMemoryRows(memory?.data));
   const roster: Member[] = (members.data ?? []).map((m: { id: string; name: string; role: string }) => ({ id: m.id, name: String(m.name ?? "").trim(), role: m.role }));
   const name = new Map<string, string>(roster.map((m) => [m.id, m.name.split(" ")[0]]));
   const me = roster.find((m) => m.id === userId);
@@ -340,7 +350,7 @@ async function buildSnapshot(db: Db, teamId: string, userId: string): Promise<{ 
       byDatabase: [...byDb].map(([database, v]) => ({ database, searches: v.searches, selected: v.selected })),
       recent: logRows.slice(0, 5).map((r) => ({ database: r.database, query: clip(r.query_text, 120), results: r.results_count, selected: r.selected_count })),
     },
-    memory: mem.map((m, i) => ({ ref: `M${i + 1}`, note: clip(m.note, 300) })),
+    memory: agentMemory,
     requirements: ((reqRows?.data ?? []) as { kind: string; title: string; due_date: string | null; source_file: string; source_page: number | null }[]).map((r) => ({ kind: r.kind, title: clip(r.title, 160), due: r.due_date, source: r.source_file ? `${clip(r.source_file, 60)}${r.source_page ? ` p.${r.source_page}` : ""}` : "" })),
     themes: ((themeRows?.data ?? []) as { name: string }[]).map((t) => clip(t.name, 60)),
     openDecisionRequests: (decisions.data ?? []).map((d: { question: string }) => clip(d.question, 140)),
@@ -439,7 +449,7 @@ const ASK_SYSTEM = `${WESY_PERSONA}
 
 ## How you work inside the app
 You get a live SNAPSHOT of their project (from their database), a short chat history, and the user's message (Arabic, Saudi dialect likely).
-Output ONLY JSON: {"answer":"...","actions":[{"type":"set_aim","text":"...","auto":false},{"type":"set_questions","texts":["..."],"auto":false},{"type":"set_gap","text":"...","auto":false},{"type":"update_task","ref":"T1","status":"done","auto":false},{"type":"add_event","title":"...","date":"YYYY-MM-DD","time":"20:00","eventType":"meeting","location":"","auto":false},{"type":"add_questions","texts":["..."],"auto":false},{"type":"add_task","title":"...","description":"...","days":7,"assignee":"me","priority":"medium","auto":false},{"type":"remember","note":"..."},{"type":"forget","ref":"M1"},{"type":"add_feedback_items","items":[{"comment":"...","section":"methodology","assignee":"name or empty"}]},{"type":"open","to":"/tasks","label":"..."}]}
+Output ONLY JSON: {"answer":"...","actions":[{"type":"set_aim","text":"...","auto":false},{"type":"set_questions","texts":["..."],"auto":false},{"type":"set_gap","text":"...","auto":false},{"type":"update_task","ref":"T1","status":"done","auto":false},{"type":"add_event","title":"...","date":"YYYY-MM-DD","time":"20:00","eventType":"meeting","location":"","auto":false},{"type":"add_questions","texts":["..."],"auto":false},{"type":"add_task","title":"...","description":"...","days":7,"assignee":"me","priority":"medium","auto":false},{"type":"remember","note":"...","kind":"decision"},{"type":"forget","ref":"M1"},{"type":"add_feedback_items","items":[{"comment":"...","section":"methodology","assignee":"name or empty"}]},{"type":"open","to":"/tasks","label":"..."}]}
 Rules:
 - STYLE: follow the persona above (calm, organised, honest, asks first; Saudi dialect, warm and short, at most one emoji, never «يرجى» or «تم بنجاح», Western digits in data). Lead with the single most important point (a status, a decision needed, or what you prepared). Then, only if useful, 1-3 short numbered next steps "١) ... ٢) ..." with WHO and WHEN from the snapshot (names, dates, task titles — never "T3"). Concrete facts only, no filler. If the request is vague, ask ONE specific clarifying question. If everything is on track, say so briefly and name the next milestone.
 - answer: short, practical Arabic (gender-neutral plural "أنتم/عندكم"). Base facts ONLY on the snapshot: never invent progress, names, dates or numbers; if something is missing from the snapshot, say it is not set yet and point to where to set it. Max ~120 words, plain text, no markdown symbols. When asked "وش أسوي/وين وصلنا", give the 1-3 most important next steps from the snapshot (overdue tasks first, then current stage, supervisor feedback, upcoming events).
@@ -453,8 +463,9 @@ Rules:
   * set_gap: when the user dictates or asks to save the research gap statement. "text" = their wording (fix only typos) or, if they ask you to draft it, 1-2 hedged Arabic sentences built only from snapshot.gap/evidence and what they said.
   * update_task: change a task's status when the user says they finished/started a task ("خلّصت مهمة المراجعة"). "ref" = the task ref from snapshot.tasks.open (e.g. "T3"), "status" = "todo" | "in-progress" | "done". If several tasks could match, ask which one instead of guessing. A member can only change their own tasks; the leader can change any.
   * add_event: book something in the team calendar ("حط اجتماع مع المشرف الأحد ٨ الليل"). title (Arabic, short), date YYYY-MM-DD computed from snapshot.today/weekday (the NEXT occurrence of a named weekday), time HH:MM 24h (Riyadh; "٨ الليل" = 20:00, "الصبح" without hour = 09:00), type meeting|review|fieldwork|deadline, location optional. Any member can add events.
-  * remember: when the user states a decision or durable fact about their project they want kept ("قررنا نستخدم استبيان مقطعي"، "المشرف رفض العينة الصغيرة"، "ركّز على طلاب السنة الرابعة") or says "تذكّر/سجّل هذا". note = one short Arabic sentence in their words (max 300 chars), no invention. Never remember secrets or personal data. Do not duplicate snapshot.memory. snapshot.memory = what the team told you to remember: treat it as true context, follow it, and if the user's request contradicts it, point that out gently in the answer.
-  * forget: remove a memory note when the user says it is no longer true / asks to forget it. "ref" = M-number from snapshot.memory.
+  * remember: when the user states a decision or durable fact about their project they want kept ("قررنا نستخدم استبيان مقطعي"، "المشرف رفض العينة الصغيرة"، "ركّز على طلاب السنة الرابعة") or says "تذكّر/سجّل هذا". note = one short Arabic sentence in their words (max 300 chars), no invention. kind = decision (a choice they or the supervisor made) | workflow (how they work: citation style, who reviews, submission routine) | identity (title, type, supervisor, fixed facts) | knowledge (any other durable fact) | conversation. Never remember secrets or personal data. Do not duplicate snapshot.memory.
+  * PROJECT MEMORY (snapshot.memory): each item has ref, note, kind, status, source, date and sometimes reason. status "confirmed" = approved by the team or the supervisor: treat it as true, follow it, and if the user's request contradicts it, point that out gently. status "suggested" = NOT approved yet: never present it as decided; say "مقترح لسا ما اعتمدتوه". Outdated and rejected memories are never in the snapshot, so never revive an old decision from chat history. When your answer relies on a memory (e.g. "وش قررنا عن العينة؟"), cite where it came from in plain words: the source and date (e.g. "حسب قرار د. سارة بطلب القرار ٨ ديسمبر") — never write the ref code. If no memory covers the question, say nothing is recorded yet and offer to remember their answer.
+  * forget: when the user says a memory is no longer true / asks to forget it. "ref" = M-number from snapshot.memory. The app keeps it in the team's memory lane as outdated (history), so say "بعلّمه قديم" not "مسحته".
   * add_feedback_items: when the user pastes or dictates the SUPERVISOR's comments (a message, meeting notes). Split them into separate concrete items (1-12), each ONE actionable sentence keeping the supervisor's wording as much as possible (do not add comments the supervisor did not make). section = one of background|literature-review|problem|gap|aim|questions|methodology|ethics|other (best fit). assignee = a member name EXACTLY as in snapshot.members when it is clear who should handle it (match the item to who owns that part from snapshot.tasks), else "" (the team picks later). These go to the team's supervisor-feedback tracker (not the task list). If the user also wants tasks, add add_task actions too.
   * LITERATURE SEARCH: Google Scholar has no API, so the app cannot search it. The team opens it from the app ("خطة البحث" in /research-search), searches by hand and logs the search there; snapshot.literatureSearch shows what was logged per database (PubMed, Google Scholar, CINAHL, Scopus, Web of Science) and the latest queries. Use it when asked about literature-search progress: say which databases have logged searches and which have none yet, and how many studies were selected. NEVER claim you searched Google Scholar yourself or invent counts; if nothing is logged say so and point to /research-search. You may suggest a search string (plain English keywords with AND/OR, no PubMed tags) for them to open in Google Scholar.
   * open: a page of the app: one of /tasks /proposal /methodology /ethical-approval /research-search /evidence /literature-review /meeting-minutes /calendar /timeline /stats /study-kit /surveys /team. label short Arabic.
@@ -530,8 +541,8 @@ function validateActions(raw: unknown, ctx: ActionCtx): Record<string, unknown>[
       actions.push({ type: "add_event", title: str(a.title, 120), date: String(a.date), time, eventType, location: str(a.location, 120), auto });
     } else if (a.type === "remember" && str(a.note, 300)) {
       const note = str(a.note, 300);
-      const known = new Set((snapshot.memory as { note: string }[]).map((m) => m.note.trim()));
-      if (!known.has(note)) actions.push({ type: "remember", note, auto });
+      const known = (snapshot.memory as { note: string; status?: "confirmed" | "suggested" }[]).map((m) => ({ note: m.note, status: m.status ?? "confirmed" }));
+      if (!isDuplicateNote(note, known)) actions.push({ type: "remember", note, kind: coerceKind(a.kind), auto });
     } else if (a.type === "forget" && typeof a.ref === "string" && memoryRefs.has(a.ref.trim().toUpperCase())) {
       const ref = a.ref.trim().toUpperCase();
       const note = (snapshot.memory as { ref: string; note: string }[]).find((m) => m.ref === ref)?.note ?? "";

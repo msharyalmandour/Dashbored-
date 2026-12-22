@@ -1,5 +1,6 @@
 import type { AgentAction } from "../hooks/useProjectAgent";
 import type { TaskStatus } from "../data/types";
+import type { MemoryStatus } from "./projectMemory";
 import { tr } from "./i18n";
 
 /* ويسي (المرحلة 7): يعرف ← يقترح ← توافقون ← ينفّذ ← إيصال + تراجع.
@@ -265,6 +266,7 @@ export type UndoPayload =
   | { kind: "set_questions"; texts: string[] }
   | { kind: "forget"; id: string }
   | { kind: "remember"; note: string }
+  | { kind: "memory_status"; id: string; status: MemoryStatus }
   | { kind: "delete_feedback"; ids: string[] }
   | { kind: "dismiss_requirements"; ids: string[] }
   | { kind: "none" };

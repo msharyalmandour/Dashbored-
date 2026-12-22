@@ -1,7 +1,7 @@
 import { TeamTimeCard } from "../components/sup/StudentTime";
 import { WSpin } from "../components/brand/WLogo";
 import { useEffect, useMemo, useState } from "react";
-import { Check, ClipboardCheck, Copy, GraduationCap, Mail, MessageCircle, Plus, Send, Wand2, Trash2 } from "lucide-react";
+import { Brain, Check, ClipboardCheck, Copy, GraduationCap, Mail, MessageCircle, Plus, Send, Wand2, Trash2 } from "lucide-react";
 import Card from "../components/ui/Card";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
 import { photoFor } from "../lib/doorPhotos";
@@ -17,6 +17,7 @@ import { Ledger } from "../components/sup/SupParts";
 import { basicSplit, sectionLabels, useSupervisorFeedback } from "../hooks/useSupervisorFeedback";
 import { callStudy } from "../hooks/useStudyTools";
 import { useSupervisorMessages } from "../hooks/useSupervisorMessages";
+import { useProjectMemory } from "../hooks/useProjectMemory";
 import { hasAiAccess } from "../lib/plans";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { getMyEmailStatus, notifySupervisor } from "../lib/supervisorEmail";
@@ -40,6 +41,22 @@ export default function SupervisorFeedback() {
   const tasksById = useMemo(() => new Map(tasks.map((t) => [t.id, t.title])), [tasks]);
   const supervisorName = project?.supervisorName ?? "";
   const { items, loading, addItems, patch, remove } = useSupervisorFeedback();
+  // U1: ملاحظة المشرفة ← ذكرى معتمدة بمصدرها (تطلع بممر الذاكرة، وويسي يستشهد فيها)
+  const memory = useProjectMemory();
+  const remembered = useMemo(() => new Set(memory.items.filter((m) => m.sourceType === "supervisor_feedback" && m.sourceId).map((m) => m.sourceId!)), [memory.items]);
+  const rememberFeedback = async (f: { id: string; comment: string; feedbackDate: string }) => {
+    if (!currentUser) return;
+    const { error } = await memory.add(f.comment, currentUser.id, {
+      kind: "decision",
+      status: "confirmed",
+      sourceType: "supervisor_feedback",
+      sourceId: f.id,
+      sourceQuote: f.comment,
+      sourceAt: f.feedbackDate || null,
+      reason: supervisorName ? tr("ملاحظة {0}", supervisorName) : "",
+    });
+    showToast({ title: error === "duplicate" ? tr("محفوظة بالذاكرة من قبل") : error ? tr("ما قدرنا نحفظها بالذاكرة") : tr("انحفظت بممر الذاكرة، وويسي بيعتمد عليها"), icon: Brain, tone: error && error !== "duplicate" ? "rose" : "brand" });
+  };
   const aiOk = hasAiAccess(team) && isSupabaseConfigured;
   const { messages, unread, markRead, reply } = useSupervisorMessages();
   const [replyText, setReplyText] = useState("");
@@ -457,6 +474,17 @@ export default function SupervisorFeedback() {
                 ))}
               </select>
               {i.assigneeId && memberName(i.assigneeId) && <span className="sr-only">{memberName(i.assigneeId)}</span>}
+              {memory.structured && (
+                <button
+                  onClick={() => rememberFeedback(i)}
+                  disabled={remembered.has(i.id)}
+                  title={remembered.has(i.id) ? tr("محفوظة بالذاكرة") : tr("احفظوها بذاكرة المشروع")}
+                  aria-label={remembered.has(i.id) ? tr("محفوظة بالذاكرة") : tr("احفظوها بذاكرة المشروع")}
+                  className={`rounded-xl p-1.5 ${remembered.has(i.id) ? "text-brand-500" : "text-brand-950/30 hover:bg-surface-muted hover:text-brand-600"}`}
+                >
+                  <Brain size={15} />
+                </button>
+              )}
               <button onClick={() => remove(i.id)} title={tr("حذف")} className="rounded-xl p-1.5 text-brand-950/30 hover:bg-rose-50 hover:text-rose-600">
                 <Trash2 size={15} />
               </button>

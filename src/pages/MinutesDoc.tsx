@@ -1,3 +1,4 @@
+import PixelWesy from "../components/brand/PixelWesy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronLeft, CircleAlert, CircleCheck, CircleHelp, Download, ImageUp, Share2 } from "lucide-react";
@@ -255,7 +256,7 @@ export default function MinutesDoc() {
         <span style={{ width: 44 }} />
       </div>
       <header className="md-hero">
-        <img src="/lux/wz-clip.webp" alt="" aria-hidden className="md-hero-wesy" decoding="async" />
+        <PixelWesy act="write" className="md-hero-wesy" rounds={3} />
         <div className="md-hero-in">
           <div className="text-sm font-bold text-ws-accent3">{tr("محضر اجتماع · رقم {0}", number)}</div>
           <h1 className="md-title">{title}</h1>

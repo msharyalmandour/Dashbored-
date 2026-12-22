@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, ClipboardCheck, Copy, GraduationCap, Mail, MessageCircle, Plus, Send, Wand2, Trash2 } from "lucide-react";
 import Card from "../components/ui/Card";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import EmptyState from "../components/ui/EmptyState";
 import AiLockedCard from "../components/AiLockedCard";
 import { useAuth } from "../context/AuthContext";
@@ -179,10 +178,9 @@ export default function SupervisorFeedback() {
       {items.length > 0 && (
         <div>
           <PhotoGrid cols={4}>
-            {[...open, ...done].slice(0, 4).map((it, i) => (
+            {[...open, ...done].slice(0, 4).map((it) => (
               <PhotoCard
                 key={it.id}
-                photo={photoFor("sup", i)}
                 pill={sectionLabels[it.sectionKey] ?? tr("أخرى")}
                 tag={it.status === "done" ? tr("نُفّذت") : tr("مفتوحة")}
                 tagState={it.status === "done" ? "go" : "wait"}

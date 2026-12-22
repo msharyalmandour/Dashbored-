@@ -4,7 +4,6 @@ import clsx from "clsx";
 import { CalendarClock, Check, MapPin, Users2, Flag, ClipboardCheck, Plus, Trash2, X } from "lucide-react";
 import { HighlightCard, PageColumns, PageHeader, Panel, primaryBtn, rowSurface } from "../components/ui/page";
 import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import MiniCalendar from "../components/MiniCalendar";
@@ -118,12 +117,11 @@ export default function CalendarPage() {
         return (
           <div>
             <PhotoGrid>
-              {shown.map((ev, i) => {
+              {shown.map((ev) => {
                 const n = days(ev.date);
                 return (
                   <PhotoCard
                     key={ev.id}
-                    photo={photoFor("more", i)}
                     pill={ev.time || ev.date.slice(5)}
                     tag={n < 0 ? tr("فات") : n === 0 ? tr("اليوم") : `${tr("بعد")} ${n} ${tr("يوم")}`}
                     tagState={n < 0 ? "late" : n === 0 ? "wait" : "plain"}

@@ -56,7 +56,7 @@ export default function SurveyPublic() {
 
   return (
     <div className="relative min-h-screen bg-[#050b12] text-white">
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#08211d] via-[#061318] to-[#03060a]" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#12264A] via-[#080C16] to-[#03060a]" />
       <div className="relative mx-auto max-w-2xl px-5 py-10">
         <header className="mb-8 flex items-center gap-2.5">
           <Logo size={30} />

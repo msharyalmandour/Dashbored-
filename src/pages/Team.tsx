@@ -23,7 +23,7 @@ import PeakBar from "../components/ui/PeakBar";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import ContributionCard from "../components/ContributionCard";
 import AlertsCard from "../components/PushToggle";
-import GiftPolaroids from "../components/GiftPolaroids";
+import GuestPass from "../components/opal/GuestPass";
 import WhatsAppCard from "../components/WhatsAppCard";
 import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useTasksData } from "../hooks/useTasksData";
@@ -353,7 +353,7 @@ function ReferralCard() {
 
   return (
     <div data-learn="invite" className="gift">
-      <GiftPolaroids />
+      <GuestPass line={tr("أسبوعين هدية")} />
           <h2>{tr("أهدوا فريق من دفعتكم أسبوعين")}</h2>
           <p>{tr("لما يبدأون فعليًا (عضوين وأول قسم بالمقترح) تاخذون أنتم وهم أسبوعين، ولما يشتركون شهر كامل — تلقائيًا.")}</p>
           <div className="gift-acts">

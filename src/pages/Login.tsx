@@ -1,3 +1,4 @@
+import PixelWesy from "../components/brand/PixelWesy";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { Gift, Users } from "lucide-react";
@@ -204,9 +205,9 @@ export default function Login() {
   const clearValidity = (e: React.ChangeEvent<HTMLInputElement>) => e.currentTarget.setCustomValidity("");
 
   const inputClass =
-    "w-full rounded-2xl border border-[#E2D9D0] bg-white px-[18px] py-3.5 text-base text-[#141414] outline-none transition-[border-color,box-shadow] placeholder:text-[#8F8378] focus:border-[#3E73C4] focus:shadow-[0_0_0_4px_rgba(62,115,196,.18)]";
+    "w-full rounded-2xl border border-[#2A3448] bg-white/[.06] px-[18px] py-3.5 text-base text-white outline-none transition-[border-color,box-shadow] placeholder:text-[#7F8BA5] focus:border-[#3E73C4] focus:shadow-[0_0_0_4px_rgba(62,115,196,.18)]";
   const glowButtonClass =
-    "w-full rounded-full bg-[#141414] py-4 text-lg font-bold text-white shadow-[0_14px_30px_-10px_rgba(62,115,196,.7)] hover:-translate-y-0.5 transition hover:bg-[#2b2b2b] disabled:opacity-60";
+    "w-full rounded-full bg-white py-4 text-lg font-bold text-[#0A0D14] shadow-[0_14px_30px_-10px_rgba(62,115,196,.7)] hover:-translate-y-0.5 transition hover:bg-[#E6EEFF] disabled:opacity-60";
   // في النسخة التجريبية (mock) ما فيه إنشاء حساب، فعنوان الإنشاء يطلع بس بالوضع الحقيقي
   const signUpView = isSignUp && mode === "supabase";
 
@@ -247,7 +248,7 @@ export default function Login() {
             ))}
           </div>
           <main className="flex w-full flex-1 flex-col justify-center py-6">
-            <div className="bl-pop mx-auto w-full max-w-[480px] text-[#141414]">
+            <div className="bl-pop mx-auto w-full max-w-[480px] text-white">
               <div className="mb-7 space-y-5">
                 <div className="flex items-center justify-between gap-3">
                   <Link to="/" aria-label={tr("Wesync — الصفحة الرئيسية")} className="flex items-center gap-2.5 font-kufi text-xl font-extrabold">
@@ -262,18 +263,18 @@ export default function Login() {
                         setIsSignUp((v) => !v);
                         setError(null);
                       }}
-                      className="text-sm text-[#6b625c]"
+                      className="text-sm text-[#A3AFC9]"
                     >
                       {isSignUp ? (
-                        <>{tr("عندك حساب؟ ")}<span className="text-[#2C62BD]">{tr("ادخل")}</span>
+                        <>{tr("عندك حساب؟ ")}<span className="text-[#8FBAFF]">{tr("ادخل")}</span>
                         </>
                       ) : (
-                        <>{tr("ما عندك حساب؟ ")}<span className="text-[#2C62BD]">{tr("أنشئ واحد")}</span>
+                        <>{tr("ما عندك حساب؟ ")}<span className="text-[#8FBAFF]">{tr("أنشئ واحد")}</span>
                         </>
                       )}
                     </button>
                   )}
-                    <LangToggle className="border-black/15 !bg-white !text-[#141414] hover:bg-black/5" />
+                    <LangToggle className="border-white/15 !bg-white/10 !text-white" />
                   </div>
                 </div>
                 <div>
@@ -287,14 +288,14 @@ export default function Login() {
                     )}
                   </h1>
                   {signUpView && !isForgotPassword && (
-                    <p className="mt-2 font-light text-[#6b625c]">{tr("14 يوم مجانًا كاملة، بدون بطاقة دفع.")}</p>
+                    <p className="mt-2 font-light text-[#A3AFC9]">{tr("14 يوم مجانًا كاملة، بدون بطاقة دفع.")}</p>
                   )}
                   {inviteTeamId && mode === "supabase" && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#2C62BD]">
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#8FBAFF]">
                       <Users size={13} />{tr("دعوة انضمام لفريق بحثي — أكملوا التسجيل بالأسفل")}</span>
                   )}
                   {!inviteTeamId && referralCode && mode === "supabase" && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#2C62BD]">
+                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#3E73C4]/10 px-3 py-1 text-xs font-bold text-[#8FBAFF]">
                       <Gift size={13} />{tr("دعوة من فريق بحثي — أنشئوا حسابكم وابدأوا تجربة 14 يوم مجانية. لما تبدأون فعليًا تاخذون أسبوعين هدية أنتم وهم، ولما تشتركون شهر 🎉")}</span>
                   )}
                 </div>
@@ -340,7 +341,7 @@ export default function Login() {
                       setIsForgotPassword(false);
                       setResetError(null);
                     }}
-                    className="mt-4 w-full text-center text-sm font-semibold text-[#2C62BD] hover:underline"
+                    className="mt-4 w-full text-center text-sm font-semibold text-[#8FBAFF] hover:underline"
                   >{tr("الرجوع لتسجيل الدخول")}</button>
                 </>
               ) : mode === "supabase" ? (
@@ -365,7 +366,7 @@ export default function Login() {
                     {isSignUp && (
                       <div className="text-sm">
                         <span className="mb-2 block font-semibold">{tr("نخاطبك بـ")}</span>
-                        <div className="flex rounded-full border border-[#E2D9D0] bg-white p-1">
+                        <div className="flex rounded-full border border-[#2A3448] bg-white/[.06] p-1">
                           {(
                             [
                               ["female", tr("أنتِ")],
@@ -379,8 +380,8 @@ export default function Login() {
                               aria-pressed={gender === g}
                               className={`flex-1 rounded-full px-3 py-2.5 text-sm font-semibold transition-colors ${
                                 gender === g
-                                  ? "bg-[#141414] text-white"
-                                  : "text-[#6b625c] hover:text-[#141414]"
+                                  ? "bg-white text-[#0A0D14]"
+                                  : "text-[#A3AFC9] hover:text-white"
                               }`}
                             >
                               {label}
@@ -433,7 +434,7 @@ export default function Login() {
 
                     {isSignUp && !inviteTeamId && !manualTeamCode.trim() && (
                       <label className="block text-sm">
-                        <span className="mb-2 block font-semibold">{tr("الجامعة ")}<span className="font-normal text-[#8F8378]">{tr("(اختياري)")}</span>
+                        <span className="mb-2 block font-semibold">{tr("الجامعة ")}<span className="font-normal text-[#7F8BA5]">{tr("(اختياري)")}</span>
                         </span>
                         <input
                           list="university-options"
@@ -474,8 +475,8 @@ export default function Login() {
                       <button
                         type="button"
                         onClick={() => setShowManualTeamCode(true)}
-                        className="block w-full text-center text-sm text-[#6b625c]"
-                      >{tr("عندك رمز دعوة من فريقك؟ ")}<span className="text-[#2C62BD]">{tr("ادخله هنا")}</span>
+                        className="block w-full text-center text-sm text-[#A3AFC9]"
+                      >{tr("عندك رمز دعوة من فريقك؟ ")}<span className="text-[#8FBAFF]">{tr("ادخله هنا")}</span>
                       </button>
                     )}
                   </form>
@@ -486,7 +487,7 @@ export default function Login() {
                         setIsForgotPassword(true);
                         setError(null);
                       }}
-                      className="mt-3 w-full text-center text-xs font-semibold text-[#8a8079] hover:text-[#2C62BD] hover:underline"
+                      className="mt-3 w-full text-center text-xs font-semibold text-[#A3AFC9] hover:text-[#8FBAFF] hover:underline"
                     >{tr("نسيت كلمة المرور؟")}</button>
                   )}
 
@@ -530,13 +531,13 @@ export default function Login() {
 
                   <button
                     onClick={() => setShowDemoCreds((s) => !s)}
-                    className="mt-4 w-full text-center text-sm font-semibold text-[#2C62BD] hover:underline"
+                    className="mt-4 w-full text-center text-sm font-semibold text-[#8FBAFF] hover:underline"
                   >
                     {showDemoCreds ? tr("إخفاء بيانات الدخول التجريبية") : tr("عرض بيانات الدخول التجريبية")}
                   </button>
 
                   {showDemoCreds && (
-                    <div className="mt-3 space-y-1.5 rounded-xl bg-white p-3">
+                    <div className="mt-3 space-y-1.5 rounded-xl bg-white/[.06] p-3">
                       {demoCredentials.map((c) => {
                         const member = teamMembers.find((m) => m.id === c.memberId)!;
                         return (
@@ -553,10 +554,10 @@ export default function Login() {
                             <span className="font-semibold text-[#3a3330]">
                               {member.name}
                               {member.role === "leader" && (
-                                <span className="ms-1 text-[#2C62BD]">{tr("(قائدة الفريق)")}</span>
+                                <span className="ms-1 text-[#8FBAFF]">{tr("(قائدة الفريق)")}</span>
                               )}
                             </span>
-                            <span className="font-mono text-[#8a8079]" dir="ltr">
+                            <span className="font-mono text-[#A3AFC9]" dir="ltr">
                               {c.universityId} / {c.password}
                             </span>
                           </button>
@@ -565,12 +566,12 @@ export default function Login() {
                     </div>
                   )}
 
-                  <p className="mt-6 text-center text-xs text-[#8a8079]">{tr("هذا تسجيل دخول تجريبي بمحاكاة بوابة الطالب — لتفعيل تسجيل دخول حقيقي بالبريد الجامعي وكلمة المرور، أضف مفاتيح Supabase في متغيرات البيئة (راجع ملف .env.example).")}</p>
+                  <p className="mt-6 text-center text-xs text-[#A3AFC9]">{tr("هذا تسجيل دخول تجريبي بمحاكاة بوابة الطالب — لتفعيل تسجيل دخول حقيقي بالبريد الجامعي وكلمة المرور، أضف مفاتيح Supabase في متغيرات البيئة (راجع ملف .env.example).")}</p>
                 </>
               )}
             </div>
           </main>
-          <footer className="pb-1 text-center text-xs tracking-wide text-[#8a8079]">{tr("منصة إدارة أبحاث التمريض")}</footer>
+          <footer className="pb-1 text-center text-xs tracking-wide text-[#A3AFC9]">{tr("منصة إدارة أبحاث التمريض")}</footer>
         </div>
 
         {/* الجنب: صور حقيقية ملوّنة — كولاج للتسجيل، وصورة + ويسي للدخول */}
@@ -589,7 +590,7 @@ export default function Login() {
               <img src="/lux/ph-turq.webp" alt="" style={{ objectPosition: "center 40%" }} />
               <div className="bl-fl" style={{ position: "absolute", top: 44, insetInlineStart: 36, zIndex: 2 }}>
                 <div className="bl-card bl-bub" style={{ width: 330 }}>
-                  <img src="/lux/wesy-face.webp" alt="" />
+                  <PixelWesy head act="wave" size={52} />
                   <div><b>{tr("ويسي")}</b><p>{tr("هلا من جديد. فريقكم ينتظركم، نكمّل من وين وقفتوا؟")}</p></div>
                 </div>
               </div>

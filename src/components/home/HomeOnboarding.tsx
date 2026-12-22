@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -235,7 +236,7 @@ export default function HomeOnboarding({ firstName, onWelcomed }: { firstName: s
         </div>
         <div className="ob-visual" aria-hidden>
           <span className="ob-heat" />
-          <img src="/lux/wz-wave.webp" alt="" />
+          <PixelWesy act="wave" rounds={3} />
         </div>
         <i className="ob-line" style={{ width: `${((Math.min(i, steps.length - 1) + 1) / steps.length) * 100}%` }} />
       </div>

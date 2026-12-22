@@ -3,7 +3,6 @@ import { BarChart3, Calculator, Check, Copy, Compass, FileUp, FlaskConical, Ligh
 import Card from "../components/ui/Card";
 import { PageHeader, Segmented } from "../components/ui/page";
 import PhotoCard, { PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import Term from "../components/Term";
 import {
   alphaLabel,
@@ -817,10 +816,9 @@ export default function StatsStudio() {
 
       <div dir="rtl" lang="ar">
         <PhotoGrid cols={3}>
-          {tabs.map((t, i) => (
+          {tabs.map((t) => (
             <PhotoCard
               key={t.id}
-              photo={photoFor("collect", i)}
               pill={tab === t.id ? tr("مفتوح") : tr("اضغط")}
               tag={tab === t.id ? tr("الحالي") : tr("أداة")}
               tagState={tab === t.id ? "go" : "plain"}

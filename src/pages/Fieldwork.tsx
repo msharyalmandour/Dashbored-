@@ -7,7 +7,6 @@ import Avatar from "../components/ui/Avatar";
 import ProgressBar from "../components/ui/ProgressBar";
 import { fieldworkSites, teamMembers } from "../data/mockData";
 import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import { useAuth } from "../context/AuthContext";
 import { useSurveys, useSurveyResponseCounts } from "../hooks/useSurveys";
 import { useMethodology } from "../hooks/useMethodology";
@@ -41,13 +40,12 @@ function FieldworkDemo() {
   return (
     <>
       <PhotoGrid>
-        {fieldworkSites.map((site, i) => {
+        {fieldworkSites.map((site) => {
           const lead = memberById(site.leadId);
           const pct = site.target > 0 ? Math.round((site.collected / site.target) * 100) : 0;
           return (
             <PhotoCard
               key={site.id}
-              photo={photoFor("collect", i)}
               pill={`${site.collected}/${site.target}`}
               tag={statusLabel[site.status]}
               tagState={site.status === "completed" ? "go" : site.status === "active" ? "wait" : "plain"}

@@ -3,7 +3,6 @@ import { WSpin } from "../components/brand/WLogo";
 import { Check, Copy, GraduationCap, Lightbulb, MessagesSquare, Presentation, Wand2 } from "lucide-react";
 import Card from "../components/ui/Card";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import { TopoWait } from "../components/wow/Waits";
 import FeatureIntro from "../components/wow/FeatureIntro";
 import AiLockedCard from "../components/AiLockedCard";
@@ -136,7 +135,6 @@ export default function Viva() {
               {result.questions.slice(0, 4).map((q, i) => (
                 <PhotoCard
                   key={`ph-${i}`}
-                  photo={photoFor("more", i)}
                   pill={`${i + 1}`}
                   tag={ready[i] ? tr("جاهز") : tr("لسه")}
                   tagState={ready[i] ? "go" : "wait"}

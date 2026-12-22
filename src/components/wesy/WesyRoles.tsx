@@ -1,14 +1,16 @@
+import PixelWesy from "../brand/PixelWesy";
+import type { Act } from "../brand/pixelFrames";
 import { useRef, useState } from "react";
 import { ArrowLeft, BarChart3, BookOpen, ChevronLeft, ChevronRight, FileText, MessageCircle, Mic, PenLine } from "lucide-react";
 import { GoogleCalendarLogo, GoogleDriveLogo } from "../ui/BrandLogos";
 import { isEn, tr } from "../../lib/i18n";
 
-const ROLES = [
-  { img: "clip", name: tr("باحث"), text: tr("يدوّر لكم دراسات حقيقية عن موضوعكم، ومعها مصادرها."), tags: ["PubMed", "Google Scholar"], ask: tr("ابحث لي عن دراسات عن موضوعنا") },
-  { img: "point", name: tr("محرر"), text: tr("تكتبون الفكرة بكلامكم، ويرتبها بلغة أكاديمية."), tags: [tr("المقترح"), tr("الصياغة")], ask: tr("صغ لي فقرة بلغة أكاديمية من كلامي") },
-  { img: "gantt", name: tr("محلل بيانات"), text: tr("ياخذ ردود استبيانكم ويشرح لكم النتيجة بالعربي."), tags: [tr("الاستبيان"), tr("الإحصاء")], ask: tr("اشرح لي نتيجة الإحصاء بالعربي") },
-  { img: "wave", name: tr("منسّق الفريق"), text: tr("يجهّز أجندة الاجتماع ويكتب رسالة الدعوة عنكم."), tags: [tr("الاجتماعات"), tr("الرسائل")], ask: tr("جهّز أجندة اجتماعنا الجاي") },
-  { img: "coffee", name: tr("مدرّب مناقشة"), text: tr("يسألكم أسئلة اللجنة قبل يوم المناقشة."), tags: [tr("أسئلة اللجنة"), tr("التدريب")], ask: tr("درّبني على المناقشة: اسألني سؤال واحد من أسئلة اللجنة عن بحثنا") },
+const ROLES: { act: Act; name: string; text: string; tags: string[]; ask: string }[] = [
+  { act: "search", name: tr("باحث"), text: tr("يدوّر لكم دراسات حقيقية عن موضوعكم، ومعها مصادرها."), tags: ["PubMed", "Google Scholar"], ask: tr("ابحث لي عن دراسات عن موضوعنا") },
+  { act: "write", name: tr("محرر"), text: tr("تكتبون الفكرة بكلامكم، ويرتبها بلغة أكاديمية."), tags: [tr("المقترح"), tr("الصياغة")], ask: tr("صغ لي فقرة بلغة أكاديمية من كلامي") },
+  { act: "think", name: tr("محلل بيانات"), text: tr("ياخذ ردود استبيانكم ويشرح لكم النتيجة بالعربي."), tags: [tr("الاستبيان"), tr("الإحصاء")], ask: tr("اشرح لي نتيجة الإحصاء بالعربي") },
+  { act: "wave", name: tr("منسّق الفريق"), text: tr("يجهّز أجندة الاجتماع ويكتب رسالة الدعوة عنكم."), tags: [tr("الاجتماعات"), tr("الرسائل")], ask: tr("جهّز أجندة اجتماعنا الجاي") },
+  { act: "coffee", name: tr("مدرّب مناقشة"), text: tr("يسألكم أسئلة اللجنة قبل يوم المناقشة."), tags: [tr("أسئلة اللجنة"), tr("التدريب")], ask: tr("درّبني على المناقشة: اسألني سؤال واحد من أسئلة اللجنة عن بحثنا") },
 ];
 const N = ROLES.length;
 const FLOATS = [<BookOpen key="b" />, <GoogleDriveLogo key="d" size={24} />, <PenLine key="p" />, <BarChart3 key="c" />, <GoogleCalendarLogo key="g" size={22} />, <Mic key="m" />, <FileText key="f" />, <MessageCircle key="t" />];
@@ -45,7 +47,7 @@ export default function WesyRoles({ onAsk }: { onAsk: (q: string) => void }) {
           if (o > N / 2) o -= N;
           return (
             <button
-              key={r.img}
+              key={r.act}
               type="button"
               className={o === 0 ? "on" : undefined}
               aria-label={o === 0 ? `${r.name}: ${r.ask}` : r.name}
@@ -56,7 +58,7 @@ export default function WesyRoles({ onAsk }: { onAsk: (q: string) => void }) {
                 else setOn(i);
               }}
             >
-              <span className="wr-pic"><img src={`/lux/wz-${r.img}.webp`} alt="" loading="lazy" decoding="async" draggable={false} /></span>
+              <span className="wr-pic"><PixelWesy key={o === 0 ? "on" : "off"} act={r.act} rounds={o === 0 ? 3 : 0} /></span>
               <b>{r.name}</b>
               <span className="wr-more">
                 <span>{r.text}</span>
@@ -68,7 +70,7 @@ export default function WesyRoles({ onAsk }: { onAsk: (q: string) => void }) {
       </div>
       <div className="wr-nav">
         <button type="button" aria-label={tr("السابق")} onClick={() => go(-1)}>{isEn ? <ChevronLeft size={20} /> : <ChevronRight size={20} />}</button>
-        <span aria-hidden>{ROLES.map((r, i) => <i key={r.img} className={i === on ? "on" : undefined} />)}</span>
+        <span aria-hidden>{ROLES.map((r, i) => <i key={r.act} className={i === on ? "on" : undefined} />)}</span>
         <button type="button" aria-label={tr("التالي")} onClick={() => go(1)}>{isEn ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}</button>
       </div>
       <button type="button" className="wr-go" onClick={() => onAsk(ROLES[on].ask)}>

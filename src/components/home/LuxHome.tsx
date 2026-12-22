@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -138,7 +139,7 @@ export default function LuxHome(props: {
           <h2 className="oh-topic">{tr("خطوتكم الحين")}</h2>
           <section className="oh-hero" aria-label={tr("خطوتكم الحين")}>
             <span className="oh-heat" aria-hidden />
-            <img className="oh-hero-art" src="/lux/wesy-face.webp" alt="" />
+            <PixelWesy className="oh-hero-art" head act="look" />
             <div className="oh-hero-copy">
               <h3>{step ? step.title : tr("اليوم فاضي. كمّلوا بحثكم بهدوء.")}</h3>
               {step?.why ? <p>{step.why}</p> : null}
@@ -213,7 +214,7 @@ export default function LuxHome(props: {
           <Link to="/calendar" className="oh-link">{tr("التقويم")}</Link>
         </div>
         <section className="oh-due" aria-label={tr("مواعيد التسليم")}>
-          <img className="oh-due-art" src="/lux/wz-point.webp" alt="" />
+          <PixelWesy className="oh-due-art" act="carry" />
           {due.length === 0 ? (
             <p className="oh-due-empty">{tr("ما عليكم تسليم قريب")}</p>
           ) : (
@@ -278,7 +279,7 @@ export default function LuxHome(props: {
               <button type="button" className="oh-modal-x" onClick={() => setNoteLater(true)} aria-label={tr("بعدين")}>
                 ×
               </button>
-              <img src="/lux/wz-clip.webp" alt="" />
+              <PixelWesy act="write" rounds={3} />
             </div>
           </div>
         </div>,

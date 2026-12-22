@@ -65,18 +65,17 @@
         } catch (e) {}
       })();
     </script>
-    <!-- أول رسمة: حرف W قبل ما ينزل أي ملف. AppSplash يكمل من نفس المكان والحجم -->
+    <!-- أول رسمة: ويسي فوق الأفق قبل ما ينزل أي ملف. AppSplash يكمل من نفس المكان والحجم -->
     <style>
       html { background: #06090f; }
       .boot { position: fixed; inset: 0; background: radial-gradient(1px 1px at 22px 34px,#fff9,#0000),radial-gradient(1.4px 1.4px at 118px 82px,#fffc,#0000),radial-gradient(1px 1px at 176px 21px,#fff6,#0000),radial-gradient(1px 1px at 64px 151px,#fff8,#0000),radial-gradient(1.2px 1.2px at 203px 168px,#fff9,#0000),radial-gradient(1px 1px at 141px 203px,#fff5,#0000) 0 0 / 230px 230px, #06090f; }
-      .boot svg { position: absolute; left: 50%; top: 46%; width: min(168px, 40vw); overflow: visible; transform: translate(-50%, -52%); }
-      .boot path { animation: boot-w 1.8s ease-in-out infinite alternate; }
-      @keyframes boot-w { from { opacity: 1; } to { opacity: 0.55; } }
-      @media (prefers-reduced-motion: reduce) { .boot path { animation: none; } }
+      .boot { overflow: hidden; }
+      .boot i { position: absolute; left: 50%; top: 74%; width: max(1500px, 170vw); height: max(1500px, 170vw); margin-left: calc(max(1500px, 170vw) / -2); border-radius: 50%; background: linear-gradient(180deg, #12264A, #0A1428 22%, #06090F 48%); box-shadow: 0 -1px 0 rgba(143,186,255,.28), 0 -40px 120px rgba(76,141,246,.16); }
+      .boot svg { position: absolute; left: 50%; top: 74%; width: 150px; height: 150px; margin: -147px 0 0 -75px; }
     </style>
   </head>
   <body>
-    <div id="root"><div class="boot" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M22 70 C 44 70 42 138 64 138 C 86 138 84 86 100 86 C 116 86 114 138 136 138 C 158 138 156 70 178 70" fill="none" stroke="#F3E9DC" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+    <div id="root"><div class="boot" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" shape-rendering="crispEdges"><path d="M8 3h7v1h-7zM7 4h1v1h-1zM9 4h2v1h-2zM12 4h2v1h-2zM15 4h2v1h-2zM6 5h4v1h-4zM11 5h2v1h-2zM14 5h3v1h-3zM5 8h2v1h-2zM16 8h1v1h-1zM5 9h1v1h-1zM16 9h1v1h-1zM5 10h2v1h-2zM5 11h2v1h-2zM16 11h1v1h-1zM5 12h1v1h-1zM16 12h1v1h-1zM5 13h2v1h-2zM5 14h3v1h-3zM15 14h2v1h-2zM4 15h2v1h-2zM7 15h2v1h-2zM14 15h2v1h-2zM17 15h1v1h-1zM5 16h2v1h-2zM16 16h1v1h-1z" fill="#FF6A00"/><path d="M8 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM6 9h1v1h-1zM16 10h1v1h-1zM6 12h1v1h-1zM16 13h1v1h-1zM6 15h1v1h-1zM16 15h1v1h-1z" fill="#FFB066"/><path d="M17 5h1v1h-1zM17 8h1v1h-1zM17 9h1v1h-1zM17 10h1v1h-1zM17 11h1v1h-1zM17 12h1v1h-1zM17 13h1v1h-1zM17 14h1v1h-1zM18 15h1v1h-1zM17 16h1v1h-1z" fill="#D94F00"/><path d="M6 6h11v1h-11zM7 7h9v1h-9zM9 9h1v1h-1zM13 9h1v1h-1zM9 10h1v1h-1zM13 10h1v1h-1z" fill="#14171F"/><path d="M6 7h1v1h-1zM16 7h1v1h-1z" fill="#4A5160"/><path d="M7 8h9v1h-9zM7 9h2v1h-2zM10 9h3v1h-3zM14 9h2v1h-2zM7 10h2v1h-2zM10 10h3v1h-3zM14 10h2v1h-2zM7 11h4v1h-4zM12 11h4v1h-4zM8 12h1v1h-1zM14 12h1v1h-1zM10 13h3v1h-3zM6 18h1v1h-1zM16 18h1v1h-1z" fill="#F0BE8E"/><path d="M11 11h1v1h-1z" fill="#D79C68"/><path d="M7 12h1v1h-1zM9 12h5v1h-5zM15 12h1v1h-1zM7 13h3v1h-3zM13 13h3v1h-3zM8 14h7v1h-7z" fill="#3A2217"/><path d="M9 15h5v1h-5zM8 16h7v1h-7zM7 17h8v1h-8zM7 18h8v1h-8zM7 19h8v1h-8zM7 20h8v1h-8z" fill="#FFF9F0"/><path d="M5 17h2v1h-2zM15 17h3v1h-3zM15 18h1v1h-1zM15 19h1v1h-1zM15 20h1v1h-1z" fill="#D9D3CB"/><path d="M6 21h2v1h-2zM13 21h2v1h-2z" fill="#8A5A3A"/></svg></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

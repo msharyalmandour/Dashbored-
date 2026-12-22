@@ -118,7 +118,7 @@ export default function Survey() {
   };
 
   const shell = "relative min-h-screen bg-[#050b12] text-white";
-  const bg = <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#08211d] via-[#061318] to-[#03060a]" />;
+  const bg = <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#12264A] via-[#080C16] to-[#03060a]" />;
 
   if (done) {
     return (

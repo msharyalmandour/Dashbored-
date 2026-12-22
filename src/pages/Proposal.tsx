@@ -10,7 +10,6 @@ import QuestionSuggestions from "../components/QuestionSuggestions";
 import { useAuth } from "../context/AuthContext";
 import { useProposal } from "../hooks/useProposal";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import SectionDrafts from "../components/write/SectionDrafts";
 import SectionTasks from "../components/write/SectionTasks";
 import { useResearchProject } from "../hooks/useResearchProject";
@@ -274,10 +273,9 @@ export default function Proposal() {
         {ordered.length > 0 && (
           <div className="mb-6">
             <PhotoGrid cols={4}>
-              {ordered.slice(0, 4).map((sec, i) => (
+              {ordered.slice(0, 4).map((sec) => (
                 <PhotoCard
                   key={sec.key}
-                  photo={photoFor("write", i)}
                   pill={sec.content.trim() ? `${sec.content.trim().split(/\s+/).length} ${tr("كلمة")}` : tr("فاضي")}
                   tag={sec.status === "done" ? tr("مكتمل") : sec.status === "in-progress" ? tr("جارٍ") : tr("لم يبدأ")}
                   tagState={sec.status === "done" ? "go" : sec.status === "in-progress" ? "wait" : "plain"}

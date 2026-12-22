@@ -11,7 +11,6 @@ import { methodologyTemplates, type MethodologyTemplate } from "../data/methodol
 import type { Methodology as MethodologyData } from "../data/types";
 import WriteHeader from "../components/v3/WriteHeader";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import { usePaperMode } from "../lib/paperMode";
 import { useAuth } from "../context/AuthContext";
 import { SavedTick } from "../components/v3/Motion";
@@ -271,13 +270,12 @@ export default function Methodology() {
 
       <div className="mb-6">
         <PhotoGrid cols={4}>
-          {PARTS.slice(0, 4).map((part, i) => {
+          {PARTS.slice(0, 4).map((part) => {
             const done = part.ready(m);
             const txt = (part.summary(m) ?? "").toString().trim();
             return (
               <PhotoCard
                 key={part.key}
-                photo={photoFor("write", i)}
                 pill={txt ? tr("مكتوب") : tr("فاضي")}
                 tag={done ? tr("جاهز") : tr("ناقص")}
                 tagState={done ? "go" : "wait"}

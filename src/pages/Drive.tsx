@@ -11,7 +11,6 @@ import Dialog from "../components/ui/Dialog";
 import { GoogleDriveLogo, WhatsAppLogo } from "../components/ui/BrandLogos";
 import { LuxHead } from "../components/lux/Lux";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import { driveReturnMessage, getDriveStatus, setDriveEmail, setSupervisorRole, startDriveConnect, type DriveStatus } from "../lib/driveTeam";
 import { DEFAULT_FOLDERS, isLinked, missingSentence, useDriveMembers, type DriveMemberRow, type DriveMemberStatus } from "../lib/driveMembers";
 import { whatsappUrl } from "../lib/meetings";
@@ -227,10 +226,9 @@ export default function Drive() {
       {people.length > 0 && (
         <div className="mb-[18px]">
           <PhotoGrid>
-            {people.slice(0, 4).map((p, i) => (
+            {people.slice(0, 4).map((p) => (
               <PhotoCard
                 key={p.key}
-                photo={photoFor("team", i)}
                 pill={isLinked(p.status) ? tr("مربوط") : tr("ناقص")}
                 tag={isLinked(p.status) ? tr("متزامن") : tr("ما ربط")}
                 tagState={isLinked(p.status) ? "go" : "late"}

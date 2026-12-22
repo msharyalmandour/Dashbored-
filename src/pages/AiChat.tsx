@@ -1,3 +1,4 @@
+import PixelWesy from "../components/brand/PixelWesy";
 import { useRef, useState } from "react";
 import { Mic, Paperclip } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -56,7 +57,7 @@ export default function AiChat() {
 
   return (
     <div className="aiq">
-      <img src="/lux/wesy-face.webp" alt="" />
+      <PixelWesy act="search" size={128} rounds={3} />
       <h1>{tr("كيف أقدر أساعدك؟")}</h1>
       <p>{tr("أقرأ ملفكم، أسمع صوتكم، وأرتّب البحث. ما أنشر شيء إلا بعد موافقتكم.")}</p>
       <form

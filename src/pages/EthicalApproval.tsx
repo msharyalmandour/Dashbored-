@@ -8,7 +8,6 @@ import { Link } from "react-router-dom";
 import FileAttach from "../components/FileAttach";
 import WriteHeader, { num } from "../components/v3/WriteHeader";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
 import { usePaperMode } from "../lib/paperMode";
 import { useAuth } from "../context/AuthContext";
 import { SavedTick } from "../components/v3/Motion";
@@ -225,10 +224,9 @@ export default function EthicalApprovalPage() {
 
       <div className="mb-[18px]">
         <PhotoGrid cols={4}>
-          {steps.map((st, i) => (
+          {steps.map((st) => (
             <PhotoCard
               key={st.id}
-              photo={photoFor("write", i)}
               pill={st.done ? tr("تمت") : st.started ? tr("جارية") : tr("لم تبدأ")}
               tag={st.done ? tr("مكتملة") : st.started ? tr("ناقصة") : tr("فاضية")}
               tagState={st.done ? "go" : st.started ? "wait" : "plain"}

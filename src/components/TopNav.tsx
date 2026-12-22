@@ -27,7 +27,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
 
   return (
     <header className="ws-topnav sticky top-0 z-20 px-4 py-4 backdrop-blur-xl print:hidden sm:px-8">
-      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 md:flex-nowrap md:gap-2 lg:gap-4">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <LiveWesy size={48} />
           <b className="text-[22px] font-black tracking-[0.3px] text-white">Wesync</b>
@@ -35,7 +35,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
 
         <nav
           aria-label={tr("أقسام ويسينك")}
-          className="ws-doors order-3 -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 md:order-none md:mx-0 md:w-auto md:overflow-visible md:px-0"
+          className="ws-doors order-3 -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 md:order-none md:mx-0 md:w-auto md:min-w-0 md:px-0 lg:overflow-visible"
         >
           {DOORS.map((d) => (
             <Link
@@ -48,7 +48,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
                   : undefined
               }
               className={clsx(
-                "shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-bold transition-colors",
+                "shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[15px] md:px-2.5 lg:px-4 font-bold transition-colors",
                 active === d.door
                   ? "bg-white/15 text-white"
                   : "text-white/60 hover:bg-white/[0.07] hover:text-white",

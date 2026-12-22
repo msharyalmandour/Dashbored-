@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -76,7 +77,7 @@ export default function StageCelebration() {
       </div>
       <div role="dialog" aria-modal="true" aria-labelledby="wc-title" className="wc-card">
         <div className="wc-wesy" aria-hidden>
-          <img src="/lux/wz-wave.webp" alt="" />
+          <PixelWesy act="cheer" rounds={4} />
         </div>
         <h2 id="wc-title">{title}</h2>
         <p>

@@ -3,12 +3,9 @@
 
 /* ── شاشة التحميل ── */
 .wsp { position: fixed; inset: 0; z-index: 200; overflow: hidden; background: radial-gradient(1px 1px at 22px 34px,#fff9,#0000),radial-gradient(1.4px 1.4px at 118px 82px,#fffc,#0000),radial-gradient(1px 1px at 176px 21px,#fff6,#0000),radial-gradient(1px 1px at 64px 151px,#fff8,#0000),radial-gradient(1.2px 1.2px at 203px 168px,#fff9,#0000),radial-gradient(1px 1px at 141px 203px,#fff5,#0000) 0 0 / 230px 230px, #06090F; color: #F3E9DC; }
-.wsp-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
-.wsp-hz { position: absolute; left: 50%; top: 74%; width: max(1500px, 170vw); height: max(1500px, 170vw); margin-left: calc(max(1500px, 170vw) / -2); border-radius: 50%; background: linear-gradient(180deg, #12264A, #0A1428 22%, #06090F 48%); box-shadow: 0 -1px 0 rgba(143,186,255,.28), 0 -40px 120px rgba(76,141,246,.16); animation: wsp-rise 1.4s cubic-bezier(.2,.8,.2,1) both, wsp-breathe 5s ease-in-out 1.4s infinite alternate; }
-@keyframes wsp-rise { from { transform: translateY(26vh); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes wsp-breathe { from { transform: none; } to { transform: translateY(-14px); } }
-.wsp-pill { position: absolute; inset-inline-end: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0 18px; border-radius: 999px; background: rgba(16,18,24,.82); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); font-size: 14px; font-weight: 500; }
-@media (max-width: 640px) { .wsp-pill { inset-inline: 0; width: max-content; margin-inline: auto; } }
+.wsp-hz { position: absolute; left: 50%; top: 74%; width: max(1500px, 170vw); height: max(1500px, 170vw); margin-left: calc(max(1500px, 170vw) / -2); border-radius: 50%; background: linear-gradient(180deg, #12264A, #0A1428 22%, #06090F 48%); box-shadow: 0 -1px 0 rgba(143,186,255,.28), 0 -40px 120px rgba(76,141,246,.16); }
+.wsp-wesy { position: absolute; left: 50%; top: 74%; width: 150px; height: 150px; margin: -147px 0 0 -75px; }
+.wsp-line { position: absolute; inset-inline: 0; top: calc(74% + 34px); margin: 0; text-align: center; font-size: 17px; font-weight: 500; color: #CBD4E8; }
 .route-wait { animation: route-wait .2s ease-out .15s both; }
 @keyframes route-wait { from { opacity: 0; } to { opacity: 1; } }
 
@@ -232,11 +229,13 @@ html[dir="rtl"] .tn-bar i { transform-origin: 100% 50%; }
 .hy-ask:focus-visible { outline: 2px solid #8FBAFF; outline-offset: 2px; }
 
 /* ── الدخول: كان العنوان أبيض على كريمي بالثيم الأسود ── */
-:root .bl-auth .form { background: #fff; }
-:root .bl-auth .form h1 { background: none !important; color: #141414 !important; -webkit-text-fill-color: #141414 !important; }
-:root .bl-auth .form input { border-color: #D5DAE3 !important; background: #fff !important; color: #141414 !important; }
-:root .bl-auth .form input:focus { border-color: #3E73C4 !important; }
-:root .bl-auth .form input::placeholder { color: #747B89 !important; }
+:root .bl-auth .form { background: radial-gradient(90% 46% at 50% 112%, rgba(76,141,246,.5), transparent), #06080F; color: #fff; }
+:root .bl-auth .form h1 { background: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; font-weight: 500; }
+:root .bl-auth .form .bl-mark { color: #8FA0C4; -webkit-text-fill-color: #8FA0C4; background: none; }
+:root .bl-auth .form .bl-mark::before, :root .bl-auth .form .bl-mark::after { display: none; }
+:root .bl-auth .form input { min-height: 58px; border-color: #2A3448 !important; background: #111827 !important; color: #fff !important; }
+:root .bl-auth .form input:focus { border-color: #8FBAFF !important; }
+:root .bl-auth .form input::placeholder { color: #7F8BA5 !important; }
 .bl-auth .bl-bub img { border-color: #3E73C4; }
 .bl-auth .bl-bub b { color: #2C62BD; }
 

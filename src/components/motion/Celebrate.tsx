@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useRef, useState } from "react";
 import { CELEBRATE_EVENT, type CelebrateKind } from "../../lib/celebrate";
 import { tr } from "../../lib/i18n";
@@ -60,7 +61,7 @@ export default function Celebrate() {
         </div>
       )}
       <div className="cel-card" role="status">
-        <img src="/lux/wesy-face.webp" alt="" />
+        <PixelWesy head act="cheer" size={42} />
         <span>
           <b>{tr("ويسي")}</b>
           {shot.text}

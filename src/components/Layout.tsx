@@ -48,7 +48,7 @@ import WesyCall from "./meet/WesyCall";
 import { clearDocCode, clearSignupRef, parseRef, storedDocCode, storedSignupRef } from "../lib/signupSource";
 import { supabase } from "../lib/supabaseClient";
 
-const BrightLanding = lazyPage(() => import("../pages/BrightLanding"));
+const GrandLanding = lazyPage(() => import("../pages/GrandLanding"));
 
 /** الصفحات اللي لبست ترويسة التصميم الموحّد (PageHeader) — العنوان فيها يظهر بالصفحة نفسها */
 const pageHeaderRoutes = new Set([
@@ -124,7 +124,7 @@ export default function Layout() {
   if (loading) return <AppSplash />;
 
   if (!currentUser) {
-    if (location.pathname === "/") return <Suspense fallback={<AppSplash />}><BrightLanding /></Suspense>;
+    if (location.pathname === "/") return <Suspense fallback={<AppSplash />}><GrandLanding /></Suspense>;
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 

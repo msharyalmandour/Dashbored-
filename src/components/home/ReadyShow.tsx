@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { createPortal } from "react-dom";
 import { useModal } from "../../hooks/useModal";
 import { tr } from "../../lib/i18n";
@@ -16,7 +17,7 @@ export default function ReadyShow({ name, onDone, onAsk }: { name: string; onDon
       <div className="hy-mid">
         <p className="hy-hi"><span>{tr("هلا!")}</span></p>
         {name && <p className="hy-name"><bdi>{name}</bdi></p>}
-        <img src="/lux/wz-point.webp" alt="" />
+        <PixelWesy act="cheer" rounds={4} />
         <h2 id="hy-t">{tr("كل شي جاهز")}</h2>
         <p className="hy-sub">{tr("ابدأوا بحثكم من اليوم، وويسي معكم.")}</p>
       </div>

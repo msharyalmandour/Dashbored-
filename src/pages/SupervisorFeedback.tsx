@@ -190,6 +190,12 @@ export default function SupervisorFeedback() {
       <div>
         <h1 className="break-words text-xl font-extrabold text-brand-950">{supervisorName.trim() ? tr("ملاحظات {0}", supervisorName.trim()) : tr("ملاحظات المشرفة")}</h1>
         <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("ملاحظات المشرفة غالبًا تجي بشكل كلام طويل وتضيع. هنا تحوّلونها لقائمة مهام صغيرة، كل وحدة تنحل وتنعلّم، وتشوفون وين وقفتوا.")}</p>
+        {items.length > 0 && (
+          <a href="#/feedback-board" className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-bold text-ws-accent2 underline underline-offset-2 hover:text-ws-accent3">
+            <ClipboardCheck size={16} aria-hidden="true" />
+            {tr("صنّفوها وتابعوا رحلة كل وحدة بلوحة الملاحظات")}
+          </a>
+        )}
       </div>
 
 

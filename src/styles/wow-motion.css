@@ -1,0 +1,159 @@
+/* ═══ لحظات Wesync ═══ شاشة التحميل · الترحيب · احتفال المرحلة · قفل الاشتراك · تجهيز البداية · أوراق «ارموا»
+   القاعدة: ما فيه حركة أبدية إلا مؤشرات التحميل. «قلّل الحركة» يوقفها كلها (tokens.css + هنا). */
+
+/* ── شاشة التحميل ── */
+.wsp { position: fixed; inset: 0; z-index: 200; overflow: hidden; background: #06090F; color: #F3E9DC; }
+.wsp-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wsp-hz { position: absolute; left: 50%; top: 74%; width: max(1500px, 170vw); height: max(1500px, 170vw); margin-left: calc(max(1500px, 170vw) / -2); border-radius: 50%; background: linear-gradient(180deg, #12264A, #0A1428 22%, #06090F 48%); box-shadow: 0 -1px 0 rgba(143,186,255,.28), 0 -40px 120px rgba(76,141,246,.16); animation: wsp-rise 1.4s cubic-bezier(.2,.8,.2,1) both, wsp-breathe 5s ease-in-out 1.4s infinite alternate; }
+@keyframes wsp-rise { from { transform: translateY(26vh); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes wsp-breathe { from { transform: none; } to { transform: translateY(-14px); } }
+.wsp-pill { position: absolute; inset-inline-end: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0 18px; border-radius: 999px; background: rgba(16,18,24,.82); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); font-size: 14px; font-weight: 500; }
+@media (max-width: 640px) { .wsp-pill { inset-inline: 0; width: max-content; margin-inline: auto; } }
+.route-wait { animation: route-wait .2s ease-out .15s both; }
+@keyframes route-wait { from { opacity: 0; } to { opacity: 1; } }
+
+/* زر أبيض واحد لكل لحظة */
+.wow-go { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: #fff; color: #111 !important; font-size: 16px; font-weight: 700; text-decoration: none; transition: transform .16s cubic-bezier(.2,.8,.2,1), background .16s; }
+.wow-go:hover { background: #E8F0FF; }
+.wow-go:active { transform: scale(.97); }
+.wow-go:focus-visible, .wc-more :is(a, button):focus-visible, .lk-strip button:focus-visible, .wl0 button:focus-visible { outline: 2px solid #8FBAFF; outline-offset: 3px; }
+
+/* ── احتفال المرحلة ── */
+.wc { --mx: 0; --my: 0; position: fixed; inset: 0; z-index: 260; display: grid; place-items: center; overflow: auto; overflow-x: hidden; padding: 150px 20px 32px; background: rgba(4,7,14,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: wow-in .25s ease-out both; }
+@keyframes wow-in { from { opacity: 0; } to { opacity: 1; } }
+.wc-stage { position: fixed; inset: 0; pointer-events: none; }
+.wc-stage > * { position: absolute; left: 50%; top: calc(50% + 50px); }
+.wc-glow { width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: radial-gradient(closest-side, rgba(92,140,255,.62), rgba(110,84,240,.3) 45%, transparent 72%); animation: wc-glow 1.1s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes wc-glow { from { transform: scale(.2); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: .9; } }
+.wc-rays { width: 1300px; height: 1300px; margin: -650px 0 0 -650px; border-radius: 50%; background: repeating-conic-gradient(rgba(170,200,255,.14) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 80%); mask: radial-gradient(closest-side, #000 20%, transparent 80%); animation: wc-rays 7s cubic-bezier(.1,.7,.2,1) both; }
+@keyframes wc-rays { from { transform: rotate(-60deg) scale(.4); opacity: 0; } 15% { opacity: 1; } to { transform: rotate(0) scale(1); opacity: .55; } }
+.wc-obj { width: 0; height: 0; transform: translate(calc(var(--mx) * var(--z) * -46px), calc(var(--my) * var(--z) * -46px)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.wc-obj > i { position: absolute; left: 0; top: 0; display: block; transform: translate(-50%, -50%) translate(calc(var(--x) * 1px), calc(var(--y) * 1px)) rotate(var(--r)); animation: wc-fly .95s cubic-bezier(.16,1.2,.3,1) var(--d) both; }
+.wc-obj svg { display: block; filter: drop-shadow(0 18px 26px rgba(0,0,0,.5)); animation: wc-bob 3.4s ease-in-out calc(var(--d) + .9s) 4 alternate; }
+@keyframes wc-fly { from { transform: translate(-50%, -50%) rotate(-120deg) scale(.2); opacity: 0; } 30% { opacity: 1; } }
+@keyframes wc-bob { from { transform: none; } to { transform: translateY(-14px) rotate(5deg); } }
+.wc-card { position: relative; width: 100%; max-width: 420px; padding: 96px 28px 24px; border-radius: 32px; background: #101218; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 40px 120px rgba(0,0,0,.6); color: #fff; text-align: center; animation: wc-card .6s cubic-bezier(.16,1.2,.3,1) .05s both; }
+@keyframes wc-card { from { transform: translateY(60px) scale(.86); opacity: 0; } to { transform: none; opacity: 1; } }
+.wc-wesy { position: absolute; left: 0; right: 0; bottom: calc(100% - 88px); height: 260px; display: flex; justify-content: center; overflow: hidden; -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
+.wc-wesy img { width: auto; height: 400px; max-width: none; object-fit: contain; object-position: top; animation: wc-pop .8s cubic-bezier(.16,1.3,.3,1) .22s both; }
+@keyframes wc-pop { from { transform: translateY(100%); } to { transform: none; } }
+.wc-card h2 { margin: 0; color: #fff; -webkit-text-fill-color: #fff; background: none; font-size: 32px; font-weight: 500; line-height: 1.35; }
+.wc-card p { margin: 8px 0 0; color: rgba(255,255,255,.7); font-size: 16px; line-height: 1.7; }
+.wc-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0 16px; padding: 6px 18px 6px 6px; padding-inline: 18px 6px; border-radius: 999px; background: rgba(255,255,255,.06); font-size: 15px; }
+.wc-cap span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-cap b { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: linear-gradient(120deg, #3E73C4, #7B61FF); font-weight: 700; }
+.wc-more { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; }
+.wc-more :is(a, button) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: rgba(255,255,255,.72); font: inherit; font-size: 14px; cursor: pointer; }
+.wc-more :is(a, button):hover { color: #fff; }
+@media (max-width: 900px) { .wc-obj > i { transform: translate(-50%, -50%) translate(calc(var(--xm) * 1px), calc(var(--ym) * 1px)) rotate(var(--r)); } .wc-obj svg { width: 60px; height: 60px; } }
+
+/* ── قفل الاشتراك ── */
+.lk { display: flex; flex-direction: column; align-items: center; gap: 12px; overflow: hidden; padding: 28px 20px; border-radius: 28px; background: #101218; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); color: #fff; text-align: center; }
+.lk-brand { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+.lk-brand span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: rgba(143,186,255,.16); color: #A9C9FF; font-size: 13px; font-weight: 700; }
+.lk p { margin: 0; }
+.lk-t { font-size: 22px; font-weight: 500; line-height: 1.4; }
+.lk-strip { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 176px; margin-top: 4px; }
+.lk-strip button { flex: none; width: 58px; height: 104px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #1a1b1e; opacity: .5; cursor: pointer; transition: width .55s cubic-bezier(.2,.8,.2,1), height .55s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+.lk-strip button.on { width: 128px; height: 168px; border-radius: 20px; opacity: 1; }
+.lk-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lk-cap { font-size: 16px; font-weight: 700; animation: ao-fade .35s ease-out both; }
+.lk-p { max-width: 38ch; color: rgba(255,255,255,.66); font-size: 14px; line-height: 1.7; }
+.lk .wow-go { margin-top: 4px; }
+@media (max-width: 400px) { .lk-strip { gap: 6px; } .lk-strip button { width: 40px; } .lk-strip button.on { width: 116px; } }
+
+/* ── الترحيب ── */
+.wl0 { position: fixed; inset: 0; z-index: 270; overflow: hidden; background: #050608; color: #fff; animation: wow-in .3s ease-out both; }
+.wl0.out { opacity: 0; transform: scale(1.03); transition: opacity .36s ease-in, transform .36s ease-in; animation: none; }
+.wl0-brand { position: absolute; top: calc(22px + env(safe-area-inset-top)); left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; }
+.wl0-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; padding: 0 20px; text-align: center; pointer-events: none; }
+.wl0 h1 { margin: 0; color: #fff; background: none; -webkit-text-fill-color: #fff; font-size: clamp(60px, 11vw, 168px); font-weight: 700; line-height: 1.12; letter-spacing: 0; }
+.wl0 h1 span { display: block; text-shadow: 0 4px 40px rgba(5,6,8,.7); animation: wl0-word .7s cubic-bezier(.16,1,.3,1) both; }
+@keyframes wl0-word { from { opacity: 0; transform: translateY(.45em) scale(.94); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+.wl0-doors { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; pointer-events: auto; animation: wow-in .5s ease-out .8s both; }
+.wl0-doors button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(28,31,40,.92); color: #fff; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background .16s; }
+.wl0-doors button:hover { background: #333947; }
+.wl0-shots img { position: absolute; object-fit: cover; border-radius: 22px; box-shadow: 0 30px 70px rgba(0,0,0,.55); animation: wl0-shot .42s cubic-bezier(.16,1.2,.3,1) both; }
+@keyframes wl0-shot { from { opacity: 0; transform: scale(.6) rotate(var(--t, -4deg)); } to { opacity: 1; transform: rotate(var(--t, -4deg)); } }
+.wl0 .at-a { --t: -5deg; left: 5%; top: 11%; width: 15vw; height: 19vw; }
+.wl0 .at-b { --t: 4deg; right: 3%; top: 8%; width: 18vw; height: 12vw; }
+.wl0 .at-c { --t: 3deg; right: 3%; top: 47%; width: 13vw; height: 17vw; }
+.wl0 .at-d { --t: 5deg; left: 3%; top: 56%; width: 12vw; height: 15vw; }
+.wl0 .at-e { --t: -3deg; left: 19%; bottom: 3%; width: 17vw; height: 11vw; }
+.wl0 .at-f { --t: -5deg; right: 19%; bottom: 3%; width: 10vw; height: 12.5vw; }
+.wl0-skip, .wl0-go { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 10px; border: 0; font: inherit; cursor: pointer; animation: wow-in .5s ease-out 1s both; }
+.wl0-skip { inset-inline-start: 24px; min-height: 48px; padding: 0 16px; border-radius: 999px; background: rgba(5,6,8,.6); color: rgba(255,255,255,.75); font-size: 15px; }
+.wl0-go { inset-inline-end: 24px; min-height: 52px; padding: 0 26px; border-radius: 999px; background: #fff; color: #111; font-size: 17px; font-weight: 700; }
+@media (max-width: 760px) {
+  .wl0 h1 { font-size: clamp(52px, 19vw, 92px); }
+  .wl0-mid { gap: 24px; }
+  .wl0-shots img { border-radius: 18px; }
+  .wl0 .at-a { left: -4%; top: 10%; width: 32vw; height: 40vw; }
+  .wl0 .at-b { right: -5%; top: 12%; width: 44vw; height: 30vw; }
+  .wl0 .at-c { right: -6%; top: auto; bottom: 12%; width: 30vw; height: 38vw; }
+  .wl0 .at-d { left: -7%; top: auto; bottom: 14%; width: 29vw; height: 36vw; }
+  .wl0 .at-e { left: 27%; bottom: 11%; width: 40vw; height: 26vw; }
+  .wl0 .at-f { display: none; }
+}
+
+/* الإنجليزي أعرض من العربي */
+html[dir="ltr"] .wl0 h1 { font-size: clamp(42px, 8.6vw, 132px); }
+html[dir="ltr"] .wl0-go svg { transform: scaleX(-1); }
+
+/* ── نجهّز بحثكم ── */
+.tn { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; padding: 20px; background: rgba(4,7,14,.8); animation: wow-in .2s ease-out both; }
+.tn-card { position: relative; width: 100%; max-width: 420px; overflow: hidden; padding: 40px 24px 32px; border-radius: 32px; background: #101218; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); color: #fff; text-align: center; animation: wc-card .45s cubic-bezier(.16,1,.3,1) both; }
+.tn-bar { position: absolute; inset: 0 0 auto; height: 6px; background: rgba(255,255,255,.08); }
+.tn-bar i { display: block; height: 100%; background: linear-gradient(90deg, #4C8DF6, #8FBAFF); transform-origin: 0 50%; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+html[dir="rtl"] .tn-bar i { transform-origin: 100% 50%; }
+.tn h2 { margin: 0; color: #fff; background: none; -webkit-text-fill-color: #fff; font-size: 26px; font-weight: 500; line-height: 1.4; }
+.tn p { margin: 0; color: rgba(255,255,255,.66); font-size: 15px; }
+.tn-fan { position: relative; height: 236px; margin: 16px 0 12px; }
+.tn-fan > span { position: absolute; left: 50%; top: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; width: 140px; height: 184px; margin-left: -70px; padding: 18px; border-radius: 20px; background: var(--c); color: #10131B; box-shadow: 0 20px 40px rgba(0,0,0,.45); animation: tn-shuffle 2.7s cubic-bezier(.5,0,.2,1) infinite; }
+.tn-fan b { margin-top: auto; font-size: 18px; }
+.tn-fan span i { display: block; width: 100%; height: 7px; border-radius: 9px; background: rgba(16,19,27,.2); }
+.tn-fan span i:last-child { width: 60%; }
+/* كل كرت: قدام ← يمين ورا ← يسار ورا ← قدام */
+@keyframes tn-shuffle {
+  0%, 22% { transform: none; z-index: 3; }
+  33%, 55% { transform: translateX(84px) rotate(11deg) scale(.86); z-index: 1; }
+  66%, 88% { transform: translateX(-84px) rotate(-11deg) scale(.86); z-index: 2; }
+  100% { transform: none; z-index: 3; }
+}
+
+/* ── أوراق «ارموا أي شي» ── */
+.pp { position: absolute; display: block; width: 104px; }
+.pp svg { display: block; width: 100%; filter: drop-shadow(0 16px 24px rgba(0,0,0,.45)); }
+.pp b { position: absolute; bottom: 12%; inset-inline-start: -8px; padding: 4px 9px; border-radius: 7px; color: #fff; font-size: 14px; font-weight: 800; line-height: 1.2; }
+.pp em { position: absolute; left: 12px; right: 12px; top: 64%; overflow: hidden; color: #2A1404; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.pf-fan { position: absolute; z-index: 6; width: 0; height: 0; pointer-events: none; }
+.pf-fan .pp { left: -52px; top: 0; transition: transform .45s cubic-bezier(.16,1.2,.3,1); }
+.pf-fan .l { transform: translate(-66px, 12px) rotate(-13deg); }
+.pf-fan .r { transform: translate(66px, 12px) rotate(13deg); }
+.pf-fan .m { animation: pf-drop 3s cubic-bezier(.5,0,.3,1) 1.2s 3 both; }
+.pp-ghost { position: absolute; left: -52px; top: 0; width: 104px; height: 132px; border: 1.5px dashed rgba(243,233,220,.5); border-radius: 12px; opacity: 0; animation: pf-ghost 3s linear 1.2s 3 both; }
+.pf-fan.lift .l { transform: translate(-92px, -4px) rotate(-19deg); }
+.pf-fan.lift .r { transform: translate(92px, -4px) rotate(19deg); }
+.pf-fan .r b { left: auto; right: -8px; }
+.pf-fan.sm { scale: .56; }
+/* تنرفع شوي، تطيح بفم الوعاء وتصغر، وتطلع ورقة جديدة من مكانها */
+@keyframes pf-drop {
+  0%, 12% { transform: none; opacity: 1; }
+  24% { transform: translateY(-20px) rotate(-4deg); opacity: 1; }
+  52% { transform: translateY(150px) rotate(7deg) scale(.5); opacity: 1; }
+  58% { transform: translateY(172px) rotate(9deg) scale(.36); opacity: 0; }
+  59% { transform: translateY(-34px) scale(.8); opacity: 0; }
+  80%, 100% { transform: none; opacity: 1; }
+}
+@keyframes pf-ghost { 0%, 24% { opacity: 0; } 36%, 58% { opacity: 1; } 78%, 100% { opacity: 0; } }
+/* الملفات اللي افلتوها فعلًا: تطيح وحدة ورا الثانية */
+.pp-sink { z-index: 6; margin-left: -52px; animation: pp-sink .95s cubic-bezier(.5,0,.3,1) calc(var(--i) * .22s) both; }
+@keyframes pp-sink { from { transform: translate(calc((var(--i) - 1) * 70px), -190px) rotate(calc((var(--i) - 1) * 14deg)); opacity: 0; } 18% { opacity: 1; } to { transform: translate(calc((var(--i) - .5) * 58px), 0) rotate(calc((var(--i) - .5) * -13deg)) scale(.52); opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wsp-hz, .route-wait, .app-splash__line, .wc, .wc *, .lk-cap, .wl0, .wl0 *, .tn, .tn *, .pp-sink, .pf-fan .pp, .pp-ghost { animation: none !important; transition: none !important; }
+  .tn-fan > span:nth-child(2) { transform: translateX(84px) rotate(11deg) scale(.86); z-index: 0; }
+  .tn-fan > span:nth-child(1) { z-index: 1; }
+  .tn-fan > span:nth-child(3) { transform: translateX(-84px) rotate(-11deg) scale(.86); z-index: 0; }
+  .pp-sink { transform: translate(calc((var(--i) - .5) * 58px), 0) rotate(calc((var(--i) - .5) * -13deg)) scale(.52); }
+}

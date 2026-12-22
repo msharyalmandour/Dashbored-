@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
@@ -6,6 +7,54 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // رقم النسخة: الموقع يقارنه بـ /version.json (يجي من النت دايمًا) — لو المتصفح شغّال على نسخة قديمة مخزّنة يحدّث نفسه
 const BUILD_ID = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 12) || String(Date.now())
+
+/** فتح أسرع: ملفات التطبيق كانت تنزل وحدة ورا الثانية (main ← القاموس ← Root ← Layout ← الصفحة).
+    هنا نحط بالصفحة سكربت صغير يطلبها كلها مع بعض من أول لحظة، حسب المسار ومين داخل،
+    ونخلي ملف الستايل ما يوقف أول رسمة (main.tsx ينتظره قبل ما يركّب التطبيق). */
+function fastBoot(): Plugin {
+  return {
+    name: 'wesync-fast-boot',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        if (!bundle) return html
+        const files: string[] = []
+        const idx = (f: string) => (files.includes(f) ? files.indexOf(f) : files.push(f) - 1)
+        const main = new Set<string>()
+        /** الملف وكل اللي يستورده (JS وCSS)، بدون اللي ينزل أصلًا مع main */
+        const collect = (match: (id: string) => boolean): number[] => {
+          const seen = new Set<string>()
+          const css = new Set<string>()
+          const walk = (name: string) => {
+            const c = bundle[name]
+            if (!c || c.type !== 'chunk' || seen.has(name) || main.has(name)) return
+            seen.add(name)
+            c.viteMetadata?.importedCss.forEach((f) => css.add(f))
+            c.imports.forEach(walk)
+          }
+          for (const c of Object.values(bundle)) if (c.type === 'chunk' && c.moduleIds.some(match) && (c.facadeModuleId ? match(c.facadeModuleId) : true)) walk(c.fileName)
+          return [...seen, ...css].map(idx)
+        }
+        for (const c of Object.values(bundle)) if (c.type === 'chunk' && c.isEntry) [c.fileName, ...c.imports].forEach((f) => main.add(f))
+        const src = (path: string) => (id: string) => id.split('?')[0].endsWith(path)
+        const app = readFileSync(new URL('./src/App.tsx', import.meta.url), 'utf8')
+        const pages = new Map([...app.matchAll(/const (\w+) = lazyPage\(\(\) => import\("\.(\/[^"]+)"\)\)/g)].map((m) => [m[1], m[2]]))
+        const base = [...new Set([...collect(src('/src/Root.tsx')), ...collect(src('/src/i18n/research-en.json'))])]
+        const layout = collect(src('/src/components/Layout.tsx')).filter((n) => !base.includes(n))
+        const routes: Record<string, number[]> = {}
+        for (const [, path, name] of app.matchAll(/<Route path="(\/[^":]*)" element={<(\w+) \/>}/g)) {
+          const file = pages.get(name)
+          if (file) routes[path] = collect(src(`/src${file}.tsx`)).filter((n) => !base.includes(n) && !layout.includes(n))
+        }
+        const script = `(function(){try{var f=${JSON.stringify(files)},r=${JSON.stringify(routes)},l=${JSON.stringify(layout)},h=(location.hash.slice(1)||"/").split("?")[0],u=!!localStorage.getItem("nursync.currentUserId");for(var i=0;!u&&i<localStorage.length;i++)u=/^sb-.+-auth-token/.test(localStorage.key(i));var w=${JSON.stringify(base)};if(u)w=w.concat(l,r[h]||[]);w.forEach(function(n,k){var e=document.createElement("link"),c=/\\.css$/.test(f[n]);e.rel=c?"preload":"modulepreload";if(c)e.as="style";e.crossOrigin="";e.fetchPriority=k<${base.length}?"high":"low";e.href="/"+f[n];document.head.appendChild(e)})}catch(e){}})()`
+        return html
+          .replace(/<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/, `<link rel="stylesheet" crossorigin href="$1" media="print" fetchpriority="high" data-app-css>`)
+          .replace('</head>', `  <script>${script}</script>\n  </head>`)
+      },
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -21,12 +70,15 @@ export default defineConfig(({ mode }) => ({
       },
     },
     tailwindcss(),
+    ...(mode !== 'artifact' ? [fastBoot()] : []),
     ...(mode === 'artifact' ? [viteSingleFile()] : []),
     // خدمة الـ Service Worker ما تشتغل جوا إطار الـ Artifact المعزول، فتفعّل بس بالبناء العادي
     ...(mode !== 'artifact'
       ? [
           VitePWA({
             registerType: 'autoUpdate',
+            // كان سكربت بالـ head يوقف أول رسمة لين يوصل
+            injectRegister: 'script-defer',
             workbox: {
               importScripts: ['push-sw.js'],
               // الصفحة نفسها من النت أول (وإذا ما فيه نت من المخزّن): أي تحديث جديد يطلع من أول ريفرش،

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, CreditCard, HeartHandshake, Wand2, X } from "lucide-react";
+import { CreditCard, HeartHandshake, Wand2, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useTeamPayments } from "../hooks/useTeamPayments";
@@ -33,17 +33,11 @@ export default function CheckoutModal({ onClose, forProfileId }: { onClose: () =
   const { roster } = useTeamRoster();
   const memberIds = roster.map((m) => m.id);
   const { paidProfileIds } = useTeamPayments(memberIds);
-  const [paid, setPaid] = useState(false);
   const [period, setPeriod] = useState<BillingPeriod>(BEST_PLAN);
   const [who, setWho] = useState<Who>(forProfileId ? "friend" : "me");
   const [friendId, setFriendId] = useState<string>(forProfileId ?? "");
   const [donate, setDonate] = useState(false);
   const [streak, setStreak] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("status") === "paid") setPaid(true);
-  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -83,25 +77,13 @@ export default function CheckoutModal({ onClose, forProfileId }: { onClose: () =
           <div className="relative flex items-center justify-between overflow-hidden bg-gradient-to-b from-brand-50 to-paper px-5 py-4">
             <p className="relative flex items-center gap-1.5 font-display text-base font-extrabold text-brand-950">
               <Wand2 size={15} className="text-amber-accent-500" />
-              {paid ? tr("تم الدفع بنجاح") : tr("إتمام الاشتراك")}
+              {tr("إتمام الاشتراك")}
             </p>
             <button onClick={onClose} aria-label={tr("إغلاق")} className="relative flex h-11 w-11 items-center justify-center rounded-xl text-brand-950/40 hover:bg-surface-muted">
               <X size={18} />
             </button>
           </div>
 
-          {paid ? (
-            <div className="flex flex-col items-center gap-3 px-6 py-10 text-center" style={{ animation: "success-fade 0.4s ease-out" }}>
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-500 text-white" style={{ animation: "success-pulse 0.6s ease-out" }}>
-                <CheckCircle2 size={30} />
-              </span>
-              <p className="font-display text-lg font-extrabold text-brand-950">{tr("تفعّل اشتراككم 🎉")}</p>
-              <p className="text-sm text-brand-950/55">{tr("شكرًا لكم! فريقكم رجع يقدر يضيف مهام ويعدّل عليها بكل حرية.")}</p>
-              <button onClick={onClose} className="mt-2 min-h-11 rounded-xl bg-gradient-to-l from-brand-500 to-brand-600 px-5 text-sm font-bold text-white">
-                {tr("تمام")}
-              </button>
-            </div>
-          ) : (
             <div className="space-y-4 p-5">
               {/* ١) المدة */}
               <fieldset>
@@ -250,7 +232,6 @@ export default function CheckoutModal({ onClose, forProfileId }: { onClose: () =
                 }}
               />
             </div>
-          )}
         </div>
       </div>
     </div>,

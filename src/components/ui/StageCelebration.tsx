@@ -1,52 +1,114 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
-import AgentOrb from "./AgentOrb";
+import { Check, MessageCircle } from "lucide-react";
+import ResearchArt, { type ResearchObject } from "../wow/ResearchObjects";
 import { stageCelebration, useStageCelebration } from "../../lib/stageCelebration";
+import { useAuth } from "../../context/AuthContext";
 import { whatsappUrl } from "../../lib/meetings";
-import { gradientPill } from "./researchUi";
+import { motionReduced } from "../../lib/motionPref";
 import { tr, trx } from "../../lib/i18n";
 import { publicOrigin } from "../../lib/publicUrl";
 
-/** أرقام غربية 0–9 بكل مكان */
-const arDigit = (n: number) => String(n);
-const SPARKS = Array.from({ length: 28 }, (_, i) => {
-  const a = (i / 28) * Math.PI * 2;
-  const r = 130 + (i % 4) * 38;
-  return { x: Math.cos(a) * r, y: Math.sin(a) * r, s: 4 + (i % 3) * 2, d: (i % 7) * 0.05, c: i % 2 ? "#8FBAFF" : "#3E73C4" };
-});
+/* مكان كل غرض حول الكرت (من مركزه، بالبكسل؛ m = بالجوال، فوق الكرت وتحته)، ودورانه، وعمقه (الأقرب يتحرك أكثر مع الماوس) */
+const OBJECTS: { kind: ResearchObject; x: number; y: number; m: [number, number]; r: number; s: number; z: number }[] = [
+  { kind: "cap", x: -330, y: -170, m: [-138, -345], r: -16, s: 118, z: 1.4 },
+  { kind: "star", x: 318, y: -200, m: [142, -340], r: 14, s: 88, z: 1 },
+  { kind: "book", x: -380, y: 60, m: [-140, 262], r: 12, s: 104, z: 1 },
+  { kind: "chart", x: 372, y: 20, m: [44, 276], r: -10, s: 108, z: 1.3 },
+  { kind: "pencil", x: -270, y: 226, m: [-48, 300], r: -8, s: 92, z: 0.8 },
+  { kind: "clip", x: 296, y: 224, m: [140, 252], r: 12, s: 100, z: 1.1 },
+  { kind: "plane", x: 214, y: -318, m: [148, -246], r: -6, s: 74, z: 0.6 },
+  { kind: "lens", x: -200, y: -322, m: [-150, -240], r: 10, s: 72, z: 0.6 },
+];
 
-/** احتفال إنهاء مرحلة: الكرة تنبض برقم المرحلة، شرارات برتقالية وذهبية، «خلصتوا [المرحلة]!»، و«يلا للمرحلة التالية» */
+/** احتفال إنهاء مرحلة: ويسي يطلع من فوق الكرت، توهّج وراه، وأغراض البحث تطير حوله. مرة وحدة وتهدا. */
 export default function StageCelebration() {
   const c = useStageCelebration();
+  const { team } = useAuth();
+  const root = useRef<HTMLDivElement>(null);
+  const go = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     if (!c) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && stageCelebration.hide();
+    const back = document.activeElement as HTMLElement | null;
+    go.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return stageCelebration.hide();
+      if (e.key !== "Tab" || !root.current) return;
+      const all = [...root.current.querySelectorAll<HTMLElement>("a[href], button")];
+      const [first, last] = [all[0], all[all.length - 1]];
+      const edge = e.shiftKey ? first : last;
+      if (document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || motionReduced()) return;
+      root.current?.style.setProperty("--mx", String(e.clientX / window.innerWidth - 0.5));
+      root.current?.style.setProperty("--my", String(e.clientY / window.innerHeight - 0.5));
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointermove", onMove);
+      back?.focus?.({ preventScroll: true });
+    };
   }, [c]);
 
   if (!c) return null;
+  const paid = c.kind === "paid";
+  const title = paid ? tr("وصلت دفعتكم!") : trx("خلصتوا {0}!", <bdi>{c.title}</bdi>);
   const share = tr("خلّصنا مرحلة «{0}» ببحثنا على Wesync 🎉", c.title);
-  return (
-    <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/75 p-6 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && stageCelebration.hide()}>
-      <div role="dialog" aria-modal="true" aria-label={tr("خلصتوا {0}", c.title)} className="celebrate-card relative w-full max-w-[420px] rounded-3xl border border-[rgba(255,107,0,.3)] bg-[rgba(24,16,8,.95)] px-8 py-10 text-center text-ws-text shadow-[0_40px_120px_rgba(0,0,0,.6)]">
-        <div className="relative mx-auto flex h-32 w-32 items-center justify-center">
-          {SPARKS.map((s, i) => (
-            <span key={i} aria-hidden className="spark" style={{ ["--x" as string]: `${s.x}px`, ["--y" as string]: `${s.y}px`, ["--s" as string]: `${s.s}px`, ["--d" as string]: `${s.d}s`, ["--c" as string]: s.c }} />
-          ))}
-          <AgentOrb size={112} state="celebrate" symbol={arDigit(c.order)} />
+  return createPortal(
+    <div ref={root} className="wc" onMouseDown={(e) => e.target === e.currentTarget && stageCelebration.hide()}>
+      <div className="wc-stage" aria-hidden>
+        <span className="wc-glow" />
+        <span className="wc-rays" />
+        {OBJECTS.map((o, i) => (
+          <span key={o.kind} className="wc-obj" style={{ ["--x" as string]: o.x, ["--y" as string]: o.y, ["--xm" as string]: o.m[0], ["--ym" as string]: o.m[1], ["--r" as string]: `${o.r}deg`, ["--z" as string]: o.z, ["--d" as string]: `${0.28 + i * 0.045}s` }}>
+            <i>
+              <ResearchArt kind={o.kind} size={o.s} />
+            </i>
+          </span>
+        ))}
+      </div>
+      <div role="dialog" aria-modal="true" aria-labelledby="wc-title" className="wc-card">
+        <div className="wc-wesy" aria-hidden>
+          <img src="/lux/wz-wave.webp" alt="" />
         </div>
-        <h2 className="mt-6 font-kufi text-3xl font-extrabold">{trx("خلصتوا {0}!", c.title)}</h2>
-        <p className="mt-2 text-sm text-ws-muted">{c.nextTitle ? tr("الجاي: «{0}». خطوة خطوة وبحثكم يخلص بوقته.", c.nextTitle) : tr("بحثكم قطع شوط كبير. عاشت أيديكم.")}</p>
-        <div className="mt-7 flex flex-col gap-3">
-          <Link to={c.nextTo} onClick={() => stageCelebration.hide()} className={`${gradientPill} !py-3`}>{tr("يلا للمرحلة التالية")}</Link>
-          <a href={whatsappUrl(`${share}\n${publicOrigin()}`)} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-ws-accent2/50 py-3 text-sm font-bold text-ws-accent3 hover:bg-ws-accent/10">
-            <MessageCircle size={15} />{tr("شاركوها بالقروب")}</a>
-          <button onClick={() => stageCelebration.hide()} className="text-xs text-ws-muted hover:text-ws-text">{tr("لاحقًا")}</button>
+        <h2 id="wc-title">{title}</h2>
+        <p>
+          {paid
+            ? tr("شكرًا لكم. الاشتراك يتفعّل لكم خلال لحظات، وويسي معكم لين التسليم.")
+            : c.nextTitle
+              ? tr("الجاي: «{0}». خطوة خطوة وبحثكم يخلص بوقته.", c.nextTitle)
+              : tr("بحثكم قطع شوط كبير. عاشت أيديكم.")}
+        </p>
+        <div className="wc-cap">
+          <span>{team?.name || "Wesync"}</span>
+          <b>
+            <Check size={14} strokeWidth={3} aria-hidden />
+            {paid ? tr("مدفوع") : tr("مرحلة {0}", c.order)}
+          </b>
+        </div>
+        <Link ref={go} to={c.nextTo} onClick={() => stageCelebration.hide()} className="wow-go">
+          {paid ? tr("نكمل بحثنا") : tr("يلا للمرحلة التالية")}
+        </Link>
+        <div className="wc-more">
+          {!paid && (
+            <a href={whatsappUrl(`${share}\n${publicOrigin()}`)} target="_blank" rel="noreferrer">
+              <MessageCircle size={16} aria-hidden />
+              {tr("شاركوها بالقروب")}
+            </a>
+          )}
+          <button type="button" onClick={() => stageCelebration.hide()}>
+            {tr("لاحقًا")}
+          </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -1,18 +1,18 @@
 import { AwayStrip, useTeamTime } from "../components/sup/StudentTime";
 import { MeetLiveStrip } from "../components/meet/MeetLive";
 import { useEffect, useMemo, useState } from "react";
-import { PartyPopper } from "lucide-react";
 import Dialog from "../components/ui/Dialog";
 import NotificationsBell from "../components/NotificationsBell";
 import HomeToasts from "../components/home/HomeToasts";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { V3Glow } from "../components/v3/WriteHeader";
 import { useAuth } from "../context/AuthContext";
-import { useToast } from "../context/ToastContext";
 import { daysUntil, formatDateLong, toISODate } from "../lib/date";
 import { useResearchStages } from "../hooks/useResearchStages";
 import LuxHome from "../components/home/LuxHome";
-import HomeOnboarding from "../components/home/HomeOnboarding";
+import HomeOnboarding, { welcomePending } from "../components/home/HomeOnboarding";
+import { finishedSince, stageCelebration } from "../lib/stageCelebration";
+import { STAGE_ACTION } from "../lib/nextSteps";
 import { strictReview } from "../lib/taskLinks";
 import { useNavigate } from "react-router-dom";
 import { startSeen } from "./Start";
@@ -44,7 +44,6 @@ export default function Overview() {
   const { currentUser, mode, isLeader, canWrite, team } = useAuth();
   const navigate = useNavigate();
   const { stage: teamStage, loaded: stageLoaded } = useTeamStage(team?.id);
-  const { showToast } = useToast();
   const { stages } = useResearchStages();
   const { papers, loading: papersLoading } = useEvidencePapers();
   const { sections, gap, questions } = useProposal();
@@ -58,24 +57,25 @@ export default function Overview() {
   const collection = summarizeCollection(surveys, surveyCounts, methodology.sampling.sampleSize);
   const currentStage = getCurrentStage(stages);
 
+  const [welcoming, setWelcoming] = useState(() => welcomePending(currentUser?.id ?? ""));
   const [editDeadline, setEditDeadline] = useState(false);
   const [deadlineDraft, setDeadlineDraft] = useState("");
   const [deadlineError, setDeadlineError] = useState<string | null>(null);
 
-  // احتفال انتقال المرحلة (مثل قبل)
+  // احتفال انتقال المرحلة: مرة وحدة لكل جهاز، وبس لو تقدموا فعلًا
   useEffect(() => {
-    if (!currentStage) return;
+    if (!stages.length) return;
     try {
       const last = localStorage.getItem(LAST_SEEN_STAGE_KEY);
-      if (last && last !== currentStage.titleAr) {
-        showToast({ title: tr("🎉 أنجزتم مرحلة بحثية كاملة!"), desc: tr("وصلتوا لمرحلة {0}", currentStage.titleAr), icon: PartyPopper, tone: "amber" });
-      }
-      localStorage.setItem(LAST_SEEN_STAGE_KEY, currentStage.titleAr);
+      const won = finishedSince(stages, last, currentStage);
+      if (won) stageCelebration.show({ order: won.order, title: won.titleAr, nextTitle: currentStage?.titleAr, nextTo: (currentStage && STAGE_ACTION[currentStage.stageKey]?.to) || "/" });
+      if (currentStage) localStorage.setItem(LAST_SEEN_STAGE_KEY, currentStage.titleAr);
+      else localStorage.removeItem(LAST_SEEN_STAGE_KEY);
     } catch {
       // بدون تخزين: بدون احتفال
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStage?.titleAr]);
+  }, [stages.length, currentStage?.titleAr]);
 
   // التذكيرات («تذكير: …») مو مهام لحالها — نفس منطق صفحة المهام
   const tasks = useMemo(() => splitReminders(allTasks).visible, [allTasks]);
@@ -90,8 +90,8 @@ export default function Overview() {
     if (!stageLoaded || papersLoading || !sections.length || teamStage || startSeen(team.id)) return;
     const fresh = age < 14 * 86400000;
     const empty = papers.length === 0 && sections.every((x) => !x.content.trim());
-    if (fresh && empty) navigate("/start", { replace: true });
-  }, [mode, team, currentUser, stageLoaded, papersLoading, teamStage, papers.length, sections, navigate]);
+    if (fresh && empty && !welcoming) navigate("/start", { replace: true });
+  }, [welcoming, mode, team, currentUser, stageLoaded, papersLoading, teamStage, papers.length, sections, navigate]);
   // «قبل لا تشوفها الدكتورة» — نفس المراجعة الصارمة بصفحة المهام
   const review = useMemo(
     () => strictReview({ tasks, papers, sections, deadline: deadline ?? undefined, today: todayIso, nameOf: (id) => roster.find((m) => m.id === id)?.name.split(" ")[0] ?? "" }),
@@ -192,7 +192,7 @@ export default function Overview() {
           ) : undefined
         }
       />
-      <HomeOnboarding firstName={firstName} />
+      <HomeOnboarding firstName={firstName} onWelcomed={() => setWelcoming(false)} />
 
       {mode !== "supabase" && <p className="v3-mut relative mt-3 text-center text-xs">{tr("عرض تجريبي — التاريخ مثبّت على {0}", formatDateLong(todayIso))}</p>}
 

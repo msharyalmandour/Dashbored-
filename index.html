@@ -53,10 +53,8 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800;900&display=swap"
-      rel="stylesheet"
-    />
+    <!-- الخط ما يوقف الصفحة: ينزل بالخلفية ويتركّب لما يوصل -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
     <script>
       (function () {
         try {
@@ -67,9 +65,18 @@
         } catch (e) {}
       })();
     </script>
+    <!-- أول رسمة: حرف W قبل ما ينزل أي ملف. AppSplash يكمل من نفس المكان والحجم -->
+    <style>
+      html { background: #06090f; }
+      .boot { position: fixed; inset: 0; background: #06090f; }
+      .boot svg { position: absolute; left: 50%; top: 46%; width: min(168px, 40vw); overflow: visible; transform: translate(-50%, -52%); }
+      .boot path { animation: boot-w 1.8s ease-in-out infinite alternate; }
+      @keyframes boot-w { from { opacity: 1; } to { opacity: 0.55; } }
+      @media (prefers-reduced-motion: reduce) { .boot path { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" aria-hidden="true"><svg viewBox="0 0 200 200"><path d="M22 70 C 44 70 42 138 64 138 C 86 138 84 86 100 86 C 116 86 114 138 136 138 C 158 138 156 70 178 70" fill="none" stroke="#F3E9DC" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

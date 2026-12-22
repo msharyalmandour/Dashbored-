@@ -50,10 +50,25 @@ captureSignupRef();
 if (captureDocCode()) window.history.replaceState(null, "", "/#/login?mode=signup&ref=supervisor");
 applyReduceMotion(getReduceMotion());
 
+/** ملف الستايل الأساسي ما يوقف أول رسمة (vite.config: wesync-fast-boot)، فننتظره هنا قبل ما نركّب التطبيق */
+function stylesReady(): Promise<void> {
+  const link = document.querySelector<HTMLLinkElement>("link[data-app-css]");
+  if (!link || link.media !== "print") return Promise.resolve();
+  return new Promise((done) => {
+    const finish = () => {
+      link.media = "all";
+      done();
+    };
+    if (link.sheet) return finish();
+    link.addEventListener("load", finish, { once: true });
+    link.addEventListener("error", finish, { once: true });
+  });
+}
+
 // نحمّل قاموس اللغة أول، وبعدها التطبيق: النصوص (حتى الثابتة على مستوى الملفات) تنحسب باللغة الصحيحة
 loadDictionary()
   .catch(() => {})
-  .then(() => import("./Root.tsx"))
-  .then(({ default: Root }) => {
+  .then(() => Promise.all([import("./Root.tsx"), stylesReady()]))
+  .then(([{ default: Root }]) => {
     createRoot(document.getElementById("root")!).render(<Root />);
   });

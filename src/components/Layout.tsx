@@ -3,7 +3,7 @@ import { storePaperMode } from "../lib/paperMode";
 import { loadProfilePrefs } from "../lib/profilePrefs";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyPage } from "../lib/lazyPage";
-import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AlertTriangle, CreditCard } from "lucide-react";
 import GiftMotion from "./GiftMotion";
 import Sidebar from "./Sidebar";
@@ -31,6 +31,7 @@ import AppSplash from "./ui/AppSplash";
 import RouteFallback from "./ui/RouteFallback";
 import DriveNotice from "./ui/DriveNotice";
 import StageCelebration from "./ui/StageCelebration";
+import { paidReturn, stageCelebration } from "../lib/stageCelebration";
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { daysUntil } from "../lib/date";
@@ -109,6 +110,16 @@ export default function Layout() {
     return () => {
       alive = false;
     };
+  }, [userId]);
+
+  // رجعوا من صفحة الدفع: نقول لهم وصلت، وننظف الرابط عشان ما تتكرر مع التحديث
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!userId || !paidReturn(window.location.search, window.location.hash)) return;
+    stageCelebration.show({ kind: "paid", order: 0, title: "", nextTo: "/" });
+    if (window.location.search) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+    navigate(location.pathname, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   if (loading) return <AppSplash />;

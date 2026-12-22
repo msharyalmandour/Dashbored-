@@ -79,8 +79,8 @@
 .ag-next:hover { background: rgba(224,236,253,.1); }
 
 /* خانة الكتابة */
-.ag-comp { position: relative; flex: none; border-radius: var(--ws-r-l); padding: 14px 14px 10px; overflow: hidden; background: linear-gradient(180deg, rgba(20,10,7,.92), rgba(12,6,4,.96)); box-shadow: inset 0 1px 0 rgba(224,236,253,.14), inset 0 0 0 1px rgba(170,200,250,.2), 0 30px 70px rgba(0,0,0,.5); }
-.ag-comp-glow { position: absolute; inset: auto -10% -60% -10%; height: 170px; background: radial-gradient(60% 70% at 50% 50%, rgba(255,90,10,.32), transparent 70%); pointer-events: none; }
+.ag-comp { position: relative; flex: none; border-radius: var(--ws-r-l); padding: 14px 14px 10px; overflow: hidden; background: linear-gradient(180deg, rgba(12,18,34,.92), rgba(7,10,20,.96)); box-shadow: inset 0 1px 0 rgba(224,236,253,.14), inset 0 0 0 1px rgba(170,200,250,.2), 0 30px 70px rgba(0,0,0,.5); }
+.ag-comp-glow { position: absolute; inset: auto -10% -60% -10%; height: 170px; background: radial-gradient(60% 70% at 50% 50%, rgba(76,141,246,.3), transparent 70%); pointer-events: none; }
 .ag-input { position: relative; display: block; width: 100%; min-height: 30px; max-height: 120px; resize: none; border: 0; background: transparent; font: inherit; font-size: 18px; line-height: 1.55; color: #F2EBE3; outline: none; field-sizing: content; }
 .ag-input::placeholder { color: #ABA095; }
 .ag-ctx { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 10px; }
@@ -116,23 +116,23 @@
 
 /* الجوال: أول شاشة (AgentNowM) برتقالية فوق، نص غامق، «وش نخلّص اليوم؟» كبير، وكروت تنسحب بالعرض */
 .ag-m-only { display: none; }
-.ag-hello { color: #2A0E04; }
+.ag-hello { color: #DCE8FF; }
 .ag-h1 { margin: 2px 0 0; font-size: 44px; font-weight: 800; line-height: 1.15; letter-spacing: 0; color: #060B16; padding-top: .1em; }
 @media (max-width: 767px) {
   .ag-m-only { display: inline-flex; }
   .ag-hello.ag-m-only { display: block; margin-top: 18px; }
   .ag-d-only { display: none; }
-  .ag-now { background: linear-gradient(180deg, #FFB25A 0%, #4C8DF6 26%, #E8560C 52%, #6A2008 80%, #1A0A05 100%); }
+  .ag-now .ag-bands { opacity: 1; }
   .ag-now .ag-panel-glow { display: none; }
-  .ag-now .ag-head { color: #060B16; }
-  .ag-now .ag-head-sub { color: rgba(40,12,2,.7); }
-  .ag-now .ag-x { color: #060B16; background: rgba(224,236,253,.25); box-shadow: none; }
-  .ag-now .ag-sec { color: #2A0E04; }
+  .ag-now .ag-head { color: #fff; }
+  .ag-now .ag-head-sub { color: rgba(255,255,255,.82); }
+  .ag-now .ag-x { color: #fff; background: rgba(8,12,28,.45); box-shadow: none; }
+  .ag-now .ag-sec { color: #fff; }
   .ag-now .ag-sec i { display: none; }
   .ag-now .ag-scroll { margin-inline: -16px; padding-inline: 16px; }
   .ag-now .ag-needs { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; gap: 10px; margin-inline: -16px; padding: 2px 16px 8px; scrollbar-width: none; flex: none; }
   .ag-now .ag-needs::-webkit-scrollbar { display: none; }
-  .ag-now .ag-need { flex: 0 0 78%; scroll-snap-align: start; border-radius: var(--ws-r-l); background: linear-gradient(160deg, rgba(255,236,220,.2), rgba(90,24,8,.18)); box-shadow: inset 0 1px 0 rgba(255,245,235,.35), inset 0 0 0 1px rgba(255,235,220,.2); }
+  .ag-now .ag-need { flex: 0 0 78%; scroll-snap-align: start; border-radius: var(--ws-r-l); background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(20,20,60,.3)); box-shadow: inset 0 1px 0 rgba(255,245,235,.35), inset 0 0 0 1px rgba(255,235,220,.2); }
   .ag-now .ag-need .ag-ic { width: 28px; height: 28px; background: none; box-shadow: none; color: #FFF1DE; }
   .ag-now .ag-need b { color: #EEF4FE; }
   .ag-now .ag-need-sub { color: rgba(255,236,220,.8); font-size: 14px; }

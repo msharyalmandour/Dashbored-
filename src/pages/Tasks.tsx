@@ -27,6 +27,7 @@ import Skeleton from "../components/ui/Skeleton";
 import FileAttach, { type AttachedFileMeta } from "../components/FileAttach";
 import ImproveWritingButton from "../components/ImproveWritingButton";
 import TaskComments from "../components/TaskComments";
+import AllDone from "../components/wow/AllDone";
 import ConfettiBurst from "../components/cinematic/ConfettiBurst";
 import ThreeDotsMenu, { type ThreeDotsMenuItem } from "../components/ui/ThreeDotsMenu";
 import Dialog from "../components/ui/Dialog";
@@ -141,6 +142,7 @@ export default function Tasks() {
   }, [searchParams, setSearchParams]);
   const [formError, setFormError] = useState<string | null>(null);
   const [justCompleted, setJustCompleted] = useState(false);
+  const [allDone, setAllDone] = useState(false);
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   // ?task=<id> (من تنبيهات الرئيسية والجرس) يفتح المهمة نفسها وينزل لها
   const [scrollToTaskId, setScrollToTaskId] = useState<string | null>(null);
@@ -269,6 +271,12 @@ export default function Tasks() {
     if (!canToggleTask(task)) return;
     await updateStatus(task.id, nextStatus);
     if (nextStatus === "done") {
+      const mineLeft = visible.filter((t) => t.id !== task.id && t.assigneeId === currentUser?.id && t.status !== "done");
+      if (task.assigneeId === currentUser?.id && !mineLeft.length) {
+        playChime();
+        setAllDone(true);
+        return;
+      }
       const line = celebrations[Math.floor(Math.random() * celebrations.length)];
       showToast({ title: line, desc: tr("أكملت: {0}", task.title), icon: PartyPopperIcon, tone: "amber" });
       playChime();
@@ -872,6 +880,7 @@ export default function Tasks() {
         </div>
       </div>
 
+      {allDone && <AllDone onClose={() => setAllDone(false)} />}
       <ConfettiBurst active={justCompleted} />
       <Dialog open={!!strict} onClose={() => setStrict(null)} title={tr("متأكدين إنها خلصت؟")}>
         {strict && (

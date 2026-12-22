@@ -323,6 +323,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
       <div aria-hidden className="ag-scrim" onClick={onClose} />
       <aside ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={tr("ويسي")} className={clsx("ag-panel", !started && !listen && "ag-now")}>
         <span aria-hidden className="ag-panel-glow" />
+        <span aria-hidden className={clsx("ag-bands", busy && "on")} />
         {listen ? (
           <ListenView
             teamId={team?.id ?? null}

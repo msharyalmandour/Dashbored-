@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import clsx from "clsx";
 import { ArrowRight, Check, Plus, Trash2 } from "lucide-react";
-import AgentOrb from "../components/ui/AgentOrb";
+import PixelWesy from "../components/brand/PixelWesy";
+import Pond from "../components/hero/Pond";
+import "../styles/meet26.css";
 import LoadingButton from "../components/ui/LoadingButton";
-import { ResearchHeader, glassCard, pillField } from "../components/ui/researchUi";
 import { useAuth } from "../context/AuthContext";
 import { useMinutesActions } from "../hooks/useMinutesActions";
 import { addDaysISO, formatDateFull, formatHijri, isValidISODate } from "../lib/date";
@@ -30,7 +30,6 @@ interface Draft {
 
 const DRAFT_KEY = "wesync.minutes.draft";
 const STEPS = [tr("التاريخ والحاضرون"), tr("وش ناقشتم والقرارات"), tr("البنود المطلوبة")];
-const fieldBox = `${pillField} !rounded-2xl`;
 let rowKey = Date.now();
 
 function loadDraft(): Draft | null {
@@ -133,194 +132,102 @@ export default function MinutesNew() {
 
   const hint = step === 2 && !agenda.trim() && readiness.agendaText && !dismissedHint;
 
+  const nameOf = (id: string) => roster.find((m) => m.id === id)?.name.split(" ")[0] ?? "";
+  const lines = (t: string) => t.split("\n").map((x) => x.trim()).filter(Boolean);
+  const tasks = rows.filter((r) => r.text.trim());
+
+  /** المحضر الحي: ورقة تتعبى وأنتم تكتبون */
+  const sheet = (
+    <aside className="mn-p" aria-label={tr("المحضر")}>
+      <header><small>{tr("محضر اجتماع")}</small><b>{dateProblem ? "—" : formatDateFull(meetingDate)}</b></header>
+      <section><h3 data-own-color="">{tr("الحاضرون")}</h3>{attendeeIds.length ? <p>{attendeeIds.map(nameOf).join(tr("، "))}</p> : <s />}</section>
+      <section><h3 data-own-color="">{tr("النقاش")}</h3>{discussion.trim() ? <p dir="auto">{discussion}</p> : <><s /><s /><s /></>}</section>
+      <section><h3 data-own-color="">{tr("القرارات")}</h3>{lines(decisions).length ? <ul>{lines(decisions).map((d, i) => <li key={i} dir="auto">{d}</li>)}</ul> : <><s /><s /></>}</section>
+      <section><h3 data-own-color="">{tr("المهام")}</h3>{tasks.length ? <ul>{tasks.map((r) => <li key={r.key} dir="auto">{r.text}{nameOf(r.assigneeId) && <em>{nameOf(r.assigneeId)}</em>}</li>)}</ul> : <s />}</section>
+    </aside>
+  );
+
   return (
-    <div className="mx-auto max-w-[760px] space-y-6">
-      <Link to="/meeting-minutes" className="inline-flex items-center gap-1.5 text-sm text-ws-muted hover:text-ws-text">
-        <ArrowRight size={14} />{tr("الاجتماعات")}</Link>
-      <ResearchHeader title={tr("محضر جديد")} subtitle={tr("اكتبوا بإيجاز، والبنود تتحول لمهام بمسؤول وموعد.")} />
+    <div className="mn" data-step={step}>
+      <div className="mn-w">
+        <header className="mn-h has-pond">
+          <Pond />
+          <div className="mn-n">
+            {step > 1 ? <button type="button" onClick={() => setStep((s) => s - 1)} aria-label={tr("السابق")}><ArrowRight size={22} className="ltr:rotate-180" aria-hidden /></button> : <Link to="/meeting-minutes" aria-label={tr("الاجتماعات")}><ArrowRight size={22} className="ltr:rotate-180" aria-hidden /></Link>}
+            <ol aria-label={tr("الخطوات")}>{STEPS.map((label, i) => <li key={label} className={i < step ? "on" : undefined} aria-current={i + 1 === step ? "step" : undefined}><span className="sr-only">{label}</span></li>)}</ol>
+            <span className={draftSaved ? "ok" : undefined} aria-live="polite">{draftSaved ? tr("المسودة محفوظة") : ""}</span>
+          </div>
+          <h1 data-own-color="">{step === 1 ? tr("متى، ومين حضر؟") : step === 2 ? tr("وش صار بالاجتماع؟") : tr("مين يسوي وش؟")}</h1>
+        </header>
 
-      <ol className="flex items-center gap-2" aria-label={tr("الخطوات")}>
-        {STEPS.map((label, i) => {
-          const n = i + 1;
-          const done = n < step;
-          const on = n === step;
-          return (
-            <li key={label} className="flex flex-1 items-center gap-2 last:flex-none">
-              <button
-                type="button"
-                onClick={() => done && setStep(n)}
-                disabled={!done}
-                aria-current={on ? "step" : undefined}
-                className="flex items-center gap-2.5 disabled:cursor-default"
-              >
-                <span
-                  className={clsx(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-bold transition-colors",
-                    on ? "border-transparent bg-gradient-to-l from-ws-accent3 to-ws-accent text-[#030A17]" : done ? "border-ws-accent3/60 bg-ws-accent3/15 text-ws-accent3" : "border-white/20 text-ws-muted",
-                  )}
-                >
-                  {done ? <Check size={15} strokeWidth={3} /> : n}
-                </span>
-                <span className={clsx("hidden text-sm sm:block", on ? "font-bold text-ws-text" : "text-ws-muted")}>{label}</span>
-              </button>
-              {n < STEPS.length && <span aria-hidden className={clsx("h-px flex-1", done ? "bg-ws-accent3/50" : "bg-white/15")} />}
-            </li>
-          );
-        })}
-      </ol>
-
-      <section className={clsx(glassCard, "space-y-5 p-6 sm:p-8")}>
-        {step === 1 && (
-          <>
-            <div>
-              <label htmlFor="meeting-date" className="mb-2 block text-sm font-semibold">{tr("تاريخ الاجتماع")}</label>
-              <input id="meeting-date" type="date" value={meetingDate} max={today} onChange={(e) => setMeetingDate(e.target.value)} aria-invalid={!!dateProblem} className={clsx(fieldBox, dateProblem && "!border-rose-400")} />
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {presets.map((p) => (
-                  <button
-                    key={p.label}
-                    type="button"
-                    onClick={() => setMeetingDate(p.value)}
-                    className={clsx(
-                      "rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors",
-                      meetingDate === p.value ? "border-ws-accent2/70 bg-ws-accent/15 text-ws-accent3" : "border-white/10 text-ws-muted hover:text-ws-text",
-                    )}
-                  >
-                    {p.label}
-                  </button>
-                ))}
+        <section className="mn-s" key={step} aria-label={STEPS[step - 1]}>
+          {step === 1 && (
+            <>
+              <div className="mn-d">
+                {presets.map((p) => <button key={p.label} type="button" aria-pressed={meetingDate === p.value} onClick={() => setMeetingDate(p.value)}><b>{p.label}</b><small className="num">{p.value.slice(8)}</small></button>)}
+                <label><b>{tr("يوم ثاني")}</b><input id="meeting-date" type="date" value={meetingDate} max={today} onChange={(e) => setMeetingDate(e.target.value)} aria-label={tr("تاريخ الاجتماع")} aria-invalid={!!dateProblem} /></label>
               </div>
-              <p className={clsx("mt-2 text-xs", dateProblem ? "font-semibold text-rose-400" : "text-ws-muted")} aria-live="polite">
-                {dateProblem ?? (
-                  <>
-                    {formatDateFull(meetingDate)}
-                    {formatHijri(meetingDate) && <> · {formatHijri(meetingDate)}</>}
-                  </>
-                )}
-              </p>
-            </div>
-            <div>
-              <span className="mb-2 block text-sm font-semibold">{tr("الحاضرون")}</span>
-              <div className="flex flex-wrap gap-2.5">
-                {roster.map((m) => {
+              <p className={dateProblem ? "mn-e" : "mn-f"} aria-live="polite">{dateProblem ?? [formatDateFull(meetingDate), formatHijri(meetingDate)].filter(Boolean).join(" · ")}</p>
+              <div className="mn-a" role="group" aria-label={tr("الحاضرون")}>
+                {roster.map((m, i) => {
                   const on = attendeeIds.includes(m.id);
                   return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => setAttendeeIds((p) => (on ? p.filter((x) => x !== m.id) : [...p, m.id]))}
-                      className={clsx(
-                        "flex items-center gap-2 rounded-full border py-1.5 ps-1.5 pe-4 text-sm transition-colors",
-                        on ? "border-ws-accent2/70 bg-ws-accent/15 text-ws-accent3" : "border-white/10 text-ws-muted hover:text-ws-text",
-                      )}
-                    >
-                      <span className={clsx("flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold", on ? "border-ws-accent3" : "border-white/20")}>{m.name.trim().charAt(0)}</span>
-                      {m.name.split(" ")[0]}
+                    <button key={m.id} type="button" aria-pressed={on} style={{ "--i": i } as CSSProperties} onClick={() => setAttendeeIds((p) => (on ? p.filter((x) => x !== m.id) : [...p, m.id]))}>
+                      <i>{m.name.trim().charAt(0)}{on && <Check size={18} strokeWidth={3} aria-hidden />}</i>
+                      <b>{m.name.split(" ")[0]}</b>
                     </button>
                   );
                 })}
               </div>
-            </div>
-          </>
-        )}
+            </>
+          )}
 
-        {step === 2 && (
-          <>
-            {hint && (
-              <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-ws-accent2/30 bg-ws-accent/[0.06] p-3.5">
-                <AgentOrb size={34} />
-                <p className="min-w-0 flex-1 text-sm">{tr("عندكم جدول أعمال جاهز، تبغون نعبّي النقاط منه؟")}</p>
-                <button
-                  type="button"
-                  onClick={() => setAgenda(readiness.agendaText)}
-                  className="rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-4 py-1.5 text-xs font-bold text-[#030A17]"
-                >{tr("نعم، عبّوها")}</button>
-                <button type="button" onClick={() => setDismissedHint(true)} className="text-xs text-ws-muted hover:text-ws-text">{tr("لا، شكراً")}</button>
-              </div>
-            )}
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold">{tr("جدول الأعمال ")}<span className="font-normal text-[#8F8378]">{tr("(اختياري)")}</span>
-              </span>
-              <textarea value={agenda} onChange={(e) => setAgenda(e.target.value)} rows={agenda ? 5 : 2} className={fieldBox} placeholder={tr("وش كنتم ناوين تناقشون؟")} />
-            </label>
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold">{tr("وش ناقشتم؟")}</span>
-              <textarea value={discussion} onChange={(e) => setDiscussion(e.target.value)} rows={4} className={fieldBox} placeholder={tr("أبرز النقاط اللي تناقشتم فيها بالاجتماع")} />
-            </label>
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold">{tr("القرارات")}</span>
-              <textarea value={decisions} onChange={(e) => setDecisions(e.target.value)} rows={3} className={fieldBox} placeholder={tr("القرارات اللي اتفقتوا عليها")} />
-            </label>
-          </>
-        )}
+          {step === 2 && (
+            <>
+              {hint && (
+                <div className="mn-t">
+                  <PixelWesy head act="write" rounds={2} size={46} />
+                  <p>{tr("عندكم جدول أعمال جاهز، تبغون نعبّي النقاط منه؟")}</p>
+                  <button type="button" onClick={() => setAgenda(readiness.agendaText)}>{tr("نعم، عبّوها")}</button>
+                  <button type="button" className="no" onClick={() => setDismissedHint(true)}>{tr("لا، شكراً")}</button>
+                </div>
+              )}
+              <label className="mn-x big"><b>{tr("وش ناقشتم؟")}</b><textarea value={discussion} onChange={(e) => setDiscussion(e.target.value)} rows={5} dir="auto" placeholder={tr("أبرز النقاط، بكلامكم")} /></label>
+              <label className="mn-x"><b>{tr("القرارات")}</b><textarea value={decisions} onChange={(e) => setDecisions(e.target.value)} rows={3} dir="auto" placeholder={tr("كل قرار بسطر")} /></label>
+              <label className="mn-x"><b>{tr("جدول الأعمال ")}<small>{tr("(اختياري)")}</small></b><textarea value={agenda} onChange={(e) => setAgenda(e.target.value)} rows={agenda ? 5 : 2} dir="auto" placeholder={tr("وش كنتم ناوين تناقشون؟")} /></label>
+            </>
+          )}
 
-        {step === 3 && (
-          <>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="font-bold">{tr("البنود المطلوبة")}</p>
-                <p className="text-xs text-ws-muted">{tr("كل بند يتحول لمهمة بمسؤول وموعد، وتتابعون إنجازها.")}</p>
-              </div>
-              <button type="button" onClick={addRow} className="flex shrink-0 items-center gap-1 rounded-full border border-ws-accent2/50 px-3.5 py-1.5 text-xs font-bold text-ws-accent3 hover:bg-ws-accent/10">
-                <Plus size={13} />{tr("أضيفوا بند")}</button>
-            </div>
-            {rows.length === 0 ? (
-              <p className="rounded-2xl bg-white/[0.04] p-4 text-sm text-ws-muted">{tr("ما فيه بنود. تقدرون تحفظون المحضر بدونها، أو تضيفون بنود تتحول لمهام.")}</p>
-            ) : (
-              <ul className="space-y-2.5">
+          {step === 3 && (
+            <>
+              <ul className="mn-r">
                 {rows.map((r) => (
-                  <li key={r.key} className="grid grid-cols-1 gap-2 rounded-2xl bg-white/[0.04] p-3 sm:grid-cols-[1fr_9rem_9rem_auto]">
-                    <input value={r.text} onChange={(e) => patchRow(r.key, { text: e.target.value })} placeholder={tr("وش المطلوب؟")} aria-label={tr("نص البند")} className={fieldBox} />
-                    <select value={r.assigneeId} onChange={(e) => patchRow(r.key, { assigneeId: e.target.value })} aria-label={tr("المسؤول")} className={fieldBox}>
-                      {roster.map((m) => (
-                        <option key={m.id} value={m.id} className="text-black">
-                          {m.name}
-                        </option>
-                      ))}
-                    </select>
-                    <input type="date" value={r.dueDate} onChange={(e) => patchRow(r.key, { dueDate: e.target.value })} aria-label={tr("الموعد")} className={fieldBox} />
-                    <button type="button" onClick={() => setRows((x) => x.filter((y) => y.key !== r.key))} aria-label={tr("حذف البند")} className="grid place-items-center rounded-full px-2.5 text-ws-muted hover:bg-rose-500/10 hover:text-rose-400">
-                      <Trash2 size={16} />
-                    </button>
+                  <li key={r.key}>
+                    <input value={r.text} onChange={(e) => patchRow(r.key, { text: e.target.value })} placeholder={tr("وش المطلوب؟")} aria-label={tr("نص البند")} dir="auto" />
+                    <select value={r.assigneeId} onChange={(e) => patchRow(r.key, { assigneeId: e.target.value })} aria-label={tr("المسؤول")}>{roster.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+                    <input type="date" value={r.dueDate} onChange={(e) => patchRow(r.key, { dueDate: e.target.value })} aria-label={tr("الموعد")} />
+                    <button type="button" onClick={() => setRows((x) => x.filter((y) => y.key !== r.key))} aria-label={tr("حذف البند")}><Trash2 size={20} aria-hidden /></button>
                   </li>
                 ))}
               </ul>
-            )}
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-white/[0.04] p-4 text-sm">
-              <input type="checkbox" checked={sendToSupervisor} onChange={(e) => setSendToSupervisor(e.target.checked)} className="mt-1 h-4 w-4 accent-ws-accent" />
-              <span>
-                <span className="block font-bold">{tr("أرسلوه للمشرف/ة للاعتماد")}</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-ws-muted">{tr("تعتمده بضغطة وحدة من رابطها بدون تسجيل دخول. ولو ما ردّت خلال 48 ساعة يُحسب معتمدًا تلقائيًا، فما يتعطل شغلكم.")}</span>
-              </span>
-            </label>
-            {error && (
-              <p role="alert" className="rounded-2xl bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-300">
-                {error}
-              </p>
-            )}
-          </>
-        )}
+              <button type="button" className="mn-add" onClick={addRow}><Plus size={24} aria-hidden />{rows.length ? tr("بند ثاني") : tr("أضيفوا أول بند")}</button>
+              <label className="mn-o">
+                <input type="checkbox" checked={sendToSupervisor} onChange={(e) => setSendToSupervisor(e.target.checked)} />
+                <i aria-hidden />
+                <span><b>{tr("أرسلوه للمشرف/ة للاعتماد")}</b><small>{tr("توصلها، وتعتمده من رابطها.")}</small></span>
+              </label>
+              {error && <p role="alert" className="mn-e">{error}</p>}
+            </>
+          )}
+        </section>
 
-        <div className="flex items-center justify-between gap-3 border-t border-white/10 pt-5">
-          {step > 1 ? (
-            <button type="button" onClick={() => setStep((s) => s - 1)} className="rounded-full border border-white/10 px-5 py-2.5 text-sm font-semibold text-ws-muted hover:text-ws-text">{tr("السابق")}</button>
-          ) : (
-            <span />
-          )}
-          <span className={clsx("text-xs text-ws-muted transition-opacity", draftSaved ? "opacity-100" : "opacity-0")} aria-live="polite">{tr("المسودة محفوظة")}</span>
-          {step < 3 ? (
-            <button
-              type="button"
-              disabled={!canNext}
-              onClick={() => setStep((s) => s + 1)}
-              className="inline-flex items-center justify-center rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-7 py-2.5 text-sm font-bold text-[#030A17] shadow-[0_8px_28px_-8px_#3E73C4] transition hover:brightness-110 disabled:opacity-50"
-            >{tr("التالي")}</button>
-          ) : (
-            <LoadingButton loading={saving} error={failed} loadingText={tr("جاري الحفظ…")} onClick={submit} disabled={!discussion.trim() || !!dateProblem}>{tr("حفظ المحضر")}</LoadingButton>
-          )}
-        </div>
-      </section>
+        {step < 3 ? (
+          <button type="button" className="hbtn mn-go" disabled={!canNext} onClick={() => setStep((s) => s + 1)}>{tr("التالي")}</button>
+        ) : (
+          <LoadingButton className="hbtn mn-go" loading={saving} error={failed} loadingText={tr("جاري الحفظ…")} onClick={submit} disabled={!discussion.trim() || !!dateProblem}>{tr("حفظ المحضر")}</LoadingButton>
+        )}
+      </div>
+      {sheet}
     </div>
   );
 }

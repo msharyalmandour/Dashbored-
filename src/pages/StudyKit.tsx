@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, Copy, FileDown, FileText, ListChecks, Languages } from "lucide-react";
-import Card from "../components/ui/Card";
-import { PageHeader, Segmented } from "../components/ui/page";
+import { Check, Copy, FileDown } from "lucide-react";
+import { HDots, HNum, HRing, HeroData } from "../components/hero/HeroData";
+import { PickCards, Slab } from "../components/kit/Kit";
+import { WxPath } from "../components/wx/Wx";
 import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -27,40 +28,22 @@ function Checklist({
   const { done, toggle } = useChecklist(listKey, projectId, userId);
   const count = items.filter((i) => done[i.key]).length;
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-brand-100">
-          <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${(count / items.length) * 100}%` }} />
-        </div>
-        <span className="text-xs font-extrabold text-brand-950/60">
-          {count} / {items.length}
-        </span>
-      </div>
-      <ul className="space-y-2">
+    <>
+      <HeroData>
+        <HRing pct={(count / items.length) * 100} label={tr("خلصت")} />
+        <HDots done={items.map((i) => !!done[i.key])} label={tr("{0} من {1} خطوات", String(count), String(items.length))} />
+      </HeroData>
+      <ul className="ck">
         {items.map((it, i) => (
           <li key={it.key}>
-            <button
-              onClick={() => toggle(it.key)}
-              className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-start transition-colors ${
-                done[it.key] ? "border-brand-300 bg-brand-500/10" : "border-brand-100 bg-paper hover:bg-surface-muted"
-              }`}
-            >
-              <span
-                className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold ${
-                  done[it.key] ? "border-brand-500 bg-brand-500 text-white" : "border-brand-200 text-brand-950/40"
-                }`}
-              >
-                {done[it.key] ? <Check size={13} /> : i + 1}
-              </span>
-              <span className="min-w-0">
-                <span className={`block text-sm font-semibold ${done[it.key] ? "text-brand-950/50 line-through" : "text-brand-950"}`}>{it.label}</span>
-                {it.hint && <span className="mt-0.5 block text-xs text-brand-950/45">{it.hint}</span>}
-              </span>
+            <button type="button" className={done[it.key] ? "on" : undefined} aria-pressed={!!done[it.key]} onClick={() => toggle(it.key)}>
+              <i>{done[it.key] ? <Check size={20} strokeWidth={3} aria-hidden /> : i + 1}</i>
+              <span><b>{it.label}</b>{it.hint && <small>{it.hint}</small>}</span>
             </button>
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }
 
@@ -100,68 +83,51 @@ export default function StudyKit() {
   const meta = templateMeta[template];
   const ids = Object.keys(templateMeta) as TemplateId[];
 
-  const tabs: { id: Tab; label: string; when: string; icon: typeof FileText }[] = [
-    { id: "docs", label: tr("النماذج الجاهزة"), when: tr("إذن، موافقة، خطاب جهة"), icon: FileText },
-    { id: "translation", label: tr("ترجمة الاستبيان"), when: tr("خطواتها وتتبّعها"), icon: Languages },
-    { id: "before", label: tr("قبل جمع البيانات"), when: tr("قائمة التحقق الأخيرة"), icon: ListChecks },
+  const tabs: { id: Tab; label: string; hint: string; art: string }[] = [
+    { id: "docs", label: tr("النماذج الجاهزة"), hint: tr("إذن، موافقة، خطاب جهة"), art: "sign" },
+    { id: "translation", label: tr("ترجمة الاستبيان"), hint: tr("خطواتها وتتبّعها"), art: "abc" },
+    { id: "before", label: tr("قبل جمع البيانات"), hint: tr("قائمة التحقق الأخيرة"), art: "ticks" },
   ];
 
+  const fields = [
+    [tr("الجامعة / الكلية"), university, setUniversity],
+    [tr("اسم الأداة (للإذن)"), toolName, setToolName],
+    [tr("مدة تعبئة الاستبيان"), duration, setDuration],
+    [tr("إيميل التواصل"), contactEmail, setContactEmail],
+  ] as const;
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        kicker={tr("اجمع وحلّل")}
-        title={tr("الاستبيانات والموافقات")}
-        subtitle={tr("كل الأوراق اللي تحتاجونها قبل ما توزعون الاستبيان: إذن الأداة، موافقة المشارك، خطاب الجهة، وخطوات الترجمة.")}
-        action={<Segmented items={tabs.map((t) => ({ id: t.id, label: t.label }))} value={tab} onChange={setTab} />}
-      />
-      <p className="-mt-3 text-sm text-brand-950/50">{tabs.find((t) => t.id === tab)?.when}</p>
+    <div className="sk wx">
+      <PickCards label={tr("الاستبيانات والموافقات")} value={tab} onChange={setTab} items={tabs} />
 
       {tab === "docs" && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.6fr]">
-          <div className="space-y-3">
-            <Card className="space-y-2">
-              <p className="text-sm font-extrabold text-brand-950">{tr("اختاروا النموذج")}</p>
-              {ids.map((id) => (
+        <>
+          <HeroData>
+            <HNum n={ids.length} label={tr("نماذج جاهزة")} />
+            <HNum n={fields.filter((f) => f[1].trim()).length} of={fields.length} label={tr("بيانات معبّأة")} />
+          </HeroData>
+          <WxPath items={ids.map((id) => ({ key: id, label: templateMeta[id].label, done: false, fill: id === template ? 1 : 0.6 }))} activeKey={template} onPick={(k) => setTemplate(k as TemplateId)} label={tr("اختاروا النموذج")} />
+          <div className="sk-d">
+            <Slab title={tr("بيانات تتعبّى بالنموذج")}>
+              <div className="grid gap-3">
+                {fields.map(([label, val, set]) => (
+                  <label key={label} className="grid gap-1.5">
+                    <span className="text-[15px] font-semibold">{label}</span>
+                    <input value={val} onChange={(e) => set(e.target.value)} />
+                  </label>
+                ))}
+              </div>
+            </Slab>
+            <section className="wxs wx-paper">
+              <header className="wxs-h"><div><span className="wxs-n">{meta.hint}</span><h2>{meta.label}</h2></div></header>
+              <div className="wxs-b">
+                <textarea className="wx-ta big" value={text} onChange={(e) => setText(e.target.value)} dir={meta.rtl ? "rtl" : "ltr"} aria-label={meta.label} />
+              </div>
+              <footer className="wx-foot wxs-f">
+                <span className="info">{tr("عبّوا ما بين [أقواس]")}</span>
                 <button
-                  key={id}
-                  onClick={() => setTemplate(id)}
-                  className={`block w-full rounded-xl border px-3 py-2 text-start ${
-                    template === id ? "border-brand-500 bg-brand-500/10" : "border-brand-100 hover:bg-surface-muted"
-                  }`}
-                >
-                  <span className="block text-sm font-bold text-brand-950">{templateMeta[id].label}</span>
-                  <span className="block text-xs text-brand-950/45">{templateMeta[id].hint}</span>
-                </button>
-              ))}
-            </Card>
-            <Card className="space-y-2.5">
-              <p className="text-sm font-extrabold text-brand-950">{tr("بيانات تتعبّى بالنموذج")}</p>
-              {(
-                [
-                  [tr("الجامعة / الكلية"), university, setUniversity],
-                  [tr("اسم الأداة (للإذن)"), toolName, setToolName],
-                  [tr("مدة تعبئة الاستبيان"), duration, setDuration],
-                  [tr("إيميل التواصل"), contactEmail, setContactEmail],
-                ] as const
-              ).map(([label, val, set]) => (
-                <label key={label} className="block">
-                  <span className="mb-1 block text-xs font-bold text-brand-950/50">{label}</span>
-                  <input
-                    value={val}
-                    onChange={(e) => set(e.target.value)}
-                    className="w-full rounded-xl border border-brand-100 bg-paper px-2.5 py-1.5 text-sm outline-none focus:border-brand-300"
-                  />
-                </label>
-              ))}
-              <p className="text-xs text-brand-950/40">{tr("العنوان والمشرفة والفريق والفئة تنسحب تلقائيًا من بيانات مشروعكم.")}</p>
-            </Card>
-          </div>
-
-          <Card className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-extrabold text-brand-950">{meta.label}</p>
-              <div className="flex gap-2">
-                <button
+                  type="button"
+                  className="wx-btn"
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(text);
@@ -171,49 +137,20 @@ export default function StudyKit() {
                       // نسخ يدوي
                     }
                   }}
-                  className="flex items-center gap-1.5 rounded-xl border border-brand-200 bg-paper px-3 py-1.5 text-xs font-bold text-brand-950/70 hover:bg-surface-muted"
                 >
-                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                  {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
                   {copied ? tr("تم النسخ") : tr("نسخ")}
                 </button>
-                <button
-                  onClick={() => downloadTextAsWord(meta.label, text, meta.rtl, `${meta.label}.docx`)}
-                  className="flex items-center gap-1.5 rounded-xl bg-brand-500 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-600"
-                >
-                  <FileDown size={13} />{tr("تنزيل Word")}</button>
-              </div>
-            </div>
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={22}
-              dir={meta.rtl ? "rtl" : "ltr"}
-              className="w-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm leading-relaxed outline-none focus:border-brand-300"
-            />
-            <p className="text-xs leading-relaxed text-brand-950/45">{tr("هذا قالب بداية مبني على عناصر الموافقة المستنيرة المعتمدة (الطوعية، حق الانسحاب، السرية). ما بين [أقواس] لازم تعبّونه. لجنة أخلاقيات الجهة والمشرفة لهم الكلمة النهائية — لو عندهم نموذج رسمي استخدموه. تنبيه: تعديلاتكم اليدوية على النص تنمسح لو غيّرتوا النموذج أو الحقول الجانبية — انسخوا أو نزّلوا قبلها.")}</p>
-          </Card>
-        </div>
+                <button type="button" className="wx-btn white" onClick={() => downloadTextAsWord(meta.label, text, meta.rtl, `${meta.label}.docx`)}><FileDown size={18} aria-hidden />{tr("تنزيل Word")}</button>
+              </footer>
+            </section>
+          </div>
+          <p className="fine">{tr("لو غيّرتوا النموذج أو البيانات، النص يتعبّى من جديد. نزّلوا نسختكم قبلها. وكلمة لجنة الأخلاقيات والمشرفة هي الأخيرة.")}</p>
+        </>
       )}
 
-      {tab === "translation" && (
-        <Card className="space-y-3">
-          <div>
-            <h3 className="text-base font-bold text-brand-950">{tr("خطوات ترجمة وتكييف استبيان أجنبي")}</h3>
-            <p className="text-xs leading-relaxed text-brand-950/55">{tr("لو تبون تستخدمون استبيان إنجليزي بعينة عربية، ما يكفي تترجمونه بأنفسكم — لازم خطوات موثّقة (ترجمة أمامية وعكسية ومراجعة خبراء). الخطوات مشتركة مع فريقكم، وأي عضو يعلّم اللي خلّصتوه.")}</p>
-          </div>
-          <Checklist listKey="translation" items={translationChecklist} projectId={project?.id ?? null} userId={currentUser?.id ?? null} />
-        </Card>
-      )}
-
-      {tab === "before" && (
-        <Card className="space-y-3">
-          <div>
-            <h3 className="text-base font-bold text-brand-950">{tr("جاهزين لجمع البيانات؟")}</h3>
-            <p className="text-xs leading-relaxed text-brand-950/55">{tr("تأكدوا من كل نقطة قبل ما توزعون أول استبيان — ضياع الموافقات أكثر شي يوقف البحث بآخر لحظة.")}</p>
-          </div>
-          <Checklist listKey="before-data" items={beforeDataChecklist} projectId={project?.id ?? null} userId={currentUser?.id ?? null} />
-        </Card>
-      )}
+      {tab === "translation" && <Checklist listKey="translation" items={translationChecklist} projectId={project?.id ?? null} userId={currentUser?.id ?? null} />}
+      {tab === "before" && <Checklist listKey="before-data" items={beforeDataChecklist} projectId={project?.id ?? null} userId={currentUser?.id ?? null} />}
     </div>
   );
 }

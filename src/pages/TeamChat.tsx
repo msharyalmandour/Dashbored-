@@ -21,7 +21,7 @@ import { DocBubble, Ledger, RequestCard, SideThread, SupState, Thread, ThreadExp
 import { createPortal } from "react-dom";
 import { useCommitments } from "../hooks/useCommitments";
 import { useSupervisorMessages } from "../hooks/useSupervisorMessages";
-import { GroupBanner, GroupTabs, GroupsIntro, MoveToDoc, useGroupsIntro } from "../components/chat/Groups";
+import { GroupTabs, GroupsIntro, MoveToDoc, useGroupsIntro } from "../components/chat/Groups";
 import { Lock } from "lucide-react";
 import { useChatIntel } from "../hooks/useChatIntel";
 import { AwayStrip, useTeamTime } from "../components/sup/StudentTime";
@@ -763,22 +763,16 @@ export default function TeamChat() {
         <div className="tc-wrap relative" style={{ "--tc-h": `${composerH}px` } as CSSProperties}>
           <header>
             <GroupTabs active="team" docName={docName} unreadDoc={docThread.unread} unreadTeam={0} />
-            <GroupBanner group="team" docName={docName} />
+            <h1 className="sr-only">{tr("محادثة الفريق")}</h1>
             <div className="tc-head">
-              <div className="min-w-0 flex-1">
-                <h1 className="tc-title">{tr("محادثة الفريق")}</h1>
-                <p className="tc-sub">
-                  <span className="dot" aria-hidden>
-                    ●{" "}
-                  </span>
-                  {solo ? tr("أنت لحالك للحين") : onlineCount <= 1 ? tr("محد متصل غيرك الحين · {0} أعضاء", roster.length) : tr("{0} متصلين الحين · {1} أعضاء", onlineCount, roster.length)}
-                </p>
-              </div>
-              <div className="tc-faces max-[440px]:!hidden" aria-label={tr("أعضاء الفريق")}>
+              <div className="tc-faces" aria-label={tr("أعضاء الفريق")}>
                 {roster.slice(0, 5).map((m) => (
-                  <Avatar key={m.id} initials="" name={m.name} avatar={m.avatar} px={30} online={m.id === currentUser.id || onlineIds.has(m.id)} />
+                  <Avatar key={m.id} initials="" name={m.name} avatar={m.avatar} px={44} online={m.id === currentUser.id || onlineIds.has(m.id)} />
                 ))}
               </div>
+              <p className="tc-sub">
+                {solo ? tr("أنت لحالك للحين") : <><b>{tr("{0} متصل", onlineCount)}</b><small>{tr("من {0} أعضاء", roster.length)}</small></>}
+              </p>
               {messages.length > 0 && canWrite && (
                 <button type="button" className="tc-round" aria-label={tr("حوّلوا المحادثة لمحضر")} title={tr("حوّلوا المحادثة لمحضر")} onClick={chatToMinutes} disabled={minutesBusy}>
                   {minutesBusy ? <WSpin size={18} /> : <NotebookPen size={18} />}
@@ -826,7 +820,7 @@ export default function TeamChat() {
                   <div className="tc-empty">
                     <ChromeBubble />
                     <h2>{tr("ادعوا فريقكم وابدأوا هنا")}</h2>
-                    <p>{tr("هنا قروب فريقكم بدل الواتساب: كل رسالة تقدر تصير مهمة، وكل دراسة تنشار لها بضغطة.")}</p>
+                    <p>{tr("وأي رسالة تصير مهمة بضغطة.")}</p>
                     {isLeader ? (
                       <>
                         <a className="tc-cream w-full max-w-[320px]" href={inviteWa} target="_blank" rel="noreferrer">
@@ -851,7 +845,7 @@ export default function TeamChat() {
                       ))}
                     </div>
                     <h2>{tr("ابدأوا قروبكم هنا")}</h2>
-                    <p>{tr("بدل ما تضيع الأشياء بواتساب: اتفقوا هنا، وحوّلوا أي رسالة لمهمة بضغطة.")}</p>
+                    <p>{tr("وأي رسالة تصير مهمة بضغطة.")}</p>
                     <div className="flex flex-wrap justify-center gap-2">
                       {[tr("وش نسوي هالأسبوع؟"), tr("مين ياخذ مراجعة الأدبيات؟"), tr("متى نجتمع؟")].map((q) => (
                         <button key={q} type="button" className="tc-chip" onClick={() => { setText(q); inputRef.current?.focus(); }}>

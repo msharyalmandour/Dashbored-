@@ -1,9 +1,9 @@
-import { useFitScreen } from "../hooks/useFitScreen";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Copy, Eye, FileDown, Lightbulb, ShieldCheck, Wand2 } from "lucide-react";
+import { Check, Copy, Eye, FileDown, ShieldCheck, Wand2 } from "lucide-react";
 import AgentWave from "../components/ui/AgentWave";
-import { WxBlock, WxChips, WxField, WxHead, WxKV, WxMode, WxRail, WxSecHead, bi, countWords, type RailItem } from "../components/wx/Wx";
+import { DaysLeft, WxBlock, WxField, WxHead, WxKV, WxPath, WxRail, WxSheet, bi, countWords, type RailItem } from "../components/wx/Wx";
+import { HDots, HRing } from "../components/hero/HeroData";
 import { useSupervisorFeedback } from "../hooks/useSupervisorFeedback";
 import { openAgent, setAgentContext } from "../lib/agentBus";
 import { useMethodology } from "../hooks/useMethodology";
@@ -96,8 +96,6 @@ function tipFor(key: PartKey, type: string): string {
 }
 
 export default function Methodology() {
-  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): الرأس ثابت، والعمودين ينزلون من داخل
-  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const { methodology: m, updateMethodology } = useMethodology();
   const { items: feedback } = useSupervisorFeedback();
   const { project } = useResearchProject();
@@ -246,33 +244,13 @@ export default function Methodology() {
   const items: RailItem[] = PARTS.map((p) => ({ key: p.key, label: bi(p.ar, p.en), en: p.en, done: p.ready(m) }));
 
   return (
-    <div className={fitH ? "wx fit" : "wx"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
-      <WxHead
-        page={tr("المنهجية")}
-        say={tr("سبعة أجزاء، جزء جزء. ابدأوا من قالب لو تبون، وأنا أراجع معكم.")}
-        ask={tr("ساعدني أختار تصميم الدراسة المناسب لأسئلة بحثنا")}
-        live={{ methodology: readyCount }}
-      />
+    <div className="wx">
+      <WxHead live={{ methodology: readyCount }} data={<><HDots done={PARTS.map((x) => x.ready(m))} label={tr("{0} من {1} أجزاء جاهزة", String(readyCount), String(PARTS.length))} /><HRing pct={(readyCount / PARTS.length) * 100} label={tr("المنهجية جاهزة")} /><DaysLeft /></>} />
 
       <div className="wx-grid">
         <div className="wx-main">
-          <WxChips items={items} activeKey={active.key} onPick={pick} label={tr("أجزاء المنهجية")} />
+          <WxPath items={items} activeKey={active.key} onPick={pick} label={tr("أجزاء المنهجية")} />
 
-          <section className="wx-block" aria-labelledby="wx-sec-title">
-            <WxSecHead
-              id="wx-sec-title"
-              step={tr("الجزء {0} من {1}", String(activeIdx + 1), String(PARTS.length))}
-              title={activeLabel}
-              en={active.en}
-              side={<WxMode paper={paper} onChange={setPaper} />}
-            />
-            <div className="wx-card navy">
-              <p className="wx-tip m-0">
-                <Lightbulb size={18} aria-hidden />
-                <span>{tipFor(active.key, type)}</span>
-              </p>
-            </div>
-          </section>
 
           {active.key === "design" && (
             <WxBlock title={tr("ابدأوا من قالب")} sub={tr("اختياري — يعبّي التصميم والمعايير والأداة، وتعدّلون بعدها")}>
@@ -329,20 +307,17 @@ export default function Methodology() {
             </WxBlock>
           )}
 
-          <WxBlock
-            id="wx-write"
-            title={tr("الكتابة")}
-            meta={
-              <>
+          <WxSheet
+            step={tr("الجزء {0} من {1}", String(activeIdx + 1), String(PARTS.length))}
+            title={activeLabel}
+            en={active.en}
+            tip={tipFor(active.key, type)}
+            meta={<>
                 <b className="num">{words}</b> {tr("كلمة")}
-              </>
-            }
-          >
-            <div className={`wx-card${paper ? " wx-paper" : ""}`}>
-              <div key={active.key} className="wx-fields">
-                {fields(active.key)}
-              </div>
-              <div className="wx-foot">
+              </>}
+            paper={paper}
+            onPaper={setPaper}
+            foot={<>
                 <span className="info">{tr("ينحفظ لما تطلعون من الحقل")}</span>
                 <button type="button" className="wx-btn sm" onClick={() => openAgent(tr("ساعدني أكتب جزء «{0}» في منهجية بحثنا", activeLabel))}>
                   <AgentWave size={15} />
@@ -360,9 +335,12 @@ export default function Methodology() {
                     {tr("للموافقة الأخلاقية ←")}
                   </Link>
                 )}
+              </>}
+          >
+              <div key={active.key} className="wx-fields">
+                {fields(active.key)}
               </div>
-            </div>
-          </WxBlock>
+          </WxSheet>
 
           <div className="wx-pair">
             <WxBlock

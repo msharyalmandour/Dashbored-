@@ -11,7 +11,7 @@ const SEL = [
   "[class*='rounded-2xl'][class*='border']",
   "[class*='rounded-3xl'][class*='border']",
 ].join(",");
-const SKIP = ".psc,[role='dialog'],[data-no-motion]";
+const SKIP = ".psc,.psh,[role='dialog'],[data-no-motion]";
 const MAX = 60;
 
 function reduced() {

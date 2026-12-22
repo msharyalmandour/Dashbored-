@@ -10,7 +10,7 @@ export interface PageScene {
   say: string;
 }
 
-const P = "#8E78FF", M = "#4FDCAA", Y = "#FFCB45", K = "#FF8DB4", B = "#5B9BFF", T = "#62DEC6", L = "#A6C8FF";
+const P = "#8E78FF", M = "#4FDCAA", Y = "#FFCB45", K = "#A6C8FF", B = "#5B9BFF", T = "#62DEC6", L = "#A6C8FF";
 
 export const PAGE_SCENES: PageScene[] = [
   { path: "/research-search/studies", c: P, art: "lens", act: "search", say: "أدوّر لكم، وأجيب المصدر" },

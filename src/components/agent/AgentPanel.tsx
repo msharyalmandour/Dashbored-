@@ -109,7 +109,7 @@ export default function AgentPanel() {
         title={tr("ويسي · Ctrl K")}
         data-learn="agent"
         data-agent-launcher=""
-        className={clsx("fixed bottom-6 end-6 z-40 hidden rounded-full transition-transform hover:scale-[1.03] print:hidden", !open && !onWesyPage && "md:flex")}
+        className={clsx("wesy-float fixed bottom-6 end-6 z-40 hidden rounded-full transition-transform hover:scale-[1.03] print:hidden", !open && !onWesyPage && "md:flex")}
       >
         <AgentOrb size={56} />
       </button>

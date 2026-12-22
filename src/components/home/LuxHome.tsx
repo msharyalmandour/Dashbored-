@@ -18,10 +18,12 @@ import { useCountUp } from "../../hooks/useCountUp";
 import { dateAt, useUpcoming } from "./TeamMeetLux";
 import { tr, trx } from "../../lib/i18n";
 import "../../styles/lux-home.css";
+import "../../styles/wesy26.css";
 
 type Member = { id: string; name: string };
 
-const PHONE = "(max-width: 767px)";
+// الجوال والآيباد (بالطول والعرض) لهم نفس الرئيسية
+const PHONE = "(max-width: 1366px)";
 const watchPhone = (cb: () => void) => {
   const m = window.matchMedia(PHONE);
   m.addEventListener("change", cb);

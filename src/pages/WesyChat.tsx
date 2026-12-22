@@ -2,6 +2,7 @@ import PixelWesy from "../components/brand/PixelWesy";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Copy, Download, FileText, FolderOpen, Image as ImageIcon, Menu, PanelRightOpen, Pencil, Pin, RotateCcw, SquarePen, X } from "lucide-react";
+import { Art } from "../components/kit/Kit";
 import WMark from "../components/brand/WMark";
 import AiLockedCard from "../components/AiLockedCard";
 import Composer from "../components/wesychat/Composer";
@@ -22,13 +23,14 @@ import { hasAiAccess } from "../lib/plans";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { tr } from "../lib/i18n";
 import "../styles/wesy-chat.css";
+import "../styles/wesy26.css";
 
 /* ويسي — مساحة المحادثة البحثية (2026-12-10، طلب المالك): كل قدرات ويسي داخل المحادثة نفسها.
    القائمة الجانبية (Claude): محادثة جديدة، البحث، المشاريع، الملفات والمخرجات، السجل.
    المساحة الرئيسية: ترحيب + خانة بالنص، وبعد أول رسالة محادثة كاملة بالنتائج التفاعلية.
    الخانة (Grok): أوضاع العمل، المهارات بـ «+» والمثبّتة جنبها، المرفقات، المايك. */
 
-const STARTERS = ["deep_research", "data_analysis", "gaps", "write_lit", "supervisor"];
+const STARTERS = [["deep_research", "lens"], ["write_lit", "pencil"], ["data_analysis", "bars"], ["gaps", "glass"]] as const;
 
 function ProjectDialog({ initial, onSave, onClose }: { initial?: WesyProject | null; onSave: (name: string, brief: WesyProject["brief"]) => Promise<void>; onClose: () => void }) {
   const [name, setName] = useState(initial?.name ?? "");
@@ -237,9 +239,8 @@ export default function WesyChat() {
         ) : !started ? (
           <div className="wc-hello">
             <PixelWesy act="wave" size={132} rounds={2} />
-            <h1>{tr("هلا، أنا ويسي. وش تبي ننجز ببحثكم اليوم؟")}</h1>
-            <p>{tr("أقدر أساعدكم بالبحث، وتحليل الدراسات، والكتابة، وتحليل البيانات، وتجهيز البحث للتسليم.")}</p>
-            {!live && <p>{tr("هذي نسخة العرض. أرد عليكم بأمثلة واضحة، والحفظ يصير بحساب الفريق.")}</p>}
+            <h1>{tr("وش ننجز اليوم؟")}</h1>
+            {!live && <p>{tr("هذي نسخة العرض، والردود أمثلة.")}</p>}
             {chat.currentProject && (
               <div className="wc-brief">
                 <b dir="auto">{chat.currentProject.name}</b>
@@ -248,22 +249,23 @@ export default function WesyChat() {
               </div>
             )}
             <Composer big busy={chat.busy} disabled={readOnly} mode={mode} onMode={setMode} skill={skill} onSkill={setSkill} pins={pins} onPins={setPins} onSend={send} inject={inject} placeholder={readOnly ? tr("حسابكم للمشاهدة بس") : undefined} />
-            <div className="wc-starters">
-              {STARTERS.map(skillById).map(
-                (s) =>
-                  s && (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => {
-                        setSkill(s.id);
-                        setInject({ text: s.example, n: Date.now() });
-                      }}
-                    >
-                      <s.icon size={15} aria-hidden /> {s.label}
-                    </button>
-                  ),
-              )}
+            <div className="wc-tiles">
+              {STARTERS.map(([id, art]) => {
+                const k = skillById(id);
+                return k ? (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setSkill(id);
+                      setInject({ text: k.example, n: Date.now() });
+                    }}
+                  >
+                    <Art name={art} />
+                    <b>{k.label}</b>
+                  </button>
+                ) : null;
+              })}
             </div>
           </div>
         ) : (
@@ -355,7 +357,7 @@ export default function WesyChat() {
             </div>
             <div className="wc-dock">
               <Composer busy={chat.busy} disabled={!live || readOnly} mode={mode} onMode={setMode} skill={skill} onSkill={setSkill} pins={pins} onPins={setPins} onSend={send} inject={inject} />
-              <p className="wc-foot">{tr("ويسي يقترح والقرار لكم — راجعوا المصادر قبل ما تعتمدون أي شي.")}</p>
+              <p className="wc-foot">{tr("راجعوا المصادر قبل ما تعتمدون.")}</p>
             </div>
           </>
         )}

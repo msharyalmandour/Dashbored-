@@ -146,7 +146,7 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
             </NavLink>
           )}
           {MENU_GROUPS.map((g) => {
-            const list = g.items.filter((it) => shown(it) && match(it));
+            const list = g.items.filter((it) => !it.hidden && shown(it) && match(it));
             const lockedHere = !needle && nextItem && sideNext && g.items.includes(nextItem);
             if (!list.length && !lockedHere) return null;
             return (
@@ -166,7 +166,7 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
               </div>
             );
           })}
-          {needle && !items.some((it) => shown(it) && match(it)) && <p className="px-3 py-4 text-sm text-ws-muted">{tr("ما لقينا قسم بهالاسم.")}</p>}
+          {needle && !items.some((it) => !it.hidden && shown(it) && match(it)) && <p className="px-3 py-4 text-sm text-ws-muted">{tr("ما لقينا قسم بهالاسم.")}</p>}
 
           {doors.ready && (doors.next || doors.all) && (
             <button type="button" className="door-all" onClick={() => doors.setAll(!doors.all)}>

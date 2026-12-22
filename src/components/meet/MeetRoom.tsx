@@ -1,7 +1,9 @@
+import Pond from "../hero/Pond";
+import "../../styles/meet26.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import WLogo from "../brand/WLogo";
 import { createPortal } from "react-dom";
-import { Captions, Download, Hand, LogOut, MessageSquare, Mic, MicOff, MonitorUp, Send, Video, VideoOff, Volume2 } from "lucide-react";
+import { Captions, Download, Hand, LogOut, MessageSquare, Mic, MicOff, MonitorUp, Send, Video, VideoOff, Volume2, X } from "lucide-react";
 import { tr } from "../../lib/i18n";
 import { track } from "../../lib/analytics";
 import { fmtClock, gridCols, type MeetJoin, type MeetStatus } from "../../lib/meet";
@@ -259,65 +261,39 @@ function MeetRoomInner({
   if (!inRoom) {
     const others = status?.live ? status.names.filter((n) => n && n !== me) : [];
     return (
-      <div className="mt-page">
-        <header className="mt-top">
-          <WLogo size={28} />
-          <span className="mt-title">{title}</span>
-          <button type="button" className="sup-btn-ghost" style={{ minHeight: 44 }} onClick={onExit}>
-            {tr("رجوع")}
-          </button>
+      <div className="mt-page mtp">
+        <div className={`mtp-v${cam && preview.stream ? "" : " has-pond"}`}>
+          {cam && preview.stream ? <PreviewVideo stream={preview.stream} /> : <><Pond /><span className="mtp-av" aria-hidden>{(name || me || "؟").trim().charAt(0)}</span></>}
+        </div>
+        <header className="mtp-h">
+          <WLogo size={30} />
+          <button type="button" onClick={onExit} aria-label={tr("رجوع")}><X size={24} aria-hidden /></button>
         </header>
-        <div className="mt-pre">
-          <div className="mt-pre-in">
-            <div>
-              <div className="mt-tile">
-                {cam && preview.stream ? (
-                  <PreviewVideo stream={preview.stream} />
-                ) : (
-                  <div className="mt-av" aria-hidden>
-                    <span>{(name || me || "؟").trim().charAt(0)}</span>
-                  </div>
-                )}
-                <span className="mt-name">{name || me}</span>
-              </div>
-              <div className="mt-pre-row">
-                <button type="button" className={`mt-btn${mic ? "" : " off"}`} aria-pressed={false} aria-label={mic ? tr("اقفلوا المايك") : tr("افتحوا المايك")} onClick={() => setMic(!mic)}>
+        <section className="mtp-c">
+          <div className="mtp-k">
+            <button type="button" className={`mt-btn${mic ? "" : " off"}`} aria-pressed={false} aria-label={mic ? tr("اقفلوا المايك") : tr("افتحوا المايك")} onClick={() => setMic(!mic)}>
                   {mic ? <Mic size={20} aria-hidden /> : <MicOff size={20} aria-hidden />}
                 </button>
-                <button type="button" className={`mt-btn${cam ? "" : " off"}`} aria-pressed={false} aria-label={cam ? tr("اقفلوا الكاميرا") : tr("افتحوا الكاميرا")} onClick={() => setCam(!cam)}>
+            <button type="button" className={`mt-btn${cam ? "" : " off"}`} aria-pressed={false} aria-label={cam ? tr("اقفلوا الكاميرا") : tr("افتحوا الكاميرا")} onClick={() => setCam(!cam)}>
                   {cam ? <Video size={20} aria-hidden /> : <VideoOff size={20} aria-hidden />}
                 </button>
-              </div>
-              {preview.denied && cam && <p className="mt-hint" style={{ textAlign: "center", color: "#5B9DFF" }}>{tr("المتصفح ما سمح بالكاميرا. اسمحوا لها من إعدادات الموقع، أو ادخلوا بدون كاميرا.")}</p>}
-            </div>
-            <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#5B9DFF" }}>{tr("اجتماع الفريق")}</div>
-              <h1 className="sd-ttl" style={{ fontSize: 30, margin: "2px 0 0", lineHeight: 1.25 }}>
-                {tr("جاهزين تدخلون؟")}
-              </h1>
-              <p className="mt-hint" style={{ fontSize: 14 }}>
-                {others.length ? tr("{0} بالاجتماع الحين", others.slice(0, 3).join(tr("، "))) : tr("ما أحد دخل بعد — أول ما تدخلون يقدر الباقين ينضمون.")}
-              </p>
-              {guest && (
-                <label className="sd-field" style={{ marginTop: 14 }}>
-                  <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder={tr("اسمكم")} aria-label={tr("اسمكم")} />
-                </label>
-              )}
-              {notReady ? (
-                <p className="sd-glass" style={{ marginTop: 14, fontSize: 14, color: "#5B9DFF" }}>
-                  {tr("الاجتماعات لسا ما تفعّلت على Wesync. أول ما تتفعّل بتشتغل من نفس الزر.")}
-                </p>
-              ) : (
-                <button type="button" className="mt-cta" style={{ marginTop: 16 }} disabled={busy || (guest && !name.trim())} onClick={join}>
-                  {busy ? tr("ندخلكم…") : tr("ادخلوا الاجتماع")}
-                </button>
-              )}
-              {!notReady && preJoinExtra}
-              {room.state === "error" && <p className="mt-hint" style={{ color: "#5B9DFF" }}>{tr("ما قدرنا نوصل للاجتماع — تأكدوا من النت وجرّبوا مرة ثانية.")}</p>}
-              <p className="mt-hint">{tr("ما ينسجل فيديو ولا صوت. تقدرون تشغّلون «النص» داخل الاجتماع، وويسي يكتب منه المحضر.")}</p>
-            </div>
           </div>
-        </div>
+          <h1 data-own-color="">{title}</h1>
+          <p className="mtp-o">
+            {others.slice(0, 4).map((n) => <i key={n} aria-hidden>{n.trim().charAt(0)}</i>)}
+            <span>{others.length ? tr("{0} بالاجتماع الحين", others.slice(0, 3).join(tr("، "))) : tr("ما أحد دخل بعد — أول ما تدخلون يقدر الباقين ينضمون.")}</span>
+          </p>
+          {preview.denied && cam && <p className="mtp-w">{tr("المتصفح ما سمح بالكاميرا. اسمحوا لها من إعدادات الموقع، أو ادخلوا بدون كاميرا.")}</p>}
+          {guest && <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder={tr("اسمكم")} aria-label={tr("اسمكم")} />}
+          {notReady ? (
+            <p className="mtp-w">{tr("الاجتماعات لسا ما تفعّلت على Wesync. أول ما تتفعّل بتشتغل من نفس الزر.")}</p>
+          ) : (
+            <button type="button" className="mtp-go" disabled={busy || (guest && !name.trim())} onClick={join}>{busy ? tr("ندخلكم…") : tr("ادخلوا الاجتماع")}</button>
+          )}
+          {!notReady && preJoinExtra}
+          {room.state === "error" && <p className="mtp-w">{tr("ما قدرنا نوصل للاجتماع — تأكدوا من النت وجرّبوا مرة ثانية.")}</p>}
+          <small>{tr("ما ينسجل فيديو ولا صوت. تقدرون تشغّلون «النص» داخل الاجتماع، وويسي يكتب منه المحضر.")}</small>
+        </section>
       </div>
     );
   }

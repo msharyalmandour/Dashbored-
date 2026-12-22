@@ -1,9 +1,11 @@
-import { useMemo, useState } from "react";
-import { FileSpreadsheet, FileText, FileImage, File as FileIcon, ExternalLink, FolderOpen } from "lucide-react";
+import { useMemo, useState, type CSSProperties } from "react";
+import { Art, Slab } from "../components/kit/Kit";
+import { HNum, HeroActs, HeroData } from "../components/hero/HeroData";
+import "../styles/team26.css";
+import "../styles/files26.css";
+import { ExternalLink } from "lucide-react";
 import clsx from "clsx";
-import { HighlightCard, PageColumns, PageHeader, Panel, rowSurface } from "../components/ui/page";
-import Avatar from "../components/ui/Avatar";
-import EmptyState from "../components/ui/EmptyState";
+import { Panel, rowSurface } from "../components/ui/page";
 import FileAttach from "../components/FileAttach";
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
@@ -25,19 +27,7 @@ function detectKind(mimeType: string): Kind {
   return "doc";
 }
 
-const kindIcon: Record<Kind, typeof FileText> = {
-  pdf: FileText,
-  doc: FileIcon,
-  sheet: FileSpreadsheet,
-  image: FileImage,
-};
-
-const kindColor: Record<Kind, string> = {
-  pdf: "bg-[#5B9DFF]/15 text-[#5B9DFF]",
-  doc: "bg-brand-500/15 text-amber-accent-400",
-  sheet: "bg-ws-accent3/15 text-ws-accent3",
-  image: "bg-amber-accent-400/15 text-amber-accent-400",
-};
+const kindName: Record<Kind, string> = { pdf: "PDF", doc: "DOC", sheet: "XLS", image: "IMG" };
 
 function formatSize(bytes: number): string {
   if (!bytes) return "";
@@ -119,134 +109,69 @@ export default function Files() {
 
   const filtered = files.filter((f) => folder === "all" || categoryLabel(f) === folder);
 
+  const weekAgo = new Date(new Date().getTime() - 7 * 86400000).toISOString();
+  const open = async (file: DriveFile) => {
+    const { data } = await supabase!.storage.from("drops").createSignedUrl(file.storagePath!, 300);
+    if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
+  };
   return (
-    <div className="space-y-6">
-      <PageHeader
-        kicker={tr("الفريق")}
-        title={tr("الملفات")}
-        subtitle={tr("كل ملفات البحث بمكان واحد، ومرتبطة بمجلد الفريق على درايف.")}
-      />
+    <div className="fl">
+      <HeroData>
+        <HNum n={files.length} label={tr("ملف")} />
+        <HNum n={folders.length} label={tr("مجلد")} />
+        <HNum n={files.filter((f) => f.createdAt >= weekAgo).length} label={tr("جديد هالأسبوع")} />
+      </HeroData>
+      {teamFolderLink && <HeroActs><a className="hbtn" href={teamFolderLink} target="_blank" rel="noreferrer"><ExternalLink size={20} aria-hidden />{tr("مجلد الفريق")}</a></HeroActs>}
+
+      <FileAttach onAttach={reload} />
 
       {folders.length > 0 && (
-        <div className="fdt" role="group" aria-label={tr("تصنيف الملفات")}>
+        <div className="fld" role="group" aria-label={tr("تصنيف الملفات")}>
           {["all", ...folders].map((f, i) => {
             const n = f === "all" ? files.length : files.filter((x) => categoryLabel(x) === f).length;
             return (
-              <button key={f} type="button" aria-pressed={folder === f} onClick={() => setFolder(f)} style={{ "--f": ["#7AA8FF", "#FFC93C", "#3ED6A0", "#FF7AA8", "#A08CFF"][i % 5], "--n": i } as React.CSSProperties}>
-                <svg viewBox="0 0 120 92" aria-hidden>
-                  <path className="back" d="M6 18 Q6 8 16 8 H44 L56 20 H104 Q114 20 114 30 V80 H6Z" />
-                  <rect className="p1" x="22" y="18" width="70" height="50" rx="5" />
-                  <rect className="p2" x="30" y="24" width="70" height="50" rx="5" />
-                  <path className="front" d="M3 40 Q2 32 10 32 H110 Q118 32 117 40 L112 78 Q111 86 102 86 H18 Q9 86 8 78Z" />
-                </svg>
-                <b>{f === "all" ? tr("كل الملفات") : f}</b>
-                <span>{tr("{0} ملف", n)}</span>
+              <button key={f} type="button" aria-pressed={folder === f} onClick={() => setFolder(f)} style={{ "--n": i } as CSSProperties}>
+                <span className="fld-b" aria-hidden>
+                  {Array.from({ length: Math.min(3, n) }, (_, k) => <i key={k} style={{ "--k": k } as CSSProperties}><s /><s /><s /></i>)}
+                </span>
+                <span className="fld-f"><b>{f === "all" ? tr("كل الملفات") : f}</b><small>{tr("{0} ملف", n)}</small></span>
               </button>
             );
           })}
         </div>
       )}
 
-      <PageColumns
-        side={
-          <>
-            {teamFolderLink ? (
-              <a href={teamFolderLink} target="_blank" rel="noreferrer" className="block">
-                <HighlightCard kicker={tr("درايف الفريق")} title={tr("افتحوا مجلد الفريق كامل")} subtitle={tr("يفتح في تبويب جديد")}>
-                  <ExternalLink size={16} className="mt-3 text-brand-950/80" />
-                </HighlightCard>
-              </a>
-            ) : (
-              <Panel>
-                <p className="flex items-start gap-2 text-sm text-brand-950/55">
-                  <FolderOpen size={16} className="mt-0.5 shrink-0 text-amber-accent-400" />{tr("مجلد الفريق بدرايف يُنشأ تلقائيًا أول ما ترفعون أول ملف — بعدها يظهر هنا رابط لفتحه كامل.")}</p>
-              </Panel>
-            )}
-            <ChatLinksPanel />
-          </>
-        }
-        main={
-          <>
-            <Panel title={tr("رفع ملف")}>
-              <FileAttach onAttach={reload} />
-              {isLeader && isSupabaseConfigured && (
-                <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-brand-100 pt-3">
-                  <button type="button" onClick={organize} disabled={organizing} className="rounded-full border border-brand-300 px-4 py-1.5 text-xs font-bold text-brand-800 hover:bg-surface-muted disabled:opacity-50">
-                    {organizing ? tr("أرتّب…") : tr("رتّب ملفات درايف")}
-                  </button>
-                  <span className="text-xs text-brand-950/55">{organizeMsg ?? tr("ينقل الملفات القديمة لمجلداتها حسب النوع ويضيف التاريخ لاسمها.")}</span>
-                </div>
-              )}
-            </Panel>
-            <Panel title={folder === "all" ? tr("كل الملفات") : folder} hint={tr("{0} ملف", filtered.length)}>
-              <ul className="flex flex-col gap-2.5">
-                {filtered.map((file) => {
-                  const kind = detectKind(file.mimeType);
-                  const Icon = kindIcon[kind];
-                  const uploader = memberById(file.uploadedById);
-                  return (
-                    <li key={file.id} className={clsx(rowSurface, "flex items-center gap-4")}>
-                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${kindColor[kind]}`}>
-                        <Icon size={18} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium text-brand-950">
-                          <bdi>{file.name}</bdi>
-                        </p>
-                        <p className="text-xs text-brand-950/45">
-                          {categoryLabel(file)}
-                          {file.sizeBytes ? ` · ${formatSize(file.sizeBytes)}` : ""}
-                        </p>
-                      </div>
-                      {file.driveViewLink && (
-                        <a
-                          href={file.driveViewLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex shrink-0 items-center gap-1 rounded-full border border-brand-500/30 px-3 py-1.5 text-xs font-semibold text-amber-accent-400 transition-colors hover:bg-brand-500/10"
-                        >
-                          <ExternalLink size={12} />{tr("فتح بدرايف")}</a>
-                      )}
-                      {!file.driveViewLink && file.storagePath && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const { data } = await supabase!.storage.from("drops").createSignedUrl(file.storagePath!, 300);
-                            if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
-                          }}
-                          className="flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-brand-500/30 px-3 py-1.5 text-xs font-semibold text-amber-accent-400 transition-colors hover:bg-brand-500/10"
-                        >
-                          <ExternalLink size={12} />
-                          {tr("افتحوه")}
-                        </button>
-                      )}
-                      {uploader && (
-                        <div className="hidden items-center gap-1.5 text-xs text-brand-950/45 sm:flex">
-                          <Avatar initials={uploader.initials} color={uploader.color} size="sm" />
-                          {uploader.name.split(" ")[0]}
-                        </div>
-                      )}
-                      <span className="w-20 shrink-0 text-end text-xs text-brand-950/40">
-                        {formatDateShort(file.createdAt)}
-                      </span>
-                    </li>
-                  );
-                })}
-                {filtered.length === 0 && (
-                  <li>
-                    <EmptyState
-                      icon={FileIcon}
-                      preview={[tr("المقترح البحثي — نسخة 3.docx"), tr("الاستبيان النهائي.pdf"), tr("موافقة اللجنة الأخلاقية.pdf"), tr("بيانات الردود.xlsx")]}
-                      title={tr("لا ملفات هنا بعد")}
-                      desc={tr("أرفقوا أول ملف للفريق — أي مستند أو صورة أو جدول يخص بحثكم.")}
-                    />
-                  </li>
-                )}
-              </ul>
-            </Panel>
-          </>
-        }
-      />
+      {filtered.length === 0 ? (
+        <div className="cal-0"><Art name="folder" /><b>{tr("لا ملفات هنا بعد")}</b></div>
+      ) : (
+        <ul className="flg" key={folder} aria-label={folder === "all" ? tr("كل الملفات") : folder}>
+          {filtered.map((file, i) => {
+            const kind = detectKind(file.mimeType);
+            const inside = (
+              <>
+                <span className="fli" data-kind={kind} aria-hidden>
+                  {kind === "image" ? <svg viewBox="0 0 60 60"><circle cx="42" cy="17" r="7" fill="#FFD25A" /><path d="M4 54 22 26l12 16 7-8 15 20z" fill="#2F6BFF" /></svg> : kind === "sheet" ? Array.from({ length: 12 }, (_, k) => <s key={k} />) : <><s /><s /><s /><s /><s /></>}
+                  <em>{kindName[kind]}</em>
+                </span>
+                <b><bdi>{file.name}</bdi></b>
+                <small>{[memberById(file.uploadedById)?.name.split(" ")[0], formatDateShort(file.createdAt), formatSize(file.sizeBytes)].filter(Boolean).join(" · ")}</small>
+              </>
+            );
+            return (
+              <li key={file.id} style={{ "--i": Math.min(i, 11) } as CSSProperties}>
+                {file.driveViewLink ? <a href={file.driveViewLink} target="_blank" rel="noreferrer">{inside}</a> : file.storagePath ? <button type="button" onClick={() => void open(file)}>{inside}</button> : <div>{inside}</div>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <ChatLinksPanel />
+      {isLeader && isSupabaseConfigured && (
+        <Slab title={tr("رتّب ملفات درايف")} side={<button type="button" className="hbtn" onClick={organize} disabled={organizing}>{organizing ? tr("أرتّب…") : tr("رتّبها")}</button>}>
+          <p className="m-0" role="status">{organizeMsg ?? tr("ينقل الملفات القديمة لمجلداتها حسب النوع ويضيف التاريخ لاسمها.")}</p>
+        </Slab>
+      )}
     </div>
   );
 }

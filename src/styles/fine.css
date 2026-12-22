@@ -120,7 +120,7 @@
 :root[data-theme="black"] .wc.wc h1 { font-family: var(--ws-font-head-ar); font-weight: 600; }
 html[dir="ltr"]:root[data-theme="black"] .ly-main .pg h1:not(.sr-only) { font-family: var(--ws-font) !important; font-weight: 700 !important; letter-spacing: -.02em; }
 /* المشهد فوق فيه ويسي، ما نكرره بالراس */
-.psc ~ .pg .wx-wesy { display: none; }
+.pg .wx-wesy { display: none; }
 .ly-main { padding-top: 14px; }
 @media (min-width: 768px) { .ly-main { padding-inline: clamp(24px, 3.4vw, 48px); padding-bottom: 72px; } .ly-main .psc { margin-bottom: 34px; } }
 
@@ -129,8 +129,8 @@ html[dir="ltr"]:root[data-theme="black"] .ly-main .pg h1:not(.sr-only) { font-fa
 :root[data-theme="black"] :is([class*="text-white/3"], [class*="text-white/4"]):not([class*="hover:text-white/"]) { color: rgba(255, 255, 255, .62); }
 
 /* الصفحات الجديدة: المشهد فوق هو البطاقة، والعنوان تحته صافي بدون صندوق ثاني */
-.psc ~ .pg :is(.ml-head, .fb-head, .tmc-head) { padding: 0 2px 6px; border: 0; background: none; box-shadow: none; overflow: visible; }
-.psc ~ .pg :is(.ml-head, .fb-head, .tmc-head)::before, .psc ~ .pg .ml-head::after { display: none; }
+.pg :is(.ml-head, .fb-head, .tmc-head) { padding: 0 2px 6px; border: 0; background: none; box-shadow: none; overflow: visible; }
+.pg :is(.ml-head, .fb-head, .tmc-head)::before, .pg .ml-head::after { display: none; }
 :is(.ml-sub, .fb-sub, .tmc-sub) { font-size: 16px; }
 .fb-stats { gap: 0; margin-top: 18px; }
 .fb-stats div { flex: 1 1 110px; padding-inline-start: 16px; border-inline-start: 1px solid rgba(200,216,255,.16); }
@@ -195,8 +195,8 @@ html[dir="ltr"]:root[data-theme="black"] .ly-main .pg h1:not(.sr-only) { font-fa
 :root .cw-doors .cw-door.cw-door { background: linear-gradient(165deg, color-mix(in srgb, var(--c) 28%, #10141F), #10141F 72%) !important; color: #fff; }
 .pl-cards:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr !important; }
 /* المتطلبات: المشهد يكفي، والراس عنوان صافي */
-.psc ~ .pg .rdoc-hero { background: none !important; border: 0; box-shadow: none; min-height: 0; min-block-size: 0; padding: 0 2px 8px; }
-.psc ~ .pg .rdoc-hero .pl-shade { display: none; }
+.pg .rdoc-hero { background: none !important; border: 0; box-shadow: none; min-height: 0; min-block-size: 0; padding: 0 2px 8px; }
+.pg .rdoc-hero .pl-shade { display: none; }
 .rdoc-col { border-radius: 28px !important; }
 
 /* بوابة الجودة: باب فعلي، الشرط اللي يمنع يبان أول */

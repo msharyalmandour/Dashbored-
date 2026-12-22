@@ -1,10 +1,15 @@
 import { TeamTimeCard } from "../components/sup/StudentTime";
 import { WSpin } from "../components/brand/WLogo";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
+import Pond from "../components/hero/Pond";
+import { HNum, HRing, HeroActs, HeroData } from "../components/hero/HeroData";
+import { Art, Slab } from "../components/kit/Kit";
+import { Segmented } from "../components/lux/Lux";
+import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
+import "../styles/team26.css";
 import { Brain, Check, ClipboardCheck, Copy, GraduationCap, Mail, MessageCircle, Plus, Send, Wand2, Trash2 } from "lucide-react";
 import Card from "../components/ui/Card";
-import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import EmptyState from "../components/ui/EmptyState";
 import AiLockedCard from "../components/AiLockedCard";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -76,6 +81,7 @@ export default function SupervisorFeedback() {
     };
   }, []);
 
+  const [tab, setTab] = useState<"notes" | "chat" | "time">("notes");
   const [raw, setRaw] = useState("");
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
   const [splitting, setSplitting] = useState(false);
@@ -93,7 +99,6 @@ export default function SupervisorFeedback() {
   const done = items.filter((i) => i.status === "done");
   const pct = items.length ? Math.round((done.length / items.length) * 100) : 0;
   const shown = filter === "all" ? items : items.filter((i) => i.status === filter);
-  const memberName = (id: string | null) => roster.find((m) => m.id === id)?.name;
 
   // فتح الصفحة = قراءة الرسائل (يطفّي عدّاد الجرس)
   useEffect(() => {
@@ -120,6 +125,7 @@ export default function SupervisorFeedback() {
   const nudgeMessage = tr("مرحبًا دكتور/ة، رددنا على ملاحظتكم بخصوص بحثنا — تقدرون تشوفون الرد وتكملون المحادثة من هنا:\n{0}", supervisorLink ?? "");
 
   const toTasks = (body: string) => {
+    setTab("notes");
     setRaw(body);
     setDrafts(null);
     setTimeout(() => document.getElementById("feedback-raw")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
@@ -185,65 +191,140 @@ export default function SupervisorFeedback() {
   };
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="break-words text-xl font-extrabold text-brand-950">{supervisorName.trim() ? tr("ملاحظات {0}", supervisorName.trim()) : tr("ملاحظات المشرفة")}</h1>
-        <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("ملاحظات المشرفة غالبًا تجي بشكل كلام طويل وتضيع. هنا تحوّلونها لقائمة مهام صغيرة، كل وحدة تنحل وتنعلّم، وتشوفون وين وقفتوا.")}</p>
-        {items.length > 0 && (
-          <a href="#/feedback-board" className="mt-2 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-bold text-ws-accent2 underline underline-offset-2 hover:text-ws-accent3">
-            <ClipboardCheck size={16} aria-hidden="true" />
-            {tr("صنّفوها وتابعوا رحلة كل وحدة بلوحة الملاحظات")}
-          </a>
-        )}
-      </div>
+    <div className="sf">
+      <HeroData>
+        <HRing pct={pct} label={tr("نُفّذت")} />
+        <HNum n={open.length} label={tr("مفتوحة")} />
+        <HNum n={messages.length} label={tr("رسائل المشرفة")} />
+      </HeroData>
+      {items.length > 0 && <HeroActs><Link to="/feedback-board" className="hbtn">{tr("لوحة الملاحظات")}</Link></HeroActs>}
 
+      <Segmented label={tr("ملاحظات المشرفة")} value={tab} onChange={setTab} items={[{ id: "notes", label: tr("الملاحظات"), count: items.length }, { id: "chat", label: tr("المراسلة"), count: messages.length }, { id: "time", label: tr("المواعيد والوعود"), count: commitments.length }]} />
 
-      {items.length > 0 && (
-        <div>
-          <PhotoGrid cols={4}>
-            {[...open, ...done].slice(0, 4).map((it) => (
-              <PhotoCard
-                key={it.id}
-                pill={sectionLabels[it.sectionKey] ?? tr("أخرى")}
-                tag={it.status === "done" ? tr("نُفّذت") : tr("مفتوحة")}
-                tagState={it.status === "done" ? "go" : "wait"}
-                title={it.comment}
-                meta={formatDateLong(it.feedbackDate)}
-                onClick={() => setFilter(it.status)}
-              />
-            ))}
-          </PhotoGrid>
-          <GlassStats
-            items={[
-              { label: tr("الملاحظات"), value: items.length, note: tr("من المشرفة") },
-              { label: tr("مفتوحة"), value: open.length, note: tr("تحتاج رد") },
-              { label: tr("نُفّذت"), value: done.length, note: tr("خلصت") },
-              { label: tr("الإنجاز"), value: `${items.length ? Math.round((done.length / items.length) * 100) : 0}%`, note: tr("من الملاحظات") },
-            ]}
-          />
+      {tab === "notes" && (
+        <>
+          <section className="sf-in has-pond">
+            <Pond />
+            <h2>{tr("الصقوا كلامها، ونقسّمه")}</h2>
+        <textarea
+          id="feedback-raw"
+          value={raw}
+          onChange={(e) => setRaw(e.target.value)}
+          rows={5}
+          dir="auto"
+          placeholder={tr("مثال: The sample size needs justification. أضيفوا دراسات سعودية. وضّحوا معايير الاستبعاد...")}
+          
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          {aiOk && (
+            <button
+              onClick={splitAi}
+              disabled={!raw.trim() || splitting}
+              className="flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50"
+            >
+              {splitting ? <WSpin size={15} /> : <Wand2 size={15} />}
+              {splitting ? tr("جاري التقسيم...") : tr("قسّمها بالذكاء الاصطناعي")}
+            </button>
+          )}
+          <button
+            onClick={splitBasic}
+            disabled={!raw.trim()}
+            className="rounded-xl border border-brand-200 bg-paper px-4 py-2 text-sm font-bold text-brand-950/70 hover:bg-surface-muted disabled:opacity-50"
+          >{tr("تقسيم بسيط (سطر = ملاحظة)")}</button>
         </div>
-      )}
-
-      <TeamTimeCard titleOf={(id) => tasksById.get(id) ?? tr("مهمة")} />
-
-      {commitments.length > 0 && (
-        <Ledger rows={commitments.map((c) => ({ ...c, owner: c.assignee_id ? (roster.find((r) => r.id === c.assignee_id) ?? null) : null }))} docName={supervisorName || tr("الدكتورة")} />
-      )}
-
-      {items.length > 0 && (
-        <Card tone="teal" className="flex flex-wrap items-center gap-4">
-          <div className="min-w-[10rem] flex-1">
-            <p className="text-xs font-bold text-brand-950/50">{tr("تقدّمكم بملاحظات المشرفة")}</p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-100">
-              <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${pct}%` }} />
-            </div>
+        {splitMsg && <p className="rounded-xl bg-amber-accent-50 px-3 py-2 text-sm font-medium text-amber-accent-700">{splitMsg}</p>}
+        {!aiOk && isSupabaseConfigured && (
+          <p className="text-xs text-brand-950/45">{tr("التقسيم الذكي يفتح مع الاشتراك. التقسيم البسيط مجاني.")}</p>
+        )}
+          </section>
+      {drafts && (
+        <Card className="space-y-3">
+          <p className="text-sm font-extrabold text-brand-950">{trx("راجعوا المهام قبل الحفظ ({0})", drafts.filter((d) => d.keep).length)}</p>
+          <ul className="space-y-2">
+            {drafts.map((d, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-muted p-2.5">
+                <input
+                  type="checkbox"
+                  checked={d.keep}
+                  onChange={(e) => setDrafts((p) => p!.map((x, j) => (j === i ? { ...x, keep: e.target.checked } : x)))}
+                  className="h-4 w-4 accent-[var(--color-brand-500)]"
+                />
+                <input
+                  value={d.comment}
+                  onChange={(e) => setDrafts((p) => p!.map((x, j) => (j === i ? { ...x, comment: e.target.value } : x)))}
+                  className="min-w-[12rem] flex-1 rounded-xl border border-brand-100 bg-paper px-2.5 py-1.5 text-sm outline-none focus:border-brand-300"
+                />
+                <select
+                  value={d.sectionKey}
+                  onChange={(e) => setDrafts((p) => p!.map((x, j) => (j === i ? { ...x, sectionKey: e.target.value } : x)))}
+                  className="rounded-xl border border-brand-100 bg-paper px-2 py-1.5 text-xs outline-none"
+                >
+                  {Object.entries(sectionLabels).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </li>
+            ))}
+          </ul>
+          <div className="flex gap-2">
+            <button onClick={saveDrafts} className="rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600">{tr("احفظوا المهام")}</button>
+            <button onClick={() => setDrafts(null)} className="rounded-xl px-4 py-2 text-sm font-bold text-brand-950/50 hover:bg-surface-muted">{tr("إلغاء")}</button>
           </div>
-          <p className="text-sm font-extrabold text-brand-950">
-            {done.length} / {items.length} <span className="text-xs font-bold text-brand-950/45">({pct}%)</span>
-          </p>
         </Card>
       )}
 
+          <Segmented label={tr("حالة الملاحظات")} value={filter} onChange={setFilter} items={[{ id: "open", label: tr("مفتوحة"), count: open.length }, { id: "done", label: tr("نُفّذت"), count: done.length }, { id: "all", label: tr("الكل"), count: items.length }]} />
+          <div className="sfn">
+            {loading ? <p>{tr("جاري التحميل...")}</p> : shown.length === 0 ? (
+              <div className="cal-0"><Art name="talk" /><b>{items.length === 0 ? tr("ما فيه ملاحظات بعد") : tr("ما فيه ملاحظات بهذا التصنيف")}</b></div>
+            ) : shown.map((i, n) => (
+              <article key={i.id} className={i.status === "done" ? "done" : undefined} style={{ "--i": Math.min(n, 9) } as CSSProperties}>
+                <header><em>{sectionLabels[i.sectionKey] ?? tr("أخرى")}</em><time>{formatDateLong(i.feedbackDate)}</time></header>
+                <p dir="auto">{i.comment}</p>
+                <footer>
+                  <button type="button" className="sfn-ok" aria-pressed={i.status === "done"} onClick={() => patch(i.id, { status: i.status === "done" ? "open" : "done" })}><Check size={20} strokeWidth={3} aria-hidden />{i.status === "done" ? tr("نُفّذت") : tr("نفّذناها")}</button>
+                  <select value={i.assigneeId ?? ""} onChange={(e) => patch(i.id, { assigneeId: e.target.value || null })} aria-label={tr("مين مسؤول عنها؟")}>
+                    <option value="">{tr("بدون مسؤول")}</option>
+                    {roster.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                  </select>
+                  <ThreeDotsMenu items={[
+                    ...(memory.structured && !remembered.has(i.id) ? [{ label: tr("احفظوها بذاكرة المشروع"), icon: Brain, onClick: () => rememberFeedback(i) }] : []),
+                    { label: tr("حذف"), confirmLabel: tr("تأكيد الحذف؟"), icon: Trash2, tone: "danger" as const, onClick: () => remove(i.id) },
+                  ]} />
+                </footer>
+              </article>
+            ))}
+          </div>
+          <Slab title={tr("ملاحظة بيدكم")}>
+        <div className="flex flex-wrap gap-2">
+          <input
+            value={manual}
+            onChange={(e) => setManual(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && addManual()}
+            placeholder={tr("أضيفوا ملاحظة يدويًا...")}
+            className="min-w-[12rem] flex-1 rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
+          />
+          <select
+            value={manualSection}
+            onChange={(e) => setManualSection(e.target.value)}
+            className="rounded-xl border border-brand-100 bg-paper px-2 py-2 text-xs outline-none"
+          >
+            {Object.entries(sectionLabels).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+          <button onClick={addManual} disabled={!manual.trim()} className="flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50">
+            <Plus size={15} />{tr(" إضافة")}</button>
+        </div>
+
+          </Slab>
+        </>
+      )}
+      {tab === "chat" && <>
       {(messages.length > 0 || isSupabaseConfigured) && (
         <Card tone="paper" className="space-y-3">
           <h3 className="flex items-center gap-2 text-base font-bold text-brand-950">
@@ -317,186 +398,6 @@ export default function SupervisorFeedback() {
         </Card>
       )}
 
-      <Card tone="cream" className="space-y-3">
-        <h3 className="flex items-center gap-2 text-base font-bold text-brand-950">
-          <ClipboardCheck size={18} className="text-brand-500" />{tr("الصقوا ملاحظات المشرفة")}</h3>
-        <p className="text-xs text-brand-950/55">{tr("انسخوا الملاحظات من الإيميل أو الواتساب أو الورقة (ولو مكتوبة عربي وإنجليزي مخلوط عادي). نقسّمها لمهام واضحة تراجعونها قبل الحفظ.")}</p>
-        <textarea
-          id="feedback-raw"
-          value={raw}
-          onChange={(e) => setRaw(e.target.value)}
-          rows={5}
-          dir="auto"
-          placeholder={tr("مثال: The sample size needs justification. أضيفوا دراسات سعودية. وضّحوا معايير الاستبعاد...")}
-          className="w-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          {aiOk && (
-            <button
-              onClick={splitAi}
-              disabled={!raw.trim() || splitting}
-              className="flex items-center gap-2 rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50"
-            >
-              {splitting ? <WSpin size={15} /> : <Wand2 size={15} />}
-              {splitting ? tr("جاري التقسيم...") : tr("قسّمها بالذكاء الاصطناعي")}
-            </button>
-          )}
-          <button
-            onClick={splitBasic}
-            disabled={!raw.trim()}
-            className="rounded-xl border border-brand-200 bg-paper px-4 py-2 text-sm font-bold text-brand-950/70 hover:bg-surface-muted disabled:opacity-50"
-          >{tr("تقسيم بسيط (سطر = ملاحظة)")}</button>
-        </div>
-        {splitMsg && <p className="rounded-xl bg-amber-accent-50 px-3 py-2 text-sm font-medium text-amber-accent-700">{splitMsg}</p>}
-        {!aiOk && isSupabaseConfigured && (
-          <p className="text-xs text-brand-950/45">{tr("التقسيم الذكي يفتح مع الاشتراك. التقسيم البسيط مجاني.")}</p>
-        )}
-      </Card>
-
-      {drafts && (
-        <Card className="space-y-3">
-          <p className="text-sm font-extrabold text-brand-950">{trx("راجعوا المهام قبل الحفظ ({0})", drafts.filter((d) => d.keep).length)}</p>
-          <ul className="space-y-2">
-            {drafts.map((d, i) => (
-              <li key={i} className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-muted p-2.5">
-                <input
-                  type="checkbox"
-                  checked={d.keep}
-                  onChange={(e) => setDrafts((p) => p!.map((x, j) => (j === i ? { ...x, keep: e.target.checked } : x)))}
-                  className="h-4 w-4 accent-[var(--color-brand-500)]"
-                />
-                <input
-                  value={d.comment}
-                  onChange={(e) => setDrafts((p) => p!.map((x, j) => (j === i ? { ...x, comment: e.target.value } : x)))}
-                  className="min-w-[12rem] flex-1 rounded-xl border border-brand-100 bg-paper px-2.5 py-1.5 text-sm outline-none focus:border-brand-300"
-                />
-                <select
-                  value={d.sectionKey}
-                  onChange={(e) => setDrafts((p) => p!.map((x, j) => (j === i ? { ...x, sectionKey: e.target.value } : x)))}
-                  className="rounded-xl border border-brand-100 bg-paper px-2 py-1.5 text-xs outline-none"
-                >
-                  {Object.entries(sectionLabels).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-                </select>
-              </li>
-            ))}
-          </ul>
-          <div className="flex gap-2">
-            <button onClick={saveDrafts} className="rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600">{tr("احفظوا المهام")}</button>
-            <button onClick={() => setDrafts(null)} className="rounded-xl px-4 py-2 text-sm font-bold text-brand-950/50 hover:bg-surface-muted">{tr("إلغاء")}</button>
-          </div>
-        </Card>
-      )}
-
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-2">
-            {(
-              [
-                ["open", tr("مفتوحة ({0})", open.length)],
-                ["done", tr("منجزة ({0})", done.length)],
-                ["all", tr("الكل")],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                onClick={() => setFilter(id)}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${filter === id ? "bg-brand-500 text-white" : "bg-paper text-brand-950/60 hover:bg-surface-muted"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <input
-            value={manual}
-            onChange={(e) => setManual(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && addManual()}
-            placeholder={tr("أضيفوا ملاحظة يدويًا...")}
-            className="min-w-[12rem] flex-1 rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm outline-none focus:border-brand-300"
-          />
-          <select
-            value={manualSection}
-            onChange={(e) => setManualSection(e.target.value)}
-            className="rounded-xl border border-brand-100 bg-paper px-2 py-2 text-xs outline-none"
-          >
-            {Object.entries(sectionLabels).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-          <button onClick={addManual} disabled={!manual.trim()} className="flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50">
-            <Plus size={15} />{tr(" إضافة")}</button>
-        </div>
-
-        {loading ? (
-          <p className="text-sm text-brand-950/45">{tr("جاري التحميل...")}</p>
-        ) : shown.length === 0 ? (
-          <Card>
-            <EmptyState
-              icon={ClipboardCheck}
-              title={items.length === 0 ? tr("ما فيه ملاحظات بعد") : tr("ما فيه ملاحظات بهذا التصنيف")}
-              desc={tr("الصقوا ملاحظات المشرفة بالأعلى، أو أضيفوا ملاحظة يدويًا.")}
-            />
-          </Card>
-        ) : (
-          shown.map((i) => (
-            <Card key={i.id} className="flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => patch(i.id, { status: i.status === "done" ? "open" : "done" })}
-                title={i.status === "done" ? tr("أعيدوها مفتوحة") : tr("علّموها منجزة")}
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${
-                  i.status === "done" ? "border-brand-500 bg-brand-500 text-white" : "border-brand-200 text-transparent hover:border-brand-400"
-                }`}
-              >
-                <Check size={14} />
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className={`text-sm font-semibold ${i.status === "done" ? "text-brand-950/40 line-through" : "text-brand-950"}`}>{i.comment}</p>
-                <p className="mt-0.5 text-xs text-brand-950/45">
-                  {sectionLabels[i.sectionKey] ?? tr("أخرى")} · {formatDateLong(i.feedbackDate)}
-                  {i.status === "done" && i.resolvedAt ? tr(" · انحلّت {0}", formatDateLong(i.resolvedAt.slice(0, 10))) : ""}
-                </p>
-              </div>
-              <select
-                value={i.assigneeId ?? ""}
-                onChange={(e) => patch(i.id, { assigneeId: e.target.value || null })}
-                className="rounded-xl border border-brand-100 bg-paper px-2 py-1.5 text-xs outline-none"
-                title={tr("مين مسؤول عنها؟")}
-              >
-                <option value="">{tr("بدون مسؤول")}</option>
-                {roster.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-              {i.assigneeId && memberName(i.assigneeId) && <span className="sr-only">{memberName(i.assigneeId)}</span>}
-              {memory.structured && (
-                <button
-                  onClick={() => rememberFeedback(i)}
-                  disabled={remembered.has(i.id)}
-                  title={remembered.has(i.id) ? tr("محفوظة بالذاكرة") : tr("احفظوها بذاكرة المشروع")}
-                  aria-label={remembered.has(i.id) ? tr("محفوظة بالذاكرة") : tr("احفظوها بذاكرة المشروع")}
-                  className={`rounded-xl p-1.5 ${remembered.has(i.id) ? "text-brand-500" : "text-brand-950/30 hover:bg-surface-muted hover:text-brand-600"}`}
-                >
-                  <Brain size={15} />
-                </button>
-              )}
-              <button onClick={() => remove(i.id)} title={tr("حذف")} className="rounded-xl p-1.5 text-brand-950/30 hover:bg-rose-50 hover:text-rose-600">
-                <Trash2 size={15} />
-              </button>
-            </Card>
-          ))
-        )}
-      </div>
-
       {!hasAiAccess(team) && isSupabaseConfigured && <AiLockedCard feature={tr("تقسيم الملاحظات وكتابة رسائل المشرفة")} />}
 
       {aiOk && (
@@ -516,7 +417,7 @@ export default function SupervisorFeedback() {
                 value={mailText}
                 onChange={(e) => setMailText(e.target.value)}
                 rows={7}
-                className="w-full rounded-xl border border-brand-100 bg-paper px-3 py-2 text-sm leading-relaxed outline-none focus:border-brand-300"
+                
               />
               <button
                 onClick={async () => {
@@ -537,6 +438,16 @@ export default function SupervisorFeedback() {
           )}
         </Card>
       )}
+      </>}
+      {tab === "time" && <>
+      <TeamTimeCard titleOf={(id) => tasksById.get(id) ?? tr("مهمة")} />
+
+      {commitments.length > 0 && (
+        <Ledger rows={commitments.map((c) => ({ ...c, owner: c.assignee_id ? (roster.find((r) => r.id === c.assignee_id) ?? null) : null }))} docName={supervisorName || tr("الدكتورة")} />
+      )}
+
+        {commitments.length === 0 && <div className="cal-0"><Art name="glass" /><b>{tr("ما فيه وعود مسجّلة")}</b></div>}
+      </>}
     </div>
   );
 }

@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import Pond from "../components/hero/Pond";
+import { HNum, HRing, HeroActs, HeroData } from "../components/hero/HeroData";
+import "../styles/files26.css";
 import { WSpin } from "../components/brand/WLogo";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Clock, ExternalLink, Eye, Folder, Users } from "lucide-react";
+import { Check, Clock, Eye, Folder } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -9,8 +12,6 @@ import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useResearchProject } from "../hooks/useResearchProject";
 import Dialog from "../components/ui/Dialog";
 import { GoogleDriveLogo, WhatsAppLogo } from "../components/ui/BrandLogos";
-import { LuxHead } from "../components/lux/Lux";
-import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
 import { driveReturnMessage, getDriveStatus, setDriveEmail, setSupervisorRole, startDriveConnect, type DriveStatus } from "../lib/driveTeam";
 import { isGoogleOAuthUrl } from "../../supabase/functions/_shared/guard.ts";
 import { DEFAULT_FOLDERS, isLinked, missingSentence, useDriveMembers, type DriveMemberRow, type DriveMemberStatus } from "../lib/driveMembers";
@@ -47,7 +48,7 @@ export default function Drive() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [status, setStatus] = useState<DriveStatus | null>(null);
-  const { rows, folders, lastSyncAt, notReady, syncing, blocked, sync, reload } = useDriveMembers({ sync: true });
+  const { rows, folders, notReady, syncing, blocked, sync, reload } = useDriveMembers({ sync: true });
   const [emailFor, setEmailFor] = useState<Person | null>(null);
   const [emailDraft, setEmailDraft] = useState("");
   const [roleOpen, setRoleOpen] = useState(false);
@@ -203,174 +204,59 @@ export default function Drive() {
 
   const list = folders ?? DEFAULT_FOLDERS;
   return (
-    <div className="relative text-ws-text">
-      <LuxHead
-        kicker={tr("التقويم والملفات")}
-        title={tr("الدرايف ومين مربوط")}
-        sub={tr("مجلد واحد للفريق والمشرف/ة، وكل شي ينحفظ فيه لحاله")}
-        lead={
-          <span className="ltile" style={{ width: 84, height: 84 }} aria-hidden>
-            <GoogleDriveLogo size={46} />
-          </span>
-        }
-      >
-        {status?.folderLink && (
-          <a className="lx-ghost" href={status.folderLink} target="_blank" rel="noreferrer">
-            <GoogleDriveLogo size={18} />
-            {tr("افتحوا في Google Drive")}
-            <ExternalLink size={14} aria-hidden />
-            {tr("افتحوا المجلد")}
-          </a>
-        )}
-      </LuxHead>
+    <div className="drv">
+      <HeroData>
+        <HRing pct={pct * 100} label={tr("{0} من {1} مربوطين", linked, total)} />
+        <HNum n={list.length} label={tr("مجلدات مشتركة")} />
+        <HNum n={(folders ?? []).reduce((a, f) => a + (f.count ?? 0), 0)} label={tr("ملف محفوظ")} />
+      </HeroData>
+      <HeroActs>
+        {status?.folderLink ? (
+          <a className="hbtn" href={status.folderLink} target="_blank" rel="noreferrer"><GoogleDriveLogo size={20} />{tr("افتحوا المجلد")}</a>
+        ) : !connected && isLeader ? (
+          <button type="button" className="hbtn" onClick={() => void connect()}><GoogleDriveLogo size={20} />{tr("اربطوا الدرايف")}</button>
+        ) : null}
+      </HeroActs>
 
-      {people.length > 0 && (
-        <div className="mb-[18px]">
-          <PhotoGrid>
-            {people.slice(0, 4).map((p) => (
-              <PhotoCard
-                key={p.key}
-                pill={isLinked(p.status) ? tr("مربوط") : tr("ناقص")}
-                tag={isLinked(p.status) ? tr("متزامن") : tr("ما ربط")}
-                tagState={isLinked(p.status) ? "go" : "late"}
-                title={p.name}
-                meta={p.role || (p.supervisor ? tr("المشرف/ة") : tr("عضو الفريق"))}
-              />
-            ))}
-          </PhotoGrid>
-          <GlassStats
-            items={[
-              { label: tr("مربوطون"), value: `${linked} ${tr("من")} ${total}`, note: tr("حساباتهم") },
-              { label: tr("ناقصون"), value: total - linked, note: tr("ما ربطوا") },
-              { label: tr("المجلدات"), value: DEFAULT_FOLDERS.length, note: tr("مشتركة") },
-              { label: tr("الحالة"), value: status?.connected ? tr("مربوط") : tr("غير مربوط"), note: tr("مجلد الفريق") },
-            ]}
-          />
+      {/* الخريطة: المجلد بالنص، وكل شخص خيطه يوصل لما يرتبط */}
+      <section className="drv-m has-pond" aria-label={tr("مين مربوط")}>
+        <Pond />
+        <div className="drv-o" style={{ "--n": total } as CSSProperties}>
+          <span className="drv-c" role="img" aria-label="Google Drive"><GoogleDriveLogo size={62} /></span>
+          {people.map((p, i) => (
+            <span key={p.key} className={isLinked(p.status) ? "on" : undefined} style={{ "--i": i } as CSSProperties}><u aria-hidden /><i><b>{p.name.trim().charAt(0)}</b><small>{p.name}</small></i></span>
+          ))}
         </div>
-      )}
-
-      {/* البطل: الحلقة + مين ناقص وليش + «أرسلوا رابط الربط للباقين» */}
-      <section className="lx-card gold lx-in mb-[18px] flex flex-col items-center gap-5 p-6 text-center md:flex-row md:text-start">
-        <div className="relative h-[140px] w-[140px] flex-none" role="img" aria-label={tr("{0} من {1} مربوطين", linked, total)}>
-          <svg viewBox="0 0 140 140" className="h-full w-full -rotate-90" aria-hidden>
-            <circle cx="70" cy="70" r="62" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="8" />
-            <circle cx="70" cy="70" r="62" fill="none" stroke="url(#dv-ring)" strokeWidth="8" strokeLinecap="round" strokeDasharray={`${pct * 389.6} 389.6`} className="dv-ring" />
-            <defs>
-              <linearGradient id="dv-ring" x1="0" x2="1">
-                <stop offset="0" stopColor="#5B9DFF" />
-                <stop offset="1" stopColor="#5B9DFF" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <span className="absolute inset-0 flex flex-col items-center justify-center leading-[1.1]">
-            <b className="text-[34px] font-extrabold" dir="ltr">
-              {linked}/{total}
-            </b>
-            <span className="mt-1 text-xs text-ws-muted">{tr("مربوطين")}</span>
-          </span>
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-ws-accent3 md:justify-start">
-            <GoogleDriveLogo size={16} />
-            <span dir="auto">
-              Wesync · Google Drive{project?.title ? ` — ${project.title}` : ""}
-            </span>
-          </div>
-          <h2 className="m-0 mt-1 text-[26px] font-extrabold text-ws-text">{connected ? tr("{0} من {1} مربوطين", linked, total) : tr("الدرايف مو مربوط")}</h2>
-          <p className="m-0 mt-1 text-base leading-[1.8] text-ws-text-accent">{sentence}</p>
-        </div>
-        {connected ? (
-          linked < total && (
-            <a className="lx-go !h-[56px] !px-7" href={whatsappUrl(shareText)} target="_blank" rel="noreferrer">
-              <WhatsAppLogo size={18} />
-              {tr("أرسلوا رابط الربط للباقين")}
-            </a>
-          )
-        ) : isLeader ? (
-          <button type="button" className="lx-go !h-[56px] !px-7" onClick={() => void connect()}>
-            <GoogleDriveLogo size={20} />
-            {tr("اربطوا الدرايف")}
-          </button>
-        ) : (
-          <span className="text-sm text-ws-muted">{tr("القائد يربطه من هنا")}</span>
-        )}
+        <h2>{connected ? tr("{0} من {1} مربوطين", linked, total) : tr("الدرايف مو مربوط")}</h2>
+        <p>{sentence}</p>
+        {connected && linked < total && <a className="hbtn" href={whatsappUrl(shareText)} target="_blank" rel="noreferrer"><WhatsAppLogo size={20} />{tr("أرسلوا رابط الربط للباقين")}</a>}
+        {!connected && !isLeader && <button type="button" className="hbtn" onClick={() => navigate("/team")}>{tr("مين القائد؟")}</button>}
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <section className="lx-card lx-in p-[18px]" aria-labelledby="dv-who">
-          <div className="mb-1 flex items-center gap-2.5">
-            <span className="lx-ic" aria-hidden>
-              <Users size={17} />
-            </span>
-            <h2 id="dv-who" className="lx-h2 flex-1">
-              {tr("مين مربوط")}
-            </h2>
-            <span className="flex items-center gap-1.5 text-xs text-ws-muted">
-              {syncing && <WSpin size={13} />}
-              {tr("نتأكد كل ساعة")}
-            </span>
-          </div>
-          <ul className="m-0 list-none p-0">
-            {people.map((p) => (
-              <li key={p.key} className="dv-row">
-                <span className={clsx("dv-av", p.supervisor && "sup")} style={{ background: p.color }} aria-hidden>
-                  {p.supervisor && p.status !== "missing_email" ? "!" : p.name.trim().charAt(0)}
-                </span>
-                <span className="min-w-0 flex-1 leading-[1.45]">
-                  <span className="block truncate">
-                    <b className="text-base text-ws-text">{p.name}</b> <span className="text-sm text-ws-muted">· {p.role}</span>
-                  </span>
-                  <span className="block truncate text-sm text-ws-text-accent">{p.sub}</span>
-                </span>
-                <span className="flex flex-none flex-wrap items-center justify-end gap-2 sm:w-[300px] sm:flex-nowrap">
-                  {pill(p)}
-                  <span className="flex-1" />
-                  {action(p)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {anyBlocked && (
-            <p className="m-0 mt-3 rounded-xl border border-[rgba(91, 157, 255,.22)] bg-[rgba(91, 157, 255,.06)] p-3 text-sm leading-[1.8] text-ws-text-accent">
-              {tr("ليش؟ فيه ملفات انرفعت للمجلد من درايف مباشرة، وGoogle ما يخلّي Wesync يشارك مجلد فيه ملفات ما رفعها هو. أضيفوهم مرة وحدة من درايف، وارفعوا ملفاتكم من Wesync عشان ما تتكرر.")}
-            </p>
-          )}
-        </section>
+      <section className="drv-p" aria-labelledby="dv-who">
+        <h2 id="dv-who">{tr("الأشخاص")}{syncing && <WSpin size={18} />}</h2>
+        <ul>
+          {people.map((p, i) => (
+            <li key={p.key} style={{ "--i": i } as CSSProperties} className={isLinked(p.status) ? "on" : undefined}>
+              <i aria-hidden>{p.name.trim().charAt(0)}</i>
+              <span><b>{p.name}</b><small>{p.role}</small></span>
+              {pill(p)}
+              <p>{p.sub}</p>
+              {action(p)}
+            </li>
+          ))}
+        </ul>
+        {anyBlocked && <p className="drv-w">{tr("ليش؟ فيه ملفات انرفعت للمجلد من درايف مباشرة، وGoogle ما يخلّي Wesync يشارك مجلد فيه ملفات ما رفعها هو. أضيفوهم مرة وحدة من درايف، وارفعوا ملفاتكم من Wesync عشان ما تتكرر.")}</p>}
+      </section>
 
-        <div className="flex flex-col gap-[18px]">
-          <section className="lx-card lx-in p-[18px]" aria-labelledby="dv-tree">
-            <div className="mb-1 flex items-center gap-2.5">
-              <span className="lx-ic" aria-hidden>
-                <GoogleDriveLogo size={18} />
-              </span>
-              <h2 id="dv-tree" className="lx-h2 flex-1">
-                {tr("ترتيب المجلد")}
-              </h2>
-              <span className="text-xs text-ws-muted">{lastSyncAt ? tr("نسويها لحاله") : tr("نسويه أول ما تربطون")}</span>
-            </div>
-            <ul className="m-0 list-none p-0">
-              {list.map((f) => (
-                <li key={f.key} className="dv-folder">
-                  <Folder size={17} className="text-ws-accent3" aria-hidden />
-                  <b className="flex-1 text-base">{f.name}</b>
-                  <span className="text-sm font-bold text-ws-text-accent" dir="ltr">
-                    {folders ? f.count : "—"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-          <section className="lx-card lx-in p-[18px]">
-            <b className="block text-base text-ws-text">{tr("ليش الدكتورة «تشوف بس»؟")}</b>
-            <p className="m-0 mt-1.5 text-sm leading-[1.8] text-ws-text-accent">{tr("تشوف كل الملفات وتعلّق، بس ما تعدّل على شغلكم. تقدرون تغيّرونها.")}</p>
-          </section>
-          {!connected && !isLeader && (
-            <button type="button" className="lx-ghost" onClick={() => navigate("/team")}>
-              {tr("مين القائد؟")}
-            </button>
-          )}
-        </div>
-      </div>
+      <section className="drv-p" aria-labelledby="dv-tree">
+        <h2 id="dv-tree">{tr("ترتيب المجلد")}</h2>
+        <ul className="drv-f">
+          {list.map((f, i) => (
+            <li key={f.key} style={{ "--i": i } as CSSProperties}><span aria-hidden><s /></span><b>{f.name}</b><small className="num">{folders ? tr("{0} ملف", f.count) : tr("ينضاف لحاله")}</small></li>
+          ))}
+        </ul>
+      </section>
 
       <Dialog open={!!emailFor} onClose={() => setEmailFor(null)} title={emailFor?.supervisor ? tr("إيميل المشرف/ة") : tr("إيميل {0}", emailFor?.name ?? "")}>
         <div className="flex flex-col gap-3">

@@ -20,6 +20,8 @@ import { tr } from "./i18n";
 export interface NavPage {
   to: string;
   label: string;
+  /** ينفتح من داخل ويسي الذكي، وما يطلع كتبويب */
+  hidden?: boolean;
 }
 
 export interface NavSection {
@@ -41,9 +43,9 @@ export const journeySections: NavSection[] = [
     stages: ["topic"],
     pages: [
       { to: "/research-search", label: tr("محادثة") },
-      { to: "/project", label: tr("مساحة المشروع") },
+      { to: "/project", label: tr("مساحة المشروع"), hidden: true },
       { to: "/research-search/studies", label: tr("ابحث عن دراسات") },
-      { to: "/research-search/skills", label: tr("مهارات ويسي") },
+      { to: "/research-search/skills", label: tr("مهارات ويسي"), hidden: true },
     ],
   },
   {

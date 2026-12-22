@@ -1,13 +1,16 @@
 import GuestPass from "../components/opal/GuestPass";
-import StoneShelf from "../components/opal/StoneShelf";
-import { useFitScreen } from "../hooks/useFitScreen";
+import Stone from "../components/opal/Stone";
+import Sheet from "../components/ds/Sheet";
+import Pond from "../components/hero/Pond";
+import { HNum, HRing, HeroActs, HeroData } from "../components/hero/HeroData";
 import "../styles/tm.css";
+import "../styles/team26.css";
 import InviteSlots from "../components/team/InviteSlots";
 import SeasonCard from "../components/team/SeasonCard";
 import { askConfirm } from "../components/modals/ConfirmHost";
 import FounderBadge from "../components/team/FounderBadge";
 import { useFounderNumber } from "../hooks/useFounderNumber";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import {
   Bell,
   Check,
@@ -46,8 +49,6 @@ import { isEn, tr, trx } from "../lib/i18n";
 import { publicBase } from "../lib/publicUrl";
 import { RENEW_OPTIONS, daysLeft, linkState } from "../lib/supervisorLink";
 
-/** ألوان الأعضاء — بدون وردي ولا بنفسجي (2026-12-09) */
-const TM_TONES = ["#EFEDE6", "#5B9DFF", "#D4D4D8", "#5B9DFF", "#5B9DFF", "#ffffff"];
 
 function daysAgo(iso: string): number {
   const diff = Date.now() - new Date(iso).getTime();
@@ -599,7 +600,6 @@ export default function Team() {
   const { tasks, loading: tasksLoading } = useTasksData();
   const teamLoading = rosterLoading || tasksLoading;
   const { isLeader, mode, currentUser } = useAuth();
-  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
 
   const stat = (m: (typeof roster)[number]) => {
     const mt = tasks.filter((t) => t.assigneeId === m.id);
@@ -612,124 +612,61 @@ export default function Team() {
   const all = roster.map(stat);
   const sum = (k: "total" | "done" | "late") => all.reduce((n, x) => n + x[k], 0);
 
-  // لوحة بشاشة وحدة (طلب المالك 2026-12-09): الأرقام فوق بكروت ملونة، الأعضاء بالوسط، والدعوة والإعدادات على الجنب — كل عمود ينزل من داخله
+  const goInvite = () => document.getElementById("invite")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const [openId, setOpenId] = useState<string | null>(null);
+  const closeCard = useCallback(() => setOpenId(null), []);
+  const picked = roster.find((m) => m.id === openId);
   return (
-    <div className={fitH ? "tm fit" : "tm"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
-      <header className="tm-head">
-        <div>
-          <span className="tm-kick">{tr("الفريق")}</span>
-          <h1>{tr("فريقكم")}</h1>
-        </div>
-        <FounderBadge n={founderN} />
-      </header>
+    <div className="crew">
+      <HeroData>
+        <HRing pct={sum("total") ? (sum("done") / sum("total")) * 100 : 0} label={tr("من مهام الفريق خلصت")} />
+        <HNum n={roster.length} label={tr("الأعضاء")} />
+        <HNum n={sum("late")} label={tr("متأخرة")} />
+      </HeroData>
+      <HeroActs><button type="button" className="hbtn" onClick={goInvite}><UserPlus size={20} aria-hidden />{tr("ادعوا عضوًا")}</button></HeroActs>
+      <FounderBadge n={founderN} />
 
-      {!teamLoading && roster.length > 0 && (
-        <StoneShelf rows={roster.map((m) => ({ id: m.id, name: m.name, ...stat(m) }))} onInvite={() => document.getElementById("invite")?.scrollIntoView({ behavior: "smooth", block: "center" })} />
-      )}
-      <div className="tm-stats" aria-busy={teamLoading || undefined}>
+      <section aria-label={tr("الأعضاء")} aria-busy={teamLoading || undefined}>
         {teamLoading ? (
-          <span className="tm-skel" role="status" aria-label={tr("نحمّل فريقكم…")}><i /><i /><i /><i /></span>
+          <div className="crew-g" role="status" aria-label={tr("نحمّل الأعضاء…")}><i className="tm-skel crew-sk" /><i className="tm-skel crew-sk" /></div>
         ) : (
-          <>
-            <div className="tm-stat orange">
-              <b>{roster.length}</b>
-              <span>{tr("الأعضاء")}</span>
-            </div>
-            <div className="tm-stat yellow">
-              <b>{sum("total")}</b>
-              <span>{tr("المهام")}</span>
-            </div>
-            <div className="tm-stat mint">
-              <b>{sum("done")}</b>
-              <span>{tr("مكتملة")}</span>
-            </div>
-            <div className={`tm-stat ${sum("late") ? "late" : "sky"}`}>
-              <b>{sum("late")}</b>
-              <span>{tr("متأخرة")}</span>
-            </div>
-          </>
-        )}
-      </div>
-
-      <div className="tm-board">
-        <section className="tm-col tm-people" aria-labelledby="tm-ph">
-          <div className="tm-bh">
-            <h2 id="tm-ph">{tr("الأعضاء")}</h2>
-            <button type="button" className="tm-link" onClick={() => document.getElementById("invite")?.scrollIntoView({ behavior: "smooth", block: "center" })}>
-              {tr("+ ادعوا عضوًا")}
-            </button>
-          </div>
-          {teamLoading ? (
-            <div className="tm-grid" aria-busy="true">
-              <span className="tm-skel card" role="status" aria-label={tr("نحمّل الأعضاء…")}><i /><i /><i /></span>
-              <span className="tm-skel card" aria-hidden><i /><i /><i /></span>
-            </div>
-          ) : (
-          <div className="tm-grid">
+          <div className="crew-g" data-n={Math.min(4, roster.length + 1)}>
             {roster.map((member, i) => {
               const { total, done, late, progress } = stat(member);
-              const last = lastActivityFor(member.id);
               return (
-                <article key={member.id} className={`tm-card${late ? " late" : ""}`} style={{ ["--c" as string]: TM_TONES[i % TM_TONES.length] }}>
-                  <div className="tm-top">
-                    <i className="tm-av" aria-hidden>
-                      {member.initials || member.name.charAt(0)}
-                    </i>
-                    <div className="tm-who">
-                      <b title={member.name}>{member.name}</b>
-                      <small>
-                        {member.role === "leader" && <ShieldCheck size={12} aria-hidden />} {member.title}
-                      </small>
-                    </div>
-                    {isLeader && mode === "supabase" && member.id !== currentUser?.id && (
-                      <ThreeDotsMenu
-                        items={[
-                          {
-                            label: tr("إزالة من الفريق"),
-                            confirmLabel: tr("تأكيد الإزالة؟"),
-                            icon: UserMinus,
-                            tone: "danger",
-                            onClick: () => removeMember(member.id),
-                          },
-                        ]}
-                      />
-                    )}
-                  </div>
-                  <div className="tm-pr">
-                    <span>{tr("نسبة الإنجاز")}</span>
-                    <b>{progress}%</b>
-                  </div>
-                  <span className="tm-bar" aria-hidden>
-                    <i style={{ width: `${progress}%` }} />
-                  </span>
-                  <div className="tm-nums">
-                    <span>
-                      <b>{total}</b> {tr("مهمة")}
-                    </span>
-                    <span>
-                      <b>{done}</b> {tr("خلصت")}
-                    </span>
-                    <span className={late ? "hot" : undefined}>
-                      <b>{late}</b> {tr("متأخرة")}
-                    </span>
-                  </div>
-                  <div className="tm-foot">
-                    <a href={`mailto:${member.email}`} title={member.email}>
-                      <Mail size={12} aria-hidden /> {member.email}
-                    </a>
-                    <span>
-                      <Clock size={12} aria-hidden /> {last ? tr("آخر نشاط {0}", last) : tr("لسا ما بدأ نشاط")}
-                    </span>
-                  </div>
-                </article>
+                <button key={member.id} type="button" className="crew-c" style={{ "--i": i, "--p": progress } as CSSProperties} onClick={() => setOpenId(member.id)} aria-label={tr("بطاقة {0}", member.name)}>
+                  <Stone i={i} pct={progress} />
+                  {member.role === "leader" && <em><ShieldCheck size={16} aria-hidden />{tr("القائد")}</em>}
+                  <span className="crew-n"><b>{member.name.split(" ").slice(0, 2).join(" ")}</b><small>{member.title}</small></span>
+                  <span className="crew-p"><i aria-hidden><s /></i><small>{total ? tr("{0} من {1} خلصت", done, total) : tr("بلا مهام")}{late > 0 && <> · {tr("{0} متأخرة", late)}</>}</small></span>
+                </button>
               );
             })}
+            <button type="button" className="crew-c add" style={{ "--i": roster.length } as CSSProperties} onClick={goInvite}><span><UserPlus size={34} aria-hidden /></span><b>{tr("ادعوا عضوًا")}</b></button>
           </div>
-          )}
-          {!teamLoading && <WorkloadBalance roster={roster} tasks={tasks} />}
-          {mode === "mock" && <ActivityLog />}
-        </section>
+        )}
+      </section>
 
+      <Sheet open={!!picked} onClose={closeCard} title={picked?.name ?? ""}>
+        {picked && (() => {
+          const { total, done, late, progress } = stat(picked);
+          const last = lastActivityFor(picked.id);
+          return (
+            <div className="crew-s">
+              <div className="crew-top has-pond"><Pond /><Stone i={roster.indexOf(picked)} pct={progress} /><span><b className="num">{progress}%</b><small>{picked.title}</small></span></div>
+              <ul><li><b className="num">{total}</b>{tr("مهمة")}</li><li><b className="num">{done}</b>{tr("خلصت")}</li><li><b className="num">{late}</b>{tr("متأخرة")}</li></ul>
+              {picked.email && <a href={`mailto:${picked.email}`}><Mail size={20} aria-hidden /><bdi>{picked.email}</bdi></a>}
+              {last && <p><Clock size={18} aria-hidden />{tr("آخر نشاط {0}", last)}</p>}
+              {isLeader && mode === "supabase" && picked.id !== currentUser?.id && (
+                <ThreeDotsMenu items={[{ label: tr("إزالة من الفريق"), confirmLabel: tr("تأكيد الإزالة؟"), icon: UserMinus, tone: "danger", onClick: () => { removeMember(picked.id); setOpenId(null); } }]} />
+              )}
+            </div>
+          );
+        })()}
+      </Sheet>
+      {!teamLoading && <WorkloadBalance roster={roster} tasks={tasks} />}
+
+      <div className="crew-2">
         <section className="tm-col" aria-label={tr("الدعوة والمشرف")}>
           <div className="tm-bh">
             <h2>{tr("ادعوا فريقكم")}</h2>
@@ -750,6 +687,7 @@ export default function Team() {
           )}
         </section>
 
+        {mode === "mock" && <ActivityLog />}
         <section className="tm-col" aria-label={tr("التنبيهات والمزيد")}>
           <AlertsCard />
           <WhatsAppCard />

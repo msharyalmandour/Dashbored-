@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "../../styles/kit.css";
 import clsx from "clsx";
 import { Check } from "lucide-react";
 import RingProgress from "./RingProgress";
@@ -25,7 +26,7 @@ export function PageHeader({
   return (
     <div className="pf-head">
       <div className="flex flex-wrap items-end justify-between gap-5">
-        <div className="min-w-0">
+        <div className="hide-title min-w-0">
           {kicker && <p className="pf-head__kick">{kicker}</p>}
           <h1 className="pf-head__title font-display">{title}</h1>
           {subtitle && <p className="pf-head__sub">{subtitle}</p>}
@@ -71,7 +72,7 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       className={clsx(
-        "inline-flex max-w-full flex-wrap gap-1.5 rounded-full border border-brand-500/30 bg-paper/50 p-1.5 backdrop-blur-xl",
+        "kt-seg inline-flex max-w-full flex-wrap gap-1.5 rounded-full border border-brand-500/30 bg-paper/50 p-1.5 backdrop-blur-xl",
         className,
       )}
     >
@@ -152,7 +153,7 @@ export function Panel({
   return (
     <section
       className={clsx(
-        "glass-panel rounded-3xl border border-brand-500/30 bg-paper/55 p-5 backdrop-blur-xl backdrop-saturate-150 sm:p-6",
+        "kt glass-panel rounded-3xl border border-brand-500/30 bg-paper/55 p-5 backdrop-blur-xl backdrop-saturate-150 sm:p-6",
         className,
       )}
     >

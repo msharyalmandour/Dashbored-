@@ -11,7 +11,8 @@ import { doorFor } from "../lib/doorFor";
 import TopNav from "./TopNav";
 import FocusHost from "./opal/FocusHost";
 import SectionTabs from "./SectionTabs";
-import PageScene from "./scene/PageScene";
+import PageHero from "./hero/PageHero";
+import "../styles/hero.css";
 import { sectionOf } from "../lib/sectionOf";
 import StageWatchers from "./modals/StageWatchers";
 import SetupGuide from "./setup/SetupGuide";
@@ -67,9 +68,9 @@ const HomeV2 = lazyPage(() => import("../pages/places/HomeV2"));
 function LayerChrome({ children, path }: { children: ReactNode; path: string }) {
   return (
     <div data-redesign={pageHeaderRoutes.has(path) ? "" : undefined} data-sec={sectionOf(path)} className="animate-[page-in_0.3s_ease-out]">
-      <PageScene />
-      <SectionTabs />
-      <div className="pg">{children}</div>
+      <PageHero tabs={<SectionTabs />}>
+        <div className="pg">{children}</div>
+      </PageHero>
     </div>
   );
 }

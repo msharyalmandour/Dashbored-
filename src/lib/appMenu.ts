@@ -40,6 +40,8 @@ export interface MenuItem {
   /** مسارات ثانية تعتبر نفس البند (صفحات فرعية) */
   match?: string[];
   section?: string;
+  /** مكانه داخل ويسي الذكي: المسار شغال، بس ما ينعرض بالقائمة */
+  hidden?: boolean;
   /** للبحث السريع وعناوين الطبقات */
   hint?: string;
 }
@@ -55,9 +57,9 @@ export const MENU_GROUPS: MenuGroup[] = [
     label: tr("ويسي"),
     items: [
       { to: "/wesy", label: tr("محادثة ويسي"), icon: Sparkles, match: ["/research-search"], hint: tr("البحث والتحليل والكتابة والملفات — كله من المحادثة") },
-      { to: "/project", label: tr("مساحة المشروع"), icon: FolderKanban, section: "search", hint: tr("المتطلبات · الخطة · الكتابة · المخرجات") },
+      { to: "/project", label: tr("مساحة المشروع"), icon: FolderKanban, section: "search", hidden: true, hint: tr("المتطلبات · الخطة · الكتابة · المخرجات") },
       { to: "/research-search/studies", label: tr("البحث عن الدراسات"), icon: Search, section: "search" },
-      { to: "/research-search/skills", label: tr("مهارات ويسي والمناقشة"), icon: Scale, section: "search" },
+      { to: "/research-search/skills", label: tr("مهارات ويسي والمناقشة"), icon: Scale, section: "search", hidden: true },
       { to: "/drop", label: tr("ارموا أي شي"), icon: Download },
     ],
   },

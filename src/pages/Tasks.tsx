@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Bell,
@@ -13,7 +13,6 @@ import {
   RotateCcw,
   Search,
   Trash2,
-  X,
   Download,
   MessageSquareQuote,
   Hourglass,
@@ -34,11 +33,14 @@ import ThreeDotsMenu, { type ThreeDotsMenuItem } from "../components/ui/ThreeDot
 import Dialog from "../components/ui/Dialog";
 import { evenPlan } from "../lib/taskBalance";
 import { num } from "../components/v3/WriteHeader";
-import { LuxHead, ReviewCard, Segmented } from "../components/lux/Lux";
-import ScoreHero from "../components/opal/ScoreHero";
+import { ReviewCard, Segmented } from "../components/lux/Lux";
+import Sheet from "../components/ds/Sheet";
+import Pond from "../components/hero/Pond";
+import { HNum, HRing, HeroActs, HeroData } from "../components/hero/HeroData";
+import { Art } from "../components/kit/Kit";
+import "../styles/team26.css";
 import LoadTicks from "../components/opal/LoadTicks";
 import { openFocus } from "../lib/focus";
-import { SectionSwitch } from "../components/SectionTabs";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -110,8 +112,6 @@ function taskCount(n: number) {
   if (n === 1) return tr("مهمة وحدة");
   return n <= 10 ? tr("{0} مهام", num(n)) : tr("{0} مهمة", num(n));
 }
-
-const ROW_COLS = "grid-cols-[32px_minmax(0,1fr)_44px] md:grid-cols-[40px_minmax(0,1fr)_104px_116px_112px_36px] lg:grid-cols-[44px_minmax(280px,1fr)_150px_130px_130px_40px] xl:grid-cols-[44px_minmax(320px,1fr)_170px_150px_140px_40px]";
 
 export default function Tasks() {
   const { currentUser, isLeader, canWrite } = useAuth();
@@ -306,10 +306,11 @@ export default function Tasks() {
   // ── «ركّز على هذي اليوم»: أقرب مهمة متأخرة أو موعدها اليوم (مهامك أول) ──
   const open = visible.filter((t) => t.status !== "done").sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const doneCount = visible.filter((t) => t.status === "done").length;
-  const unprovenCount = visible.filter((t) => t.status === "done" && proofOf(t)?.met === false).length;
   const pct = visible.length ? Math.round((doneCount / visible.length) * 100) : 0;
   const lateCount = open.filter(isLate).length;
-  const tomorrowCount = open.filter((t) => !isLate(t) && t.dueDate === tomorrow).length;
+
+  const next = open.find((t) => t.assigneeId === currentUser?.id) ?? null;
+  const closeForm = useCallback(() => setShowForm(false), []);
 
   // ── حمل الفريق: المهام المفتوحة لكل عضو ──
   const load = roster
@@ -373,7 +374,7 @@ export default function Tasks() {
 
   const statusChip = (t: Task) => <span className={clsx("v3-st", statusClass[t.status])}>{statusLabel[t.status]}</span>;
 
-  const renderRow = (task: Task, late: boolean) => {
+  const renderRow = (task: Task, late: boolean, n: number) => {
     const assignee = memberById(task.assigneeId);
     const canToggle = canToggleTask(task);
     const taskComments = comments.filter((c) => c.taskId === task.id);
@@ -407,13 +408,10 @@ export default function Tasks() {
         key={task.id}
         id={`task-${task.id}`}
         role="listitem"
-        className={clsx(
-          "scroll-mt-24 flex min-h-[64px] flex-col justify-center rounded-2xl px-3 py-1.5 transition-colors sm:px-3.5",
-          late || (task.status === "done" && proof?.met === false) ? "bg-[rgba(91, 157, 255,.035)] shadow-[inset_0_0_0_1px_rgba(91, 157, 255,.14)]" : "hover:bg-white/[0.04]",
-          isExpanded && !late && "bg-white/[0.04]",
-        )}
+        className={clsx("tk-r scroll-mt-24", late && "late", task.status === "done" && "done", isExpanded && "open")}
+        style={{ "--i": Math.min(n, 9) } as CSSProperties}
       >
-        <div className={clsx("grid items-center gap-x-3", ROW_COLS)}>
+        <div className="tk-m">
           <button
             type="button"
             onClick={() => toggleDone(task)}
@@ -421,23 +419,9 @@ export default function Tasks() {
             data-learn="task-done"
             aria-label={task.status === "done" ? tr("إلغاء الإكمال") : tr("تعليم كمكتملة")}
             aria-pressed={task.status === "done"}
-            className={clsx("v3-tap -m-2 grid h-11 w-11 place-items-center rounded-full", canToggle ? "cursor-pointer" : "cursor-default opacity-60")}
+            className="tk-k"
           >
-            <span
-              className="grid h-[26px] w-[26px] place-items-center rounded-xl transition-colors"
-              style={
-                task.status === "done"
-                  ? proof?.met === false
-                    ? { boxShadow: "0 0 0 2px #5B9DFF, 0 0 0 5px rgba(91, 157, 255,.14)", background: "rgba(91, 157, 255,.08)", color: "#5B9DFF" }
-                    : { background: "#5B9DFF", color: "#050608" }
-                  : task.status === "in-progress"
-                    ? { boxShadow: "inset 0 0 0 1.6px #5B9DFF" }
-                    : { boxShadow: `inset 0 0 0 1.6px ${late ? "#5B9DFF" : "rgba(255,255,255,.3)"}` }
-              }
-            >
-              {task.status === "done" && <Check size={14} strokeWidth={3} />}
-              {task.status === "in-progress" && <i className="block h-2.5 w-2.5 rounded-xl bg-ws-accent2" />}
-            </span>
+            <span className={task.status === "in-progress" ? "go" : undefined}>{task.status === "done" && <Check size={22} strokeWidth={3} />}</span>
           </button>
 
           <div className="min-w-0">
@@ -447,7 +431,7 @@ export default function Tasks() {
               aria-expanded={isExpanded}
               className="flex min-h-[28px] w-full flex-wrap items-center gap-x-2 gap-y-1 text-start"
             >
-              <span className={clsx("min-w-0 max-w-full truncate text-base font-bold", task.status === "done" && "text-[var(--ws-c-muted)] line-through decoration-white/30")} dir="auto" title={task.title}>
+              <span className="tk-t" dir="auto" title={task.title}>
                 {task.title}
               </span>
               {task.priority === "high" && task.status !== "done" && <span className="v3-st late text-xs">{tr("أولوية عالية")}</span>}
@@ -487,28 +471,18 @@ export default function Tasks() {
                 )}
               </div>
             )}
-            {sub && (
-              <div className="v3-mut mt-0.5 truncate text-sm" dir="auto">
-                {sub}
-              </div>
-            )}
+            {sub && !isExpanded && <div className="tk-sub" dir="auto">{sub}</div>}
             {/* الجوال: مين · الموعد · الحالة تحت العنوان */}
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm md:hidden">
+            <div className="tk-w">
               <span className="flex items-center gap-1.5">
                 <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
                 {firstName(task.assigneeId)}
               </span>
               {dueText(task)}
-              {statusChip(task)}
+              {task.status === "in-progress" && statusChip(task)}
             </div>
           </div>
 
-          <div className="hidden min-w-0 items-center gap-2 md:flex">
-            <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
-            <span className="truncate text-sm">{firstName(task.assigneeId)}</span>
-          </div>
-          <div className="hidden text-sm md:block">{dueText(task)}</div>
-          <div className="hidden md:block">{statusChip(task)}</div>
           <ThreeDotsMenu
             items={menu}
             buttonClassName="v3-tap grid h-11 w-11 place-items-center rounded-full text-[var(--ws-c-muted)] transition-colors hover:bg-white/[0.07] hover:text-[var(--ws-c-text)]"
@@ -516,7 +490,7 @@ export default function Tasks() {
         </div>
 
         {isExpanded && (
-          <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3 md:ms-10">
+          <div className="tk-d">
             {task.commitmentId && <ReceiptProof task={task} />}
             {task.description && (
               <p className="m-0 whitespace-pre-wrap text-sm leading-7 text-[var(--ws-c-text)]" dir="auto">
@@ -570,33 +544,24 @@ export default function Tasks() {
 
 
   return (
-    <div className="v3 relative">
-
-      {/* ── الترويسة (TasksLux): العنوان + تبويبات القسم + «مهمة جديدة» الزر البرتقالي الوحيد ── */}
-      <LuxHead kicker={tr("شغل الفريق")} title={tr("مهامي")} sub={tr("كل اللي عليكم وعلى الفريق، مرتبة بالأقرب موعد")}>
-        <SectionSwitch />
-        {canWrite && (
-          <button type="button" onClick={() => setShowForm((s) => !s)} className="lx-go" aria-expanded={showForm}>
-            <Plus size={18} aria-hidden />
-            {tr("مهمة جديدة")}
-          </button>
-        )}
-      </LuxHead>
+    <div className="v3 relative tk">
+      <HeroData>
+        <HRing pct={pct} label={tr("من المهام خلصت")} />
+        <HNum n={open.length} label={tr("باقية")} />
+        <HNum n={lateCount} label={tr("متأخرة")} />
+      </HeroData>
+      <HeroActs>
+        {canWrite && <button type="button" className="hbtn" onClick={() => setShowForm(true)}><Plus size={20} aria-hidden />{tr("مهمة جديدة")}</button>}
+      </HeroActs>
 
       {/* ── إسناد مهمة جديدة (نفس الحقول ونفس الحفظ) ── */}
-      {showForm && canWrite && (
-        <section className="v3-g v3-rise relative mb-5 p-5 sm:p-6" aria-labelledby="new-task-title">
-          <button
-            type="button"
-            onClick={() => setShowForm(false)}
-            aria-label={tr("إغلاق")}
-            className="v3-tap absolute end-3 top-3 grid h-11 w-11 place-items-center rounded-full text-[var(--ws-c-muted)] hover:text-[var(--ws-c-text)]"
-          >
-            <X size={18} />
-          </button>
-          <h2 id="new-task-title" className="v3-k m-0 mb-4 text-lg">
-            {tr("إسناد مهمة جديدة")}
-          </h2>
+      <Sheet
+        open={showForm && canWrite}
+        onClose={closeForm}
+        title={tr("مهمة جديدة")}
+        footer={<button type="button" onClick={handleAssign} className="hbtn">{tr("إسناد المهمة")}</button>}
+      >
+        <div className="tk-f">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <label className="block text-sm">
               <span className="mb-1.5 block font-bold">{tr("عنوان المهمة")}</span>
@@ -672,33 +637,27 @@ export default function Tasks() {
               {formError}
             </p>
           )}
-          <button type="button" onClick={handleAssign} className="v3-bw mt-4">
-            {tr("إسناد المهمة")}
-          </button>
+        </div>
+      </Sheet>
+
+      {next && (
+        <section className="tk-next has-pond" aria-label={tr("الأهم الحين")}>
+          <Pond />
+          <div>
+            <em>{isLate(next) ? lateLabel(next.dueDate) : next.dueDate === today ? tr("اليوم") : next.dueDate === tomorrow ? tr("بكرة") : formatDateShort(next.dueDate)}</em>
+            <h2 dir="auto">{next.title}</h2>
+          </div>
+          <Art name="ticks" />
+          <div className="tk-na">
+            {placeOf(next) ? <Link className="hbtn" to={placeOf(next)!.route}>{tr("افتحوا الشغل")}</Link> : <button type="button" className="hbtn" onClick={() => toggleDone(next)}><Check size={20} aria-hidden />{tr("خلصت")}</button>}
+            <button type="button" className="tk-fo" onClick={() => openFocus(open.filter((t) => t.assigneeId === currentUser?.id).slice(0, 8).map((t) => t.title))}><Timer size={20} aria-hidden />{tr("جلسة تركيز")}</button>
+          </div>
         </section>
       )}
 
-      {/* ── الملخص: الحلقة + تحتاج دليل + متأخرة + موعد التسليم ── */}
-      <ScoreHero
-        pct={pct}
-        label={tr("من المهام خلصت")}
-        title={visible.length && doneCount === visible.length ? tr("خلصتوا كل المهام") : tr("{0} باقية", num(visible.length - doneCount))}
-        note={project?.targetSubmissionDate ? daysUntil(project.targetSubmissionDate) < 0 ? tr("فات موعد التسليم") : tr("التسليم بعد {0} يوم · {1}", num(daysUntil(project.targetSubmissionDate)), formatDateShort(project.targetSubmissionDate)) : tr("ما حددتوا موعد التسليم للحين")}
-        pills={[
-          { label: tr("خلصت"), done: doneCount, total: visible.length, c: "#3ED6A0", note: tr("من الكل") },
-          { label: tr("بدليلها"), done: doneCount - unprovenCount, total: doneCount, c: "#FFC93C", note: unprovenCount ? tr("{0} تحتاج دليل", num(unprovenCount)) : tr("كلها تمام") },
-          { label: tr("بوقتها"), done: open.length - lateCount, total: open.length, c: "#A08CFF", note: lateCount ? tr("{0} متأخرة", num(lateCount)) : tomorrowCount ? tr("{0} بكرة", num(tomorrowCount)) : tr("ما فيه متأخر") },
-        ]}
-      >
-        <button type="button" className="gbtn" onClick={() => openFocus(open.filter((t) => t.assigneeId === currentUser?.id).slice(0, 8).map((t) => t.title))}>
-          <Timer size={18} aria-hidden />
-          {tr("جلسة تركيز")}
-        </button>
-      </ScoreHero>
-
       {/* ── الجدول: الفلاتر + البحث + المهام ── */}
-      <section className="lx-card lx-in mb-[18px] px-2.5 pb-2.5 pt-4" aria-label={tr("كل المهام")}>
-        <div className="flex flex-wrap items-center gap-3 px-2 pb-3.5">
+      <section className="tk-l" aria-label={tr("كل المهام")}>
+        <div className="tk-bar">
           <Segmented label={tr("فلترة المهام")} value={filter} onChange={setFilter} items={filters.map((f) => ({ id: f.id, label: f.label, count: counts[f.id] }))} />
           <span className="flex-1" />
           <label className="lx-search">
@@ -752,17 +711,12 @@ export default function Tasks() {
             </div>
           ) : (
             <>
-              <div className={clsx("lx-th hidden gap-x-3.5 px-3.5 pb-2 md:grid", ROW_COLS)} aria-hidden>
-                <span />
-                <span>{tr("المهمة")}</span>
-                <span>{tr("مين")}</span>
-                <span>{tr("الموعد")}</span>
-                <span>{tr("الحالة")}</span>
-                <span />
-              </div>
-              <div role="list" className="flex flex-col gap-1">
-                {groups.flatMap((g) => g.items.map((t) => renderRow(t, g.key === "overdue")))}
-              </div>
+              {groups.map((g) => (
+                <section key={g.key} className="tk-g">
+                  <h3>{g.label}<b className="num">{num(g.items.length)}</b></h3>
+                  <div role="list">{g.items.map((t, n) => renderRow(t, g.key === "overdue", n))}</div>
+                </section>
+              ))}
             </>
           )}
       </section>

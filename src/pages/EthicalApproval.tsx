@@ -1,11 +1,11 @@
-import { useFitScreen } from "../hooks/useFitScreen";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ExternalLink, Eye, FileCheck2, FileText, Lightbulb, Wand2 } from "lucide-react";
+import { Check, ExternalLink, Eye, FileCheck2, FileText, Wand2 } from "lucide-react";
 import { WSpin } from "../components/brand/WLogo";
 import AgentWave from "../components/ui/AgentWave";
 import FileAttach from "../components/FileAttach";
-import { WxBlock, WxChips, WxField, WxHead, WxKV, WxMode, WxRail, WxSecHead, type RailItem } from "../components/wx/Wx";
+import { WxBlock, WxField, WxHead, WxKV, WxPath, WxRail, WxSheet, type RailItem } from "../components/wx/Wx";
+import { HNum, HRing } from "../components/hero/HeroData";
 import { openAgent, setAgentContext } from "../lib/agentBus";
 import { usePaperMode } from "../lib/paperMode";
 import { useAuth } from "../context/AuthContext";
@@ -85,8 +85,6 @@ const STEP1: (keyof EthicalApproval)[] = ["applicationDate", "expectedStartDate"
 const STEP2: (keyof EthicalApproval)[] = ["piName", "piAffiliation", "piEmail", "piType", "otherResearchers", "supervisorNames", "registrationNo", "personsInvolved"];
 
 export default function EthicalApprovalPage() {
-  // شاشة وحدة بالكمبيوتر (طلب المالك 2026-12-09): الرأس ثابت، والعمودين ينزلون من داخل
-  const [fitRef, fitH] = useFitScreen<HTMLDivElement>();
   const { ethicalApproval: ea, updateEthicalApproval } = useEthicalApproval();
   const { project } = useResearchProject();
   const { currentUser } = useAuth();
@@ -167,31 +165,15 @@ export default function EthicalApprovalPage() {
   };
   const items: RailItem[] = STOPS.map((st, i) => ({ key: String(i), label: stopLabel(st), en: stopEn(st), done: stopDone(st), group: stopGroup(st) }));
 
-  const blockTitle =
-    stop.step === 1 ? tr("التواريخ والبيانات") : stop.step === 2 ? tr("الباحثين") : stop.step === 3 ? tr("الأسئلة") : tr("المرفقات المطلوبة");
 
   return (
-    <div className={fitH ? "wx fit" : "wx"} ref={fitRef} style={fitH ? { ["--fit-h" as string]: `${fitH}px` } : undefined}>
-      <WxHead
-        page={tr("الموافقة الأخلاقية")}
-        say={tr("أغلب النموذج يتعبّى من مقترحكم ومنهجيتكم. أنتم بس تكمّلون الناقص.")}
-        ask={tr("وش تبي لجنة الأخلاقيات تشوف في طلبنا؟")}
-        live={{ ethics: s3 }}
-      />
+    <div className="wx">
+      <WxHead live={{ ethics: s3 }} data={<><HRing pct={(doneStops / STOPS.length) * 100} label={tr("جاهزية التقديم")} /><HNum n={s3} of={PRINCIPLE_KEYS.length} label={tr("سؤال انجاوب")} /><HNum n={s4} of={attachmentItems.length} label={tr("مرفق جاهز")} /></>} />
 
       <div className="wx-grid">
         <div className="wx-main">
-          <WxChips items={items} activeKey={String(idx)} onPick={pick} label={tr("نموذج الموافقة الأخلاقية")} />
+          <WxPath items={items} activeKey={String(idx)} onPick={pick} label={tr("نموذج الموافقة الأخلاقية")} />
 
-          <section className="wx-block" aria-labelledby="wx-sec-title">
-            <WxSecHead id="wx-sec-title" step={tr("المحطة {0} من {1}", String(idx + 1), String(STOPS.length))} title={label} en={stopEn(stop)} side={<WxMode paper={paper} onChange={setPaper} />} />
-            <div className="wx-card navy">
-              <p className="wx-tip m-0">
-                <Lightbulb size={18} aria-hidden />
-                <span>{hint}</span>
-              </p>
-            </div>
-          </section>
 
           {stop.step === 1 && (
             <WxBlock title={tr("تنسحب لحالها")} sub={tr("من المقترح والمنهجية — تعدّلونها من مكانها")}>
@@ -211,18 +193,41 @@ export default function EthicalApprovalPage() {
             </WxBlock>
           )}
 
-          <WxBlock
-            id="wx-write"
-            title={blockTitle}
-            meta={
-              stop.step === 3 && stop.group !== undefined ? (
+          <WxSheet
+            step={tr("المحطة {0} من {1}", String(idx + 1), String(STOPS.length))}
+            title={label}
+            en={stopEn(stop)}
+            tip={hint}
+            meta={stop.step === 3 && stop.group !== undefined ? (
                 <>
                   <b className="num">{GROUPS[stop.group].keys.filter((k) => ea.principles[k] !== null).length}</b> {tr("من")} <b className="num">{GROUPS[stop.group].keys.length}</b>
                 </>
-              ) : undefined
-            }
+              ) : undefined}
+            paper={paper}
+            onPaper={setPaper}
+            foot={<>
+                <span className="info">{tr("ينحفظ تلقائيًا")}</span>
+                <button type="button" className="wx-btn sm" onClick={() => openAgent(tr("ساعدني أعبّي «{0}» في نموذج الموافقة الأخلاقية", label))}>
+                  <AgentWave size={15} />
+                  {tr("ساعدني")}
+                </button>
+                {idx > 0 && (
+                  <button type="button" className="wx-btn sm" onClick={() => pick(String(idx - 1))}>
+                    {tr("السابق")}
+                  </button>
+                )}
+                {idx < STOPS.length - 1 ? (
+                  <button type="button" className="wx-btn white" onClick={() => pick(String(idx + 1))}>
+                    {tr("التالي: {0} ←", stopLabel(STOPS[idx + 1]))}
+                  </button>
+                ) : (
+                  <button type="button" className="wx-btn white" onClick={() => void exportWord("official")} disabled={exporting}>
+                    {exporting ? <WSpin size={16} /> : <FileCheck2 size={16} aria-hidden />}
+                    {tr("نموذج التقديم الرسمي (Word)")}
+                  </button>
+                )}
+              </>}
           >
-            <div className={`wx-card${paper ? " wx-paper" : ""}`}>
               <div key={`${stop.step}-${stop.group ?? ""}`} className="wx-fields">
                 {stop.step === 1 && (
                   <>
@@ -421,30 +426,7 @@ export default function EthicalApprovalPage() {
                 )}
               </div>
 
-              <div className="wx-foot">
-                <span className="info">{tr("ينحفظ تلقائيًا")}</span>
-                <button type="button" className="wx-btn sm" onClick={() => openAgent(tr("ساعدني أعبّي «{0}» في نموذج الموافقة الأخلاقية", label))}>
-                  <AgentWave size={15} />
-                  {tr("ساعدني")}
-                </button>
-                {idx > 0 && (
-                  <button type="button" className="wx-btn sm" onClick={() => pick(String(idx - 1))}>
-                    {tr("السابق")}
-                  </button>
-                )}
-                {idx < STOPS.length - 1 ? (
-                  <button type="button" className="wx-btn white" onClick={() => pick(String(idx + 1))}>
-                    {tr("التالي: {0} ←", stopLabel(STOPS[idx + 1]))}
-                  </button>
-                ) : (
-                  <button type="button" className="wx-btn white" onClick={() => void exportWord("official")} disabled={exporting}>
-                    {exporting ? <WSpin size={16} /> : <FileCheck2 size={16} aria-hidden />}
-                    {tr("نموذج التقديم الرسمي (Word)")}
-                  </button>
-                )}
-              </div>
-            </div>
-          </WxBlock>
+          </WxSheet>
 
           <div className="wx-pair">
             <WxBlock title={tr("جاهزية التقديم")} sub={tr("لما تكتمل المحطات والمرفقات، قدّموا للجنة")} meta={<b className="num">{Math.round((doneStops / STOPS.length) * 100)}%</b>}>

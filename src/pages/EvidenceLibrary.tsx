@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookMarked, Check, Copy, ExternalLink, LayoutGrid, Quote, Search, Table2, Trash2, Wand2 } from "lucide-react";
+import { BookMarked, Check, Copy, ExternalLink, LayoutGrid, Quote, Table2, Trash2, Wand2 } from "lucide-react";
 import Dialog from "../components/ui/Dialog";
 import { useLocation } from "react-router-dom";
 import { openAgent } from "../lib/agentBus";
@@ -10,6 +10,8 @@ import { useResearchProject } from "../hooks/useResearchProject";
 import { hasAiAccess } from "../lib/plans";
 import clsx from "clsx";
 import { glassCard, gradientPill, pillField, themeLabelAr } from "../components/ui/researchUi";
+import LibraryHead from "../components/research/LibraryHead";
+import { motionReduced } from "../lib/motionPref";
 import EmptyState from "../components/ui/EmptyState";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import { useAuth } from "../context/AuthContext";
@@ -66,6 +68,8 @@ export default function EvidenceLibrary() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [q, setQ] = useState("");
+  const readRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState<string | null>(null);
   // ويسي لاحظ رابط دراسة انلصق بخانة ثانية وأرسله هنا (state.link): نفتح النموذج والرابط جاهز
@@ -160,7 +164,6 @@ export default function EvidenceLibrary() {
     setShowForm(false);
   };
 
-  const countFor = (id: "all" | EvidenceSection) => (id === "all" ? papers.length : papers.filter((p) => p.section === id).length);
   const fieldBox = `${pillField} !rounded-2xl`;
   const toolBtn =
     "flex items-center gap-1.5 rounded-full border border-white/10 px-3.5 py-1.5 text-xs font-semibold text-ws-muted transition hover:border-ws-accent2/50 hover:text-ws-text";
@@ -172,15 +175,25 @@ export default function EvidenceLibrary() {
 
   const inTable = (p: EvidencePaper) => !!(p.aim?.trim() && p.keyFinding?.trim());
   const shown = filtered.filter((p) => !q.trim() || `${p.title} ${p.authors} ${p.country ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
-  const segs = sectionFilters.filter((f) => f.id === "all" || f.id !== "other" || countFor("other") > 0);
 
   return (
     <div className="space-y-6">
-      <div className="rv">
-        <p className="rv-k">{tr("مراجعكم")}</p>
-        <h1>{tr("نراجع بحثنا")}</h1>
-        <p className="rv-sub">{papers.length ? tr("{0} مرجع · {1} مراجَعة", papers.length, papers.filter((x) => x.reviewStatus === "reviewed").length) : tr("أضيفوا أول مرجع")}</p>
-      </div>
+      <LibraryHead
+        papers={papers}
+        folders={sectionFilters.flatMap((f) => (f.id === "all" ? [] : [{ id: f.id, label: f.short ?? f.label, papers: papers.filter((x) => x.section === f.id) }]))}
+        filter={filter}
+        onFilter={setFilter}
+        onNext={(x) => {
+          setOpenId(x.id);
+          setTimeout(() => readRef.current?.scrollIntoView({ block: "start", behavior: motionReduced() ? "auto" : "smooth" }), 60);
+        }}
+        onAdd={() => {
+          setShowForm(true);
+          setTimeout(() => formRef.current?.scrollIntoView({ block: "center", behavior: motionReduced() ? "auto" : "smooth" }), 60);
+        }}
+        q={q}
+        onQ={setQ}
+      />
 
       {currentUser && <AcademicSearchCard papers={papers} addPaper={addPaper} addedById={currentUser.id} />}
 
@@ -192,9 +205,7 @@ export default function EvidenceLibrary() {
               <span>{[paper.authors, paper.year].filter(Boolean).join(" · ")}{paper.reviewStatus === "reviewed" ? ` · ${tr("مراجَعة")}` : ""}</span>
             </button>
           ))}
-          <button type="button" onClick={() => setShowForm(true)}>
-            <b>{tr("أضيفوا مرجعًا")}</b>
-          </button>
+          {shown.length === 0 && <p className="fd-none">{tr("ما لقينا مرجع بهالاسم.")}</p>}
         </div>
       )}
 
@@ -209,7 +220,7 @@ export default function EvidenceLibrary() {
           [tr("الصلة ببحثكم"), paper.relevance],
         ];
         return (
-          <article className="rd-read">
+          <article ref={readRef} className="rd-read">
             <p className="rd-k">{[paper.authors, paper.year, paper.journal, paper.country, paper.studyDesign].filter(Boolean).join(" · ")}</p>
             {(paper.doi || paper.pmid) && (
               <p className="rd-k" dir="ltr">
@@ -261,25 +272,8 @@ export default function EvidenceLibrary() {
         </Dialog>
       )}
 
-      {papers.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="lb-seg" role="tablist" aria-label={tr("المحاور")}>
-            {segs.map((f) => (
-              <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} className={clsx("lb-seg-btn", filter === f.id && "on")} onClick={() => setFilter(f.id)}>
-                {f.short ?? f.label}
-                <span className="lb-seg-n">{countFor(f.id)}</span>
-              </button>
-            ))}
-          </div>
-          <label className="lb-search">
-            <Search size={16} aria-hidden />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("ابحثوا…")} aria-label={tr("ابحثوا بالمكتبة")} />
-          </label>
-        </div>
-      )}
-
       {showForm && (
-        <div className={clsx(glassCard, "p-5")}>
+        <div ref={formRef} className={clsx(glassCard, "p-5")}>
           {form.link && (
             <p className="mb-3 truncate text-sm font-semibold text-ws-muted" dir="ltr">
               🔗 {form.link}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { tr } from "../../lib/i18n";
 import Button from "./Button";
+import PixelWesy from "../brand/PixelWesy";
 
 /* الحالات: فاضي، هيكل التحميل، والتنبيه (Toast).
    A2.4: ما فيه طريق مسدود — كل حالة فاضية تقول وش هالمكان وتعطي خطوة وحدة. */
@@ -22,8 +23,9 @@ export function EmptyState({
 }) {
   return (
     <div className="ds-empty">
-      <span className="ds-empty__icon" aria-hidden="true">
-        <Icon size={24} />
+      <span className="ds-empty__who" aria-hidden="true">
+        <PixelWesy act="coffee" size={148} rounds={1} />
+        <i><Icon size={22} /></i>
       </span>
       <h3 className="ds-empty__title">{title}</h3>
       <p className="ds-empty__why">{why}</p>

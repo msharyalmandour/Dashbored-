@@ -1,9 +1,13 @@
+import Pond from "../components/hero/Pond";
+import { Art } from "../components/kit/Kit";
+import { HNum, HRing, HeroData } from "../components/hero/HeroData";
 import { useState } from "react";
 import { WSpin } from "../components/brand/WLogo";
-import { Check, Copy, GraduationCap, Lightbulb, Presentation, Wand2 } from "lucide-react";
+import { Check, Copy, GraduationCap, Lightbulb, MessagesSquare, Presentation, Wand2 } from "lucide-react";
 import Card from "../components/ui/Card";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
-import { photoFor } from "../lib/doorPhotos";
+import { TopoWait } from "../components/wow/Waits";
+import FeatureIntro from "../components/wow/FeatureIntro";
 import AiLockedCard from "../components/AiLockedCard";
 import { useAuth } from "../context/AuthContext";
 import { callStudy } from "../hooks/useStudyTools";
@@ -38,7 +42,7 @@ function readSaved(): VivaResult | null {
 }
 
 export default function Viva() {
-  const { team } = useAuth();
+  const { team, currentUser } = useAuth();
   const aiOk = hasAiAccess(team) && isSupabaseConfigured;
   const [result, setResult] = useState<VivaResult | null>(readSaved);
   const [busy, setBusy] = useState(false);
@@ -75,10 +79,33 @@ export default function Viva() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-extrabold text-brand-950">{tr("تدريب المناقشة")}</h1>
-        <p className="mt-1 text-sm leading-relaxed text-brand-950/55">{tr("الذكاء يقرأ مقترحكم الفعلي ويسألكم مثل اللجنة تمامًا: أسئلة متوقعة من محتواكم أنتم (وأسئلة على النقاط الضعيفة أو الناقصة)، مع تلميح لاتجاه الجواب — بدون ما يكتب الجواب عنكم. وفيه مخطط شرائح لعرضكم.")}</p>
-      </div>
+      <FeatureIntro
+        id="viva"
+        uid={currentUser?.id ?? ""}
+        pill={tr("تدريب المناقشة")}
+        title={<>{tr("اسمعوا أسئلة اللجنة")}<br />{tr("قبل اللجنة.")}</>}
+        points={[
+          { icon: MessagesSquare, t: tr("أسئلة من بحثكم أنتم"), d: tr("ويسي يقرا مقترحكم ويسأل عن الناقص والضعيف فيه.") },
+          { icon: Lightbulb, t: tr("تلميح، مو جواب جاهز"), d: tr("يدلكم على اتجاه الجواب، والكلام كلامكم.") },
+          { icon: Presentation, t: tr("مخطط شرائح لعرضكم"), d: tr("مع كل جلسة، ولكم 3 جلسات بالشهر.") },
+        ]}
+        cta={tr("يلا نتدرّب")}
+      >
+        <small>{tr("سؤال متوقّع")}</small>
+        <b>{tr("ليش اخترتوا هالعينة؟")}</b>
+        <i /><i />
+        <em>{tr("جاهزين")}</em>
+      </FeatureIntro>
+      <HeroData>
+        <HNum n={result?.questions.length ?? 0} label={tr("سؤال متوقّع")} />
+        <HRing pct={result?.questions.length ? (readyCount / result.questions.length) * 100 : 0} label={tr("جاهزين له")} />
+        <HNum n={result?.slides.length ?? 0} label={tr("شريحة")} />
+      </HeroData>
+      <section className="vv has-pond">
+        <Pond />
+        <Art name="talk" />
+        <h2>{tr("اسمعوا أسئلة اللجنة قبل اللجنة")}</h2>
+      </section>
 
       {!hasAiAccess(team) && isSupabaseConfigured && <AiLockedCard feature={tr("تدريب المناقشة")} />}
       {!isSupabaseConfigured && (
@@ -96,8 +123,9 @@ export default function Viva() {
             className="flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-50"
           >
             {busy ? <WSpin size={16} /> : <Wand2 size={16} />}
-            {busy ? tr("اللجنة تقرأ مقترحكم... (حوالي 30 ثانية)") : result ? tr("جلسة جديدة") : tr("ابدأوا التدريب")}
+            {result ? tr("جلسة جديدة") : tr("ابدأوا التدريب")}
           </button>
+          {busy && <TopoWait sub={tr("حوالي 30 ثانية")}>{tr("اللجنة تقرا مقترحكم…")}</TopoWait>}
           {message && <p className="rounded-xl bg-amber-accent-50 px-3 py-2 text-sm font-medium text-amber-accent-700">{message}</p>}
         </Card>
       )}
@@ -116,7 +144,6 @@ export default function Viva() {
               {result.questions.slice(0, 4).map((q, i) => (
                 <PhotoCard
                   key={`ph-${i}`}
-                  photo={photoFor("more", i)}
                   pill={`${i + 1}`}
                   tag={ready[i] ? tr("جاهز") : tr("لسه")}
                   tagState={ready[i] ? "go" : "wait"}

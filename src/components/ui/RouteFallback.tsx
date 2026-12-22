@@ -1,3 +1,4 @@
+import { SlowMascot } from "../wow/Waits";
 import Skeleton from "./Skeleton";
 import { tr } from "../../lib/i18n";
 
@@ -22,6 +23,7 @@ export default function RouteFallback() {
   return (
     <div className="rf-in space-y-4 py-2" role="status" aria-busy="true" aria-label={tr("جاري التحميل")}>
       <Blocks />
+      <SlowMascot />
     </div>
   );
 }

@@ -17,9 +17,10 @@ export function storePaperMode(userId: string | null | undefined, on: boolean) {
 
 export function getPaperMode(userId?: string | null): boolean {
   try {
-    return localStorage.getItem(key(userId)) === "1";
+    // الورقة هي الأصل (2026-12-22): اللي اختار الداكن يبقى على اختياره
+    return localStorage.getItem(key(userId)) !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 

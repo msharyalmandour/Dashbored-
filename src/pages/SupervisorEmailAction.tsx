@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { WSpin } from "../components/brand/WLogo";
 import { useParams } from "react-router-dom";
-import { BellOff, CheckCircle2, MailCheck, XCircle } from "lucide-react";
+import { BellOff, MailCheck, XCircle } from "lucide-react";
+import { ThumbWait } from "../components/wow/Waits";
 import Logo from "../components/Logo";
 import { confirmSupervisorEmail, errorText, unsubscribeSupervisorEmail } from "../lib/supervisorEmail";
 import { tr } from "../lib/i18n";
@@ -51,10 +51,9 @@ export default function SupervisorEmailAction() {
           </button>
         </>
       )}
-      {state === "loading" && <WSpin size={28} className="text-ws-accent2" label={tr("لحظة…")} />}
-      {state === "ok" && <CheckCircle2 size={36} className="text-ws-accent3" />}
-      {state === "error" && <XCircle size={36} className="text-[#5B9DFF]" />}
-      {(state === "ok" || state === "error") && (
+      {(state === "loading" || state === "ok") && <ThumbWait done={state === "ok"}>{state === "ok" ? message : tr("لحظة، نتأكد إنه أنتم…")}</ThumbWait>}
+      {state === "error" && <XCircle size={36} className="text-[#7AA8FF]" />}
+      {state === "error" && (
         <p role="status" className="m-0 max-w-sm text-base font-semibold text-ws-text-accent">
           {message}
         </p>

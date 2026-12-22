@@ -17,6 +17,7 @@ const LuxLanding = lazyPage(() => import("./pages/LuxLanding"));
 const BrightLanding = lazyPage(() => import("./pages/BrightLanding"));
 const WesyncLanding = lazyPage(() => import("./pages/WesyncLanding"));
 const GrokLanding = lazyPage(() => import("./pages/GrokLanding"));
+const GrandLanding = lazyPage(() => import("./pages/GrandLanding"));
 const PublicPricingPage = lazyPage(() => import("./pages/PublicPricingPage"));
 const MinutesNew = lazyPage(() => import("./pages/MinutesNew"));
 const MinutesLive = lazyPage(() => import("./pages/MinutesLive"));
@@ -25,6 +26,7 @@ import TopProgress from "./components/ui/TopProgress";
 import AppSplash from "./components/ui/AppSplash";
 import { PageFallback } from "./components/ui/RouteFallback";
 import { useAuth } from "./context/AuthContext";
+import { installPrefetch } from "./lib/prefetch";
 import { isFemaleUser } from "./lib/gender";
 import { loggedOutRoute } from "./lib/publicPaths";
 const Overview = lazyPage(() => import("./pages/Overview"));
@@ -109,6 +111,56 @@ const SurveyPublic = lazyPage(() => import("./pages/SurveyPublic"));
 const Surveys = lazyPage(() => import("./pages/Surveys"));
 const SurveyBuilder = lazyPage(() => import("./pages/SurveyBuilder"));
 
+/** الصفحات اللي تنفتح من القائمة والكروت: تنزل أول ما ينلمس الرابط */
+const PREFETCH = {
+  "/survey": Survey.preload,
+  "/": Overview.preload,
+  "/proposal": Proposal.preload,
+  "/desk": ResearchDesk.preload,
+  "/proposal/export": FullDocumentExport.preload,
+  "/literature-review": LiteratureReview.preload,
+  "/methodology": Methodology.preload,
+  "/ethical-approval": EthicalApprovalPage.preload,
+  "/research-search": WesyChat.preload,
+  "/stats": StatsStudio.preload,
+  "/feedback": SupervisorFeedback.preload,
+  "/study-kit": StudyKit.preload,
+  "/surveys": Surveys.preload,
+  "/tools-library": ToolsLibrary.preload,
+  "/planner": Planner.preload,
+  "/viva": Viva.preload,
+  "/glossary": Glossary.preload,
+  "/tasks": Tasks.preload,
+  "/evidence": EvidenceLibrary.preload,
+  "/team": Team.preload,
+  "/receipts": Receipts.preload,
+  "/ambassador": Ambassador.preload,
+  "/timeline": Timeline.preload,
+  "/fieldwork": Fieldwork.preload,
+  "/collect": Collect.preload,
+  "/files": Files.preload,
+  "/meet": Meet.preload,
+  "/meeting-minutes": MeetingMinutes.preload,
+  "/meeting-minutes/new": MinutesNew.preload,
+  "/meeting-minutes/live": MinutesLive.preload,
+  "/calendar": CalendarPage.preload,
+  "/story": Story.preload,
+  "/guide": Guide.preload,
+  "/learn": Learn.preload,
+  "/drop": Drop.preload,
+  "/start": Start.preload,
+  "/explain": Explain.preload,
+  "/wesy": WesyChat.preload,
+  "/drive": Drive.preload,
+  "/stickers": Stickers.preload,
+  "/drive/join": DriveJoin.preload,
+  "/drop/share": DropShare.preload,
+  "/project": Project.preload,
+  "/requests": Requests.preload,
+  "/chat": TeamChat.preload,
+  "/pricing": Pricing.preload,
+};
+
 export default function App() {
   const { currentUser, passwordRecovery, loading } = useAuth();
   const { pathname } = useLocation();
@@ -119,6 +171,9 @@ export default function App() {
       isFemaleUser(currentUser) ? "female" : "male",
     );
   }, [currentUser]);
+
+  const signedIn = !!currentUser;
+  useEffect(() => (signedIn ? installPrefetch(PREFETCH) : undefined), [signedIn]);
 
   // رابط استعادة كلمة المرور يجي بـ token داخل الـ hash، وده يتعارض مع HashRouter —
   // فبدل ما نعتمد على مسار مخصص، نلتقط حالة "استعادة" من AuthContext ونعرض
@@ -135,7 +190,7 @@ export default function App() {
   // المسجّل يكمّل: الرئيسية، أو صفحة الاشتراك الحالية (الدفع وحالة الفريق).
   const entry = loggedOutRoute(pathname);
   if ((loading || !currentUser) && entry !== "login") {
-    const Page = entry === "pricing" ? PublicPricingPage : GrokLanding;
+    const Page = entry === "pricing" ? PublicPricingPage : GrandLanding;
     return <Suspense fallback={<PageFallback />}>{loading ? <AppSplash /> : <Page />}</Suspense>;
   }
 
@@ -150,7 +205,10 @@ export default function App() {
       <Route path="/modals" element={<ModalGallery />} />
       <Route path="/legal/:doc" element={<Legal />} />
       {/* نفس صفحة الهبوط اللي على «/» — رابط قديم نخليه شغّال */}
-      <Route path="/welcome" element={<Suspense fallback={<PageFallback />}><WesyncLanding /></Suspense>} />
+      <Route path="/welcome" element={<Suspense fallback={<PageFallback />}><GrandLanding /></Suspense>} />
+      {/* الهبوط السابق (Grok وWesync) على روابط جانبية للمقارنة */}
+      <Route path="/welcome-grok" element={<Suspense fallback={<PageFallback />}><GrokLanding /></Suspense>} />
+      <Route path="/welcome-wesync" element={<Suspense fallback={<PageFallback />}><WesyncLanding /></Suspense>} />
       <Route path="/welcome-bright" element={<Suspense fallback={<PageFallback />}><BrightLanding /></Suspense>} />
       {/* الهبوط الداكن السابق — نخليه على رابط جانبي للمقارنة */}
       <Route path="/welcome-lux" element={<Suspense fallback={<PageFallback />}><LuxLanding /></Suspense>} />

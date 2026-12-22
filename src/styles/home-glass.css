@@ -113,8 +113,8 @@
 }
 .hg-prompt {
   position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; border-radius: var(--ws-r-l); padding: 16px 16px 12px;
-  background: linear-gradient(180deg, rgba(60,22,18,.55), rgba(30,10,10,.72)); backdrop-filter: blur(26px) saturate(140%); -webkit-backdrop-filter: blur(26px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgba(255,225,205,.35), inset 0 0 0 1px rgba(255,210,190,.18), 0 40px 80px rgba(40,0,0,.5);
+  background: linear-gradient(180deg, rgba(23,35,55,.55), rgba(12,18,28,.72)); backdrop-filter: blur(26px) saturate(140%); -webkit-backdrop-filter: blur(26px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(206,224,254,.35), inset 0 0 0 1px rgba(192,214,253,.18), 0 40px 80px rgba(5,16,35,.5);
 }
 @media (min-width: 1024px) { .hg-prompt { right: 40px; left: 400px; bottom: 36px; border-radius: var(--ws-r-l); padding: 24px 26px 18px; } }
 .hg-prompt input { width: 100%; background: transparent; border: 0; outline: 0; color: #EFEDE6; font: inherit; font-size: 16px; line-height: 1.7; font-weight: 500; min-height: 44px; }
@@ -127,14 +127,14 @@
 @media (min-width: 1024px) { .hg-pbtn { width: 56px; height: 56px; border-radius: var(--ws-r-m); } }
 .hg-wv { display: flex; flex-direction: column; gap: 5px; align-items: center; }
 .hg-wv div { display: flex; gap: 6px; }
-.hg-wv i { height: 4px; border-radius: 3px; background: linear-gradient(90deg, transparent, rgba(255,240,230,.85), transparent); animation: hgWave .9s ease both; }
+.hg-wv i { height: 4px; border-radius: 3px; background: linear-gradient(90deg, transparent, rgba(231,239,254,.85), transparent); animation: hgWave .9s ease both; }
 .hg-pill { display: flex; align-items: center; gap: 12px; width: 330px; padding: 10px 12px 10px 18px; border-radius: var(--ws-r-m); text-align: start; animation-delay: 0s; }
 
 /* ── شريط التبويبات (الجوال) + زر الوكيل بالنص ── */
 .hg-tabbar {
   position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); height: 68px; border-radius: var(--ws-r-l); z-index: 30;
   display: flex; align-items: center; justify-content: space-around;
-  background: rgba(26,16,11,.82); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px);
+  background: rgba(13,17,24,.82); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px);
   box-shadow: inset 0 1px 0 rgba(214,230,252,.14), inset 0 0 0 1px rgba(190,214,250,.12), 0 20px 40px rgba(0,0,0,.5);
 }
 .hg-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 500; color: #A1A1AA; min-width: 54px; min-height: 52px; justify-content: center; }

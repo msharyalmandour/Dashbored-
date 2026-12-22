@@ -1,10 +1,13 @@
 import { dualEthicsGranted } from "../lib/ethicsDual";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, ChevronLeft, ClipboardList, FileSignature, FolderOpen, Library, Mic, ShieldCheck, Users } from "lucide-react";
+import { BarChart3, ClipboardList, ShieldCheck, Users } from "lucide-react";
+import Pond from "../components/hero/Pond";
+import { HDots, HNum, HRing, HeroActs, HeroData } from "../components/hero/HeroData";
+import { Art } from "../components/kit/Kit";
 import AgentWave from "../components/ui/AgentWave";
 import clsx from "clsx";
-import { V3Glow, num } from "../components/v3/WriteHeader";
+import { num } from "../components/v3/WriteHeader";
 import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useSurveys, useSurveyResponseCounts, useSurveyResponses, type Survey, type SurveyResponse } from "../hooks/useSurveys";
@@ -21,10 +24,8 @@ import InterviewLog from "../components/collect/InterviewLog";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { isEn, tr } from "../lib/i18n";
 
-const rise = (i: number) => ({ ["--v3-i" as string]: i }) as CSSProperties;
 
 const STATE_LABEL: Record<StationState, string> = { done: tr("خلص"), now: tr("الحين"), next: tr("الجاي") };
-const STATE_CLASS: Record<StationState, string> = { done: "done", now: "doing", next: "todo" };
 
 const STATION_META: Record<StationKey, { ar: string; en: string; icon: typeof ClipboardList; to: string }> = {
   instrument: { ar: tr("أداة القياس"), en: "Instrument", icon: ClipboardList, to: "/surveys" },
@@ -32,6 +33,8 @@ const STATION_META: Record<StationKey, { ar: string; en: string; icon: typeof Cl
   field: { ar: tr("الميدان"), en: "Fieldwork", icon: Users, to: "/fieldwork" },
   analysis: { ar: tr("التحليل"), en: "Analysis", icon: BarChart3, to: "/stats" },
 };
+
+const STATION_ART: Record<StationKey, string> = { instrument: "ticks", consent: "stamp", field: "jar", analysis: "bars" };
 
 const ETHICS_LABEL: Record<string, string> = {
   pending: tr("الموافقة الأخلاقية بانتظار الرد"),
@@ -170,113 +173,53 @@ export default function Collect() {
   const stationName = (k: StationKey) => STATION_META[k].ar;
 
   const tools = [
-    { to: "/surveys", icon: ClipboardList, title: tr("منشئ الاستبيان"), en: "Survey builder", desc: tr("للدراسات الكمية · رابط + QR") },
-    { to: "/tools-library", icon: Library, title: tr("مكتبة أدوات القياس"), en: "Instruments library", desc: tr("أدوات مقننة مع مصادرها") },
-    { to: "/study-kit", icon: FileSignature, title: tr("رابط الموافقة"), en: "Consent", desc: tr("نموذج الموافقة جاهز، والاستبيان يعرضه قبل الأسئلة") },
-    { to: "/stats", icon: BarChart3, title: tr("استوديو الإحصاء"), en: "Stats studio", desc: tr("للكمّي: وصفي واستدلالي") },
+    { to: "/surveys", img: "/ph/c2.webp", title: tr("منشئ الاستبيان"), desc: tr("رابط و QR") },
+    { to: "/tools-library", img: "/ph/s4.webp", title: tr("مكتبة أدوات القياس"), desc: tr("أدوات مقننة بمصادرها") },
+    { to: "/study-kit", img: "/ph/c3.webp", title: tr("الموافقات"), desc: tr("نماذج جاهزة") },
+    { to: "/stats", img: "/ph/o4.webp", title: tr("استوديو الإحصاء"), desc: tr("وصفي واستدلالي") },
   ];
 
   return (
     <div className="v3 relative">
-      <V3Glow />
 
-      {/* ── الترويسة ── */}
-      <header className="v3-rise relative mb-5 flex flex-wrap items-end gap-3" style={rise(0)}>
-        <div className="min-w-0 flex-[1_1_300px]">
-          <div className="v3-eye">{tr("رحلة البحث · {0}", num(3))}</div>
-          <h1 className="v3-k m-0 text-[30px] leading-snug sm:text-[38px]">{tr("أجمع وأحلّل")}</h1>
-          {!isEn && <div className="v3-en -mt-1">Collect & Analyze</div>}
-          <p className="v3-mut m-0 mt-1 text-base sm:text-base">
-            {tr("من الأداة للنتيجة في 4 محطات. أنتم الحين في {0}.", stationName(current.key))}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          {folderLink ? (
-            <a className="v3-bd" href={folderLink} target="_blank" rel="noreferrer">
-              <FolderOpen size={17} aria-hidden />
-              {tr("مجلد البيانات")}
-            </a>
-          ) : (
-            <Link className="v3-bd" to="/files" title={tr("اربطوا درايف الفريق عشان يطلع مجلد البيانات")}>
-              <FolderOpen size={17} aria-hidden />
-              {tr("مجلد البيانات")}
-            </Link>
-          )}
-          {qual ? (
-            <Link className="v3-bw" to="/files">
-              <Mic size={17} aria-hidden />
-              {tr("ارفعوا تسجيل مقابلة")}
-            </Link>
-          ) : (
-            <Link className="v3-bw" to={main ? `/surveys/${main.id}` : "/surveys"}>
-              <ClipboardList size={17} aria-hidden />
-              {main ? tr("افتحوا الاستبيان") : tr("ابنوا الاستبيان")}
-            </Link>
-          )}
-        </div>
-      </header>
+      <HeroData>
+        {target ? <HRing pct={pct} label={qual ? tr("من المقابلات") : tr("من العينة")} /> : null}
+        <HNum n={collected} of={target ?? undefined} label={qual ? tr("مقابلة") : tr("رد وصل")} />
+        <HDots done={stations.map((x) => x.state === "done")} label={tr("أنتم في {0}", stationName(current.key))} />
+      </HeroData>
+      <HeroActs>
+        {qual ? <Link className="hbtn" to="/files">{tr("ارفعوا تسجيل مقابلة")}</Link> : <Link className="hbtn" to={main ? `/surveys/${main.id}` : "/surveys"}>{main ? tr("افتحوا الاستبيان") : tr("ابنوا الاستبيان")}</Link>}
+        {folderLink ? <a className="hbtn soft" href={folderLink} target="_blank" rel="noreferrer">{tr("مجلد البيانات")}</a> : null}
+      </HeroActs>
 
       {demo && (
         <p className="v3-mut relative -mt-2 mb-4 text-xs">{tr("هذي بيانات تجريبية للعرض — بحسابكم تطلع ردودكم الحقيقية.")}</p>
       )}
 
-      {/* ── المحطات الأربع ── */}
-      <ol className="relative m-0 mb-5 grid list-none grid-cols-2 gap-2.5 p-0 lg:flex lg:items-stretch" aria-label={tr("محطات الجمع والتحليل")}>
-        {stations.map((s, i) => {
-          const meta = STATION_META[s.key];
-          const Icon = meta.icon;
-          const now = s.state === "now";
+      {/* ── الطريق: المحطة الحالية كبيرة وفيها موية، والباقي حولها ── */}
+      <ol className="cl-road" aria-label={tr("محطات الجمع والتحليل")}>
+        {stations.map((x, i) => {
+          const now = x.state === "now";
           return (
-            <li key={s.key} className="flex min-w-0 items-stretch gap-2.5 lg:flex-1">
-              <Link
-                to={meta.to}
-                aria-current={now ? "step" : undefined}
-                className={clsx("v3-g v3-hover v3-rise flex min-w-0 flex-1 flex-col gap-2.5 !rounded-3xl p-4 sm:p-[18px]", now && "v3-sheen v3-glow")}
-                style={{
-                  ...rise(i + 1),
-                  ...(now
-                    ? {
-                        borderColor: "rgba(91, 157, 255,.55)",
-                        background: "linear-gradient(170deg,rgba(91, 157, 255,.24),rgba(255,255,255,.03)), rgba(14,10,8,.72)",
-                      }
-                    : {}),
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="v3-k v3-mut text-sm">{num(i + 1).padStart(2, isEn ? "0" : "0")}</span>
-                  <span className={clsx("v3-st", STATE_CLASS[s.state])}>{STATE_LABEL[s.state]}</span>
-                </div>
-                <span
-                  className="grid h-11 w-11 place-items-center rounded-xl sm:h-[46px] sm:w-[46px]"
-                  style={now ? { background: "linear-gradient(90deg,#2F6BFF,#5B9DFF)", color: "#050608" } : { background: "rgba(255,255,255,.07)", color: "var(--ws-c-text)" }}
-                >
-                  <Icon size={21} aria-hidden />
+            <li key={x.key} className={now ? "now" : undefined} style={{ "--i": i } as CSSProperties}>
+              <Link to={STATION_META[x.key].to} aria-current={now ? "step" : undefined} className={now ? "now has-pond" : x.state === "done" ? "done" : undefined}>
+                {now && <Pond />}
+                <Art name={STATION_ART[x.key]} />
+                <span>
+                  {now && <em>{STATE_LABEL[x.state]}</em>}
+                  <b>{STATION_META[x.key].ar}</b>
+                  <small dir="auto">{lines[x.key][0]}</small>
                 </span>
-                <div>
-                  <div className="v3-k text-lg sm:text-lg">{meta.ar}</div>
-                  {!isEn && <div className="v3-en">{meta.en}</div>}
-                </div>
-                <div className="line-clamp-2 text-sm font-bold sm:text-base" dir="auto">
-                  {lines[s.key][0]}
-                </div>
-                <div className="v3-mut -mt-1.5 text-sm">{lines[s.key][1]}</div>
+                {!now && <em>{STATE_LABEL[x.state]}</em>}
               </Link>
-              {i < stations.length - 1 && (
-                <ChevronLeft
-                  size={20}
-                  aria-hidden
-                  className="hidden shrink-0 self-center lg:block"
-                  style={{ color: s.state === "done" ? "var(--ws-c-muted)" : "rgba(255,255,255,.25)" }}
-                />
-              )}
             </li>
           );
         })}
       </ol>
 
       {/* ── المحطة الحالية + الجنب ── */}
-      <div className="relative mb-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-[18px]">
-        <section className="v3-g v3-rise min-w-0 p-5 sm:px-6 sm:py-[22px]" style={rise(5)} aria-labelledby="cur-title">
+      <div className="cl-2 sk mb-5">
+        <section className="kt min-w-0" aria-labelledby="cur-title">
           <div className="mb-3.5 flex flex-wrap items-center gap-4">
             <div className="min-w-0 flex-1">
               <div className="v3-eye">{tr("المحطة الحالية")}</div>
@@ -368,7 +311,7 @@ export default function Collect() {
 
         <aside className="flex min-w-0 flex-col gap-4">
           {/* المحلل */}
-          <section className="v3-g v3-hover v3-rise flex flex-col gap-2.5 p-[18px]" style={{ ...rise(6), borderColor: "rgba(91, 157, 255,.3)" }} aria-labelledby="analyst-title">
+          <section className="kt flex flex-col gap-3" aria-labelledby="analyst-title">
             <div className="flex items-center gap-2.5">
               <span className="v3-orb h-[30px] w-[30px]" aria-hidden />
               <div>
@@ -402,7 +345,7 @@ export default function Collect() {
           </section>
 
           {/* التشبّع (كيفي) أو اكتمال العينة (كمي) */}
-          <section className="v3-g v3-hover v3-rise flex flex-col gap-2.5 p-[18px]" style={rise(7)} aria-labelledby="chart-title">
+          <section className="kt flex flex-col gap-3" aria-labelledby="chart-title">
             <div>
               <h2 id="chart-title" className="v3-k m-0 text-base">
                 {qual ? tr("التشبّع") : tr("اكتمال العينة")}
@@ -476,18 +419,9 @@ export default function Collect() {
         <h2 id="tools-title" className="v3-k m-0 mb-2.5 text-lg">
           {tr("أدوات الجمع والتحليل")}
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-3.5">
-          {tools.map((t, i) => (
-            <Link key={t.to} to={t.to} className="v3-g v3-hover v3-rise flex min-h-[44px] flex-col gap-2 !rounded-2xl p-4" style={rise(8 + i)}>
-              <span className="grid h-[38px] w-[38px] place-items-center rounded-xl bg-white/[0.07] text-[var(--ws-c-text)]">
-                <t.icon size={19} aria-hidden />
-              </span>
-              <div>
-                <div className="text-base font-bold">{t.title}</div>
-                {!isEn && <div className="v3-en">{t.en}</div>}
-              </div>
-              <div className="v3-mut text-sm leading-relaxed">{t.desc}</div>
-            </Link>
+        <div className="cl-tools">
+          {tools.map((t) => (
+            <Link key={t.to} to={t.to}><img src={t.img} alt="" loading="lazy" decoding="async" /><span><b>{t.title}</b><small>{t.desc}</small></span></Link>
           ))}
         </div>
       </section>

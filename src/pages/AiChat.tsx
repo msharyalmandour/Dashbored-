@@ -1,3 +1,4 @@
+import PixelWesy from "../components/brand/PixelWesy";
 import { useFitScreen } from "../hooks/useFitScreen";
 import WMark from "../components/brand/WMark";
 import { WAVE } from "../components/brand/WLogo";
@@ -163,7 +164,7 @@ export default function AiChat() {
           /* ── Sora: كرت الترحيب (أول زيارة) ── */
           <section className="wq-welcome" aria-labelledby="wq-wt">
             <Waves />
-            <img src="/lux/wesy-face.webp" alt="" className="wq-mascot" />
+            <PixelWesy className="wq-mascot" act="wave" size={96} />
             <h1 id="wq-wt">{tr("أهلًا بويسي الجديد")}</h1>
             <p>{tr("يقرأ بحثكم، يسمع صوتكم، ويرتّب لكم الشغل. الكلام الأخير دايم لكم.")}</p>
             <button type="button" className="wq-cta" onClick={startWesy}>
@@ -175,7 +176,7 @@ export default function AiChat() {
           <>
             {/* ── العنوان ── */}
             <div className="wq-hero">
-              <img src="/lux/wesy-face.webp" alt="" className="wq-mascot sm" />
+              <PixelWesy className="wq-mascot sm" head size={44} />
               <h1>{first ? tr("هلا {0}، وش نسوي اليوم؟", first) : tr("وش نسوي اليوم؟")}</h1>
               <p>{tr("اسألوا، ارموا ملف، أو تكلّموا. ويسي يرتّب البحث معكم.")}</p>
             </div>

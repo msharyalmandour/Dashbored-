@@ -22,6 +22,7 @@ import { getDriveStatus, startDriveConnect } from "../lib/driveTeam";
 import { computeNextSteps } from "../lib/nextSteps";
 import { track } from "../lib/analytics";
 import { tr } from "../lib/i18n";
+import TuningModal from "../components/wow/TuningModal";
 
 /* «بدأتوا قبل؟» (StartChoice / StartBring / StartResult / StartM)
    فرق كثيرة تنضم بنص البحث: نسألهم وين وصلوا، يجيبون شغلهم (كله يمر على «ارموا» ويراجعونه قبل الحفظ)،
@@ -57,7 +58,10 @@ export default function Start() {
   const teamId = team?.id ?? "";
   const [params, setParams] = useSearchParams();
   const step = Math.min(3, Math.max(1, Number(params.get("step")) || 1));
-  const go = (n: number) => setParams(n === 1 ? {} : { step: String(n) });
+  const go = (n: number) => {
+    setParams(n === 1 ? {} : { step: String(n) });
+    window.scrollTo(0, 0);
+  };
   const { stage, setStage } = useTeamStage(teamId);
 
   useEffect(() => {
@@ -80,6 +84,7 @@ function Choice({ stage, onPick, onNext }: { stage: TeamStage | null; onPick: (s
   const navigate = useNavigate();
   const [sel, setSel] = useState<TeamStage | null>(stage && stage !== "fresh" ? stage : null);
   const [busy, setBusy] = useState(false);
+  const [work, setWork] = useState<{ done: number; total: number } | null>(null);
   useEffect(() => {
     if (stage && stage !== "fresh") setSel(stage);
   }, [stage]);
@@ -87,22 +92,45 @@ function Choice({ stage, onPick, onNext }: { stage: TeamStage | null; onPick: (s
   const save = async (s: TeamStage) => {
     if (!team) return;
     setBusy(true);
-    await saveTeamStage(team.id, s);
-    onPick(s);
+    const began = Date.now();
     // المراحل اللي قبلهم تنحسب خالصة، واللي هم فيه الحين «شغالين عليها» — ما نرجّع شي خالص
     const done = stagesDoneFor(s);
     const active = activeStageFor(s);
     const today = new Date().toISOString().slice(0, 10);
-    for (const st of stages) {
-      if (done.includes(st.stageKey) && st.status !== "done") await updateStage(st.id, { status: "done", progress: 100, completedDate: today });
-      else if (st.stageKey === active && st.status === "upcoming") await updateStage(st.id, { status: "active", startDate: st.startDate ?? today });
+    const jobs = stages.flatMap((st) => {
+      if (done.includes(st.stageKey) && st.status !== "done") return [() => updateStage(st.id, { status: "done", progress: 100, completedDate: today })];
+      if (st.stageKey === active && st.status === "upcoming") return [() => updateStage(st.id, { status: "active", startDate: st.startDate ?? today })];
+      return [];
+    });
+    const total = jobs.length + 1;
+    const step = (n: number) => setWork({ done: n, total });
+    try {
+      step(0);
+      await saveTeamStage(team.id, s);
+      onPick(s);
+      step(1);
+      for (const [i, job] of jobs.entries()) {
+        await job();
+        step(i + 2);
+      }
+      // هم اللي قالوا «خلصنا هالمراحل» — ما نحتفل فيها بالرئيسية كأنها انجزت الحين
+      try {
+        localStorage.removeItem("nursync.lastSeenStage");
+      } catch {
+        // ما يهم
+      }
+      // النافذة ما تومض وتختفي: أقل شي ثانية وشوي
+      await new Promise((r) => setTimeout(r, Math.max(250, 1300 - (Date.now() - began))));
+    } finally {
+      setWork(null);
+      setBusy(false);
     }
     track("start_stage", { stage: s });
-    setBusy(false);
   };
 
   return (
     <>
+      {work && <TuningModal done={work.done} total={work.total} />}
       {/* الديسكتوب */}
       <div className="hidden md:block">
         <span aria-hidden className="st-glow" />

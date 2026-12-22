@@ -1,4 +1,4 @@
-import WMark from "../components/brand/WMark";
+import PixelWesy from "../components/brand/PixelWesy";
 import { useMemo, useState, type FormEvent } from "react";
 import { ArrowUp, Mic } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -8,6 +8,8 @@ import { useUpcoming } from "../components/home/TeamMeetLux";
 import { peekDriveStatus } from "../lib/driveTeam";
 import { openAgent } from "../lib/agentBus";
 import { GoogleCalendarLogo, GoogleDriveLogo } from "../components/ui/BrandLogos";
+import WesyTour from "../components/wesy/WesyTour";
+import WesyRoles from "../components/wesy/WesyRoles";
 import { num } from "../components/v3/WriteHeader";
 import { tr } from "../lib/i18n";
 import "../styles/wesy-ai.css";
@@ -42,17 +44,11 @@ export default function WesyAI() {
     { t: tr("لخّص لي آخر الدراسات اللي حفظناها"), s: papers.length ? tr("{0} دراسة بالمكتبة", num(papers.length)) : tr("مكتبة الأدلة") },
   ].filter(Boolean) as { t: string; s: string }[];
 
-  const can = [
-    { t: tr("ابحث لي عن دراسات عن موضوعنا"), s: tr("PubMed وGoogle Scholar وغيرها") },
-    { t: tr("صغ لي فقرة بلغة أكاديمية من كلامي"), s: tr("أنتم تكتبون الفكرة، وأنا أرتبها") },
-    { t: tr("اشرح لي نتيجة الإحصاء بالعربي"), s: tr("من ردود استبيانكم") },
-    { t: tr("اكتب رسالة دعوة للاستبيان"), s: tr("جاهزة للواتساب") },
-  ];
-
   return (
     <div className="wa">
+      <WesyTour uid={currentUser?.id ?? ""} />
       <div className="wa-halo" aria-hidden />
-      <img className="wa-wesy" src="/lux/wz-wave.webp" alt="" width={220} height={518} decoding="async" />
+      <PixelWesy className="wa-px" act="wave" size={132} rounds={2} />
       <h1 className="wa-title">{firstName ? tr("هلا {0}، وش نسوي اليوم؟", `⁨${firstName}⁩`) : tr("هلا، وش نسوي اليوم؟")}</h1>
       <p className="wa-sub">{tr("ويسي يعرف بحثكم كامل. اسألوه، أو خلّوه يسوي الشغل عنكم.")}</p>
 
@@ -111,7 +107,7 @@ export default function WesyAI() {
         </span>
       </div>
 
-      <div className="wa-cols">
+      <div className="wa-cols one">
         <section aria-labelledby="wa-today">
           <h2 id="wa-today" className="wa-h2">
             {tr("ويسي يقترح اليوم")}
@@ -126,21 +122,8 @@ export default function WesyAI() {
             </button>
           ))}
         </section>
-        <section aria-labelledby="wa-can">
-          <h2 id="wa-can" className="wa-h2">
-            {tr("وش يقدر يسوي عنكم")}
-          </h2>
-          {can.map((x) => (
-            <button key={x.t} type="button" className="wa-sugg" onClick={() => ask(x.t)}>
-              <span className="wa-n"><WMark size={14} /></span>
-              <span className="min-w-0 flex-1 text-start">
-                <b>{x.t}</b>
-                <small>{x.s}</small>
-              </span>
-            </button>
-          ))}
-        </section>
       </div>
+      <WesyRoles onAsk={ask} />
       <p className="wa-foot">{tr("ويسي يقترح، والقرار لكم. راجعوا المصادر دايمًا.")}</p>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
 import { ChevronDown, Download, FileSpreadsheet, FileText, FolderOpen, FolderPlus, MessageSquare, PanelRightClose, Presentation, Search, SquarePen, X } from "lucide-react";
+import { Art } from "../kit/Kit";
 import WMark from "../brand/WMark";
 import { searchThreads, type ThreadInfo } from "../../lib/wesyChat/store";
 import type { ProjectKey, WesyProject } from "../../lib/wesyChat/types";
@@ -87,6 +88,11 @@ export default function Sidebar({ threads, projects, projectsLocal, project, mai
       <button type="button" className="wc-new" onClick={onNew}>
         <SquarePen size={17} /> {tr("محادثة جديدة")}
       </button>
+
+      <div className="wc-inside">
+        <a href="#/project"><Art name="blocks" /><b>{tr("مساحة المشروع")}</b></a>
+        <a href="#/research-search/skills"><Art name="ticks" /><b>{tr("المهارات")}</b></a>
+      </div>
 
       <div className="wc-side-search">
         <Search size={15} aria-hidden />

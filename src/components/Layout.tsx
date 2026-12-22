@@ -3,14 +3,18 @@ import { storePaperMode } from "../lib/paperMode";
 import { loadProfilePrefs } from "../lib/profilePrefs";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { lazyPage } from "../lib/lazyPage";
-import { Link, Navigate, useLocation, useOutlet } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import { AlertTriangle, CreditCard } from "lucide-react";
 import GiftMotion from "./GiftMotion";
 import Sidebar from "./Sidebar";
 import { doorFor } from "../lib/doorFor";
 import TopNav from "./TopNav";
+import FocusHost from "./opal/FocusHost";
 import SectionTabs from "./SectionTabs";
-import LuxSectionScene, { LuxSideScene, sectionOf, useHasScene } from "./LuxSectionScene";
+import PageHero from "./hero/PageHero";
+import "../styles/hero.css";
+import "../styles/places26.css";
+import { sectionOf } from "../lib/sectionOf";
 import StageWatchers from "./modals/StageWatchers";
 import SetupGuide from "./setup/SetupGuide";
 import { StyleCardHost } from "./wesy/WesyKnows";
@@ -34,6 +38,7 @@ import AppSplash from "./ui/AppSplash";
 import RouteFallback, { PageFallback } from "./ui/RouteFallback";
 import DriveNotice from "./ui/DriveNotice";
 import StageCelebration from "./ui/StageCelebration";
+import { paidReturn, stageCelebration } from "../lib/stageCelebration";
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { daysUntil } from "../lib/date";
@@ -53,7 +58,7 @@ import { useUiV2 } from "../lib/uiFlag";
 import { loggedOutRoute } from "../lib/publicPaths";
 import ShellV2 from "./shell/ShellV2";
 
-const GrokLanding = lazyPage(() => import("../pages/GrokLanding"));
+const GrandLanding = lazyPage(() => import("../pages/GrandLanding"));
 const PublicPricingPage = lazyPage(() => import("../pages/PublicPricingPage"));
 // الرئيسية تبقى «تحت» دايمًا (طبقة الأساس) — الأقسام تنفتح فوقها بـ LayerHost وما تفقد حالتها
 const HomeBase = lazyPage(() => import("../pages/Overview"));
@@ -62,17 +67,11 @@ const HomeV2 = lazyPage(() => import("../pages/places/HomeV2"));
 
 /** إطار كل طبقة: مشهد القسم وتبويباته — يقرأ موقع الطبقة نفسها (LocationContext) */
 function LayerChrome({ children, path }: { children: ReactNode; path: string }) {
-  const hasScene = useHasScene();
   return (
     <div data-redesign={pageHeaderRoutes.has(path) ? "" : undefined} data-sec={sectionOf(path)} className="animate-[page-in_0.3s_ease-out]">
-      <div className={hasScene ? "lxp" : undefined}>
-        <div className="min-w-0">
-          <LuxSectionScene />
-          <SectionTabs />
-          {children}
-        </div>
-        {hasScene && <LuxSideScene />}
-      </div>
+      <PageHero tabs={<SectionTabs />}>
+        <div className="pg">{children}</div>
+      </PageHero>
     </div>
   );
 }
@@ -140,11 +139,21 @@ export default function Layout() {
     };
   }, [userId]);
 
+  // رجعوا من صفحة الدفع: نقول لهم وصلت، وننظف الرابط عشان ما تتكرر مع التحديث
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!userId || !paidReturn(window.location.search, window.location.hash)) return;
+    stageCelebration.show({ kind: "paid", order: 0, title: "", nextTo: "/" });
+    if (window.location.search) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+    navigate(location.pathname, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   if (loading) return <AppSplash />;
 
   if (!currentUser) {
     const dest = loggedOutRoute(location.pathname);
-    if (dest === "landing") return <Suspense fallback={<PageFallback />}><GrokLanding /></Suspense>;
+    if (dest === "landing") return <Suspense fallback={<PageFallback />}><GrandLanding /></Suspense>;
     if (dest === "pricing") return <Suspense fallback={<PageFallback />}><PublicPricingPage /></Suspense>;
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
@@ -251,9 +260,9 @@ export default function Layout() {
           فقط) — عشان تأثير الزجاج (backdrop-blur) بالبطاقات يبين بأي
           سكرول موضع، مو بس أعلى الصفحة. النسب المئوية تتكيف تلقائيًا
           مع طول أي صفحة كانت */}
-      <div className="pointer-events-none absolute -right-24 top-0 h-[30rem] w-[30rem] rounded-full bg-[#EFEDE6] opacity-[.22] blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 top-0 h-[30rem] w-[30rem] rounded-full bg-[#2A5FC4] opacity-[.22] blur-3xl" />
       <div className="pointer-events-none absolute -left-20 top-[40%] h-96 w-96 rounded-full bg-ws-accent2 opacity-[.1] blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 top-[80%] h-96 w-96 rounded-full bg-[#EFEDE6] opacity-[.12] blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 top-[80%] h-96 w-96 rounded-full bg-[#2A5FC4] opacity-[.12] blur-3xl" />
       <DriveNotice />
       <StageCelebration />
       <CommandPalette />
@@ -288,6 +297,7 @@ export default function Layout() {
       <StudToast />
       <Celebrate />
       <WesyCall />
+      <FocusHost />
       {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
       <SetupGuide />
       <StyleCardHost />

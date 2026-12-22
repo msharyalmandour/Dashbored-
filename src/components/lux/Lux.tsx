@@ -10,7 +10,7 @@ export function LuxHead({ kicker, title, sub, children, lead }: { kicker: string
   return (
     <header className="lx-head">
       {lead}
-      <div className="min-w-0 flex-[1_1_320px]">
+      <div className="hide-title min-w-0 flex-[1_1_320px]">
         <div className="lx-kick">{kicker}</div>
         <h1 className="lx-h1">{title}</h1>
         {sub && <p className="lx-sub">{sub}</p>}

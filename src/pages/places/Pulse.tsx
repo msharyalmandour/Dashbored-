@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, Check, Copy, Hourglass } from "lucide-react";
+import { Check, Copy, Hourglass } from "lucide-react";
+import { HNum, HeroData } from "../../components/hero/HeroData";
 import { usePulse } from "../../hooks/usePulse";
 import { tr } from "../../lib/i18n";
 import type { PulseLevel, WaitFrom } from "../../lib/pulse";
@@ -30,29 +31,20 @@ export default function Pulse() {
 
   return (
     <div className="pl">
-      <header className="pl-head">
-        <p className="pl-eyebrow">
-          <Activity size={16} aria-hidden="true" /> {tr("نبض المشروع")}
-        </p>
-        <h1 className="pl-title" data-own-color="">
-          {tr("وين أنتم بالضبط")}
-        </h1>
-        <p className="pl-sub">{tr("كل إشارة معها دليلها. الحقائق من بياناتكم، والتقدير مكتوب كيف انحسب. ما فيه رقم واحد يختصر مشروعكم.")}</p>
-        {!p.loading && (
-          <p className="pl-summary" aria-live="polite">
-            {p.summary.act ? <b>{tr("{0} تحتاج تصرف", p.summary.act)}</b> : null}
-            {p.summary.watch ? <span>{tr("{0} تستاهل نظرة", p.summary.watch)}</span> : null}
-            <span>{tr("{0} تمام", p.summary.ok)}</span>
-          </p>
-        )}
-      </header>
+      {!p.loading && (
+        <HeroData>
+          <HNum n={p.summary.act} label={tr("تحتاج تصرف")} />
+          <HNum n={p.summary.watch} label={tr("تستاهل نظرة")} />
+          <HNum n={p.summary.ok} of={p.signals.length} label={tr("تمام")} />
+        </HeroData>
+      )}
 
       {p.loading ? (
         <Skeleton lines={6} block />
       ) : (
         <>
           <section aria-labelledby="pl-health">
-            <h2 id="pl-health" className="pl-h">
+            <h2 id="pl-health" className="pl-h" data-own-color="">
               {tr("الصحة")}
             </h2>
             <ul className="pl-grid">

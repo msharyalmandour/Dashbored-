@@ -167,7 +167,7 @@ html[data-reduce-motion="true"] .ag-streak { transition: none; }
 .ag-listen-orb { transition: transform .12s linear; will-change: transform; }
 .ag-transcript { max-height: 7.8em; overflow: hidden; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-end; gap: 0 .28em; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.6em); mask-image: linear-gradient(180deg, transparent 0, #000 1.6em); }
 .ag-word { animation: ag-word-in .32s cubic-bezier(.2,.8,.2,1) both; }
-.ag-interim { color: rgba(255,236,220,.55); font-weight: 700; transition: opacity .2s; }
+.ag-interim { color: rgba(221,233,254,.55); font-weight: 700; transition: opacity .2s; }
 @keyframes ag-word-in { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .ag-pill.listen { gap: 8px; }
 .ag-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #F4F4F5; box-shadow: 0 0 10px rgba(255,226,176,.9); }

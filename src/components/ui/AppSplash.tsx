@@ -1,24 +1,36 @@
 import { useEffect, useState } from "react";
-import BrandLoader from "../brand/BrandLoader";
+import PixelWesy from "../brand/PixelWesy";
 import { PageFallback } from "./RouteFallback";
 import { claimFirstLoad } from "../../lib/loadingGate";
 import { tr } from "../../lib/i18n";
 
 const LINES = [tr("ويسي يرتّب مساحة فريقكم…"), tr("ويسي يجيب مهامكم ومواعيدكم…"), tr("ويسي يجهّز آخر المستجدات…"), tr("لحظات ونكون جاهزين")];
 
-/** تحميل التطبيق (P2-B): شاشة العلامة WE / SYNC بأول تحميل فعلي بالجلسة بس.
-    أي ظهور بعدها (تنقّل، إعادة تركيب، رجوع من رابط عميق) = هيكل سياقي هادئ
-    بدل شاشة كاملة تتكرر. الجمل تتبدل كل ثانيتين بأول تحميل الطويل فقط. */
+/* الشاشة تنركّب أكثر من مرة بنفس التحميل (App ثم Layout): الوقت على مستوى الملف عشان الكلام يكمل وما يعيد من أول */
+let startedAt = 0;
+let lastSeen = 0;
+const lineAt = () => {
+  const now = performance.now();
+  if (!startedAt || now - lastSeen > 3000) startedAt = now;
+  lastSeen = now;
+  return Math.min(Math.floor((now - startedAt) / 2000), LINES.length - 1);
+};
+
+/** شاشة التحميل الأول: ويسي يمشي فوق الأفق. index.html يرسمه واقف بنفس المكان من أول لحظة. */
 export default function AppSplash() {
-  const [presentation] = useState(() =>
-    claimFirstLoad(typeof window === "undefined" ? null : window.sessionStorage),
-  );
-  const [i, setI] = useState(0);
+  // أول تحميل بالجلسة = ويسي، وأي ظهور بعده = هيكل هادي (loadingGate)
+  const [first] = useState(() => claimFirstLoad(typeof window === "undefined" ? null : window.sessionStorage) === "brand" || (startedAt > 0 && performance.now() - lastSeen < 3000));
+  const [i, setI] = useState(lineAt);
   useEffect(() => {
-    if (presentation !== "brand") return;
-    const t = setInterval(() => setI((n) => Math.min(n + 1, LINES.length - 1)), 2000);
+    const t = setInterval(() => setI(lineAt()), 500);
     return () => clearInterval(t);
-  }, [presentation]);
-  if (presentation !== "brand") return <PageFallback />;
-  return <BrandLoader status={LINES[i]} />;
+  }, []);
+  if (!first) return <PageFallback />;
+  return (
+    <div className="wsp" role="status" aria-live="polite">
+      <span className="wsp-hz" aria-hidden />
+      <PixelWesy act="walk" className="wsp-wesy" loop />
+      <p className="wsp-line"><span key={i} className="app-splash__line">{LINES[i]}</span></p>
+    </div>
+  );
 }

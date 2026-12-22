@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeftRight, CalendarDays, Check, ChevronLeft, Eye, FileText, LibraryBig, MessageSquareText, PenLine, Undo2, X } from "lucide-react";
 import Vessel from "./Vessel";
+import PaperFan, { Paper } from "./PaperFan";
 import { DEST_ICON, DestinationSheet, EditSheet } from "./DropParts";
 import { useAuth } from "../../context/AuthContext";
 import { useTeamRoster } from "../../hooks/useTeamRoster";
@@ -350,11 +351,8 @@ export default function GlobalDrop() {
             </div>
           </div>
           <Embers />
-          {names.slice(0, 2).map((f, i) => (
-            <div key={i} aria-hidden className={`hd-file hd-sink`} style={{ left: px(600 + i * 50), top: py(250 + i * 36), animationDelay: `${i * 0.12}s`, ["--r" as string]: i ? "9deg" : "-8deg", ["--s" as string]: i ? ".38" : ".5" } as CSSProperties}>
-              <span dir="ltr">{tagOf(f.name, f.mime)}</span>
-              <span dir="auto">{f.name}</span>
-            </div>
+          {names.slice(0, 3).map((f, i) => (
+            <Paper key={i} tag={tagOf(f.name, f.mime)} name={f.name} className="pp-sink" style={{ left: "50%", top: py(290), ["--i" as string]: i } as CSSProperties} />
           ))}
           <div className="hd-tin absolute inset-x-0 text-center" style={{ top: py(590) }}>
             <div className="hd-kick">{kicker}</div>
@@ -378,10 +376,7 @@ export default function GlobalDrop() {
               <Vessel size={250} state="reading" />
               <span className="hd-pulse3" aria-hidden />
               {names[0] && (
-                <div aria-hidden className="hd-file hd-sink" style={{ left: 25, top: 70, ["--s" as string]: ".55" } as CSSProperties}>
-                  <span dir="ltr">{tagOf(names[0].name, names[0].mime)}</span>
-                  <span dir="auto">{names[0].name}</span>
-                </div>
+                <Paper tag={tagOf(names[0].name, names[0].mime)} name={names[0].name} className="pp-sink" style={{ left: "50%", top: 96, ["--i" as string]: 0 } as CSSProperties} />
               )}
             </div>
             <div className="hd-kick mt-1">{kicker}</div>
@@ -550,6 +545,13 @@ function Embers() {
   );
 }
 
+/** أنواع اللي بأيديهم، ونكمّل المروحة لثلاث أوراق */
+const fanTags = (mimes: string[]) => {
+  const mine = mimes.slice(0, 3).map((m) => (/^image\//.test(m) ? "IMG" : /pdf/.test(m) ? "PDF" : /word|document/.test(m) ? "DOC" : "FILE"));
+  const [m = "PDF", l = "IMG", r = "DOC"] = mine;
+  return [l, m, r];
+};
+
 function DragHero({ count, mimes, wide }: { count: number; mimes: string[]; wide: boolean }) {
   const vsize = Math.min(500, Math.round(window.innerHeight * 0.52));
   const sub = count === 1 ? tr("ملف واحد") : count === 2 ? tr("ملفين") : tr("{0} ملفات", count);
@@ -583,14 +585,9 @@ function DragHero({ count, mimes, wide }: { count: number; mimes: string[]; wide
       <Embers />
       {wide && (
         <>
-          {mimes.slice(0, 2).map((m, i) => (
-            <div key={i} aria-hidden className="hd-file" style={{ left: px(812 + i * 38), top: py(64 + i * 44), transform: `rotate(${i ? 7 : -9}deg) scale(${i ? 0.94 : 1})`, animation: `hdIn .5s ease-out ${i * 0.08}s both` }}>
-              <span dir="ltr">{/^image\//.test(m) ? "IMG" : /pdf/.test(m) ? "PDF" : "FILE"}</span>
-              <span>{/^image\//.test(m) ? tr("صورة") : tr("ملف")}</span>
-            </div>
-          ))}
+          <PaperFan lift tags={fanTags(mimes)} style={{ left: "50%", top: py(60) }} />
           {count > 1 && (
-            <span className="hd-count" style={{ left: px(1032), top: py(52) }} dir="ltr">
+            <span className="hd-count" style={{ left: px(838), top: py(46) }} dir="ltr">
               {count}
             </span>
           )}

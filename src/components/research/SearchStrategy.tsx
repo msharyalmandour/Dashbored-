@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PlanetWait } from "../wow/Waits";
 import { WSpin } from "../brand/WLogo";
 import { Check, Copy, ListTree, Wand2 } from "lucide-react";
 import Card from "../ui/Card";
@@ -100,10 +101,7 @@ export default function SearchStrategy() {
             {busy ? tr("جاري البناء...") : tr("ابنوا الخطة")}
           </button>
         </div>
-        {busy && (
-          <p className="mt-3 flex items-center gap-2 text-xs text-brand-950/55" role="status">
-            <WSpin size={13} />{tr("نجهّز لكم الخطة — ياخذ حوالي 10 ثواني. تقدرون تتنقلون لقسم ثاني وننبّهكم لما تجهز.")}</p>
-        )}
+        {busy && <PlanetWait title={tr("نجهّز خطة البحث")} sub={tr("ياخذ حوالي 10 ثواني. تقدرون تطلعون وننبّهكم لما تجهز.")} />}
         {message && (
           <p className="mt-3 rounded-xl bg-amber-accent-50 px-3 py-2.5 text-sm font-medium text-amber-accent-700">{message}</p>
         )}

@@ -102,7 +102,7 @@ export default function AgentPanel() {
         aria-label={tr("ويسي (Ctrl K)")}
         title={tr("ويسي · Ctrl K")}
         data-learn="agent"
-        className={clsx("fixed bottom-6 start-6 z-40 hidden rounded-full transition-transform hover:scale-[1.03] print:hidden", !open && "md:flex")}
+        className={clsx("fixed bottom-6 end-6 z-40 hidden rounded-full transition-transform hover:scale-[1.03] print:hidden", !open && "md:flex")}
       >
         <AgentOrb size={56} />
       </button>

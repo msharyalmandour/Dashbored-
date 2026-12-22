@@ -19,6 +19,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { clip, extractJson, mergeCandidates, searchOpenAlex, searchPubmed, type Candidate } from "./scholarly.ts";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
 import { coerceKind, isDuplicateNote, normalizeMemoryRows, selectForAgent } from "../_shared/memory.ts";
+import { feedbackForAgent, normalizeFeedback } from "../_shared/feedback.ts";
 
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const supabaseAdmin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -280,7 +281,7 @@ async function buildSnapshot(db: Db, teamId: string, userId: string): Promise<{ 
     pid ? db.from("research_gap").select("gap_statement, what_we_dont_know").eq("research_project_id", pid).maybeSingle() : { data: null },
     pid ? db.from("evidence_papers").select("title, year, review_status").eq("research_project_id", pid).order("created_at", { ascending: false }).limit(40) : { data: [] },
     db.from("calendar_events").select("title, event_date, event_time, event_type").eq("team_id", teamId).gte("event_date", today).order("event_date").limit(8),
-    pid ? db.from("supervisor_feedback").select("comment, status").eq("research_project_id", pid).eq("status", "open").limit(10) : { data: [] },
+    pid ? db.from("supervisor_feedback").select("*").eq("research_project_id", pid).eq("status", "open").limit(30) : { data: [] },
     db.from("decision_requests").select("question, status").eq("team_id", teamId).eq("status", "open").limit(5),
     pid ? fetchMemory(db, pid) : { data: [] },
     pid ? db.from("literature_search_log").select("database, query_text, results_count, selected_count, created_at").eq("research_project_id", pid).order("created_at", { ascending: false }).limit(40) : { data: [] },
@@ -345,7 +346,7 @@ async function buildSnapshot(db: Db, teamId: string, userId: string): Promise<{ 
     gap: gap.data ? { statement: clip(gap.data.gap_statement ?? "", 600), unknowns: (gap.data.what_we_dont_know ?? []).slice(0, 4).map((x: string) => clip(x, 160)) } : null,
     evidence: { count: (papers.data ?? []).length, recent: (papers.data ?? []).slice(0, 8).map((p: { title: string; year: number | null }) => `${clip(p.title, 90)} (${p.year ?? "n.d."})`) },
     upcomingEvents: (events.data ?? []).map((e: { title: string; event_date: string; event_time: string; event_type: string }) => ({ title: clip(e.title, 80), date: e.event_date, time: e.event_time, type: e.event_type })),
-    openSupervisorFeedback: (feedback.data ?? []).map((f: { comment: string }) => clip(f.comment, 160)),
+    openSupervisorFeedback: feedbackForAgent(((feedback.data ?? []) as Record<string, unknown>[]).map(normalizeFeedback), 12),
     literatureSearch: {
       byDatabase: [...byDb].map(([database, v]) => ({ database, searches: v.searches, selected: v.selected })),
       recent: logRows.slice(0, 5).map((r) => ({ database: r.database, query: clip(r.query_text, 120), results: r.results_count, selected: r.selected_count })),
@@ -453,6 +454,7 @@ Output ONLY JSON: {"answer":"...","actions":[{"type":"set_aim","text":"...","aut
 Rules:
 - STYLE: follow the persona above (calm, organised, honest, asks first; Saudi dialect, warm and short, at most one emoji, never «يرجى» or «تم بنجاح», Western digits in data). Lead with the single most important point (a status, a decision needed, or what you prepared). Then, only if useful, 1-3 short numbered next steps "١) ... ٢) ..." with WHO and WHEN from the snapshot (names, dates, task titles — never "T3"). Concrete facts only, no filler. If the request is vague, ask ONE specific clarifying question. If everything is on track, say so briefly and name the next milestone.
 - answer: short, practical Arabic (gender-neutral plural "أنتم/عندكم"). Base facts ONLY on the snapshot: never invent progress, names, dates or numbers; if something is missing from the snapshot, say it is not set yet and point to where to set it. Max ~120 words, plain text, no markdown symbols. When asked "وش أسوي/وين وصلنا", give the 1-3 most important next steps from the snapshot (overdue tasks first, then current stage, supervisor feedback, upcoming events).
+- snapshot.openSupervisorFeedback lines look like "F1 [kind/severity][status][section] comment → recommendation". Only kind confirmed_issue is a confirmed problem. potential_issue, missing_evidence, improvement and unclassified are NOT confirmed errors: never call them mistakes or say the work is wrong because of them; say what is suggested or what evidence is missing. Your own review comments are suggestions, never confirmed errors. Never claim a feedback item is resolved or verified unless its status says so; the team closes items on the feedback board (/feedback-board) with proof.
 - actions (0-8, only when useful). The app executes them with the user's own permissions:
   * Every action is shown to the team as a card and NOTHING is saved until they press «وافق». Always set "auto": false. NEVER write the answer as if it was already done (no "حفظت / سجلت / ضفت ✓"): say you prepared it and ask them to approve, e.g. "جهّزت لكم السؤال، اضغطوا وافق عشان ينحفظ بالمقترح". When the user explicitly orders something ("احفظ / حط / ضيف / وزّع المهام"), prepare the action(s) immediately without asking more questions.
   * PASTED TEXT RULE (highest priority): when the user pastes or dictates a long text that contains several parts (the aim, the research questions, a gap statement...), save EVERYTHING the text contains, each part as its own action in the same reply: set_aim with the aim copied VERBATIM, add_questions with ALL the questions copied VERBATIM (every one, up to 10, in the same order), set_gap if a gap statement is included. NEVER skip a part, NEVER rewrite, shorten, translate or "improve" their wording, and NEVER add aim/questions of your own when they gave theirs. If a part is missing from their text (e.g. no aim), do not invent it: say in the answer exactly which part you did not find. Mention in the answer how many questions and whether an aim were prepared.

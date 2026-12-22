@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, FileText, MessageCircle, PartyPopper, Undo2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleAlert, FileText, MessageCircle, PartyPopper, ShieldCheck, Undo2, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { isEn, tr } from "../../lib/i18n";
@@ -10,6 +10,9 @@ import { STAGE_BY_KEY, STAGE_CATALOG } from "../../lib/journeyEngine";
 import { CLASSIFICATION_LABEL_AR, PROGRESS_LABEL_AR, PROGRESS_STATUSES, type ProgressStatus } from "../../data/rubric";
 import { assignReq, completeStage, ethicsLock, isDone, loadStage, nextStep, readiness, reopenStage, setReqProgress, stageAfter, syncStageProgress, type StageData, type StageReq } from "../../lib/stagePage";
 import { Button, EmptyState, NextStepCard, RequirementCard, Sheet, Toast } from "../../components/ds";
+import { useFeedbackBoard } from "../../hooks/useFeedbackBoard";
+import { evaluateGate, OVERRIDE_MIN, validOverrideReason, type GateResult } from "../../lib/stageGate";
+import { askConfirm } from "../../components/modals/ConfirmHost";
 import "../../styles/stage-page.css";
 
 /* صفحة المرحلة — قالب واحد لكل مرحلة (A5): الرأس، الخطوة الجاية، المتطلبات كبطاقات، الأدوات، الفريق، ويسي.
@@ -45,6 +48,8 @@ export default function StagePage() {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const [celebrate, setCelebrate] = useState<string | null | undefined>(undefined);
+  const [overrideText, setOverrideText] = useState("");
+  const feedback = useFeedbackBoard();
 
   const pid = project?.id;
   const tid = team?.id;
@@ -71,6 +76,12 @@ export default function StagePage() {
   const ready = useMemo(() => readiness(data?.reqs ?? []), [data]);
   const next = useMemo(() => nextStep(data?.reqs ?? [], uid), [data, uid]);
   const after = useMemo(() => (data ? stageAfter(data.all, key) : null), [data, key]);
+  // U4 · بوابة الجودة: شروط صريحة قبل ما تنقفل المرحلة
+  const gateFor = useCallback(
+    (reqs: StageReq[]): GateResult | null => (data ? evaluateGate({ key, reqs: reqs.map((r) => ({ progressDone: isDone(r) })), stages: data.all, feedback: feedback.items }) : null),
+    [data, key, feedback.items],
+  );
+  const gate = useMemo(() => gateFor(data?.reqs ?? []), [gateFor, data]);
 
   if (!def) return <EmptyState icon={AlertTriangle} title={tr("مرحلة مو موجودة")} why={tr("ارجع للرحلة واختر مرحلة.")} action={tr("الرحلة")} onAction={() => navigate("/journey")} />;
   if (!loaded || !data) return <div className="sp sp--loading" aria-busy="true" />;
@@ -94,11 +105,15 @@ export default function StagePage() {
     const left = data.reqs.filter((x) => x.id !== r.id && !isDone(x)).length;
     const pct = readiness(data.reqs.map((x) => (x.id === r.id ? { ...x, progress_status: "meets_criteria" as ProgressStatus } : x)));
     await syncStageProgress(data.stage.id, pct);
-    if (left === 0 && project?.id) {
+    const g = gateFor(data.reqs.map((x) => (x.id === r.id ? { ...x, progress_status: "meets_criteria" as ProgressStatus } : x)));
+    if (left === 0 && project?.id && g?.passed) {
       const nextKey = await completeStage(project.id, data);
       setToast(null);
-      setCelebrate(nextKey);
-    } else
+      if (nextKey === false) setToast({ text: tr("ما انحفظ. جرّب مرة ثانية.") });
+      else setCelebrate(nextKey);
+    } else if (left === 0)
+      setToast({ text: tr("خلصت المتطلبات. بوابة الجودة فيها شروط باقية، شوفوها تحت.") });
+    else
       setToast({
         text: tr("خلصت «{0}». باقي {1} بهالمرحلة.", r.title, left),
         undo: async () => {
@@ -124,6 +139,29 @@ export default function StagePage() {
     await reload();
   };
 
+  /** إقفال المرحلة من البوابة: لو الشروط ناقصة يبي سبب مكتوب وينحفظ بالسجل */
+  const closeStage = async () => {
+    if (!project?.id || !gate) return;
+    const failed = gate.blocking.map((c) => c.label);
+    if (!gate.passed) {
+      if (!validOverrideReason(overrideText)) return setToast({ text: tr("اكتبوا سبب التجاوز ({0} حروف على الأقل).", OVERRIDE_MIN) });
+      const ok = await askConfirm({
+        title: tr("نقفل المرحلة والشروط ناقصة؟"),
+        sub: tr("السبب ينحفظ بالسجل باسمكم، والمشرفة تقدر تشوفه."),
+        name: failed.join(" · "),
+        confirmLabel: tr("أقفلوها بالتجاوز"),
+      });
+      if (!ok) return;
+    }
+    setBusy(true);
+    const nextKey = await completeStage(project.id, data, gate.passed ? undefined : { reason: overrideText, failed });
+    setBusy(false);
+    if (nextKey === false) return setToast({ text: tr("ما انحفظ السبب، فما قفلنا المرحلة. جرّبوا مرة ثانية.") });
+    setOverrideText("");
+    setCelebrate(nextKey);
+    await reload();
+  };
+
   const ask = (r: StageReq, what: string) => {
     setOpen(null);
     const src = r.source_quote ? ` ${tr("النص من الروبرك: «{0}» ({1}{2}).", r.source_quote, r.source_file, r.source_page ? ` ص ${r.source_page}` : "")}` : "";
@@ -140,7 +178,7 @@ export default function StagePage() {
   const tools = (group?.tools ?? []).filter((t) => t.to !== "/setup");
   const order = new Map(STAGE_CATALOG.map((s, i) => [s.key, i]));
   const path = data.all.filter((s) => s.applies).sort((a, b) => (order.get(a.key) ?? 99) - (order.get(b.key) ?? 99));
-  const done = data.stage.status === "done" || (data.reqs.length > 0 && data.reqs.every(isDone));
+  const done = data.stage.status === "done";
 
   return (
     <div className="sp">
@@ -206,8 +244,8 @@ export default function StagePage() {
             <section className="sp-done-card">
               <Check size={22} aria-hidden="true" />
               <div>
-                <b>{done && data.reqs.length ? tr("خلصت هالمرحلة") : tr("ما فيه متطلبات بهالمرحلة")}</b>
-                <span>{done && data.reqs.length ? tr("كل متطلباتها خالصة.") : tr("ما طلع من روبركك شي لهالمرحلة. تقدر تضيف من مراجعة المتطلبات.")}</span>
+                <b>{done ? tr("خلصت هالمرحلة") : data.reqs.length ? tr("المتطلبات خلصت") : tr("ما فيه متطلبات بهالمرحلة")}</b>
+                <span>{done ? tr("انقفلت وانحفظت.") : data.reqs.length ? tr("باقي بوابة الجودة: شوفوها تحت وأقفلوا المرحلة.") : tr("ما طلع من روبركك شي لهالمرحلة. تقدر تضيف من مراجعة المتطلبات.")}</span>
               </div>
               {after ? (
                 <Button variant="secondary" icon={<Arrow size={18} />} onClick={() => navigate(`/journey/stage/${after.key}`)}>
@@ -217,6 +255,50 @@ export default function StagePage() {
                 <Button variant="secondary" onClick={() => navigate("/requirements")}>
                   {tr("المتطلبات")}
                 </Button>
+              )}
+            </section>
+          )}
+
+          {gate && (
+            <section className={`sp-gate ${gate.passed ? "is-passed" : ""}`} aria-label={tr("بوابة الجودة")} data-testid="sp-gate">
+              <h2 className="sp-h">
+                <ShieldCheck size={18} aria-hidden="true" /> {tr("بوابة الجودة")}
+                <span>{done ? tr("المرحلة مقفولة") : gate.passed ? tr("كل الشروط المانعة متحققة") : tr("{0} شرط يمنع الإقفال", gate.blocking.length)}</span>
+              </h2>
+              <ul className="sp-gate__list">
+                {gate.conditions.map((c) => (
+                  <li key={c.id} className={`sp-gate__c sp-gate__c--${c.level}`}>
+                    {c.level === "ok" ? <Check size={16} aria-hidden="true" /> : c.level === "block" ? <X size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}
+                    <span>
+                      <b>{c.label}</b>
+                      {c.detail && <small>{c.detail}</small>}
+                    </span>
+                    <em className="sp-gate__tag">{c.level === "ok" ? tr("تمام") : c.level === "block" ? tr("يمنع") : tr("تنبيه")}</em>
+                  </li>
+                ))}
+              </ul>
+              {gate.conditions.some((c) => c.id.startsWith("fb") && c.level !== "ok") && (
+                <Link className="sp-gate__link" to="/feedback-board">
+                  {tr("افتحوا لوحة الملاحظات")}
+                </Link>
+              )}
+              {done && data.override && (
+                <p className="sp-gate__override">
+                  {tr("انقفلت بتجاوز: «{0}»", data.override.reason)} · {members.get(data.override.by ?? "")?.name ?? tr("عضو")} · {data.override.at.slice(0, 10)}
+                </p>
+              )}
+              {!done && data.reqs.length > 0 && data.reqs.every(isDone) && (
+                <div className="sp-gate__close">
+                  {!gate.passed && (
+                    <label className="sp-gate__why">
+                      {tr("تبون تقفلونها مع إن فيه شروط ناقصة؟ اكتبوا السبب (ينحفظ بالسجل)")}
+                      <textarea className="sp-input" rows={2} maxLength={600} value={overrideText} onChange={(e) => setOverrideText(e.target.value)} dir="auto" />
+                    </label>
+                  )}
+                  <Button variant={gate.passed ? "primary" : "secondary"} loading={busy} icon={<Check size={18} />} disabled={!gate.passed && !validOverrideReason(overrideText)} onClick={() => void closeStage()} data-testid="sp-close">
+                    {gate.passed ? tr("أقفلوا المرحلة") : tr("أقفلوها بالتجاوز")}
+                  </Button>
+                </div>
               )}
             </section>
           )}

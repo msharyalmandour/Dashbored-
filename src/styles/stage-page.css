@@ -149,3 +149,27 @@
 @media (prefers-reduced-motion: reduce) {
   .sp-celebrate__card { animation: none; }
 }
+
+/* U4 · بوابة الجودة: شروط صريحة قبل إقفال المرحلة، والتجاوز بسبب مكتوب. التوكنز بس. */
+.sp-gate { display: grid; gap: var(--ds-3); padding: var(--ds-4) var(--ds-5); border-radius: var(--ds-r-l); border: 1px solid var(--ds-line); background: var(--ds-surface); }
+.sp-gate.is-passed { border-color: color-mix(in srgb, var(--wx-blue) 45%, var(--ds-line)); }
+.sp-gate .sp-h svg { align-self: center; color: var(--ds-accent-text); }
+.sp-gate__list { display: grid; gap: var(--ds-2); margin: 0; padding: 0; list-style: none; }
+.sp-gate__c { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: var(--ds-2); padding: var(--ds-2) var(--ds-3); border-radius: var(--ds-r-m); background: var(--ds-surface-2); font-size: var(--ds-fs-s); }
+.sp-gate__c > svg { margin-block-start: 3px; }
+.sp-gate__c span { display: grid; gap: 2px; min-inline-size: 0; }
+.sp-gate__c b { font-weight: 600; color: var(--ds-text); overflow-wrap: anywhere; }
+.sp-gate__c small { font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+.sp-gate__c--ok > svg { color: var(--ds-accent-text); }
+.sp-gate__c--block { box-shadow: inset 3px 0 0 var(--ds-text); }
+[dir="rtl"] .sp-gate__c--block { box-shadow: inset -3px 0 0 var(--ds-text); }
+.sp-gate__c--block > svg { color: var(--ds-text); }
+.sp-gate__c--warn > svg { color: var(--ds-text-2); }
+.sp-gate__tag { align-self: center; padding-inline: var(--ds-2); min-block-size: 22px; display: inline-flex; align-items: center; border-radius: var(--ds-r-pill); border: 1px solid var(--ds-line); font-size: var(--ds-fs-xs); font-style: normal; font-weight: 600; color: var(--ds-text-2); white-space: nowrap; }
+.sp-gate__c--block .sp-gate__tag { background: var(--ds-text); color: var(--ds-bg); border-color: transparent; }
+.sp-gate__c--ok .sp-gate__tag { color: var(--ds-accent-text); border-color: var(--ds-accent-text); }
+.sp-gate__link { justify-self: start; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.sp-gate__override { margin: 0; padding: var(--ds-2) var(--ds-3); border-radius: var(--ds-r-s); border: 1px dashed var(--ds-line-strong); font-size: var(--ds-fs-xs); color: var(--ds-text-2); overflow-wrap: anywhere; }
+.sp-gate__close { display: grid; gap: var(--ds-2); justify-items: start; }
+.sp-gate__why { display: grid; gap: var(--ds-1); inline-size: 100%; font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+.sp-gate__why .sp-input { padding-block: var(--ds-2); resize: vertical; line-height: 1.6; }

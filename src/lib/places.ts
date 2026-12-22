@@ -141,6 +141,7 @@ export const TEAM_TOOLS: Tool[] = [
   { to: "/meet", label: tr("غرفة الاجتماع"), photo: "/ph/m4.webp" },
   { to: "/requests", label: tr("طلبات المشرف/ة"), photo: "/ph/m1.webp" },
   { to: "/feedback", label: tr("ملاحظات المشرف/ة") },
+  { to: "/memory", label: tr("ممر الذاكرة"), hint: tr("قراراتكم ومن وين جات") },
   { to: "/calendar", label: tr("التقويم"), photo: "/ph/o1.webp" },
   { to: "/timeline", label: tr("الخط الزمني"), photo: "/ph/o4.webp" },
 ];
@@ -201,6 +202,7 @@ const ROUTE_GROUPS: [string, RouteGroup][] = [
   ["/meet", "team"],
   ["/feedback", "team"],
   ["/requests", "team"],
+  ["/memory", "team"],
   ["/calendar", "team"],
   // الملفات
   ["/files", "files"],

@@ -88,6 +88,7 @@ const FilesPlacePage = lazyPage(() => import("./pages/places/Places").then((m) =
 const SetupFlow = lazyPage(() => import("./pages/places/Setup"));
 const DocumentsPage = lazyPage(() => import("./pages/places/Documents"));
 const RequirementsReview = lazyPage(() => import("./pages/places/RequirementsReview"));
+const MemoryLane = lazyPage(() => import("./pages/places/MemoryLane"));
 const JourneyPlan = lazyPage(() => import("./pages/places/JourneyPlan"));
 const StagePage = lazyPage(() => import("./pages/places/StagePage"));
 const TeamContribution = lazyPage(() => import("./pages/places/TeamContribution"));
@@ -183,6 +184,7 @@ export default function App() {
         <Route path="/stats" element={<StatsStudio />} />
         <Route path="/feedback" element={<SupervisorFeedback />} />
         <Route path="/requests" element={<Requests />} />
+        <Route path="/memory" element={<MemoryLane />} />
         <Route path="/study-kit" element={<StudyKit />} />
         <Route path="/surveys" element={<Surveys />} />
         <Route path="/surveys/:id" element={<SurveyBuilder />} />

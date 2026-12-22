@@ -82,7 +82,7 @@ export function SlowMascot() {
 /** كوكب ألوانه تتحرك جواه: بحث طويل، وتقدرون تطلعون وننبّهكم */
 export function PlanetWait({ title, sub }: { title: string; sub: string }) {
   return (
-    <div className="pw" role="status">
+    <div className="pwt" role="status">
       <span aria-hidden><i /><i /><i /></span>
       <b>{title}</b>
       <small>{sub}</small>

@@ -13,7 +13,15 @@ export interface PageScene {
 const P = "#8E78FF", M = "#4FDCAA", Y = "#FFCB45", K = "#FF8DB4", B = "#5B9BFF", T = "#62DEC6", L = "#A6C8FF";
 
 export const PAGE_SCENES: PageScene[] = [
-  { path: "/research-search", c: P, art: "lens", act: "search", say: "اسألوني، وأجيب لكم المصدر" },
+  { path: "/research-search/studies", c: P, art: "lens", act: "search", say: "أدوّر لكم، وأجيب المصدر" },
+  { path: "/research-search/skills", c: P, art: "ticks", act: "think", say: "علّموني كيف تبون الشغل" },
+  { path: "/project", c: P, art: "blocks", act: "think", say: "كل شي عن بحثكم بمكان واحد" },
+  { path: "/memory", c: K, art: "photos", act: "wave", say: "أذكر لكم كل قرار ومتى صار" },
+  { path: "/time-machine", c: B, art: "rewind", act: "look", say: "نرجع لأي نسخة، ما ضاع شي" },
+  { path: "/feedback-board", c: K, art: "notes", act: "write", say: "ما نقفل ملاحظة قبل دليلها" },
+  { path: "/requests", c: K, art: "inbox", act: "carry", say: "طلبات الدكتورة ما يضيع منها شي" },
+  { path: "/documents", c: M, art: "folder", act: "carry", say: "ارفعوا الملفات، وأقراها لكم" },
+  { path: "/requirements", c: M, art: "stamp", act: "write", say: "كل متطلب بمصدره ودرجته" },
   { path: "/literature-review", c: P, art: "book", act: "write", say: "نقرا دراسة دراسة" },
   { path: "/proposal/export", c: M, art: "print", act: "write", say: "نسختكم جاهزة للتسليم" },
   { path: "/proposal", c: M, art: "pencil", act: "write", say: "اكتبوا، وأنا أرتّب الكلام" },

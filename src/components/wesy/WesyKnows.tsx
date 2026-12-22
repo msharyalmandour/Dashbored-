@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import WMark from "../brand/WMark";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -125,7 +126,7 @@ function StyleCard({ initial, onClose, onSave }: { initial: WesyProfile | null; 
           <X size={18} aria-hidden />
         </button>
         <div className="wy-head">
-          <img src="/lux/wz-wave.webp" alt="" aria-hidden />
+          <PixelWesy act="wave" size={84} />
           <div>
             <span className="wy-kick">{tr("بطاقة أسلوبك · {0} من {1}", String(i + 1), String(steps.length))}</span>
             <div className="wy-dots" aria-hidden>
@@ -184,7 +185,7 @@ export function WesyHomeCard() {
       <section className="wy-home" aria-labelledby="wy-h">
         <h2 id="wy-h">{tr("ويسي يبي يعرفك")}</h2>
         <div className="wy-hc">
-          <img className="wy-face" src="/lux/wesy-face.webp" alt="" aria-hidden />
+          <PixelWesy className="wy-face" head size={54} />
           <p>{tr("أربع أسئلة بدقيقة: متى تشتغل، وكيف تحب التذكير، ووش يضغطك. ويسي يمشي على أسلوبك.")}</p>
           <button type="button" className="wy-btn white sm" onClick={openStyleCard}>
             {tr("بطاقة أسلوبك")}
@@ -203,7 +204,7 @@ export function WesyHomeCard() {
       <section className="wy-home" aria-labelledby="wy-h">
         <h2 id="wy-h">{tr("كيف حالك مع البحث هالأسبوع؟")}</h2>
         <div className="wy-hc">
-          <img className="wy-face" src="/lux/wesy-face.webp" alt="" aria-hidden />
+          <PixelWesy className="wy-face" head size={54} />
           <p className="wy-ask">{tr("جاوب بضغطة، وويسي يمشي على قدّك هالأسبوع.")}</p>
           <div className="wy-moods" role="radiogroup" aria-label={tr("كيف حالك")}>
             {MOODS.map((m) => (
@@ -232,7 +233,7 @@ export function WesyHomeCard() {
     <section className="wy-home" aria-labelledby="wy-h">
       <h2 id="wy-h">{tr("ويسي معك")}</h2>
       <Link to="/wesy/me" className="wy-hc link">
-        <img className="wy-face" src="/lux/wesy-face.webp" alt="" aria-hidden />
+        <PixelWesy className="wy-face" head size={54} />
         <p>
           {w.moodNow.mood === 1
             ? tr("أسبوع ثقيل. خذ خطوة وحدة صغيرة اليوم، والباقي بكرة.")

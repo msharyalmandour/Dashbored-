@@ -56,8 +56,10 @@ export default function LuxHome(props: {
   aside?: ReactNode;
   /** بطاقات ويسي والفريق آخر الصفحة */
   more?: ReactNode;
+  /** الرئيسية تبقى مركّبة ورا الطبقات: النوافذ تطلع بس وهي قدّامكم */
+  front?: boolean;
 }) {
-  const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside, more, collected, target, hasSurvey } = props;
+  const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside, more, front = true, collected, target, hasSurvey } = props;
   const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches);
   const { next, all: meets } = useUpcoming(now);
   const { items: feedback, patch } = useSupervisorFeedback();
@@ -160,7 +162,7 @@ export default function LuxHome(props: {
           <section className="oh-progress" aria-label={tr("تقدم البحث")}>
             <Gauge pct={pct} />
             <p className="oh-m">
-              {daysLeft !== null ? tr("{0} يوم للتسليم", num(daysLeft)) : tr("ما فيه موعد تسليم")}
+              {daysLeft !== null ? (daysLeft < 0 ? tr("فات الموعد من {0} يوم", num(-daysLeft)) : tr("{0} يوم للتسليم", num(daysLeft))) : tr("ما فيه موعد تسليم")}
               {" · "}
               {tr("{0} من {1} مراحل", num(stagesDone), num(stagesTotal))}
             </p>
@@ -261,9 +263,9 @@ export default function LuxHome(props: {
 
       {more ? <div className="oh-rest oh-more">{more}</div> : null}
 
-      {(!note || noteLater) && <StreakWin weeks={weeks.weeks} uid={uid} />}
+      {front && (!note || noteLater) && <StreakWin weeks={weeks.weeks} uid={uid} />}
 
-      {note && !noteLater && createPortal(
+      {front && note && !noteLater && createPortal(
         <div className="oh-modal" role="dialog" aria-modal="true" aria-label={tr("ملاحظة المشرف/ة")}>
           <div className="oh-modal-card">
             <div className="oh-modal-copy">

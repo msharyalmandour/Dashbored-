@@ -63,23 +63,23 @@ export default function StageCelebration() {
   const title = paid ? tr("وصلت دفعتكم!") : trx("خلصتوا {0}!", <bdi>{c.title}</bdi>);
   const share = tr("خلّصنا مرحلة «{0}» ببحثنا على Wesync 🎉", c.title);
   return createPortal(
-    <div ref={root} className="wc" onMouseDown={(e) => e.target === e.currentTarget && stageCelebration.hide()}>
-      <div className="wc-stage" aria-hidden>
-        <span className="wc-glow" />
-        <span className="wc-rays" />
+    <div ref={root} className="scl" onMouseDown={(e) => e.target === e.currentTarget && stageCelebration.hide()}>
+      <div className="scl-stage" aria-hidden>
+        <span className="scl-glow" />
+        <span className="scl-rays" />
         {OBJECTS.map((o, i) => (
-          <span key={o.kind} className="wc-obj" style={{ ["--x" as string]: o.x, ["--y" as string]: o.y, ["--xm" as string]: o.m[0], ["--ym" as string]: o.m[1], ["--r" as string]: `${o.r}deg`, ["--z" as string]: o.z, ["--d" as string]: `${0.28 + i * 0.045}s` }}>
+          <span key={o.kind} className="scl-obj" style={{ ["--x" as string]: o.x, ["--y" as string]: o.y, ["--xm" as string]: o.m[0], ["--ym" as string]: o.m[1], ["--r" as string]: `${o.r}deg`, ["--z" as string]: o.z, ["--d" as string]: `${0.28 + i * 0.045}s` }}>
             <i>
               <ResearchArt kind={o.kind} size={o.s} />
             </i>
           </span>
         ))}
       </div>
-      <div role="dialog" aria-modal="true" aria-labelledby="wc-title" className="wc-card">
-        <div className="wc-wesy" aria-hidden>
+      <div role="dialog" aria-modal="true" aria-labelledby="scl-title" className="scl-card">
+        <div className="scl-wesy" aria-hidden>
           <PixelWesy act="cheer" rounds={4} />
         </div>
-        <h2 id="wc-title">{title}</h2>
+        <h2 id="scl-title">{title}</h2>
         <p>
           {paid
             ? tr("شكرًا لكم. الاشتراك يتفعّل لكم خلال لحظات، وويسي معكم لين التسليم.")
@@ -87,7 +87,7 @@ export default function StageCelebration() {
               ? tr("الجاي: «{0}». خطوة خطوة وبحثكم يخلص بوقته.", c.nextTitle)
               : tr("بحثكم قطع شوط كبير. عاشت أيديكم.")}
         </p>
-        <div className="wc-cap">
+        <div className="scl-cap">
           <span>{team?.name || "Wesync"}</span>
           <b>
             <Check size={14} strokeWidth={3} aria-hidden />
@@ -97,7 +97,7 @@ export default function StageCelebration() {
         <Link ref={go} to={c.nextTo} onClick={() => stageCelebration.hide()} className="wow-go">
           {paid ? tr("نكمل بحثنا") : tr("يلا للمرحلة التالية")}
         </Link>
-        <div className="wc-more">
+        <div className="scl-more">
           {!paid && (
             <a href={whatsappUrl(`${share}\n${publicOrigin()}`)} target="_blank" rel="noreferrer">
               <MessageCircle size={16} aria-hidden />

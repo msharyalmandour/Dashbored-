@@ -132,7 +132,32 @@ export function menuItemFor(pathname: string): MenuItem | undefined {
   return best;
 }
 
+/** صفحات برا القائمة: اسمها فوق الطبقة بدل اسم الموقع */
+const PAGE_NAMES: [string, () => string][] = [
+  ["/journey", () => tr("الرحلة")],
+  ["/team-hub", () => tr("الفريق")],
+  ["/files-hub", () => tr("الملفات")],
+  ["/setup", () => tr("تجهيز مساحتكم")],
+  ["/documents", () => tr("ملفات المتطلبات")],
+  ["/requirements", () => tr("المتطلبات")],
+  ["/memory", () => tr("ممر الذاكرة")],
+  ["/time-machine", () => tr("آلة الزمن")],
+  ["/feedback-board", () => tr("لوحة الملاحظات")],
+  ["/planner", () => tr("مخطط الموعد النهائي")],
+  ["/tools-library", () => tr("مكتبة أدوات القياس")],
+  ["/guide", () => tr("الدليل")],
+  ["/learn", () => tr("تعلّموا Wesync")],
+  ["/start", () => tr("وين وصلتوا؟")],
+  ["/explain", () => tr("شرح الموقع")],
+  ["/story", () => tr("قصة بحثك")],
+  ["/receipts", () => tr("سجل الرحلة")],
+  ["/stickers", () => tr("ستيكرات ويسي")],
+  ["/ambassador", () => tr("سفراء Wesync")],
+  ["/glossary", () => tr("قاموس المصطلحات")],
+  ["/admin", () => tr("الإدارة")],
+];
+
 /** عنوان الطبقة: اسم البند، وإلا آخر جزء من المسار */
 export function layerTitle(pathname: string): string {
-  return menuItemFor(pathname)?.label ?? tr("Wesync");
+  return menuItemFor(pathname)?.label ?? PAGE_NAMES.find(([p]) => isPathIn(pathname, p))?.[1]() ?? tr("Wesync");
 }

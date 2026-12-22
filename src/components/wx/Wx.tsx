@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Check, Lock, Moon, Sun } from "lucide-react";
@@ -123,7 +124,7 @@ export function WxHead({ page, say, ask, live }: { page: string; say: string; as
               {tr("اسألوا ويسي ←")}
             </button>
           </div>
-          <img src="/lux/wz-clip.webp" alt="" width={92} height={138} />
+          <PixelWesy act="write" size={112} />
         </div>
       </header>
       <WxNav live={live} />

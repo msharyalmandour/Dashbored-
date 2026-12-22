@@ -111,7 +111,7 @@ function taskCount(n: number) {
   return n <= 10 ? tr("{0} مهام", num(n)) : tr("{0} مهمة", num(n));
 }
 
-const ROW_COLS = "grid-cols-[32px_minmax(0,1fr)_44px] md:grid-cols-[44px_minmax(280px,1fr)_150px_130px_130px_40px] xl:grid-cols-[44px_minmax(320px,1fr)_170px_150px_140px_40px]";
+const ROW_COLS = "grid-cols-[32px_minmax(0,1fr)_44px] md:grid-cols-[40px_minmax(0,1fr)_104px_116px_112px_36px] lg:grid-cols-[44px_minmax(280px,1fr)_150px_130px_130px_40px] xl:grid-cols-[44px_minmax(320px,1fr)_170px_150px_140px_40px]";
 
 export default function Tasks() {
   const { currentUser, isLeader, canWrite } = useAuth();

@@ -65,7 +65,7 @@ export default function Ambassador() {
   return (
     <div className="v3 relative">
       <LuxHead kicker={tr("سفراء Wesync")} title={tr("كودكم")} sub={tr("كل فريق يبدأ فعليًا من كودكم = شهر مجاني لكم وله")} />
-      {state === "soon" && <p className="lx-card text-sm text-ws-muted">{tr("برنامج السفراء ينفتح قريب.")}</p>}
+      {state === "soon" && <p className="lx-card !p-6 text-base text-ws-muted">{tr("برنامج السفراء ينفتح قريب.")}</p>}
       {state === "ok" && code && (
         <div className="amb">
           <section className="amb-pass" aria-labelledby="am-h">

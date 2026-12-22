@@ -1163,7 +1163,7 @@ html[dir="rtl"] .v3-en { display: none; }
     !important;
  
 }
-:root[data-theme="black"] body{ color:#5B9DFF; background:#06080F !important; }
+:root[data-theme="black"] body{ color:#F4F4F5; background:#06080F !important; }
 /* لون موحّد: أزرق وأسود لكل الأقسام.
    كان لكل باب تدرّجه، وشِلناه بطلب المستخدم. الإشارة الي تقول «وين أنت»
    صارت: الباب المضيء في الشريط فوق + خط رفيع بلون القسم تحت العنوان. */
@@ -1177,7 +1177,7 @@ html[dir="rtl"] .v3-en { display: none; }
   --color-brand-100: rgba(255,255,255,.13);
   --color-brand-200: rgba(255,255,255,.18);
   --color-brand-300: rgba(255,255,255,.24);
-  --ws-text:#5B9DFF;
+  --ws-text:#F4F4F5;
 }
 :root[data-theme="black"] .bg-paper,
 :root[data-theme="black"] .bg-surface-muted{
@@ -1199,7 +1199,7 @@ html[dir="rtl"] .v3-en { display: none; }
 :root[data-theme="black"] input,
 :root[data-theme="black"] select,
 :root[data-theme="black"] textarea{
-  background:rgba(0,0,0,.26) !important; color:#5B9DFF;
+  background:rgba(0,0,0,.26) !important; color:#F4F4F5;
   border-color:rgba(255,255,255,.15) !important;
 }
 :root[data-theme="black"] input::placeholder,

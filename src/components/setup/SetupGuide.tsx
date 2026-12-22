@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -22,25 +23,24 @@ interface Meta {
   sub: string;
   body: string;
   icon: ReactNode;
-  art: string;
+  art: "think" | "look" | "wave" | "coffee" | "write";
 }
 
 const META: Record<SetupId, Meta> = {
-  cal: { title: tr("مواعيدكم بجوالكم"), sub: tr("قوقل أو آبل"), body: tr("كل موعد ومهمة وتسليم يطلع بتقويم جوالكم لحاله، ويتحدّث لحاله. ما تحتاجون تفتحون الموقع عشان تعرفون وش عليكم بكرة."), icon: <CalendarDays size={30} />, art: "/lux/wz-gantt.webp" },
-  push: { title: tr("التنبيهات"), sub: tr("ولا تعليق يفوتكم"), body: tr("يوصلكم إشعار لما الدكتورة تعلّق، أو أحد يسند لكم مهمة، أو يقرب موعد تسليم."), icon: <Bell size={30} />, art: "/lux/wz-point.webp" },
-  app: { title: tr("ويسينك على شاشتكم"), sub: tr("مثل أي تطبيق"), body: tr("يفتح بملء الشاشة من أيقونة بين تطبيقاتكم، بدون ما تنزّلون شي من المتجر."), icon: <Smartphone size={30} />, art: "/lux/wz-wave.webp" },
-  team: { title: tr("ادعوا فريقكم"), sub: tr("رابط واحد"), body: tr("ترسلون الرابط بقروب الواتساب، وكل من يفتحه يدخل فريقكم على طول."), icon: <UserPlus size={30} />, art: "/lux/wz-coffee.webp" },
-  sup: { title: tr("ادعوا الدكتورة"), sub: tr("بدون حساب"), body: tr("تدخل من رابط بدون حساب: تشوف تقدّمكم، تعتمد المحاضر، وتحجز معكم مواعيد. ما تقدر تعدّل على شغلكم."), icon: <Users size={30} />, art: "/lux/wz-clip.webp" },
-  drive: { title: tr("اربطوا الدرايف"), sub: tr("مجلد واحد للكل"), body: tr("مجلد Wesync واحد بدرايف الفريق، ينشارك مع الأعضاء والدكتورة، والمحاضر والملفات تنحفظ فيه لحالها."), icon: <FolderOpen size={30} />, art: "/lux/wz-point.webp" },
-  wesy: { title: tr("اسألوا ويسي"), sub: tr("بكل صفحة"), body: tr("زر ويسي موجود بكل صفحة: اسألوه عن بحثكم، يلخّص دراسة، يرتّب دراساتكم ثيمات، أو يعطيكم مسودة تراجعونها."), icon: <MessagesSquare size={30} />, art: "/lux/wz-wave.webp" },
-  requests: { title: tr("طلبات الدكتورة"), sub: tr("ولا طلب يضيع"), body: tr("أي طلب منها له مكان وموعد ومكان تسليم. الصقوا رسالتها من الواتساب، وويسي يطلّع الطلبات بمواعيدها."), icon: <ClipboardList size={30} />, art: "/lux/wz-clip.webp" },
-  meetings: { title: tr("الاجتماعات"), sub: tr("الغرفة والمحضر"), body: tr("غرفة الفيديو، والمحضر اللي تصير بنوده مهام، والحجز مع الدكتورة — كلها بمكان واحد."), icon: <Video size={30} />, art: "/lux/wz-point.webp" },
-  tour: { title: tr("جولة بدقيقة"), sub: tr("وين كل شي"), body: tr("ويسي يمشي معكم على الموقع ويوريكم وين كل شي، بدقيقة وحدة."), icon: <Compass size={30} />, art: "/lux/wz-wave.webp" },
+  cal: { title: tr("مواعيدكم بجوالكم"), sub: tr("قوقل أو آبل"), body: tr("كل موعد ومهمة وتسليم يطلع بتقويم جوالكم لحاله، ويتحدّث لحاله. ما تحتاجون تفتحون الموقع عشان تعرفون وش عليكم بكرة."), icon: <CalendarDays size={30} />, art: "think" },
+  push: { title: tr("التنبيهات"), sub: tr("ولا تعليق يفوتكم"), body: tr("يوصلكم إشعار لما الدكتورة تعلّق، أو أحد يسند لكم مهمة، أو يقرب موعد تسليم."), icon: <Bell size={30} />, art: "look" },
+  app: { title: tr("ويسينك على شاشتكم"), sub: tr("مثل أي تطبيق"), body: tr("يفتح بملء الشاشة من أيقونة بين تطبيقاتكم، بدون ما تنزّلون شي من المتجر."), icon: <Smartphone size={30} />, art: "wave" },
+  team: { title: tr("ادعوا فريقكم"), sub: tr("رابط واحد"), body: tr("ترسلون الرابط بقروب الواتساب، وكل من يفتحه يدخل فريقكم على طول."), icon: <UserPlus size={30} />, art: "coffee" },
+  sup: { title: tr("ادعوا الدكتورة"), sub: tr("بدون حساب"), body: tr("تدخل من رابط بدون حساب: تشوف تقدّمكم، تعتمد المحاضر، وتحجز معكم مواعيد. ما تقدر تعدّل على شغلكم."), icon: <Users size={30} />, art: "write" },
+  drive: { title: tr("اربطوا الدرايف"), sub: tr("مجلد واحد للكل"), body: tr("مجلد Wesync واحد بدرايف الفريق، ينشارك مع الأعضاء والدكتورة، والمحاضر والملفات تنحفظ فيه لحالها."), icon: <FolderOpen size={30} />, art: "look" },
+  wesy: { title: tr("اسألوا ويسي"), sub: tr("بكل صفحة"), body: tr("زر ويسي موجود بكل صفحة: اسألوه عن بحثكم، يلخّص دراسة، يرتّب دراساتكم ثيمات، أو يعطيكم مسودة تراجعونها."), icon: <MessagesSquare size={30} />, art: "wave" },
+  requests: { title: tr("طلبات الدكتورة"), sub: tr("ولا طلب يضيع"), body: tr("أي طلب منها له مكان وموعد ومكان تسليم. الصقوا رسالتها من الواتساب، وويسي يطلّع الطلبات بمواعيدها."), icon: <ClipboardList size={30} />, art: "write" },
+  meetings: { title: tr("الاجتماعات"), sub: tr("الغرفة والمحضر"), body: tr("غرفة الفيديو، والمحضر اللي تصير بنوده مهام، والحجز مع الدكتورة — كلها بمكان واحد."), icon: <Video size={30} />, art: "look" },
+  tour: { title: tr("جولة بدقيقة"), sub: tr("وين كل شي"), body: tr("ويسي يمشي معكم على الموقع ويوريكم وين كل شي، بدقيقة وحدة."), icon: <Compass size={30} />, art: "wave" },
 };
 
 const GROUP_LABEL = { ready: tr("جهّزوا"), know: tr("اعرفوا") };
 /** الصفحات اللي ما تنفتح فيها النافذة لحالها */
-const QUIET = ["/meet", "/meeting-minutes/live", "/meeting-minutes/new", "/chat", "/checkout"];
 
 export default function SetupGuide() {
   const { currentUser, team } = useAuth();
@@ -65,7 +65,8 @@ export default function SetupGuide() {
 
   // أول دخول: تنفتح مرة وحدة (لو ما فيه نافذة ثانية مفتوحة)
   useEffect(() => {
-    if (!uid || setupSeen(uid) || QUIET.some((p) => pathname.startsWith(p))) return;
+    // بالرئيسية بس: اللي فتح قسم جاي لشغل، ما نغطيه عليه
+    if (!uid || setupSeen(uid) || pathname !== "/") return;
     const t = setTimeout(() => {
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       setOpen(true);
@@ -364,7 +365,7 @@ export default function SetupGuide() {
         <section className="sg-main" key={cur.id}>
           <div className="sg-art" aria-hidden>
             <span className="sg-ic">{meta.icon}</span>
-            <img src={meta.art} alt="" />
+            <PixelWesy key={meta.art} act={meta.art} size={170} />
           </div>
           <span className="sg-kick">
             {GROUP_LABEL[cur.group]} · {tr("{0} من {1}", String(groupSteps.indexOf(cur) + 1), String(groupSteps.length))}

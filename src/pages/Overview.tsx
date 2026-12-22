@@ -2,7 +2,6 @@ import { AwayStrip, useTeamTime } from "../components/sup/StudentTime";
 import { MeetLiveStrip } from "../components/meet/MeetLive";
 import { useEffect, useMemo, useState } from "react";
 import Dialog from "../components/ui/Dialog";
-import NotificationsBell from "../components/NotificationsBell";
 import HomeToasts from "../components/home/HomeToasts";
 import ReferralPopup from "../components/growth/ReferralPopup";
 import ErrorBoundary from "../components/ErrorBoundary";
@@ -179,6 +178,7 @@ export default function Overview() {
       </ErrorBoundary>
 
       <LuxHome
+        front={onHome}
         firstName={firstName}
         uid={currentUser?.id ?? ""}
         now={now}
@@ -205,11 +205,6 @@ export default function Overview() {
             <BreakerRow tasks={tasks} meId={currentUser?.id ?? ""} todayIso={todayIso} />
             <WesyHomeCard />
           </>
-        }
-        aside={
-          <div className="hidden self-start lg:block">
-            <NotificationsBell />
-          </div>
         }
         top={
           <>

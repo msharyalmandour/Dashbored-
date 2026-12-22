@@ -1,3 +1,4 @@
+import PixelWesy from "../components/brand/PixelWesy";
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Copy, Download, FileText, FolderOpen, Image as ImageIcon, Menu, PanelRightOpen, Pencil, Pin, RotateCcw, SquarePen, X } from "lucide-react";
@@ -235,9 +236,7 @@ export default function WesyChat() {
           </div>
         ) : !started ? (
           <div className="wc-hello">
-            <span className="wc-hello-mark" aria-hidden>
-              <WMark size={34} />
-            </span>
+            <PixelWesy act="wave" size={132} rounds={2} />
             <h1>{tr("هلا، أنا ويسي. وش تبي ننجز ببحثكم اليوم؟")}</h1>
             <p>{tr("أقدر أساعدكم بالبحث، وتحليل الدراسات، والكتابة، وتحليل البيانات، وتجهيز البحث للتسليم.")}</p>
             {!live && <p>{tr("هذي نسخة العرض. أرد عليكم بأمثلة واضحة، والحفظ يصير بحساب الفريق.")}</p>}

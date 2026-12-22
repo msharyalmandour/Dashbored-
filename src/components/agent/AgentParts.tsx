@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { CalendarDays, Check, ChevronLeft, Clock, Flag, HelpCircle, Mic, MessageSquareText, Pause, Play, Send, ShieldCheck, Sparkles, Undo2, UserRound, X } from "lucide-react";
 import clsx from "clsx";
 import AgentOrb from "../ui/AgentOrb";
-import AgentStreak from "./AgentStreak";
 import { VoiceRecorder, canTranscribeLive, transcribeServer, uploadVoice } from "../../lib/voice";
 import { agoLabel, canUndo, receiptLines, type NeedCard, type NeedIcon, type PlanRow, type Receipt } from "../../lib/agentPlan";
 import { tr } from "../../lib/i18n";
@@ -324,17 +323,20 @@ export function ListenView({ onClose, onSend, teamId }: { onClose: () => void; o
       <button type="button" className="ag-close-pill" onClick={onClose}>
         <X size={15} aria-hidden /> {tr("سكّروا")}
       </button>
-      {/* الكرة تكبر مع صوتكم الحقيقي (بدون حركة لا نهائية) */}
-      <div className="ag-listen-orb" style={{ transform: `scale(${(1 + lv * 0.09).toFixed(3)})` }}>
-        <AgentOrb size={230} state={working ? "thinking" : "idle"} />
-      </div>
+      {/* تلال ترتفع مع صوتكم الحقيقي، وتنام لما تسكتون */}
+      <svg className="ag-hills" viewBox="0 0 400 260" preserveAspectRatio="none" aria-hidden>
+        {[["#C9DCFB", "M0 96C120 20 280 60 400 30V260H0z", 46], ["#8FBAFF", "M0 60C110 70 250 130 400 104V260H0z", 34], ["#4C8DF6", "M0 150C90 128 210 176 400 168V260H0z", 24], ["#1F55B5", "M0 176C130 190 250 120 400 122V260H0z", 14]].map(([c, d, k]) => (
+          <path key={c} fill={c as string} d={d as string} style={{ transform: `translateY(${(-lv * (k as number)).toFixed(1)}px)` }} />
+        ))}
+      </svg>
+      <AgentOrb size={72} state={working ? "thinking" : "idle"} />
       <span className={clsx("ag-pill listen", !paused && !err && !working && "live")}>
         {!paused && !err && !working && <i aria-hidden className="ag-live-dot" />}
         {err ? tr("المايك مو شغّال") : working ? tr("نجهّز طلبكم…") : paused ? tr("وقّفنا · اضغطوا المايك وكمّلوا") : tr("نسمعك…")}
       </span>
       <p className="ag-transcript" aria-live="polite" dir="auto">
         {err ? (
-          <span className="text-base font-medium text-ws-text">{err}</span>
+          <span className="text-lg font-medium">{err}</span>
         ) : !hasText ? (
           <span>{serverOnly ? tr("تكلّموا، وإذا خلصتوا اضغطوا إرسال ونكتب كلامكم.") : tr("تكلّموا… مثل «وزّع مهام الأسبوع على الفريق»")}</span>
         ) : (
@@ -349,9 +351,6 @@ export function ListenView({ onClose, onSend, teamId }: { onClose: () => void; o
         )}
       </p>
       <span className="flex-1" />
-      <div className="w-full px-2">
-        <AgentStreak width={340} height={56} level={lv} />
-      </div>
       <div className="ag-listen-ctl">
         <button type="button" className="ag-round" onClick={toggle} disabled={!!err || working} aria-label={paused ? tr("كمّلوا") : tr("وقّفوا")}>
           {paused ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}
@@ -363,7 +362,7 @@ export function ListenView({ onClose, onSend, teamId }: { onClose: () => void; o
           disabled={!!err || working}
           aria-label={paused ? tr("كمّلوا الكلام") : tr("وقّفوا المايك")}
           aria-pressed={!paused}
-          style={{ boxShadow: `0 0 0 ${Math.round(8 + lv * 16)}px rgba(255,140,40,${(0.14 + lv * 0.16).toFixed(2)}), 0 20px 50px rgba(255,90,10,.45)` }}
+          style={{ boxShadow: `0 0 0 ${Math.round(6 + lv * 16)}px rgba(255,255,255,.28)` }}
         >
           <Mic size={26} aria-hidden />
         </button>
@@ -371,7 +370,7 @@ export function ListenView({ onClose, onSend, teamId }: { onClose: () => void; o
           {working ? <WSpin size={18} /> : <Send size={18} className="ltr:rotate-0 rtl:-scale-x-100" aria-hidden />}
         </button>
       </div>
-      <p className="m-0 -mt-2 text-xs text-[rgba(255,236,220,.6)] max-md:hidden">{tr("Enter = أرسلوا · مسافة = وقّفوا")}</p>
+      <p className="m-0 -mt-2 text-xs text-white max-md:hidden">{tr("Enter = أرسلوا · مسافة = وقّفوا")}</p>
     </div>
   );
 }

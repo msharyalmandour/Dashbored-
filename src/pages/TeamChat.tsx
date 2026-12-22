@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { AlarmClock, BarChart3, CalendarPlus, Download, FileUp, Mic, NotebookPen, SendToBack, BellRing, BookOpen, Check, CheckSquare, ChevronLeft, CircleAlert, CircleCheck, Copy, CornerUpLeft, FileText, Link2, MessageCircle, MoreHorizontal, Pencil, Plus, Search, SendHorizontal, Trash2, X } from "lucide-react";
 import Dialog from "../components/ui/Dialog";
 import Avatar from "../components/ui/Avatar";
+import ChromeBubble from "../components/chat/ChromeBubble";
 import { V3Glow } from "../components/v3/WriteHeader";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -825,14 +826,7 @@ export default function TeamChat() {
               {messages.length === 0 &&
                 (solo ? (
                   <div className="tc-empty">
-                    <div className="flex items-center" aria-hidden>
-                      <Avatar initials="" name={currentUser.name} avatar={currentUser.avatar} px={56} />
-                      {[0, 1, 2].map((i) => (
-                        <span key={i} className="tc-slot">
-                          <Plus size={20} />
-                        </span>
-                      ))}
-                    </div>
+                    <ChromeBubble />
                     <h2>{tr("ادعوا فريقكم وابدأوا هنا")}</h2>
                     <p>{tr("هنا قروب فريقكم بدل الواتساب: كل رسالة تقدر تصير مهمة، وكل دراسة تنشار لها بضغطة.")}</p>
                     {isLeader ? (
@@ -852,6 +846,7 @@ export default function TeamChat() {
                   </div>
                 ) : (
                   <div className="tc-empty">
+                    <ChromeBubble />
                     <div className="tc-faces !ms-0" aria-hidden>
                       {roster.slice(0, 5).map((m) => (
                         <Avatar key={m.id} initials="" name={m.name} avatar={m.avatar} px={48} />

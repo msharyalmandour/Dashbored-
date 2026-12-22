@@ -7,7 +7,6 @@ import {
   Check,
   Clock,
   Copy,
-  Gift,
   GraduationCap,
   Mail,
   MessageCircle,
@@ -24,6 +23,7 @@ import PeakBar from "../components/ui/PeakBar";
 import ThreeDotsMenu from "../components/ui/ThreeDotsMenu";
 import ContributionCard from "../components/ContributionCard";
 import AlertsCard from "../components/PushToggle";
+import GiftPolaroids from "../components/GiftPolaroids";
 import WhatsAppCard from "../components/WhatsAppCard";
 import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useTasksData } from "../hooks/useTasksData";
@@ -339,8 +339,10 @@ function ReferralCard() {
   const { stats } = useReferralStats();
   const [copied, setCopied] = useState(false);
 
-  if (!team?.referralCode) return null;
-  const referralLink = `${publicBase()}#/login?ref=${team.referralCode}`;
+  // بالعرض التجريبي ما فيه كود: الكرت يطلع وقت التطوير بس (?gift=1)
+  const code = team?.referralCode ?? (import.meta.env.DEV && window.location.hash.includes("gift=1") ? "DEMO" : null);
+  if (!code) return null;
+  const referralLink = `${publicBase()}#/login?ref=${code}`;
   const waMessage = tr("جربوا Wesync — منصة تنظّم بحث التخرج كامل بمكان واحد. سجّلوا من هذا الرابط وابدأوا تجربة 14 يوم مجانية. لما تبدأون فعليًا ناخذ أسبوعين هدية أنا وأنتم، ولما تشتركون شهر 🎁\n{0}", referralLink);
 
   const copy = async () => {
@@ -350,55 +352,34 @@ function ReferralCard() {
   };
 
   return (
-    <div data-learn="invite" className="h-full rounded-3xl bg-gradient-to-br from-amber-accent-300 via-brand-300 to-amber-accent-400 p-[1.5px] shadow-md shadow-brand-950/5">
-      <Card
-        tone="amber"
-        className="relative flex h-full flex-col overflow-hidden !rounded-[calc(1.75rem-1.5px)] !shadow-none"
-      >
-        <div className="pointer-events-none absolute -bottom-8 -end-8 h-32 w-32 rounded-full bg-gradient-to-br from-amber-accent-500/35 to-brand-600/20 blur-2xl" />
-        <div className="relative flex flex-1 flex-col">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-accent-500 text-white">
-            <Gift size={19} />
-          </span>
-          <p className="mt-3 font-bold text-brand-950">{tr("أهدوا فريق من دفعتكم أسبوعين")}</p>
-          <p className="mt-1 text-sm text-brand-950/55">{tr("لما يبدأون فعليًا (عضوين وأول قسم بالمقترح) تاخذون أنتم وهم أسبوعين، ولما يشتركون شهر كامل — تلقائيًا.")}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+    <div data-learn="invite" className="gift">
+      <GiftPolaroids />
+          <h2>{tr("أهدوا فريق من دفعتكم أسبوعين")}</h2>
+          <p>{tr("لما يبدأون فعليًا (عضوين وأول قسم بالمقترح) تاخذون أنتم وهم أسبوعين، ولما يشتركون شهر كامل — تلقائيًا.")}</p>
+          <div className="gift-acts">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(waMessage)}`}
               target="_blank"
               rel="noreferrer"
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-white/[0.07] px-3.5 text-sm font-bold text-ws-text ring-1 ring-white/10 transition hover:bg-white/[0.11]"
+              
             >
-              <MessageCircle size={13} />{tr("واتساب")}</a>
+              <MessageCircle size={18} aria-hidden />{tr("أرسلوها بالواتساب")}</a>
             <button
               onClick={copy}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-white/[0.07] px-3.5 text-sm font-bold text-ws-text ring-1 ring-white/10 transition hover:bg-white/[0.11]"
+              
             >
-              {copied ? <Check size={13} /> : <Copy size={13} />}
+              {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
               {copied ? tr("تم النسخ") : tr("نسخ الرابط")}
             </button>
           </div>
 
-          {stats && (
-            <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-paper/70 p-2.5">
-              <div className="text-center">
-                <p className="font-display text-lg font-extrabold text-brand-950">{stats.referredCount}</p>
-                <p className="text-xs font-semibold text-brand-950/50">{tr("فرق دعوتوها")}</p>
-              </div>
-              <div className="text-center">
-                <p className="font-display text-lg font-extrabold text-brand-950">{stats.activatedCount}</p>
-                <p className="text-xs font-semibold text-brand-950/50">{tr("بدأوا فعليًا")}</p>
-              </div>
-              <div className="text-center">
-                <p className="font-display text-lg font-extrabold text-amber-accent-600">
-                  {stats.bonusDaysEarned}
-                </p>
-                <p className="text-xs font-semibold text-brand-950/50">{tr("يوم مجاني ربحتوه")}</p>
-              </div>
-            </div>
+          {stats && stats.referredCount > 0 && (
+            <dl>
+              <div><dd>{stats.referredCount}</dd><dt>{tr("فرق دعوتوها")}</dt></div>
+              <div><dd>{stats.activatedCount}</dd><dt>{tr("بدأوا فعليًا")}</dt></div>
+              <div><dd>{stats.bonusDaysEarned}</dd><dt>{tr("يوم مجاني ربحتوه")}</dt></div>
+            </dl>
           )}
-        </div>
-      </Card>
     </div>
   );
 }
@@ -685,6 +666,7 @@ export default function Team() {
           </div>
         </div>
       )}
+      {mode === "mock" && import.meta.env.DEV && <ReferralCard />}
       {mode === "mock" && <ActivityLog />}
     </div>
   );

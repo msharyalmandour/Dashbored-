@@ -7,6 +7,7 @@ import type { NextStep } from "../../lib/nextSteps";
 import type { ReviewIssue } from "../../lib/taskLinks";
 import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
 import { daysUntil, formatDateShort, formatWeekday, getGreeting, parseDate } from "../../lib/date";
+import StreakWin from "./StreakWin";
 import DaySheet from "./DaySheet";
 import { dayItems, tasksWord } from "./dayItems";
 import { num } from "../v3/WriteHeader";
@@ -22,6 +23,7 @@ const first = (n: string) => n.trim().split(" ")[0] ?? "";
 /** الرئيسية الفخمة (التصميم الموحّد): عنوان + خطوة وحدة + كل اللي يهم الطالب بطاقات، وويسي بمشهده على الجنب. */
 export default function LuxHome(props: {
   firstName: string;
+  uid: string;
   now: Date;
   todayIso: string;
   pct: number;
@@ -43,7 +45,7 @@ export default function LuxHome(props: {
   top?: ReactNode;
   aside?: ReactNode;
 }) {
-  const { firstName, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside } = props;
+  const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, stagesDone, stagesTotal, canWrite, onSetDeadline, top, aside } = props;
   const { next, all: meets } = useUpcoming(now);
   const { items: feedback, patch } = useSupervisorFeedback();
   const openNotes = feedback.filter((f) => f.status === "open");
@@ -227,6 +229,8 @@ export default function LuxHome(props: {
       )}
 
       {top ? <div className="oh-rest">{top}</div> : null}
+
+      {(!note || noteLater) && <StreakWin weeks={weeks.weeks} uid={uid} />}
 
       {note && !noteLater && createPortal(
         <div className="oh-modal" role="dialog" aria-modal="true" aria-label={tr("ملاحظة المشرف/ة")}>

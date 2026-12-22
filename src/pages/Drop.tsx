@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Camera, Check, ChevronLeft, Download, ExternalLink, FileSearch, Folder, Lock, Paperclip, Sparkles, Undo2, WifiOff, ImageOff, RotateCcw, Wand2 } from "lucide-react";
 import Vessel from "../components/drop/Vessel";
+import FormatRing from "../components/drop/FormatRing";
+import FeatureIntro from "../components/wow/FeatureIntro";
 import PaperFan from "../components/drop/PaperFan";
 import { DEST_ICON, DestinationSheet, EditSheet, FileIcon, ResultCard } from "../components/drop/DropParts";
 import { useAuth } from "../context/AuthContext";
@@ -582,6 +584,19 @@ export default function Drop() {
   return (
     <div className="dr-page">
       {inputs}
+      <FeatureIntro
+        id="drop"
+        uid={currentUser?.id ?? ""}
+        pill={tr("ارموا أي شي")}
+        title={tr("ارموا أي صيغة")}
+        stage={<FormatRing />}
+        points={[
+          { icon: FileSearch, t: tr("ويسي يقراها ويقترح مكانها"), d: tr("دراسة تروح للمكتبة، وموعد للتقويم، وملاحظة تصير مهمة.") },
+          { icon: Check, t: tr("تأكدوا قبل لا تنحط"), d: tr("ولا شي ينحفظ قبل موافقتكم.") },
+          { icon: Undo2, t: tr("وتقدرون تتراجعون"), d: tr("تتراجعون عن الرمية كاملة بضغطة.") },
+        ]}
+        cta={tr("يلا نرمي")}
+      />
       {/* الجوال: الوعاء 280 + 4 أماكن على القوس الفوقاني، والأزرار تحت */}
       <div className={`dp-m flex lg:hidden${enter ? " dp-enter" : ""}`}>
         <div className="dp-m-stage" aria-hidden>

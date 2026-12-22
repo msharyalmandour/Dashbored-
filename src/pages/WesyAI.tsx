@@ -7,6 +7,7 @@ import { useUpcoming } from "../components/home/TeamMeetLux";
 import { peekDriveStatus } from "../lib/driveTeam";
 import { openAgent } from "../lib/agentBus";
 import { GoogleCalendarLogo, GoogleDriveLogo } from "../components/ui/BrandLogos";
+import WesyTour from "../components/wesy/WesyTour";
 import WesyRoles from "../components/wesy/WesyRoles";
 import { num } from "../components/v3/WriteHeader";
 import { tr } from "../lib/i18n";
@@ -44,6 +45,7 @@ export default function WesyAI() {
 
   return (
     <div className="wa">
+      <WesyTour uid={currentUser?.id ?? ""} />
       <div className="wa-halo" aria-hidden />
       <img className="wa-wesy" src="/lux/wz-wave.webp" alt="" width={220} height={518} decoding="async" />
       <h1 className="wa-title">{firstName ? tr("هلا {0}، وش نسوي اليوم؟", `⁨${firstName}⁩`) : tr("هلا، وش نسوي اليوم؟")}</h1>

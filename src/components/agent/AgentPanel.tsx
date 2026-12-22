@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, BarChart3, BookOpen, Clock, Mic, Plus, Send, Undo2, Users, X } from "lucide-react";
+import { AlertCircle, BarChart3, BookOpen, Clock, Mic, Plus, Send, Sparkles, SlidersHorizontal, Undo2, Users, X } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -17,6 +17,9 @@ import StreamedText from "../ui/StreamedText";
 import ThinkingLine from "../ui/ThinkingLine";
 import AiLockedCard from "../AiLockedCard";
 import PaperReaderCard from "../research/PaperReaderCard";
+import SuggestRings from "./SuggestRings";
+import StylePicker from "../wesy/StylePicker";
+import { getWesyStyle, withStyle } from "../../lib/wesyStyle";
 import AgentStreak from "./AgentStreak";
 import { Initial, ListenView, NeedsList, NextList, PlanCard, ReceiptCard, type Person } from "./AgentParts";
 import { useAgentRun } from "./useAgentRun";
@@ -126,6 +129,8 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
   const [recent, setRecent] = useState<Receipt[]>([]);
   const [study, setStudy] = useState<{ key: number; files: File[] } | null>(null);
   const [more, setMore] = useState(false);
+  const [suggest, setSuggest] = useState(false);
+  const [styling, setStyling] = useState(false);
   const [ctxLabel, setCtxLabel] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -169,15 +174,16 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
   // Esc يقفل (أو يرجع من «نسمعك»)، والتركيز يروح لخانة الكتابة على الديسكتوب
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (listen) setListen(false);
+      if (e.key !== "Escape" || styling) return;
+      if (suggest) setSuggest(false);
+      else if (listen) setListen(false);
       else onClose();
     };
     window.addEventListener("keydown", key);
     if (window.matchMedia("(min-width: 768px)").matches) inputRef.current?.focus();
     else panelRef.current?.focus();
     return () => window.removeEventListener("keydown", key);
-  }, [listen, onClose]);
+  }, [listen, suggest, styling, onClose]);
 
   // ── سياق: الموضوع · المقترح % · الفريق · الاجتماع ──
   const filled = sections.filter((s) => s.content.trim()).length;
@@ -227,7 +233,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
     const history: AskTurn[] = turns.flatMap((t): AskTurn[] => (t.role === "user" ? [{ role: "user", text: t.text }] : t.role === "agent" ? [{ role: "agent", text: t.text }] : []));
     setTurns((t) => [...t, { id: seq++, role: "user", text: q }]);
     setBusy(true);
-    const r = await askProjectAgent(q, history);
+    const r = await askProjectAgent(withStyle(q, getWesyStyle(me.id)), history);
     setBusy(false);
     const actions = r.data?.actions ?? [];
     const writes = actions.filter(isWrite);
@@ -296,6 +302,18 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
     inputRef.current?.focus();
   };
 
+  // «اقترح»: من وضعهم الحالي، مو قائمة ثابتة
+  const mine = tasks.filter((t) => t.assigneeId === me.id && t.status !== "done").length;
+  const hints = [
+    nextMeeting ? tr("جهّز أجندة اجتماعنا الجاي") : null,
+    feedback.some((f) => f.status === "open") ? tr("لخّص لي ملاحظات المشرف/ة المفتوحة") : null,
+    mine ? tr("بأي مهمة أبدأ اليوم؟") : null,
+    proposalPct < 100 ? tr("وش الناقص بالمقترح؟") : null,
+    tr("وين وقفنا بالبحث؟"),
+    tr("رتّب لنا أسبوعنا"),
+    tr("وش أكثر شي بتسأل عنه اللجنة؟"),
+  ].filter((x): x is string => !!x).slice(0, 5);
+
   const started = turns.length > 0;
   const hello = me.name.split(" ")[0];
   const hasText = !!text.trim();
@@ -322,6 +340,11 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                 <b className="block text-lg">{tr("ويسي")}</b>
                 <span className="ag-head-sub block text-xs leading-snug">{tr("يعرف بحثكم · ما يسوي شي بدون موافقتكم")}</span>
               </div>
+              {aiOk && (
+                <button type="button" className="ag-x" onClick={() => setStyling(true)} aria-label={tr("أسلوب ويسي")} title={tr("أسلوب ويسي")}>
+                  <SlidersHorizontal size={18} />
+                </button>
+              )}
               <button type="button" className="ag-x" onClick={onClose} aria-label={tr("إغلاق")}>
                 <X size={18} />
               </button>
@@ -488,6 +511,10 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                     <div className="min-w-0 flex-1">
                       <AgentStreak />
                     </div>
+                    <button type="button" className="ag-hint" aria-expanded={suggest} disabled={busy} onClick={() => setSuggest(true)}>
+                      <Sparkles size={16} aria-hidden />
+                      {tr("اقترح")}
+                    </button>
                     <button type="submit" className={clsx("ag-sq lg ag-send", hasText && "on")} disabled={busy || !hasText} aria-label={tr("أرسلوا")}>
                       <Send size={18} className="rtl:-scale-x-100" />
                     </button>
@@ -497,7 +524,18 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
             )}
           </div>
         )}
+        {suggest && (
+          <SuggestRings
+            items={hints}
+            onClose={() => setSuggest(false)}
+            onPick={(s) => {
+              setSuggest(false);
+              void send(s);
+            }}
+          />
+        )}
       </aside>
+      {styling && <StylePicker uid={me.id} onClose={() => setStyling(false)} />}
     </>
   );
 }

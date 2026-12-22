@@ -4,7 +4,6 @@ import { Gift, Users } from "lucide-react";
 import WLogo from "../components/brand/WLogo";
 import { useAuth } from "../context/AuthContext";
 import { demoCredentials, teamMembers } from "../data/mockData";
-import Logo from "../components/Logo";
 import CheckMail, { LightFan } from "../components/auth/CheckMail";
 import LangToggle from "../components/ui/LangToggle";
 import { tr } from "../lib/i18n";
@@ -37,13 +36,13 @@ const saudiUniversities = [
   tr("جامعة الإمام محمد بن سعود الإسلامية"),
 ];
 
-/** لحظة انتقال سينمائية عند نجاح الدخول: تلاشي لطبقة داكنة + تكبير خفيف
-    للشعار — بدل القطع الفجائي المباشر للوحة الفريق */
+/** بعد الدخول: حروف wesync تنط مكانها وحدة وحدة، وبعدها تنفتح مساحتهم */
+const LETTERS: [string, number, number, number][] = [["w", -96, 6, -12], ["e", -50, -16, 8], ["s", -14, 8, -6], ["y", 26, -10, 10], ["n", 66, 12, -8], ["c", 104, -6, 12]];
 function SuccessTransition() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#03060a] animate-[success-fade_0.5s_ease-out_forwards]">
-      <div className="animate-[success-pulse_0.65s_ease-out_forwards]">
-        <Logo size={72} />
+    <div className="hop" role="status" aria-label={tr("أهلًا بكم")}>
+      <div dir="ltr" aria-hidden>
+        {LETTERS.map(([l, x, y, r], i) => <b key={l} style={{ left: x, top: y, "--r": `${r}deg`, animationDelay: `${i * 0.05}s` } as React.CSSProperties}>{l}</b>)}
       </div>
     </div>
   );
@@ -90,7 +89,7 @@ export default function Login() {
 
   useEffect(() => {
     if (!celebrating) return;
-    const t = setTimeout(() => setReadyToNavigate(true), 650);
+    const t = setTimeout(() => setReadyToNavigate(true), 900);
     return () => clearTimeout(t);
   }, [celebrating]);
 
@@ -242,9 +241,9 @@ export default function Login() {
     <div className={`bl${blDone ? " done" : ""}`}>
       <div className="bl-auth">
         <div className="form">
-          <div className="bl-strip" aria-hidden>
-            {(signUpView ? ["team", "pink", "mint"] : ["turq", "purple", "yellow"]).map((k) => (
-              <div key={k} className="bl-tile"><img src={`/lux/ph-${k}.webp`} alt="" /></div>
+          <div className="lf" aria-hidden>
+            {(signUpView ? ["team", "pink", "mint", "yellow", "purple"] : ["turq", "purple", "yellow", "pink", "mint"]).map((k, i) => (
+              <span key={k} className={`l${i}`}><img src={`/lux/ph-${k}.webp`} alt="" /></span>
             ))}
           </div>
           <main className="flex w-full flex-1 flex-col justify-center py-6">

@@ -161,6 +161,7 @@ export default function Overview() {
 
       <LuxHome
         firstName={firstName}
+        uid={currentUser?.id ?? ""}
         now={now}
         todayIso={todayIso}
         pct={pct}

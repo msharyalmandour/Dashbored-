@@ -66,6 +66,14 @@ export interface StageData {
   docs: Map<string, string>;
   /** الأعمدة الجديدة (المرحلة ١٢) موجودة؟ */
   ready: boolean;
+  /** آخر تجاوز لبوابة الجودة بهالمرحلة (U4): مين ومتى وليش */
+  override: GateOverride | null;
+}
+export interface GateOverride {
+  reason: string;
+  failed: string[];
+  by: string | null;
+  at: string;
 }
 
 // ───────── قرارات صافية ─────────
@@ -137,12 +145,14 @@ export async function loadStage(projectId: string, teamId: string, key: string):
     ready = false;
     rq = (await db.from("project_requirements").select(BASE).eq("research_project_id", projectId).eq("status", "approved").order("order_index").limit(300)) as typeof rq;
   }
-  const [st, ch, mem, docs] = await Promise.all([
+  const [st, ch, mem, docs, ov] = await Promise.all([
     db.from("research_stages").select("id, stage_key, status, applies, start_date, target_date, due_kind").eq("research_project_id", projectId),
     db.from("research_chapters").select("id, title").eq("research_project_id", projectId),
     db.from("profiles").select("id, name, initials, color").eq("team_id", teamId),
     db.from("research_documents").select("id, name").eq("research_project_id", projectId).neq("status", "removed"),
+    db.from("activity_log").select("actor_id, details, created_at").eq("research_project_id", projectId).eq("action", "stage.gate_override").order("created_at", { ascending: false }).limit(20),
   ]);
+  const ovRow = ((ov.data ?? []) as { actor_id: string | null; details: { stage?: string; reason?: string; failed?: string[] } | null; created_at: string }[]).find((r) => r.details?.stage === key);
   const chTitle = new Map(((ch.data ?? []) as { id: string; title: string }[]).map((c) => [c.id, c.title]));
   type RawStage = { id: string; stage_key: string; status: StageInfo["status"]; applies?: boolean; start_date: string | null; target_date: string | null; due_kind?: DueKind | null };
   const all: StageInfo[] = ((st.data ?? []) as RawStage[]).map((s) => ({ id: s.id, key: s.stage_key, status: s.status, applies: s.applies !== false, start: s.start_date, due: s.target_date, kind: s.due_kind ?? null }));
@@ -160,6 +170,7 @@ export async function loadStage(projectId: string, teamId: string, key: string):
     members: (mem.data ?? []) as Member[],
     docs: new Map(((docs.data ?? []) as { id: string; name: string }[]).map((d) => [d.id, d.name])),
     ready,
+    override: ovRow ? { reason: ovRow.details?.reason ?? "", failed: ovRow.details?.failed ?? [], by: ovRow.actor_id, at: ovRow.created_at } : null,
   };
 }
 
@@ -179,11 +190,17 @@ export async function assignReq(id: string, uid: string | null): Promise<boolean
   return !error;
 }
 
-/** المرحلة خلصت: تنعلّم «done» والمنطبقة بعدها تصير «active» (A6.4) */
-export async function completeStage(projectId: string, d: Pick<StageData, "stage" | "all">): Promise<string | null> {
+/** المرحلة خلصت: تنعلّم «done» والمنطبقة بعدها تصير «active» (A6.4).
+ *  لو بوابة الجودة ما اكتملت، لازم override بسبب مكتوب، وينحفظ بالسجل (U4 · C41). */
+export async function completeStage(projectId: string, d: Pick<StageData, "stage" | "all">, override?: { reason: string; failed: string[] }): Promise<string | null | false> {
   if (!isSupabaseConfigured) return null;
   const db = supabase!;
   const today = new Date().toISOString().slice(0, 10);
+  if (override) {
+    const { error } = await db.from("activity_log").insert({ research_project_id: projectId, action: "stage.gate_override", entity_type: "research_stage", entity_id: d.stage.id, details: { stage: d.stage.key, reason: override.reason.trim().slice(0, 600), failed: override.failed } });
+    if (error) return false; // ما نقفل بدون ما ينحفظ السبب
+    track("stage_gate_override", { stage: d.stage.key });
+  }
   if (d.stage.id) await db.from("research_stages").update({ status: "done", progress: 100, completed_date: today }).eq("id", d.stage.id);
   const next = stageAfter(d.all, d.stage.key);
   if (next?.id && next.status === "upcoming") await db.from("research_stages").update({ status: "active" }).eq("id", next.id);

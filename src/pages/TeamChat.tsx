@@ -5,7 +5,6 @@ import { AlarmClock, BarChart3, CalendarPlus, Download, FileUp, Mic, NotebookPen
 import Dialog from "../components/ui/Dialog";
 import Avatar from "../components/ui/Avatar";
 import ChromeBubble from "../components/chat/ChromeBubble";
-import { V3Glow } from "../components/v3/WriteHeader";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -760,7 +759,6 @@ export default function TeamChat() {
 
   return (
     <div className="v3 relative">
-      <V3Glow />
       <div className="tc-shell">
         <div className="tc-wrap relative" style={{ "--tc-h": `${composerH}px` } as CSSProperties}>
           <header>

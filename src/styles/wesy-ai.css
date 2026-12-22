@@ -35,7 +35,7 @@
   font-weight: 700;
   font-size: clamp(32px, 5vw, 54px);
   line-height: 1.2;
-  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  background: linear-gradient(180deg, #eff5fe 35%, #C4DAFB 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -54,8 +54,8 @@
   padding: 16px 16px 12px 20px;
   border: 1px solid transparent;
   background:
-    linear-gradient(180deg, #160c07, #0d0705) padding-box,
-    linear-gradient(135deg, rgba(255, 200, 130, 0.6), rgba(76,141,246,0.12) 40%, rgba(143,186,255,0.4)) border-box;
+    linear-gradient(180deg, #090D14, #0d0705) padding-box,
+    linear-gradient(135deg, rgba(133,177,252, 0.6), rgba(76,141,246,0.12) 40%, rgba(143,186,255,0.4)) border-box;
   box-shadow: 0 30px 80px -30px rgba(76,141,246,0.5);
 }
 .wa-box textarea {

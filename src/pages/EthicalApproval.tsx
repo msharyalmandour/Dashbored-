@@ -6,7 +6,7 @@ import { EditorCard, SectionRail } from "../components/v3/WriteKit";
 import { openAgent, setAgentContext } from "../lib/agentBus";
 import { Link } from "react-router-dom";
 import FileAttach from "../components/FileAttach";
-import WriteHeader, { V3Glow, num } from "../components/v3/WriteHeader";
+import WriteHeader, { num } from "../components/v3/WriteHeader";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
 import { photoFor } from "../lib/doorPhotos";
 import { usePaperMode } from "../lib/paperMode";
@@ -221,7 +221,6 @@ export default function EthicalApprovalPage() {
 
   return (
     <div className="v3 relative">
-      <V3Glow />
       <WriteHeader fallbackTitle={tr("الموافقة الأخلاقية")} style={rise(0)} live={{ ethics: s3 }} />
 
       <div className="mb-[18px]">

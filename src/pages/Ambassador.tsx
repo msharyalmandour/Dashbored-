@@ -5,7 +5,6 @@ import { supabase } from "../lib/supabaseClient";
 import { publicOrigin } from "../lib/publicUrl";
 import { ambassadorLevel } from "../lib/ambassadorLevel";
 import { LuxHead } from "../components/lux/Lux";
-import { V3Glow } from "../components/v3/WriteHeader";
 import { WesyAvatar } from "../components/brand/Wesy";
 import { tr } from "../lib/i18n";
 
@@ -62,7 +61,6 @@ export default function Ambassador() {
 
   return (
     <div className="v3 relative">
-      <V3Glow />
       <LuxHead kicker={tr("سفراء Wesync")} title={tr("كودكم")} sub={tr("كل فريق يبدأ فعليًا من كودكم = شهر مجاني لكم وله")} />
       {state === "soon" && <p className="lx-card text-sm text-ws-muted">{tr("برنامج السفراء ينفتح قريب.")}</p>}
       {state === "ok" && code && (

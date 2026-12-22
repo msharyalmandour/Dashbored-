@@ -20,7 +20,7 @@ export function UpdateCard({ body, time }: { body: string; time: string }) {
   const tail = rest.filter((l) => !l.startsWith("- "));
   return (
     <div className="my-3 flex justify-center px-2">
-      <div className="w-full max-w-[520px] rounded-[20px] border border-[rgba(255,138,36,0.28)] bg-[#100906] p-4 shadow-[0_0_40px_-18px_rgba(255,106,0,0.5)]">
+      <div className="w-full max-w-[520px] rounded-[20px] border border-[rgba(81,143,251,0.28)] bg-[#070A0F] p-4 shadow-[0_0_40px_-18px_rgba(46,121,250,0.5)]">
         <div className="flex items-center gap-2.5">
           <WesyAvatar size={34} state="greet" />
           <div className="min-w-0 flex-1">

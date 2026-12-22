@@ -59,7 +59,7 @@
   margin: 4px 0 0;
   font-size: clamp(38px, 5vw, 58px);
   line-height: 1.1;
-  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  background: linear-gradient(180deg, #eff5fe 35%, #C4DAFB 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -156,10 +156,10 @@
   flex-wrap: wrap;
   padding: 20px 24px;
   background:
-    linear-gradient(180deg, #160c07, #0d0705) padding-box,
-    linear-gradient(135deg, rgba(255, 200, 130, 0.6), rgba(76,141,246,0.12) 38%, rgba(76,141,246,0.05) 62%, rgba(143,186,255,0.4)) border-box;
+    linear-gradient(180deg, #090D14, #0d0705) padding-box,
+    linear-gradient(135deg, rgba(133,177,252, 0.6), rgba(76,141,246,0.12) 38%, rgba(76,141,246,0.05) 62%, rgba(143,186,255,0.4)) border-box;
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 220, 0.07),
+    inset 0 1px 0 rgba(221,233,254, 0.07),
     0 40px 90px -40px #000,
     0 0 90px -40px rgba(76,141,246,0.65);
 }
@@ -193,13 +193,13 @@ a.lh-card:hover {
 }
 .lh-card.hot {
   background:
-    linear-gradient(160deg, rgba(76,141,246,0.14), rgba(20, 11, 7, 0.92)) padding-box,
-    linear-gradient(140deg, rgba(255, 200, 130, 0.65), rgba(76,141,246,0.1) 50%, rgba(143,186,255,0.35)) border-box;
+    linear-gradient(160deg, rgba(76,141,246,0.14), rgba(9,12,18, 0.92)) padding-box,
+    linear-gradient(140deg, rgba(133,177,252, 0.65), rgba(76,141,246,0.1) 50%, rgba(143,186,255,0.35)) border-box;
 }
 .lh-card.warn {
   background:
-    linear-gradient(180deg, rgba(255, 90, 50, 0.06), rgba(255, 255, 255, 0.01)) padding-box,
-    linear-gradient(160deg, rgba(255, 120, 80, 0.45), rgba(255, 255, 255, 0.04) 50%, rgba(255, 120, 80, 0.2)) border-box;
+    linear-gradient(180deg, rgba(95,152,251, 0.06), rgba(255, 255, 255, 0.01)) padding-box,
+    linear-gradient(160deg, rgba(116,166,251, 0.45), rgba(255, 255, 255, 0.04) 50%, rgba(116,166,251, 0.2)) border-box;
 }
 .lh-slim {
   padding: 14px 18px;
@@ -250,7 +250,7 @@ a.lh-card:hover {
   background: linear-gradient(180deg, #5F9AF8, #3E73C4);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(120, 30, 0, 0.25),
+    inset 0 -2px 0 rgba(4,60,157, 0.25),
     0 12px 30px -12px rgba(76,141,246,0.85);
   transition: transform 0.2s ease-out;
 }
@@ -301,8 +301,8 @@ a.lh-card:hover {
   font-size: 12px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 60, 30, 0.14);
-  border: 1px solid rgba(255, 90, 50, 0.4);
+  background: rgba(75,140,250, 0.14);
+  border: 1px solid rgba(95,152,251, 0.4);
   white-space: nowrap;
 }
 .lh-live i {
@@ -472,8 +472,8 @@ a.lh-card:hover {
   border: 1px solid transparent;
   min-height: 300px;
   background:
-    radial-gradient(120% 80% at 50% 78%, #2b1408 0%, #060B16 55%, #03070E 100%) padding-box,
-    linear-gradient(170deg, rgba(255, 200, 130, 0.45), rgba(76,141,246,0.06) 40%, rgba(143,186,255,0.25)) border-box;
+    radial-gradient(120% 80% at 50% 78%, #0C1627 0%, #060B16 55%, #03070E 100%) padding-box,
+    linear-gradient(170deg, rgba(133,177,252, 0.45), rgba(76,141,246,0.06) 40%, rgba(143,186,255,0.25)) border-box;
 }
 @media (max-width: 1599px) {
   .lh-scene {
@@ -510,7 +510,7 @@ a.lh-card:hover {
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 12px;
-  background: rgba(244, 236, 228, 0.06);
+  background: rgba(228,234,244, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .lh-cap {
@@ -528,7 +528,7 @@ a.lh-card:hover {
   margin: 4px 0 0;
   font-size: 32px;
   line-height: 1.25;
-  background: linear-gradient(180deg, #eff5fe 35%, #ebc79a 100%);
+  background: linear-gradient(180deg, #eff5fe 35%, #C4DAFB 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -543,7 +543,7 @@ a.lh-card:hover {
   align-items: center;
   gap: 10px;
   padding-inline: 18px 6px;
-  background: rgba(244, 236, 228, 0.07);
+  background: rgba(228,234,244, 0.07);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(143,186,255,0.3);
   color: #cdbfaf;
@@ -731,8 +731,8 @@ a.lh-card:hover {
 }
 .lh-card.hot {
   background:
-    linear-gradient(160deg, color-mix(in srgb, var(--c, #3E73C4) 18%, transparent), rgba(20, 11, 7, 0.92)) padding-box,
-    linear-gradient(140deg, color-mix(in srgb, var(--c, #ffc882) 75%, transparent), rgba(255, 255, 255, 0.05) 50%, color-mix(in srgb, var(--c, #8FBAFF) 35%, transparent)) border-box;
+    linear-gradient(160deg, color-mix(in srgb, var(--c, #3E73C4) 18%, transparent), rgba(9,12,18, 0.92)) padding-box,
+    linear-gradient(140deg, color-mix(in srgb, var(--c, #C4DAFB) 75%, transparent), rgba(255, 255, 255, 0.05) 50%, color-mix(in srgb, var(--c, #8FBAFF) 35%, transparent)) border-box;
 }
 .lh-card .lh-gold {
   color: var(--c, var(--lh-gold));

@@ -146,3 +146,6 @@ html:not([data-reduce-motion="true"]) [data-rise]:not(.in){opacity:0;transform:t
 .bl-orl::before,.bl-orl::after{content:"";flex:1;height:1px;background:#E2D9D0}
 /* أمان: بعد ثانيتين ونص كل شي ظاهر حتى لو المتصفح ما شغّل الحركة (وضع توفير البطارية، تبويب بالخلفية…) */
 .bl.done .bl-pop{animation:none!important;opacity:1!important}
+
+/* الثيم الأسود يبيّض العناوين غصب، وصفحة الهبوط فاتحة */
+:root .bl.bl :is(h1, h2):not(.bl-dark *) { background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor !important; }

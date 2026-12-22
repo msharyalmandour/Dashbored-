@@ -16,7 +16,7 @@ import SectionTasks from "../components/write/SectionTasks";
 import { useResearchProject } from "../hooks/useResearchProject";
 import type { ProposalSectionKey, ResearchProjectStatus, ResearchType } from "../data/types";
 import { formatDateLongEn } from "../lib/date";
-import WriteHeader, { TYPE_LABEL, V3Glow } from "../components/v3/WriteHeader";
+import WriteHeader, { TYPE_LABEL } from "../components/v3/WriteHeader";
 import { EditorCard, SectionRail, WordsSaved } from "../components/v3/WriteKit";
 import { usePaperMode } from "../lib/paperMode";
 import { useTypingPresence } from "../hooks/useTypingPresence";
@@ -216,9 +216,9 @@ export default function Proposal() {
       className={`min-w-0 rounded-2xl px-3.5 py-3 ${variant === "aim" ? "v3-glow" : ""}`}
       style={
         variant === "gap"
-          ? { border: "1px solid rgba(255,180,68,.5)", background: "linear-gradient(180deg,rgba(255,150,40,.16),rgba(255,150,40,.04))" }
+          ? { border: "1px solid rgba(112,163,251,.5)", background: "linear-gradient(180deg,rgba(85,146,251,.16),rgba(85,146,251,.04))" }
           : variant === "aim"
-            ? { border: "1.5px dashed rgba(255,180,68,.6)" }
+            ? { border: "1.5px dashed rgba(112,163,251,.6)" }
             : { border: "1px solid rgba(255,255,255,.1)" }
       }
     >
@@ -269,7 +269,6 @@ export default function Proposal() {
       </div>
 
       <div className="relative print:hidden">
-        <V3Glow />
         <WriteHeader fallbackTitle={tr("المقترح البحثي")} style={rise(0)} live={{ proposal: doneCount }} />
 
         {ordered.length > 0 && (
@@ -376,7 +375,7 @@ export default function Proposal() {
                         <span className="wf-lbl">
                           {tr("الفجوة")} {!isEn && <span className="font-normal">· Research Gap</span>}
                         </span>
-                        <AutoSaveTextarea value={gap.gapStatement} onSave={(v) => saved(updateGap({ gapStatement: v }))} placeholder={tr("اكتبوا صياغة الفجوة البحثية هنا...")} className="wf-ed sm !shadow-[inset_0_0_0_1.5px_rgba(255,180,68,.45)]" />
+                        <AutoSaveTextarea value={gap.gapStatement} onSave={(v) => saved(updateGap({ gapStatement: v }))} placeholder={tr("اكتبوا صياغة الفجوة البحثية هنا...")} className="wf-ed sm !shadow-[inset_0_0_0_1.5px_rgba(112,163,251,.45)]" />
                       </label>
                       <label className="wf-fld !mt-0">
                         <span className="wf-lbl">

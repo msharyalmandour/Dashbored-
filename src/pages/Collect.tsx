@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { BarChart3, ChevronLeft, ClipboardList, FileSignature, FolderOpen, Library, Mic, ShieldCheck, Users } from "lucide-react";
 import AgentWave from "../components/ui/AgentWave";
 import clsx from "clsx";
-import { V3Glow, num } from "../components/v3/WriteHeader";
+import { num } from "../components/v3/WriteHeader";
 import { useAuth } from "../context/AuthContext";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useSurveys, useSurveyResponseCounts, useSurveyResponses, type Survey, type SurveyResponse } from "../hooks/useSurveys";
@@ -177,7 +177,6 @@ export default function Collect() {
 
   return (
     <div className="v3 relative">
-      <V3Glow />
 
       {/* ── الترويسة ── */}
       <header className="v3-rise relative mb-5 flex flex-wrap items-end gap-3" style={rise(0)}>
@@ -235,8 +234,8 @@ export default function Collect() {
                   ...rise(i + 1),
                   ...(now
                     ? {
-                        borderColor: "rgba(255,180,68,.55)",
-                        background: "linear-gradient(170deg,rgba(255,130,30,.24),rgba(255,255,255,.03)), rgba(14,10,8,.72)",
+                        borderColor: "rgba(112,163,251,.55)",
+                        background: "linear-gradient(170deg,rgba(75,140,250,.24),rgba(255,255,255,.03)), rgba(14,10,8,.72)",
                       }
                     : {}),
                 }}
@@ -308,7 +307,7 @@ export default function Collect() {
                         ...({ ["--v3-d" as string]: i } as CSSProperties),
                         ...(filled
                           ? { background: "linear-gradient(135deg,#4C8DF6,#8FBAFF)", color: "#060B16" }
-                          : { border: `1.5px dashed ${next ? "rgba(255,180,68,.7)" : "rgba(255,255,255,.2)"}`, color: next ? "#8FBAFF" : "var(--ws-c-muted)" }),
+                          : { border: `1.5px dashed ${next ? "rgba(112,163,251,.7)" : "rgba(255,255,255,.2)"}`, color: next ? "#8FBAFF" : "var(--ws-c-muted)" }),
                       }}
                     >
                       {perDot === 1 ? num(i + 1) : ""}
@@ -367,7 +366,7 @@ export default function Collect() {
 
         <aside className="flex min-w-0 flex-col gap-4">
           {/* المحلل */}
-          <section className="v3-g v3-hover v3-rise flex flex-col gap-2.5 p-[18px]" style={{ ...rise(6), borderColor: "rgba(255,180,68,.3)" }} aria-labelledby="analyst-title">
+          <section className="v3-g v3-hover v3-rise flex flex-col gap-2.5 p-[18px]" style={{ ...rise(6), borderColor: "rgba(112,163,251,.3)" }} aria-labelledby="analyst-title">
             <div className="flex items-center gap-2.5">
               <span className="v3-orb h-[30px] w-[30px]" aria-hidden />
               <div>
@@ -419,7 +418,7 @@ export default function Collect() {
                       style={{
                         ...({ ["--v3-i" as string]: i } as CSSProperties),
                         height: `${Math.max(6, (b.n / themeMax) * 100)}%`,
-                        background: i === themeBars.length - 1 ? "linear-gradient(180deg,#E2EDFD,#3E73C4)" : "rgba(255,180,68,.4)",
+                        background: i === themeBars.length - 1 ? "linear-gradient(180deg,#E2EDFD,#3E73C4)" : "rgba(112,163,251,.4)",
                       }}
                     />
                   ))}
@@ -452,7 +451,7 @@ export default function Collect() {
                       style={{
                         ...({ ["--v3-i" as string]: i } as CSSProperties),
                         height: `${Math.max(6, (c.total / chartMax) * 100)}%`,
-                        background: i === chart.length - 1 ? "linear-gradient(180deg,#E2EDFD,#3E73C4)" : "rgba(255,180,68,.4)",
+                        background: i === chart.length - 1 ? "linear-gradient(180deg,#E2EDFD,#3E73C4)" : "rgba(112,163,251,.4)",
                       }}
                     />
                   ))}

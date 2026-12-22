@@ -10,7 +10,8 @@ import Sidebar from "./Sidebar";
 import { doorFor } from "../lib/doorFor";
 import TopNav from "./TopNav";
 import SectionTabs from "./SectionTabs";
-import LuxSectionScene, { LuxSideScene, sectionOf, useHasScene } from "./LuxSectionScene";
+import PageScene from "./scene/PageScene";
+import { sectionOf } from "../lib/sectionOf";
 import "../styles/lux-global.css";
 import { PageHelpButton } from "./help/PageHelp";
 import PaymentProofUpload from "./PaymentProofUpload";
@@ -43,7 +44,6 @@ import "../styles/motion.css";
 import InviteSeats from "./growth/InviteSeats";
 import GiftNotice from "./growth/GiftNotice";
 import WesyCall from "./meet/WesyCall";
-import SideHandle, { useSideHidden } from "./SideHandle";
 import { clearDocCode, clearSignupRef, parseRef, storedDocCode, storedSignupRef } from "../lib/signupSource";
 import { supabase } from "../lib/supabaseClient";
 
@@ -67,7 +67,6 @@ const pageHeaderRoutes = new Set([
 /** صفحات عنوانها داخل الصفحة نفسها — الشريط العلوي ما يكرره (بدون تفعيل ستايل الترويسة الموحّدة) */
 
 export default function Layout() {
-  const hasScene = useHasScene();
   const motionRoot = useRef<HTMLDivElement>(null);
   const { currentUser, canWrite, loading, mode, subscriptionState, isLeader, team } = useAuth();
   const location = useLocation();
@@ -80,7 +79,6 @@ export default function Layout() {
     document.documentElement.dataset.sec = doorFor(location.pathname);
   }, [location.pathname]);
   // الكمبيوتر: القائمة تنسحب وتختفي والداش ياخذ الشاشة كاملة
-  const [sideHidden, setSideHidden] = useSideHidden();
   // «قلّل الحركة» و«وضع الورقة»: الجهاز فورًا، وبعدها الحساب يغلب لو المستخدم اختار من جهاز ثاني
   const userId = currentUser?.id;
   // بعد التسجيل: نربط الفريق بكود الدكتورة (/j/:code) أو كود السفير (?ref=MSHARY-KAU) — مرة وحدة
@@ -158,7 +156,6 @@ export default function Layout() {
       <GlobalDrop />
       <BottomNav />
       <Sidebar open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-      <SideHandle hidden={sideHidden} setHidden={setSideHidden} />
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* «؟» وش هذي الصفحة — بالديسكتوب فوق زاوية المحتوى (بالجوال بالشريط العلوي) */}
         <PageHelpButton className="absolute end-6 top-6 z-20 !hidden md:!inline-flex print:!hidden" />
@@ -217,17 +214,14 @@ export default function Layout() {
               data-sec={sectionOf(location.pathname)}
               className="animate-[page-in_0.35s_ease-out]"
             >
-              <div className={hasScene ? "lxp" : undefined}>
-                <div className="min-w-0">
-                  <LuxSectionScene />
-                  <SectionTabs />
-                  <GiftNotice />
-                  <InviteSeats />
-                  <Suspense fallback={<RouteFallback />}>
-                    <Outlet />
-                  </Suspense>
-                </div>
-                {hasScene && <LuxSideScene />}
+              <PageScene />
+              <SectionTabs />
+              <GiftNotice />
+              <InviteSeats />
+              <div className="pg">
+                <Suspense fallback={<RouteFallback />}>
+                  <Outlet />
+                </Suspense>
               </div>
             </div>
           </div>

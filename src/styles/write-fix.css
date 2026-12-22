@@ -25,11 +25,11 @@
   .wf-sec .wf-t { display: block; font-size: 16px; font-weight: 700; color: #F2EBE3; line-height: 1.35; }
   .wf-sec .wf-e { display: block; font-size: 12px; color: #8F857C; direction: ltr; text-align: right; }
   [dir="ltr"] .wf-sec .wf-e { text-align: left; }
-  .wf-sec[aria-current="step"] { background: linear-gradient(90deg, rgba(255,150,50,.04), rgba(255,150,50,.14)); box-shadow: inset 0 0 0 1px rgba(255,190,110,.4); }
-  .wf-sec[aria-current="step"] .wf-dn { background: #F2EBE3; color: #050A14; border-color: #F2EBE3; box-shadow: 0 0 0 4px rgba(255,154,60,.18); }
+  .wf-sec[aria-current="step"] { background: linear-gradient(90deg, rgba(95,152,251,.04), rgba(95,152,251,.14)); box-shadow: inset 0 0 0 1px rgba(116,166,251,.4); }
+  .wf-sec[aria-current="step"] .wf-dn { background: #F2EBE3; color: #050A14; border-color: #F2EBE3; box-shadow: 0 0 0 4px rgba(105,158,251,.18); }
   .wf-sec.done .wf-dn { background: #8FBAFF; border-color: #8FBAFF; color: #0b2015; }
   .wf-st { margin-inline-start: auto; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-  .wf-st.now { color: #8FBAFF; background: rgba(255,180,68,.14); }
+  .wf-st.now { color: #8FBAFF; background: rgba(112,163,251,.14); }
   .wf-st.done { color: #8FBAFF; background: rgba(170,200,250,.12); }
 
   /* أزرار */
@@ -44,7 +44,7 @@
   .wf-mode { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(224,236,253,.08); flex: none; }
   .wf-mode button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #ABA095; }
   .wf-mode button[aria-pressed="true"] { background: rgba(255,255,255,.12); color: #F2EBE3; }
-  .wf-hint { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--ws-r-m); background: rgba(255,180,68,.07); box-shadow: inset 0 0 0 1px rgba(255,180,68,.18); font-size: 14px; line-height: 1.7; color: #E9D3B8; }
+  .wf-hint { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--ws-r-m); background: rgba(112,163,251,.07); box-shadow: inset 0 0 0 1px rgba(112,163,251,.18); font-size: 14px; line-height: 1.7; color: #E9D3B8; }
   .wf-hint b { color: #8FBAFF; }
   textarea.wf-ed, .wf-ed { width: 100%; box-sizing: border-box; border: 0; outline: 0; resize: vertical; border-radius: var(--ws-r-m); min-height: 300px; padding: 20px 22px; background: rgba(0,0,0,.22); box-shadow: inset 0 0 0 1px rgba(224,236,253,.08); font: inherit; font-size: 18px; line-height: 2; color: #F2EBE3; transition: box-shadow .2s; }
   textarea.wf-ed::placeholder { color: #6F665E; }
@@ -57,7 +57,7 @@
   .wf-fin:focus { box-shadow: inset 0 0 0 1.5px rgba(108,162,246,.45); }
   .wf-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border-radius: var(--ws-r-s); font-size: 14px; font-weight: 700; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(224,236,253,.08); color: #D9D0C6; transition: background .2s; }
   .wf-opt .wf-rd { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3); flex: none; box-sizing: border-box; }
-  .wf-opt[aria-pressed="true"], .wf-opt[aria-checked="true"] { background: rgba(255,154,60,.12); box-shadow: inset 0 0 0 1.5px rgba(108,162,246,.55); color: #FFE1C2; }
+  .wf-opt[aria-pressed="true"], .wf-opt[aria-checked="true"] { background: rgba(105,158,251,.12); box-shadow: inset 0 0 0 1.5px rgba(108,162,246,.55); color: #FFE1C2; }
   .wf-opt[aria-pressed="true"] .wf-rd, .wf-opt[aria-checked="true"] .wf-rd { border: 5px solid #4C8DF6; }
   .wf-kv { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.06); font-size: 14px; }
   .wf-kv > span { color: #ABA095; }
@@ -65,6 +65,6 @@
   .wf-tpl { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--ws-r-m); background: rgba(255,255,255,.035); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
 
   /* شارة الكوتش جنب كرة الوكيل */
-  .wf-coach { padding: 8px 14px; border-radius: 999px; background: rgba(26,16,11,.9); box-shadow: inset 0 0 0 1px rgba(190,214,250,.18), 0 10px 30px rgba(0,0,0,.5); font-size: 14px; color: #E9C9A0; white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+  .wf-coach { padding: 8px 14px; border-radius: 999px; background: rgba(13,17,24,.9); box-shadow: inset 0 0 0 1px rgba(190,214,250,.18), 0 10px 30px rgba(0,0,0,.5); font-size: 14px; color: #C4DAFB; white-space: nowrap; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
   .wf-coach b { color: #F2EBE3; }
 }

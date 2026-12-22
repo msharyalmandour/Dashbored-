@@ -22,11 +22,11 @@ export default function StylePicker({ uid, onClose }: { uid: string; onClose: (s
   const dir = isEn ? 1 : -1;
 
   return createPortal(
-    <div ref={box} className="sp" role="dialog" aria-modal="true" aria-labelledby="sp-h" style={{ "--c": me.c } as React.CSSProperties}>
-      <div className="sp-rings" aria-hidden><i /><i /><i /></div>
-      <button type="button" className="sp-x" onClick={() => onClose(null)} aria-label={tr("إغلاق")}><X size={20} /></button>
-      <h2 id="sp-h">{tr("اختاروا أسلوب ويسي")}</h2>
-      <div className="sp-stage">
+    <div ref={box} className="spk" role="dialog" aria-modal="true" aria-labelledby="spk-h" style={{ "--c": me.c } as React.CSSProperties}>
+      <div className="spk-rings" aria-hidden><i /><i /><i /></div>
+      <button type="button" className="spk-x" onClick={() => onClose(null)} aria-label={tr("إغلاق")}><X size={20} /></button>
+      <h2 id="spk-h">{tr("اختاروا أسلوب ويسي")}</h2>
+      <div className="spk-stage">
         {WESY_STYLES.map((s, i) => {
           let o = (i - on + n) % n;
           if (o > n / 2) o -= n;
@@ -36,19 +36,19 @@ export default function StylePicker({ uid, onClose }: { uid: string; onClose: (s
             </span>
           );
         })}
-        <button type="button" className="sp-prev" onClick={() => go(-1)} aria-label={tr("السابق")}>{isEn ? <ChevronLeft size={22} /> : <ChevronRight size={22} />}</button>
-        <button type="button" className="sp-next" data-first onClick={() => go(1)} aria-label={tr("التالي")}>{isEn ? <ChevronRight size={22} /> : <ChevronLeft size={22} />}</button>
+        <button type="button" className="spk-prev" onClick={() => go(-1)} aria-label={tr("السابق")}>{isEn ? <ChevronLeft size={22} /> : <ChevronRight size={22} />}</button>
+        <button type="button" className="spk-next" data-first onClick={() => go(1)} aria-label={tr("التالي")}>{isEn ? <ChevronRight size={22} /> : <ChevronLeft size={22} />}</button>
       </div>
-      <p key={`s${on}`} className="sp-say">{me.say}</p>
-      <div className="sp-dots" aria-hidden>{WESY_STYLES.map((s, i) => <i key={s} className={i === on ? "on" : undefined} />)}</div>
-      <div key={on} className="sp-info" aria-live="polite">
+      <p key={`s${on}`} className="spk-say">{me.say}</p>
+      <div className="spk-dots" aria-hidden>{WESY_STYLES.map((s, i) => <i key={s} className={i === on ? "on" : undefined} />)}</div>
+      <div key={on} className="spk-info" aria-live="polite">
         <h3>{me.name}</h3>
-        <p className="sp-tags">{me.tags.map((t) => <span key={t}>{t}</span>)}</p>
+        <p className="spk-tags">{me.tags.map((t) => <span key={t}>{t}</span>)}</p>
         <p>{me.text}</p>
       </div>
       <button
         type="button"
-        className="sp-go"
+        className="spk-go"
         onClick={() => {
           setWesyStyle(uid, WESY_STYLES[on]);
           onClose(WESY_STYLES[on]);

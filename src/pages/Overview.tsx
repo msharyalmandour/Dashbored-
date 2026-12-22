@@ -5,7 +5,6 @@ import Dialog from "../components/ui/Dialog";
 import NotificationsBell from "../components/NotificationsBell";
 import HomeToasts from "../components/home/HomeToasts";
 import ErrorBoundary from "../components/ErrorBoundary";
-import { V3Glow } from "../components/v3/WriteHeader";
 import { useAuth } from "../context/AuthContext";
 import { daysUntil, formatDateLong, toISODate } from "../lib/date";
 import { useResearchStages } from "../hooks/useResearchStages";
@@ -154,7 +153,6 @@ export default function Overview() {
 
   return (
     <div className="v3 nx-on relative">
-      <V3Glow />
       <ErrorBoundary>
         <HomeToasts />
       </ErrorBoundary>

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
+@import "./styles/v3.css";
 @import "./styles/motion.css";
 @import "./styles/paper.css";
 @import "./styles/home-lux.css";
@@ -107,30 +108,30 @@
   --ws-text: #F2EBE3;
   --ws-muted: #ABA095;
 
-  --color-brand-50: #170d06;
-  --color-brand-100: #21130a;
-  --color-brand-200: #391e0d;
-  --color-brand-300: #6b3414;
+  --color-brand-50: #080D15;
+  --color-brand-100: #0D131E;
+  --color-brand-200: #121F34;
+  --color-brand-300: #234A8F;
   --color-brand-400: var(--ws-orange);
   --color-brand-500: var(--ws-orange);
   --color-brand-600: var(--ws-ember);
   --color-brand-700: var(--ws-amber);
   --color-brand-800: #CFE0FA;
-  --color-brand-900: #fff1de;
+  --color-brand-900: #E6EFFF;
   --color-brand-950: var(--ws-text);
 
-  --color-sky-accent-50: #1f1608;
-  --color-sky-accent-100: #2c1f0b;
-  --color-sky-accent-200: #45300f;
-  --color-sky-accent-300: #7a5520;
+  --color-sky-accent-50: #0B111C;
+  --color-sky-accent-100: #0F1828;
+  --color-sky-accent-200: #16253E;
+  --color-sky-accent-300: #2A4C8A;
   --color-sky-accent-400: #8FBAFF;
-  --color-sky-accent-500: #E9A94F;
+  --color-sky-accent-500: #8FBAFF;
   --color-sky-accent-600: #D2E2FB;
 
-  --color-amber-accent-50: #1f1207;
-  --color-amber-accent-100: #2e1a0a;
-  --color-amber-accent-200: #47270f;
-  --color-amber-accent-300: #8a4d13;
+  --color-amber-accent-50: #0A111C;
+  --color-amber-accent-100: #0E182A;
+  --color-amber-accent-200: #162540;
+  --color-amber-accent-300: #2B57A8;
   --color-amber-accent-400: var(--ws-amber);
   --color-amber-accent-500: var(--ws-ember);
   --color-amber-accent-600: var(--ws-amber);
@@ -143,7 +144,7 @@
 
   --color-surface: var(--ws-bg);
   --color-surface-muted: var(--ws-surface);
-  --color-paper: #120d0b;
+  --color-paper: #0B1019;
   --color-ink: var(--ws-text);
   --color-overlay-soft: rgba(95,154,248,0.1);
   --color-track: rgba(245, 245, 245, 0.12);
@@ -1684,7 +1685,7 @@ body{ overscroll-behavior-y:none }
 :root[data-theme="black"] .lh-card:nth-child(even),
 :root[data-theme="black"] .oh-due {
   background: linear-gradient(165deg, #1a3d8c 0%, #102454 100%) !important;
-  color: #04101f !important;
+  color: #fff !important;
   border: 0 !important;
 }
 :root[data-theme="black"] .glass-panel:nth-child(even) h3,

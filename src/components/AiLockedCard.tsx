@@ -55,8 +55,8 @@ export default function AiLockedCard({ feature }: { feature: string }) {
   };
 
   return (
-    <div ref={box} className="lk">
-      <div className="lk-brand" dir="ltr">
+    <div ref={box} className="lkc">
+      <div className="lkc-brand" dir="ltr">
         <WLogo size={26} />
         <b>Wesync</b>
         <span>
@@ -64,16 +64,16 @@ export default function AiLockedCard({ feature }: { feature: string }) {
           {tr("اشتراك")}
         </span>
       </div>
-      <p className="lk-t">{trx("{0} ضمن اشتراك Wesync", feature)}</p>
-      <div className="lk-strip" role="group" aria-label={tr("وش يفتح لكم الاشتراك")}>
+      <p className="lkc-t">{trx("{0} ضمن اشتراك Wesync", feature)}</p>
+      <div className="lkc-strip" role="group" aria-label={tr("وش يفتح لكم الاشتراك")}>
         {PERKS.map((p, i) => (
           <button key={p.img} type="button" className={i === on ? "on" : undefined} aria-pressed={i === on} aria-label={p.text} onClick={() => pick(i)} onPointerEnter={(e) => e.pointerType === "mouse" && pick(i)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && pick(i)}>
             <img src={`/lux/${p.img}.webp`} alt="" loading="lazy" decoding="async" />
           </button>
         ))}
       </div>
-      <p key={on} className="lk-cap">{PERKS[on].text}</p>
-      <p className="lk-p">{trx("كله باشتراك واحد: {0} ريال للشخص بالشهر، أو {1} للسنة الدراسية كاملة.", price.month, price.year)}</p>
+      <p key={on} className="lkc-cap">{PERKS[on].text}</p>
+      <p className="lkc-p">{trx("كله باشتراك واحد: {0} ريال للشخص بالشهر، أو {1} للسنة الدراسية كاملة.", price.month, price.year)}</p>
       <Link to="/pricing" className="wow-go">
         {tr("شوفوا الاشتراك")}
       </Link>

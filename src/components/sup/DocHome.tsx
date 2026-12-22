@@ -28,7 +28,7 @@ export function DocWaitStrip({ waits, icon, onOpen, onAll }: { waits: WaitItem[]
         <b id="dh-wait-h" style={{ fontSize: 22 }}>
           {list.length === 1 ? tr("شي واحد ينتظرك") : tr("أشياء تنتظرك")}
         </b>
-        <span style={{ fontSize: 14, fontWeight: 700, color: "#3A1504" }}>{tr("والباقي ماشي مع الطلاب")}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: "#0B1A33" }}>{tr("والباقي ماشي مع الطلاب")}</span>
         {list.length > 3 && (
           <button type="button" className="dh-wait-all" onClick={onAll}>
             {tr("كلها ({0})", list.length)}

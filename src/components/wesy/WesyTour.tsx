@@ -24,16 +24,16 @@ function Tour({ onClose }: { onClose: () => void }) {
   const s = STEPS[i];
   const last = i === STEPS.length - 1;
   return createPortal(
-    <div ref={box} className="wt" role="dialog" aria-modal="true" aria-labelledby="wt-t" style={{ "--c": s.c } as React.CSSProperties}>
+    <div ref={box} className="wtr" role="dialog" aria-modal="true" aria-labelledby="wtr-t" style={{ "--c": s.c } as React.CSSProperties}>
       <button type="button" className="fi-x" onClick={onClose} aria-label={tr("تخطّوا")}><X size={20} /></button>
-      <p className="wt-logo" dir="ltr"><WLogo size={24} />Wesync</p>
-      <div className="wt-dots" role="img" aria-label={tr("{0} من {1}", i + 1, STEPS.length)}>{STEPS.map((x, n) => <i key={x.img} className={n === i ? "on" : undefined} />)}</div>
-      <div key={i} className="wt-step">
+      <p className="wtr-logo" dir="ltr"><WLogo size={24} />Wesync</p>
+      <div className="wtr-dots" role="img" aria-label={tr("{0} من {1}", i + 1, STEPS.length)}>{STEPS.map((x, n) => <i key={x.img} className={n === i ? "on" : undefined} />)}</div>
+      <div key={i} className="wtr-step">
         <div aria-live="polite">
-          <h2 id="wt-t">{s.title}</h2>
-          <p className="wt-ask">{s.ask}</p>
+          <h2 id="wtr-t">{s.title}</h2>
+          <p className="wtr-ask">{s.ask}</p>
         </div>
-        <div className="wt-cards" aria-hidden>
+        <div className="wtr-cards" aria-hidden>
           <span className="b2" /><span className="b1" />
           <div>
             <img src={`/lux/${s.img}.webp`} alt="" />
@@ -42,7 +42,7 @@ function Tour({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       </div>
-      <button type="button" className="wt-go" data-first onClick={() => (last ? onClose() : setI(i + 1))}>{last ? tr("يلا نبدأ") : tr("التالي")}</button>
+      <button type="button" className="wtr-go" data-first onClick={() => (last ? onClose() : setI(i + 1))}>{last ? tr("يلا نبدأ") : tr("التالي")}</button>
     </div>,
     document.body,
   );

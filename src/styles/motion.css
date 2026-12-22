@@ -35,8 +35,3 @@ a[data-mo]:hover, button[data-mo]:hover { transform: translateY(-3px); }
 .cel-card b { display: block; font-size: 12px; color: #3E73C4; }
 @keyframes cel-in { from { opacity: 0; transform: translateY(30px) scale(.9); } to { opacity: 1; transform: none; } }
 @keyframes cel-out { to { opacity: 0; transform: translateY(16px); } }
-
-/* توهّج رأس الصفحات (V3Glow) — كان تعريفه ضايع فيطلع مستطيل */
-@keyframes v3-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-60px, 40px) scale(1.12); } }
-.v3-blob { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(150px); animation: v3-drift 18s ease-in-out infinite alternate; will-change: transform; }
-.v3-blob.alt { animation-duration: 13s; animation-direction: alternate-reverse; }

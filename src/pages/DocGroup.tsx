@@ -11,7 +11,6 @@ import { downloadIcs } from "../lib/ics";
 import { tr } from "../lib/i18n";
 import { avatarLetter } from "../lib/avatarLetter";
 import { LuxHead } from "../components/lux/Lux";
-import { V3Glow } from "../components/v3/WriteHeader";
 import { ChatGuard, DocAv, GroupBanner, GroupTabs, GroupsIntro, useGroupsIntro } from "../components/chat/Groups";
 
 /* «مع الدكتورة» (ChatWithDoc / ChatDocM): نفس محادثة الدكتورة اللي تشوفها ببوابتها.
@@ -76,7 +75,6 @@ export default function DocGroup() {
   let lastDay = "";
   return (
     <div className="v3 relative">
-      <V3Glow />
       <LuxHead kicker={tr("شغل الفريق")} title={tr("المحادثة")} sub={tr("قروبين: واحد مع الدكتورة، وواحد لكم بس")} />
       <GroupTabs active="doc" docName={docName} unreadDoc={0} unreadTeam={0} />
 

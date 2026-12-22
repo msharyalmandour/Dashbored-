@@ -6,7 +6,6 @@ import { useFounderNumber } from "../hooks/useFounderNumber";
 import FounderBadge from "../components/team/FounderBadge";
 import WLogo from "../components/brand/WLogo";
 import { LuxHead } from "../components/lux/Lux";
-import { V3Glow } from "../components/v3/WriteHeader";
 import { formatDateShort } from "../lib/date";
 import { tr } from "../lib/i18n";
 
@@ -40,7 +39,6 @@ export default function Receipts() {
 
   return (
     <div className="v3 relative">
-      <V3Glow />
       <LuxHead kicker={tr("الفريق")} title={tr("سجل الرحلة")} sub={tr("كل خطوة سويتوها، بإيصالها")}>
         <button type="button" className="lx-ghost rc-noprint" onClick={() => window.print()} disabled={!rows?.length}>
           <Download size={17} aria-hidden />

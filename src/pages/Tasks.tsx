@@ -32,7 +32,7 @@ import ConfettiBurst from "../components/cinematic/ConfettiBurst";
 import ThreeDotsMenu, { type ThreeDotsMenuItem } from "../components/ui/ThreeDotsMenu";
 import Dialog from "../components/ui/Dialog";
 import { evenPlan } from "../lib/taskBalance";
-import { V3Glow, num } from "../components/v3/WriteHeader";
+import { num } from "../components/v3/WriteHeader";
 import { LuxHead, ReviewCard, Segmented } from "../components/lux/Lux";
 import PhotoCard, { GlassStats, PhotoAddCard, PhotoGrid } from "../components/ui/PhotoCard";
 import { photoFor } from "../lib/doorPhotos";
@@ -354,7 +354,7 @@ export default function Tasks() {
     if (!r) return null;
     const when = r.dueDate === today ? tr("تذكير اليوم") : r.dueDate === tomorrow ? tr("تذكير بكرة") : tr("تذكير {0}", formatDateShort(r.dueDate));
     return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(255,180,68,.3)] bg-white/[0.07] px-2 py-0.5 text-xs text-ws-accent3">
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(112,163,251,.3)] bg-white/[0.07] px-2 py-0.5 text-xs text-ws-accent3">
         <Bell size={11} aria-hidden />
         {when}
       </span>
@@ -408,7 +408,7 @@ export default function Tasks() {
         role="listitem"
         className={clsx(
           "scroll-mt-24 flex min-h-[64px] flex-col justify-center rounded-2xl px-3 py-1.5 transition-colors sm:px-3.5",
-          late || (task.status === "done" && proof?.met === false) ? "bg-[rgba(255,199,119,.035)] shadow-[inset_0_0_0_1px_rgba(255,199,119,.14)]" : "hover:bg-white/[0.04]",
+          late || (task.status === "done" && proof?.met === false) ? "bg-[rgba(116,166,251,.035)] shadow-[inset_0_0_0_1px_rgba(116,166,251,.14)]" : "hover:bg-white/[0.04]",
           isExpanded && !late && "bg-white/[0.04]",
         )}
       >
@@ -427,8 +427,8 @@ export default function Tasks() {
               style={
                 task.status === "done"
                   ? proof?.met === false
-                    ? { boxShadow: "0 0 0 2px #8FBAFF, 0 0 0 5px rgba(255,199,119,.14)", background: "rgba(255,199,119,.08)", color: "#8FBAFF" }
-                    : { background: "#8FBAFF", color: "#2A1404" }
+                    ? { boxShadow: "0 0 0 2px #8FBAFF, 0 0 0 5px rgba(116,166,251,.14)", background: "rgba(116,166,251,.08)", color: "#8FBAFF" }
+                    : { background: "#8FBAFF", color: "#091325" }
                   : task.status === "in-progress"
                     ? { boxShadow: "inset 0 0 0 1.6px #4C8DF6" }
                     : { boxShadow: `inset 0 0 0 1.6px ${late ? "#7AA8FF" : "rgba(255,255,255,.3)"}` }
@@ -570,7 +570,6 @@ export default function Tasks() {
 
   return (
     <div className="v3 relative">
-      <V3Glow />
 
       {/* ── الترويسة (TasksLux): العنوان + تبويبات القسم + «مهمة جديدة» الزر البرتقالي الوحيد ── */}
       <LuxHead kicker={tr("شغل الفريق")} title={tr("مهامي")} sub={tr("كل اللي عليكم وعلى الفريق، مرتبة بالأقرب موعد")}>

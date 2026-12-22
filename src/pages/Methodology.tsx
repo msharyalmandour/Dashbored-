@@ -9,7 +9,7 @@ import { useMethodology } from "../hooks/useMethodology";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { methodologyTemplates, type MethodologyTemplate } from "../data/methodologyTemplates";
 import type { Methodology as MethodologyData } from "../data/types";
-import WriteHeader, { V3Glow } from "../components/v3/WriteHeader";
+import WriteHeader from "../components/v3/WriteHeader";
 import PhotoCard, { GlassStats, PhotoGrid } from "../components/ui/PhotoCard";
 import { photoFor } from "../lib/doorPhotos";
 import { usePaperMode } from "../lib/paperMode";
@@ -267,7 +267,6 @@ export default function Methodology() {
 
   return (
     <div className="v3 relative">
-      <V3Glow />
       <WriteHeader fallbackTitle={tr("المنهجية")} style={rise(0)} live={{ methodology: readyCount }} />
 
       <div className="mb-6">

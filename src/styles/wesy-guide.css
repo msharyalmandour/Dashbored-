@@ -45,7 +45,7 @@
   position: fixed;
   padding: 14px 16px 14px;
   border-radius: var(--ws-r-m, 20px);
-  background: #100906;
+  background: #070A0F;
   border: 1px solid rgba(95,154,248,0.28);
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8), 0 0 50px -20px rgba(76,141,246,0.5);
   color: #fff;
@@ -87,7 +87,7 @@
   max-width: min(360px, calc(100vw - 32px));
   padding: 10px 10px 10px 12px;
   border-radius: 18px;
-  background: #100906;
+  background: #070A0F;
   border: 1px solid rgba(95,154,248,0.25);
   box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.8);
   animation: wt-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -115,7 +115,7 @@
   85% { translate: -1px -2px; }
   100% { translate: 0 0; }
 }
-@keyframes wt-pulse { 0% { box-shadow: 0 0 0 0 rgba(58, 21, 4, 0.5); } 100% { box-shadow: 0 0 0 6px rgba(58, 21, 4, 0); } }
+@keyframes wt-pulse { 0% { box-shadow: 0 0 0 0 rgba(11,26,51, 0.5); } 100% { box-shadow: 0 0 0 6px rgba(11,26,51, 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   .wt-spot, .wt-card { transition: none; }

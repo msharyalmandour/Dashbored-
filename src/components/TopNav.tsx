@@ -1,8 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
 import clsx from "clsx";
-import { Bell, Menu, Search as SearchIcon } from "lucide-react";
+import { Menu, Search as SearchIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { doorFor } from "../lib/doorFor";
+import { tr } from "../lib/i18n";
+import NotificationsBell from "./NotificationsBell";
 import Avatar from "./ui/Avatar";
 
 /** شريط التنقّل الوحيد: ستة أبواب، مستوى واحد.
@@ -31,7 +33,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
         </Link>
 
         <nav
-          aria-label="أقسام ويسينك"
+          aria-label={tr("أقسام ويسينك")}
           className="ws-doors order-3 -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 md:order-none md:mx-0 md:w-auto md:overflow-visible md:px-0"
         >
           {DOORS.map((d) => (
@@ -51,7 +53,7 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
                   : "text-white/60 hover:bg-white/[0.07] hover:text-white",
               )}
             >
-              {d.label}
+              {tr(d.label)}
             </Link>
           ))}
         </nav>
@@ -59,20 +61,15 @@ export default function TopNav({ onMenuClick }: { onMenuClick?: () => void }) {
         <div className="flex shrink-0 items-center gap-2.5">
           <button
             onClick={() => window.dispatchEvent(new Event("nursync:open-command-palette"))}
-            aria-label="بحث سريع"
+            aria-label={tr("بحث سريع")}
             className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.07] text-white/85 transition-colors hover:bg-white/15"
           >
             <SearchIcon size={17} />
           </button>
-          <button
-            aria-label="الإشعارات"
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.07] text-white/85 transition-colors hover:bg-white/15"
-          >
-            <Bell size={17} />
-          </button>
+          <NotificationsBell />
           <button
             onClick={onMenuClick}
-            aria-label="كل الأقسام"
+            aria-label={tr("كل الأقسام")}
             className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.07] text-white/85 transition-colors hover:bg-white/15"
           >
             <Menu size={17} />

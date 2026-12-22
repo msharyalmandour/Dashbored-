@@ -216,8 +216,6 @@
 }
 
 /* كل الصفحات نفس الفخم: أسود وأزرق جيميني. بدون ذهبي ولا أخضر ولا بنفسجي */
-:root[data-theme="black"] [data-sec] .lxs,
-:root[data-theme="black"] .lxp-scene,
 :root[data-theme="black"] .lx-card,
 :root[data-theme="black"] .hg-card,
 :root[data-theme="black"] .nx-card {
@@ -229,7 +227,6 @@
 
 :root[data-theme="black"] [data-sec] .lx-h1,
 :root[data-theme="black"] [data-sec] .md-title,
-:root[data-theme="black"] [data-sec] .lxs-say,
 :root[data-theme="black"] .lx-h1,
 :root[data-theme="black"] h1,
 :root[data-theme="black"] h2 {
@@ -253,10 +250,6 @@
 :root[data-theme="black"] .lx-seg-b.on {
   background: #1a3d8c !important;
   color: #fff !important;
-}
-
-:root[data-theme="black"] .lxs-sun {
-  display: none !important;
 }
 
 

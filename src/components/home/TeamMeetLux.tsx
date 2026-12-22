@@ -23,12 +23,12 @@ const rise = (i: number) => ({ ["--v3-i" as string]: i }) as CSSProperties;
 
 /** لون كل عضو (تدرج الأفاتار + هالة الضوء) — ثابت حسب ترتيبه بالفريق */
 export const PALETTE = [
-  { from: "#FFE08A", to: "#8FBAFF", tint: "rgba(255,190,80,.7)" },
-  { from: "#FFC27A", to: "#4C8DF6", tint: "rgba(255,130,40,.6)" },
-  { from: "#FFF3E2", to: "#E7D3BC", tint: "rgba(255,225,190,.45)" },
-  { from: "#4C8DF6", to: "#D9500A", tint: "rgba(230,80,20,.6)" },
-  { from: "#F6DDBF", to: "#D9AE82", tint: "rgba(240,190,140,.5)" },
-  { from: "#FFD3A0", to: "#E07A2E", tint: "rgba(255,160,80,.55)" },
+  { from: "#FFE08A", to: "#8FBAFF", tint: "rgba(116,166,251,.7)" },
+  { from: "#FFC27A", to: "#4C8DF6", tint: "rgba(85,146,251,.6)" },
+  { from: "#FFF3E2", to: "#E7D3BC", tint: "rgba(192,214,253,.45)" },
+  { from: "#4C8DF6", to: "#D9500A", tint: "rgba(58,122,233,.6)" },
+  { from: "#F6DDBF", to: "#D9AE82", tint: "rgba(131,170,236,.5)" },
+  { from: "#FFD3A0", to: "#E07A2E", tint: "rgba(116,166,251,.55)" },
 ];
 
 /** الصفر العربي «0» يبان نقطة، فنكتب الصفر 0 */
@@ -140,7 +140,7 @@ export function TeamRow({ tasks, today, style }: { tasks: Task[]; today: string;
                   </div>
                   <div className="lux-split" aria-hidden>
                     {done > 0 && <i style={{ width: `${pct}%`, background: "linear-gradient(90deg,#D2E2FB,#8FBAFF)" }} />}
-                    {open > 0 && <i style={{ flex: 1, background: "rgba(255,182,92,.35)" }} />}
+                    {open > 0 && <i style={{ flex: 1, background: "rgba(116,166,251,.35)" }} />}
                   </div>
                   <div className="flex w-full justify-between text-xs">
                     <span className="font-extrabold text-[#D2E2FB]">{tr("خلّص {0}", n0(done))}</span>
@@ -230,7 +230,7 @@ export function MeetLuxCard({ now, style }: { now: Date; style?: CSSProperties }
       <section className="lux-meet v3-rise flex flex-col gap-5" style={style} aria-label={tr("الاجتماع الجاي")}>
         {head}
         <div className="flex flex-wrap items-center gap-4">
-          <span className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-[rgba(255,140,40,.14)] text-ws-accent2" aria-hidden>
+          <span className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-[rgba(85,146,251,.14)] text-ws-accent2" aria-hidden>
             <CalendarClock size={32} />
           </span>
           <div className="min-w-[180px] flex-1">
@@ -469,7 +469,7 @@ export function TeamMini({ tasks, today, style }: { tasks: Task[]; today: string
                 >
                   <span className="relative shrink-0">
                     <span
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-base font-extrabold text-[#2A1206]"
+                      className="flex h-10 w-10 items-center justify-center rounded-full text-base font-extrabold text-[#0A1426]"
                       style={{ background: `linear-gradient(145deg, ${pal.from}, ${pal.to})` }}
                       aria-hidden
                     >

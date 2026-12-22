@@ -51,8 +51,8 @@ async function makeProgressCard(percent: number, stageAr: string | null): Promis
   ctx.fillStyle = "#080808";
   ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W / 2, H * 0.48, 40, W / 2, H * 0.48, W * 0.85);
-  glow.addColorStop(0, "rgba(255,138,36,0.55)");
-  glow.addColorStop(0.45, "rgba(255,106,0,0.18)");
+  glow.addColorStop(0, "rgba(81,143,251,0.55)");
+  glow.addColorStop(0.45, "rgba(46,121,250,0.18)");
   glow.addColorStop(1, "rgba(8,8,8,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, W, H);

@@ -1,4 +1,5 @@
 import type { EvidencePaper } from "../data/types";
+import type { Doc } from "./docs/model";
 
 /** جدول «Overview of Studies Included in the Literature Review» بنفس أعمدة نموذج الدكتورة */
 export const LITERATURE_COLUMNS = ["Author(s)", "Country", "Aim", "Methodology", "Sample", "Data collection", "Main findings"] as const;
@@ -22,40 +23,17 @@ export function literatureTsv(papers: EvidencePaper[]): string {
   return [LITERATURE_COLUMNS as readonly string[], ...literatureRows(papers)].map((r) => r.join("\t")).join("\n");
 }
 
-/** Word أبيض أفقي (يعرض صح بـ Google Drive وبوورد) — جدول الدراسات جاهز للملحق */
+/** جدول الدراسات للملحق: صفحة أفقية وأعمدة نموذج الدكتورة السبعة */
+export const literatureDoc = (papers: EvidencePaper[], projectTitle: string): Doc => ({
+  title: "Overview of Studies Included in the Literature Review",
+  kicker: "Appendix",
+  sub: projectTitle || undefined,
+  head: "band",
+  rtl: false,
+  landscape: true,
+  blocks: [{ k: "table", cols: [...LITERATURE_COLUMNS], w: [12, 9, 17, 12, 14, 14, 22], rows: literatureRows(papers) }],
+});
+
 export async function buildLiteratureTableDoc(papers: EvidencePaper[], projectTitle: string): Promise<Blob> {
-  const { AlignmentType, BorderStyle, Document, Packer, PageOrientation, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } = await import("docx");
-  const FONT = { ascii: "Times New Roman", hAnsi: "Times New Roman", cs: "Arial", eastAsia: "Arial" };
-  const border = { style: BorderStyle.SINGLE, size: 4, color: "0A0A0A" };
-  const borders = { top: border, bottom: border, left: border, right: border };
-  const widths = [11, 8, 17, 12, 16, 16, 20];
-  const cell = (text: string, header: boolean, w: number) =>
-    new TableCell({
-      width: { size: w, type: WidthType.PERCENTAGE },
-      borders,
-      shading: header ? { type: ShadingType.CLEAR, color: "auto", fill: "D9D9D9" } : undefined,
-      margins: { top: 60, bottom: 60, left: 80, right: 80 },
-      children: [new Paragraph({ bidirectional: false, children: [new TextRun({ text, bold: header, size: 18, font: FONT })] })],
-    });
-  const table = new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    rows: [
-      new TableRow({ tableHeader: true, children: LITERATURE_COLUMNS.map((h, i) => cell(h, true, widths[i])) }),
-      ...literatureRows(papers).map((r) => new TableRow({ cantSplit: true, children: r.map((t, i) => cell(t || "—", false, widths[i])) })),
-    ],
-  });
-  const doc = new Document({
-    styles: { default: { document: { run: { font: FONT, size: 20 } } } },
-    sections: [
-      {
-        properties: { page: { size: { orientation: PageOrientation.LANDSCAPE }, margin: { top: 720, bottom: 720, left: 720, right: 720 } } },
-        children: [
-          new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 160 }, children: [new TextRun({ text: "Appendix: Overview of Studies Included in the Literature Review", bold: true, size: 24, font: FONT })] }),
-          ...(projectTitle ? [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: projectTitle, size: 20, font: FONT })] })] : []),
-          table,
-        ],
-      },
-    ],
-  });
-  return Packer.toBlob(doc);
+  return (await import("./docs/word")).docToWord(literatureDoc(papers, projectTitle));
 }

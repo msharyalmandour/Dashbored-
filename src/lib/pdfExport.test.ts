@@ -36,6 +36,9 @@ const input = (o: Partial<WordExportInput> = {}): WordExportInput => ({
   ...o,
 });
 
+/** النص اللي يشوفه القارئ بدون وسوم */
+const seen = (html: string) => html.replace(/<[^>]+>/g, "");
+
 describe("HTML وثيقة PDF الكاملة", () => {
   it("عربي RTL ويشمل الغلاف والإقرار والقوائم والملخصين والأقسام والمراجع والأبندكس والجدول الزمني", () => {
     const html = fullExportPdfHtml(input());
@@ -46,7 +49,8 @@ describe("HTML وثيقة PDF الكاملة", () => {
       "إقرار النزاهة الأكاديمية",
       "قائمة الجداول",
       "قائمة الأشكال",
-      "المستخلص — Abstract",
+      "المستخلص",
+      "Abstract",
       "ملخص عربي.",
       "English abstract.",
       "1. الخلفية ومراجعة الأدبيات",
@@ -56,19 +60,19 @@ describe("HTML وثيقة PDF الكاملة", () => {
       "10. التوصيات",
       "قائمة المراجع (APA)",
       "Zed, Z. (2022). Study a.",
-      "الملاحق — Appendices",
+      "Appendices",
       "Appendix A: Survey Instrument",
       "سؤال أول؟",
       "Participant Information",
       "Consent Form",
-      "الجدول الزمني — Timeline",
+      "Timeline",
       "2026-12-20",
     ]) {
-      expect(html).toContain(needle);
+      expect(seen(html)).toContain(needle);
     }
     // الترتيب: مراجع ثم أبندكس ثم جدول زمني
-    expect(html.indexOf("قائمة المراجع")).toBeLessThan(html.indexOf("الملاحق — Appendices"));
-    expect(html.indexOf("الملاحق — Appendices")).toBeLessThan(html.indexOf("الجدول الزمني — Timeline"));
+    expect(seen(html).indexOf("References")).toBeLessThan(seen(html).indexOf("Appendices"));
+    expect(seen(html).indexOf("Appendices")).toBeLessThan(seen(html).indexOf("Timeline"));
   });
 
   it("الفارغ يُعلَّم ناقصًا ولا يُخترع، ونص المستخدم يُهرَّب من HTML", () => {
@@ -82,7 +86,7 @@ describe("HTML وثيقة PDF الكاملة", () => {
   });
 
   it("Vancouver يظهر بعنوان المراجع عند اختياره", () => {
-    expect(fullExportPdfHtml(input({ citationStyle: "vancouver" }))).toContain("قائمة المراجع (Vancouver)");
+    expect(seen(fullExportPdfHtml(input({ citationStyle: "vancouver" })))).toContain("قائمة المراجع (Vancouver)");
   });
 });
 

@@ -1,5 +1,5 @@
 // Vercel Function — المحضر الرسمي PDF من HTML (Chromium). عضو فريق مسجّل دخول بس (نتأكد من رمزه عند Supabase).
-// يستقبل { html, name } ويرجّع PDF مقاس A4 بترقيم «صادر من Wesync · صفحة X من Y». الخطوط والتشكيل العربي يرسمها Chromium نفسه.
+// يستقبل { html, name } ويرجّع PDF مقاس A4 بترقيم الصفحات. الخطوط والتشكيل العربي يرسمها Chromium نفسه.
 import chromium from "@sparticuz/chromium";
 import puppeteer from "puppeteer-core";
 
@@ -58,12 +58,12 @@ export default async function handler(req, res) {
     await page.setContent(html, { waitUntil: "networkidle0", timeout: 20000 });
     await page.evaluateHandle("document.fonts.ready");
     const pdf = await page.pdf({
-      format: "A4",
+      // المقاس والهوامش والاتجاه (طولي/أفقي) من @page داخل الصفحة نفسها
+      preferCSSPageSize: true,
       printBackground: true,
       displayHeaderFooter: true,
       headerTemplate: "<span></span>",
-      footerTemplate: `<div style="width:100%;text-align:center;font-family:Tajawal,Tahoma,sans-serif;font-size:9px;color:#5E4A3A" dir="rtl">صادر من Wesync · صفحة <span class="pageNumber"></span> من <span class="totalPages"></span></div>`,
-      margin: { top: "0", bottom: "14mm", left: "0", right: "0" },
+      footerTemplate: `<div style="width:100%;text-align:center;font-family:Tinos,serif;font-size:9px;color:#55607A" dir="ltr"><span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
     });
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(name)}`);

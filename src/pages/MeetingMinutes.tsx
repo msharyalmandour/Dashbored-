@@ -533,12 +533,12 @@ export default function MeetingMinutes() {
                         {tr("ذكّروها بواتساب")}
                       </a>
                     )}
-                    <button type="button" className="wx-btn sm" onClick={() => void a.handleDownload(m, "dark")}>
+                    <button type="button" className="wx-btn sm" onClick={() => void a.handleDownload(m, "word")}>
                       <Download size={15} aria-hidden />
                       Word
                     </button>
-                    <button type="button" className="wx-btn sm" title={tr("نسخة بيضاء بسيطة للطباعة")} onClick={() => void a.handleDownload(m, "official")}>
-                      {tr("نسخة للطباعة")}
+                    <button type="button" className="wx-btn sm" onClick={() => void a.handleDownload(m, "pdf")}>
+                      PDF
                     </button>
                     {m.driveViewLink ? (
                       <a href={m.driveViewLink} target="_blank" rel="noreferrer" className="wx-btn sm">

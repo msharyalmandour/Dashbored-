@@ -565,10 +565,10 @@ export default function Proposal() {
                     <Eye size={17} aria-hidden />
                     {tr("المستند كامل")}
                   </Link>
-                  <button type="button" className="wx-btn full" onClick={() => window.print()}>
+                  <Link to="/proposal/export" className="wx-btn full">
                     <FileDown size={17} aria-hidden />
                     {tr("صدّر PDF")}
-                  </button>
+                  </Link>
                 </div>
               </div>
             </WxBlock>

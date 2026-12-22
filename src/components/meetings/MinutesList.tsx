@@ -25,7 +25,7 @@ interface MinutesListProps {
   driveConnected: boolean;
   uploadingId: string | null;
   onUploadDrive: (m: MeetingMinutesRow) => void;
-  onDownload: (m: MeetingMinutesRow, style: "dark" | "official") => void;
+  onDownload: (m: MeetingMinutesRow, kind: "word" | "pdf") => void;
   onSendApproval: (m: MeetingMinutesRow) => Promise<void>;
   supervisorUrl: string | null;
   highlightId?: string | null;
@@ -205,11 +205,11 @@ export default function MinutesList(props: MinutesListProps) {
                 <NotebookPen size={12} />
                 {tr("افتحوا المحضر")}
               </Link>
-              <button onClick={() => props.onDownload(m, "dark")} className={toolBtn}>
+              <button onClick={() => props.onDownload(m, "word")} className={toolBtn}>
                 <Download size={12} />
                 Word
               </button>
-              <button onClick={() => props.onDownload(m, "official")} title={tr("نسخة بيضاء بسيطة للطباعة")} className={toolBtn}>{tr("نسخة للطباعة")}</button>
+              <button onClick={() => props.onDownload(m, "pdf")} className={toolBtn}>PDF</button>
               {m.driveViewLink ? (
                 <a href={m.driveViewLink} target="_blank" rel="noreferrer" className={toolBtn}>
                   <ExternalLink size={12} />{tr("فتح بدرايف")}</a>

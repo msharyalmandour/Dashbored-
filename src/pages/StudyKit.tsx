@@ -141,7 +141,7 @@ export default function StudyKit() {
                   {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}
                   {copied ? tr("تم النسخ") : tr("نسخ")}
                 </button>
-                <button type="button" className="wx-btn white" onClick={() => downloadTextAsWord(meta.label, text, meta.rtl, `${meta.label}.docx`)}><FileDown size={18} aria-hidden />{tr("تنزيل Word")}</button>
+                <button type="button" className="wx-btn white" onClick={() => downloadTextAsWord(template === "tool-permission" ? "Permission to Use a Research Instrument" : meta.label, text, meta.rtl, `${meta.label}.docx`, template === "tool-permission" || template === "site-letter")}><FileDown size={18} aria-hidden />{tr("تنزيل Word")}</button>
               </footer>
             </section>
           </div>

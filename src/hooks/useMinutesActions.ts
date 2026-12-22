@@ -9,7 +9,8 @@ import { useResearchStages } from "./useResearchStages";
 import { useTasksData } from "./useTasksData";
 import { useTeamRoster } from "./useTeamRoster";
 import { driveErrorMessage, getDriveStatus, peekDriveStatus, uploadMinutesToDrive, type DriveStatus } from "../lib/driveTeam";
-import { buildMeetingMinutesDoc } from "../lib/meetingMinutesExport";
+import { buildMeetingMinutesDoc, minutesDoc } from "../lib/meetingMinutesExport";
+import { savePdf } from "../lib/docs/html";
 import { toISODate } from "../lib/date";
 import { buildReadiness, supervisorLink } from "../lib/meetings";
 import { getCurrentStage } from "../lib/progress";
@@ -35,7 +36,7 @@ export interface JustSaved {
   sent: boolean;
 }
 
-const minutesFileName = (date: string, style: "dark" | "official" = "dark") => tr("محضر اجتماع - {0}{1}.docx", date, style === "dark" ? " — Wesync" : "");
+const minutesFileName = (date: string, ext: "docx" | "pdf" = "docx") => tr("محضر اجتماع - {0}.{1}", date, ext);
 
 function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -165,9 +166,10 @@ export function useMinutesActions() {
     return { error: null, saved };
   };
 
-  const handleDownload = async (m: MeetingMinutesRow, style: "dark" | "official") => {
+  const handleDownload = async (m: MeetingMinutesRow, kind: "word" | "pdf") => {
     try {
-      saveBlob(await buildMeetingMinutesDoc(m, style), minutesFileName(m.meetingDate, style));
+      if (kind === "word") saveBlob(await buildMeetingMinutesDoc(m), minutesFileName(m.meetingDate));
+      else if ((await savePdf(minutesDoc(m), minutesFileName(m.meetingDate, "pdf"))) === "failed") throw new Error("popup");
     } catch {
       showToast({ title: tr("ما قدرنا نجهّز الملف"), desc: tr("حاولوا مرة ثانية."), icon: X, tone: "rose" });
     }

@@ -693,5 +693,15 @@
   "بدون تجديد تلقائي، والمشرف/ة مجانًا دايمًا.": "No auto-renewal. Supervisors are always free.",
   "كلمونا واتساب": "Message us on WhatsApp",
   "يلا نبدأ؟": "Ready to start?",
-  "باقية": "To do"
+  "باقية": "To do",
+  "محضر اجتماع - {0}.{1}": "Meeting minutes - {0}.{1}",
+  "رقم المحضر": "Minutes no.",
+  "ملخص النقاش": "Discussion summary",
+  "الصفة": "Role",
+  "التوقيع": "Signature",
+  "كاتب المحضر": "Minutes taken by",
+  "اعتماد المشرف/ة": "Supervisor approval",
+  "نفس الشكل بالملفين": "Same look in both files",
+  "الخطوة": "Step",
+  "المهام المنجزة": "Tasks done"
 }

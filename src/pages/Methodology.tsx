@@ -13,6 +13,9 @@ import type { Methodology as MethodologyData } from "../data/types";
 import { usePaperMode } from "../lib/paperMode";
 import { useAuth } from "../context/AuthContext";
 import { METHOD_READY, type MethodPartKey } from "../lib/writeProgress";
+import { savePdf } from "../lib/docs/html";
+import { methodologyDoc } from "../lib/docs/proposal";
+import { safeExportFilename } from "../lib/wordExport";
 import { isEn, tr } from "../lib/i18n";
 
 /* المنهجية — قسم «أكتب» الجديد (2026-12-09). نفس ترتيب المقترح: الأجزاء السبعة يمين، الجزء المفتوح بالوسط،
@@ -104,6 +107,13 @@ export default function Methodology() {
   const [open, setOpen] = useState<PartKey | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const exportPdf = async () => {
+    setPdfBusy(true);
+    const title = project?.titleAr || project?.title || "";
+    await savePdf(methodologyDoc({ title, methodology: m }), safeExportFilename(`${tr("المنهجية")} - ${title}`, "pdf"));
+    setPdfBusy(false);
+  };
 
   const readyCount = PARTS.filter((p) => p.ready(m)).length;
   const openPart = PARTS.find((p) => p.key === open) ?? null;
@@ -405,7 +415,7 @@ export default function Methodology() {
                   <Eye size={17} aria-hidden />
                   {tr("شوفوها بالمقترح")}
                 </Link>
-                <button type="button" className="wx-btn full" onClick={() => window.print()}>
+                <button type="button" className="wx-btn full" disabled={pdfBusy} onClick={() => void exportPdf()}>
                   <FileDown size={17} aria-hidden />
                   {tr("صدّر PDF")}
                 </button>

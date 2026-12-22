@@ -83,7 +83,6 @@ export default function FullDocumentExport() {
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportError, setExportError] = useState("");
   const [exportNote, setExportNote] = useState("");
-  const [lastStyle, setLastStyle] = useState<"dark" | "official">("official");
   const exporting = exportingWord || exportingPdf;
 
   const exportInput: WordExportInput = {
@@ -112,14 +111,14 @@ export default function FullDocumentExport() {
   };
   const baseName = project?.title || tre("المقترح البحثي");
 
-  const exportWord = async (style: "dark" | "official") => {
+  const exportWord = async () => {
     if (exporting) return;
     setExportingWord(true);
     setExportError("");
     setExportNote("");
     try {
-      const blob = await buildProposalWordDoc(exportInput, style);
-      downloadWordDoc(blob, style === "dark" ? `${baseName} — Wesync.docx` : `${baseName}.docx`);
+      const blob = await buildProposalWordDoc(exportInput);
+      downloadWordDoc(blob, `${baseName}.docx`);
     } catch {
       setExportError(tre("ما نزل ملف Word — صار خطأ أثناء إنشاء الملف. جرّبوا مرة ثانية، وإذا تكرر أبلغونا."));
     } finally {
@@ -231,8 +230,7 @@ export default function FullDocumentExport() {
   const missing = pages.filter((x) => !x.ok);
   const files = [
     { k: "pdf", t: "PDF", d: tr("للإرسال والقراءة"), busy: exportingPdf, run: () => void exportPdf(), title: tr("ملف PDF حقيقي ينزل مباشرة بنفس محتوى الوثيقة الكاملة") },
-    { k: "word", t: "Word", d: tr("الرسمي، للتسليم والدرايف"), busy: exportingWord && lastStyle === "official", run: () => { setLastStyle("official"); void exportWord("official"); }, title: tr("أبيض بنسق الروبريك الرسمي — للتسليم والطباعة ولرفعه على Google Drive") },
-    { k: "dark", t: "Word", d: tr("داكن، للعرض بوورد فقط"), busy: exportingWord && lastStyle === "dark", run: () => { setLastStyle("dark"); void exportWord("dark"); }, title: tr("تصميم Wesync الداكن يظهر صح بـ Microsoft Word فقط — Google Drive وGoogle Docs ما يعرضون خلفية الصفحة فيطلع النص باهت") },
+    { k: "word", t: "Word", d: tr("الرسمي، للتسليم والدرايف"), busy: exportingWord, run: () => void exportWord(), title: tr("أبيض بنسق الروبريك الرسمي — للتسليم والطباعة ولرفعه على Google Drive") },
   ];
 
   return (

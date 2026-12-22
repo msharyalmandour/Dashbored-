@@ -5,6 +5,8 @@ import { ChevronRight, Printer } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 import { daysUntil, formatDateFull, formatDateShort } from "../lib/date";
 import { isEn, tr, trx } from "../lib/i18n";
+import { savePdf } from "../lib/docs/html";
+import type { Block } from "../lib/docs/model";
 import { proofProgress, unprovenDone, type Dash } from "../lib/supervisorDash";
 import { useAuth } from "../context/AuthContext";
 import { markLearn } from "../hooks/useAcademy";
@@ -93,6 +95,41 @@ export default function SupervisorReport() {
   });
   const today = new Date().toISOString().slice(0, 10);
 
+  // نفس أرقام الصفحة، بمستند A4 مرتب
+  const download = () => {
+    const h = (text: string): Block => ({ k: "h", level: 1, text });
+    const taskTable = (list: RTask[], empty: string): Block =>
+      list.length ? { k: "table", cols: [tr("المهمة"), tr("المسؤول"), tr("الموعد")], w: [56, 24, 20], rows: list.map((t) => [t.title, t.assigneeName ?? "", t.dueDate ? formatDateShort(t.dueDate) : ""]) } : { k: "miss", text: empty };
+    const due = snap.project?.targetSubmissionDate;
+    return savePdf(
+      {
+        title: snap.project?.title?.trim() || snap.teamName,
+        kicker: tr("تقرير تقدّم فريق البحث"),
+        sub: `${snap.teamName} · ${formatDateFull(today)}`,
+        head: "band",
+        rtl: !isEn,
+        meta: [
+          [tr("المهام المنجزة"), `${pct}% (${tr("{0} من {1}", unproven ? done - unproven : done, tasks.length)})`],
+          [tr("أقسام المقترح المكتملة"), tr("{0} من {1}", secDone, sections.length || 7)],
+          [tr("أجزاء المنهجية"), tr("{0} من {1}", methodParts, 7)],
+          [tr("الموافقة الأخلاقية"), outcome ? tr(OUTCOME[outcome] ?? outcome) : tr("ما انرفعت للجنة")],
+          ...(due ? [[tr("موعد التسليم"), formatDateShort(due)] as [string, string]] : []),
+        ],
+        blocks: [
+          h(tr("أقسام المقترح")),
+          { k: "kv", wide: true, rows: sections.map((s) => [isEn ? s.labelEn || s.labelAr : s.labelAr, written(s) ? tr("مكتمل") : s.status === "done" ? tr("معلّم مكتمل · بدون نص") : s.status === "in-progress" ? tr("قيد الكتابة") : tr("ما بدأ")]) },
+          h(tr("مساهمة الأعضاء")),
+          { k: "kv", wide: true, rows: perMember.map((p) => [p.name, tr("{0} من {1}", p.done, p.total)]) },
+          h(tr("المتأخر ({0})", late.length)),
+          taskTable(late, tr("ما فيه مهام متأخرة ✓")),
+          h(tr("الجاي")),
+          taskTable(upcoming, tr("ما فيه مهام بمواعيد قريبة.")),
+        ],
+      },
+      `${tr("تقرير تقدّم فريق البحث")}.pdf`,
+    );
+  };
+
   return (
     <div className="rp-wrap">
       <div className="rp-bar print:hidden">
@@ -100,7 +137,7 @@ export default function SupervisorReport() {
           <ChevronRight size={16} aria-hidden />
           {tr("رجوع")}
         </Link>
-        <button type="button" className="rp-print" onClick={() => window.print()}>
+        <button type="button" className="rp-print" onClick={() => void download()}>
           <Printer size={17} aria-hidden />
           {tr("احفظوه PDF")}
         </button>

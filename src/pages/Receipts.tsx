@@ -7,10 +7,11 @@ import FounderBadge from "../components/team/FounderBadge";
 import WLogo from "../components/brand/WLogo";
 import { LuxHead } from "../components/lux/Lux";
 import { formatDateShort } from "../lib/date";
-import { tr } from "../lib/i18n";
+import { savePdf } from "../lib/docs/html";
+import { isEn, tr } from "../lib/i18n";
 
 /* الإيصال الذهبي (B02Receipt): كل باب ينفتح وكل خطوة بدليل لها إيصال — الباب، الخطوة، التاريخ، الفريق، والمدة من بداية الفريق.
-   «نزّلوا سجل الرحلة» = نسخة للطباعة (حفظ كـ PDF من المتصفح). داخلي، فيقدر يكون فيه اسم الفريق. */
+   «نزّلوا سجل الرحلة» = ملف PDF بنفس شكل بقية ملفات الموقع. داخلي، فيقدر يكون فيه اسم الفريق. */
 
 const DOOR_NAME: Record<string, string> = { write: tr("المقترح"), methodology: tr("المنهجية والأخلاقيات"), supervisor: tr("المشرف/ة"), calendar: tr("التقويم والملفات"), collect: tr("جمع البيانات") };
 interface Row {
@@ -37,10 +38,23 @@ export default function Receipts() {
   const daysIn = (iso: string) => (start ? Math.max(0, Math.round((Date.parse(iso) - start) / 864e5)) : null);
   const label = (r: Row) => (r.kind === "door" ? tr("انفتح: {0}", DOOR_NAME[String(r.proof.key ?? "")] ?? String(r.proof.key ?? "")) : r.title);
 
+  const download = () =>
+    savePdf(
+      {
+        title: tr("سجل الرحلة"),
+        kicker: team?.name,
+        sub: tr("كل خطوة سويتوها، بإيصالها"),
+        head: "band",
+        rtl: !isEn,
+        blocks: [{ k: "table", cols: ["#", tr("الخطوة"), tr("التاريخ"), tr("اليوم")], w: [9, 53, 23, 15], rows: (rows ?? []).map((r, i) => [String(i + 1), label(r), formatDateShort(r.created_at.slice(0, 10)), String((daysIn(r.created_at) ?? 0) + 1)]) }],
+      },
+      `${tr("سجل الرحلة")}.pdf`,
+    );
+
   return (
     <div className="v3 relative">
       <LuxHead kicker={tr("الفريق")} title={tr("سجل الرحلة")} sub={tr("كل خطوة سويتوها، بإيصالها")}>
-        <button type="button" className="lx-ghost rc-noprint" onClick={() => window.print()} disabled={!rows?.length}>
+        <button type="button" className="lx-ghost rc-noprint" onClick={() => void download()} disabled={!rows?.length}>
           <Download size={17} aria-hidden />
           {tr("نزّلوا سجل الرحلة")}
         </button>

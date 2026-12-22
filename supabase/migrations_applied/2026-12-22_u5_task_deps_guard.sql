@@ -1,4 +1,5 @@
--- U5 — task dependencies guard (C25, M10.2). PENDING: not applied yet.
+-- ✅ applied on production 2026-12-22 by the owner; verified live (function, trigger, index present).
+-- U5 — task dependencies guard (C25, M10.2).
 -- The table public.task_dependencies already exists with RLS (team reads, leader adds/removes).
 -- This only adds a trigger: no cycles (A waits for B while B waits for A, directly or through others),
 -- and both tasks must belong to the row's team. No data is changed.

@@ -1,5 +1,5 @@
 // wesy-agent — «ويسي الوكيل»: حلقة شغل بأدوات مثل Claude Code. يفهم الطلب، يقرأ، يتصرف، يشيك، ويكمل لين يخلص.
-// POST {projectId, messages, attachments?, partial?, decisions?}
+// POST {projectId, messages, attachments?, partial?, decisions?, context?: {route, stage}}
 //   messages: المحادثة بصيغة Anthropic (الواجهة تمسكها وترجعها كل مرة — الدالة بدون حالة).
 //   لما ويسي يبي يغيّر شي (أداة كتابة) الحلقة توقف وترجع {status:"confirm", pending, partial} — الطالب يوافق أو يرفض،
 //   والواجهة ترجع نفس الطلب مع decisions {approve:[ids], reject:[ids]} وتكمل الحلقة.
@@ -7,7 +7,32 @@
 import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
-import { AGENT_SYSTEM, anthropicTools, attachmentWindow, cutOffResults, checkInput, clipResult, describeAction, MAX_STEPS, SECTION_AR, SERVER_TOOLS, splitToolUses, TURN_BUDGET_MS, type SectionKey, type ToolUse } from "../_shared/agentTools.ts";
+import {
+  actionWarning,
+  AGENT_SYSTEM,
+  anthropicTools,
+  attachmentWindow,
+  buildRadar,
+  checkInput,
+  clipResult,
+  contextLine,
+  cutOffResults,
+  describeAction,
+  ethicsMissing,
+  isWritingKey,
+  MAX_STEPS,
+  notStudentText,
+  preview,
+  PROPOSAL_KEYS,
+  SECTION_AR,
+  SERVER_TOOLS,
+  splitToolUses,
+  stageFromRoute,
+  TURN_BUDGET_MS,
+  WRITING_KEYS,
+  type SectionKey,
+  type ToolUse,
+} from "../_shared/agentTools.ts";
 
 // نفس أقوى نموذج Opus الحالي، بتفكير تكيّفي، ومع بديل تلقائي من الخادم لو رفض النموذج طلب
 const MODEL = "claude-opus-5-6";
@@ -26,6 +51,8 @@ interface Ctx {
   auth: string;
   attachments: { ref: string; name: string; pages: string[] }[];
   members: Record<string, string>;
+  /** كلام الطالب بالمحادثة (رسائله) — مصدر «نصه نفسه» لـ write_section */
+  studentWords: string[];
 }
 
 /** حد الرسائل باليوم لكل مشروع حسب الباقة */
@@ -34,6 +61,60 @@ const dailyLimit = (plan: string | null, trial: boolean | null) => (plan === "ai
 async function loadMembers(ctx: Ctx) {
   const { data } = await ctx.db.from("profiles").select("id, name").eq("team_id", ctx.teamId).limit(30);
   ctx.members = Object.fromEntries(((data ?? []) as { id: string; name: string }[]).map((m) => [m.id, m.name]));
+}
+
+/** آخر كلمة من المشرفة، وهل فيه رسالة من الفريق تنتظر رد */
+async function supervisorPulse(ctx: Ctx) {
+  const [{ data: sup }, { data: team }, { data: fb }] = await Promise.all([
+    ctx.db.from("supervisor_messages").select("created_at").eq("team_id", ctx.teamId).eq("sender", "supervisor").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    ctx.db.from("supervisor_messages").select("created_at").eq("team_id", ctx.teamId).eq("sender", "team").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    ctx.db.from("supervisor_feedback").select("created_at").eq("research_project_id", ctx.projectId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const last = [sup?.created_at, fb?.created_at].filter(Boolean).sort().pop() ?? null;
+  const waiting = team?.created_at && (!sup?.created_at || team.created_at > sup.created_at) ? team.created_at : null;
+  const today = new Date().toISOString().slice(0, 10);
+  const age = (d: string | null) => (d ? Math.floor((Date.parse(today) - Date.parse(d.slice(0, 10))) / 86_400_000) : null);
+  return { last_supervisor_at: last, days_since_supervisor: age(last), team_message_waiting_since: waiting, days_waiting: age(waiting) };
+}
+
+/** رادار المشروع: نقرأ الإشارات بصلاحيات الطالب ونحسبها بـ buildRadar */
+async function radar(ctx: Ctx) {
+  const { db, projectId, teamId } = ctx;
+  const [tk, dp, fb, eth, st, run, pulse] = await Promise.all([
+    db.from("tasks").select("id, title, status, due_date, assignee_id").eq("team_id", teamId).neq("status", "done").limit(300),
+    db.from("task_dependencies").select("task_id, depends_on_task_id").eq("team_id", teamId).limit(300),
+    db.from("supervisor_feedback").select("status, review_status, created_at, feedback_date, severity").eq("research_project_id", projectId).neq("status", "resolved").limit(200),
+    db.from("ethical_approval").select("*").eq("research_project_id", projectId).maybeSingle(),
+    db.from("research_stages").select("stage_key, title_ar, status, target_date, applies").eq("research_project_id", projectId).order("stage_order"),
+    db.from("rubric_grade_runs").select("id").eq("research_project_id", projectId).eq("status", "done").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supervisorPulse(ctx),
+  ]);
+  let gaps: { title: string; verdict: string }[] = [];
+  if (run.data?.id) {
+    const { data: g } = await db.from("rubric_grades").select("verdict, requirement_id").eq("run_id", run.data.id);
+    const rows = (g ?? []) as { verdict: string; requirement_id: string }[];
+    const ids = rows.filter((x) => x.verdict === "missing" || x.verdict === "partial").map((x) => x.requirement_id);
+    const { data: rq } = ids.length ? await db.from("project_requirements").select("id, title").in("id", ids) : { data: [] };
+    const t = new Map(((rq ?? []) as { id: string; title: string }[]).map((x) => [x.id, x.title]));
+    gaps = rows.filter((x) => t.has(x.requirement_id)).map((x) => ({ title: t.get(x.requirement_id)!, verdict: x.verdict }));
+  }
+  const stages = ((st.data ?? []) as { stage_key: string; title_ar: string; status: string | null; target_date: string | null; applies: boolean | null }[]).filter((x) => x.applies !== false);
+  const ethicsStage = stages.find((x) => x.stage_key === "ethics");
+  const e = eth.data as Record<string, unknown> | null;
+  return buildRadar({
+    today: new Date(Date.now() + 3 * 3_600_000).toISOString().slice(0, 10),
+    me: ctx.userId,
+    tasks: (tk.data ?? []) as never,
+    deps: (dp.data ?? []) as never,
+    feedback: (fb.data ?? []) as never,
+    lastSupervisorAt: pulse.last_supervisor_at,
+    waitingTeamMessageAt: pulse.team_message_waiting_since,
+    ethics: e ? { outcome: (e.outcome as string) ?? null, site_applies: (e.site_applies as boolean) ?? null, site_outcome: (e.site_outcome as string) ?? null, missing: ethicsMissing(e) } : null,
+    ethicsStageActive: !!ethicsStage && ethicsStage.status !== "done",
+    gaps,
+    stages,
+    members: ctx.members,
+  });
 }
 
 async function runTool(ctx: Ctx, name: string, input: Record<string, unknown>): Promise<unknown> {
@@ -59,10 +140,96 @@ async function runTool(ctx: Ctx, name: string, input: Record<string, unknown>): 
     }
     case "read_sections": {
       const keys = Array.isArray(input.keys) ? (input.keys as string[]) : [];
-      let q = db.from("proposal_sections").select("section_key, label_ar, status, content").eq("research_project_id", projectId).order("order_index");
-      if (keys.length) q = q.in("section_key", keys);
-      const { data } = await q;
-      return (data ?? []).map((s: Record<string, unknown>) => ({ ...s, words: String(s.content ?? "").split(/\s+/).filter(Boolean).length }));
+      const want = (k: string) => !keys.length || keys.includes(k);
+      const words = (t: unknown) => String(t ?? "").split(/\s+/).filter(Boolean).length;
+      const out: Record<string, unknown>[] = [];
+      if (PROPOSAL_KEYS.some(want)) {
+        let q = db.from("proposal_sections").select("section_key, label_ar, status, content").eq("research_project_id", projectId).order("order_index");
+        if (keys.length) q = q.in("section_key", keys);
+        for (const s of ((await q).data ?? []) as Record<string, unknown>[]) out.push({ ...s, source: "proposal", words: words(s.content) });
+      }
+      if (WRITING_KEYS.some(want)) {
+        let q = db.from("research_writing").select("section_key, title, status, content").eq("research_project_id", projectId);
+        if (keys.length) q = q.in("section_key", keys);
+        const rows = ((await q).data ?? []) as Record<string, unknown>[];
+        for (const k of WRITING_KEYS.filter(want)) {
+          const r = rows.find((x) => x.section_key === k);
+          out.push({ section_key: k, label_ar: SECTION_AR[k], status: r?.status ?? "empty", content: r?.content ?? "", source: "writing", words: words(r?.content) });
+        }
+      }
+      if (want("abstract")) {
+        const { data } = await db.from("research_projects").select("abstract").eq("id", projectId).maybeSingle();
+        out.push({ section_key: "abstract", label_ar: SECTION_AR.abstract, content: data?.abstract ?? "", source: "project", words: words(data?.abstract) });
+      }
+      return out;
+    }
+    case "get_project_radar":
+      return await radar(ctx);
+    case "list_feedback": {
+      let q = db.from("supervisor_feedback").select("id, comment, section_key, status, review_status, severity, suggested_action, feedback_date, created_at, resolved_at, assignee_id").eq("research_project_id", projectId).order("created_at", { ascending: false }).limit(60);
+      if (input.status !== "all") q = q.neq("status", "resolved");
+      const rows = ((await q).data ?? []) as Record<string, unknown>[];
+      return { feedback: rows.map((f) => ({ ...f, assignee: ctx.members[String(f.assignee_id)] ?? null })), supervisor: await supervisorPulse(ctx) };
+    }
+    case "get_ethics": {
+      const { data, error } = await db.from("ethical_approval").select("*").eq("research_project_id", projectId).maybeSingle();
+      if (error) return { error: "ethics not readable" };
+      if (!data) return { started: false, missing: ethicsMissing(null) };
+      const e = data as Record<string, unknown>;
+      return {
+        started: true,
+        outcome: e.outcome ?? "not submitted",
+        ref_number: e.ref_number ?? null,
+        meeting_date: e.meeting_date ?? null,
+        approval_letter_uploaded: !!e.approval_letter_file_id,
+        site: e.site_applies ? { org: e.site_org_name, outcome: e.site_outcome ?? "pending", ref: e.site_ref_number, submitted: e.site_submitted_date, decided: e.site_decision_date } : { applies: false, reason: e.site_na_reason ?? null },
+        missing: ethicsMissing(e),
+      };
+    }
+    case "list_library": {
+      let q = db.from("evidence_papers").select("id, title, authors, year, journal, study_design, sample, key_finding, theme, section, review_status, doi, pmid").eq("research_project_id", projectId).order("year", { ascending: false, nullsFirst: false }).limit(80);
+      const w = String(input.query ?? "").replace(/[%_,()]/g, " ").trim().slice(0, 60);
+      if (w) q = q.or(`title.ilike.%${w}%,key_finding.ilike.%${w}%`);
+      const papers = ((await q).data ?? []) as Record<string, unknown>[];
+      const { data: scr } = await db.from("paper_screening").select("paper_id, decision").eq("research_project_id", projectId);
+      const dec = new Map(((scr ?? []) as { paper_id: string; decision: string }[]).map((x) => [x.paper_id, x.decision]));
+      return { count: papers.length, papers: papers.map((p) => ({ ...p, screening: dec.get(String(p.id)) ?? null })) };
+    }
+    case "list_minutes": {
+      const { data } = await db.from("meeting_minutes").select("id, meeting_date, title, decisions, action_items, open_items").eq("research_project_id", projectId).order("meeting_date", { ascending: false }).limit(10);
+      const rows = (data ?? []) as Record<string, unknown>[];
+      const ids = rows.map((m) => String(m.id));
+      const [{ data: appr }, { data: acts }] = await Promise.all([
+        ids.length ? db.from("minutes_approvals").select("minutes_id, status").in("minutes_id", ids) : Promise.resolve({ data: [] }),
+        ids.length ? db.from("minutes_actions").select("minutes_id, text, assignee_id, due_date, task_id").in("minutes_id", ids) : Promise.resolve({ data: [] }),
+      ]);
+      return rows.map((m) => ({
+        ...m,
+        approval: ((appr ?? []) as { minutes_id: string; status: string }[]).find((a) => a.minutes_id === m.id)?.status ?? "not requested",
+        actions: ((acts ?? []) as Record<string, unknown>[]).filter((a) => a.minutes_id === m.id).map((a) => ({ text: a.text, who: ctx.members[String(a.assignee_id)] ?? null, due: a.due_date, has_task: !!a.task_id })),
+      }));
+    }
+    case "get_contribution": {
+      const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+      const [{ data: ev }, { data: done }, rec] = await Promise.all([
+        db.from("contribution_events").select("actor_id, kind").eq("team_id", teamId).gte("happened_on", since.slice(0, 10)).limit(500),
+        db.from("tasks").select("assignee_id, completed_by").eq("team_id", teamId).eq("status", "done").gte("completed_at", since).limit(500),
+        db.from("recognitions").select("kind, description, message, recipient_id, occurred_at").eq("team_id", teamId).order("occurred_at", { ascending: false }).limit(20),
+      ]);
+      const per: Record<string, { logged: number; tasks_done: number }> = {};
+      const bump = (id: unknown, k: "logged" | "tasks_done") => {
+        const n = ctx.members[String(id)];
+        if (!n) return;
+        per[n] ??= { logged: 0, tasks_done: 0 };
+        per[n][k]++;
+      };
+      for (const e of (ev ?? []) as { actor_id: string }[]) bump(e.actor_id, "logged");
+      for (const t of (done ?? []) as { assignee_id: string; completed_by: string | null }[]) bump(t.completed_by ?? t.assignee_id, "tasks_done");
+      return {
+        last_30_days: per,
+        recognitions: rec.error ? [] : ((rec.data ?? []) as Record<string, unknown>[]).map((r) => ({ ...r, recipient: r.recipient_id ? ctx.members[String(r.recipient_id)] ?? null : "the team" })),
+        note: "For the team's own view. Do not compare members or call anyone behind.",
+      };
     }
     case "list_requirements": {
       let q = db.from("project_requirements").select("id, title, detail, kind, stage_key, weight, due_date, progress_status, source_file, source_page").eq("research_project_id", projectId).eq("status", "approved").order("order_index").limit(120);
@@ -99,10 +266,28 @@ async function runTool(ctx: Ctx, name: string, input: Record<string, unknown>): 
     }
     case "write_section": {
       const key = input.key as SectionKey;
-      const { data: cur } = await db.from("proposal_sections").select("id, content, status").eq("research_project_id", projectId).eq("section_key", key).maybeSingle();
-      if (!cur) return { error: "section not found in this project" };
-      const content = input.mode === "append" && String(cur.content ?? "").trim() ? `${cur.content}\n\n${input.content}` : String(input.content);
-      const { error } = await db.from("proposal_sections").update({ content, status: cur.status === "not-started" ? "in-progress" : cur.status }).eq("id", cur.id);
+      const writing = isWritingKey(key);
+      const cur = writing
+        ? (await db.from("research_writing").select("id, content, status").eq("research_project_id", projectId).eq("section_key", key).maybeSingle()).data
+        : (await db.from("proposal_sections").select("id, content, status").eq("research_project_id", projectId).eq("section_key", key).maybeSingle()).data;
+      if (!writing && !cur) return { error: "section not found in this project" };
+      if (input.origin === "student_text") {
+        const { data: allSec } = await db.from("proposal_sections").select("content").eq("research_project_id", projectId);
+        const { data: allW } = await db.from("research_writing").select("content").eq("research_project_id", projectId);
+        const sources = [
+          ...ctx.attachments.flatMap((a) => a.pages),
+          ...ctx.studentWords,
+          ...((allSec ?? []) as { content: string | null }[]).map((x) => x.content ?? ""),
+          ...((allW ?? []) as { content: string | null }[]).map((x) => x.content ?? ""),
+        ];
+        const miss = notStudentText(String(input.content), sources);
+        if (miss) return { error: `This is not the student's own text (not found in their files, messages or sections): «${miss}». Do not write assessed sections for them. Offer an outline (origin=outline) or feedback on their draft instead.` };
+      }
+      const old = String(cur?.content ?? "");
+      const content = input.mode === "append" && old.trim() ? `${old}\n\n${input.content}` : String(input.content);
+      const { error } = writing
+        ? await db.from("research_writing").upsert({ research_project_id: projectId, section_key: key, title: SECTION_AR[key], content, status: cur?.status ?? "draft", updated_by: ctx.userId }, { onConflict: "research_project_id,section_key" })
+        : await db.from("proposal_sections").update({ content, status: cur!.status === "not-started" ? "in-progress" : cur!.status }).eq("id", cur!.id);
       return error ? { error: error.message } : { saved: true, section: SECTION_AR[key], words: content.split(/\s+/).filter(Boolean).length };
     }
     case "create_task": {
@@ -205,7 +390,14 @@ async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessa
     if (ask.length) {
       const pending = ask.map((u) => {
         const c = checkInput(u.name, u.input);
-        return { id: u.id, name: u.name, summary: c.ok ? describeAction(u.name, c.input, ctx.members) : `${u.name}: ${c.error}`, valid: c.ok };
+        return {
+          id: u.id,
+          name: u.name,
+          summary: c.ok ? describeAction(u.name, c.input, ctx.members) : `${u.name}: ${c.error}`,
+          valid: c.ok,
+          ...(c.ok && u.name === "write_section" ? { preview: preview(c.input.content, 600) } : {}),
+          ...(c.ok && actionWarning(u.name, c.input) ? { warning: actionWarning(u.name, c.input) } : {}),
+        };
       });
       return emit("confirm", { pending, partial: results, messages });
     }
@@ -235,8 +427,9 @@ Deno.serve((req) => bindRequest(req, async () => {
   {
     const dayStart = new Date();
     dayStart.setUTCHours(0, 0, 0, 0);
-    const { count } = await admin.from("activity_log").select("id", { count: "exact", head: true }).eq("research_project_id", projectId).eq("action", "wesy.agent").gte("created_at", dayStart.toISOString());
-    if ((count ?? 0) >= dailyLimit(team.plan, team.on_trial)) return json({ status: "failed", error_code: "ai_limit" });
+    const { count, error: countErr } = await admin.from("activity_log").select("id", { count: "exact", head: true }).eq("research_project_id", projectId).eq("action", "wesy.agent").gte("created_at", dayStart.toISOString());
+    // fail-closed: لو ما قدرنا نعدّ، ما نشغّل النموذج
+    if (countErr || count == null || count >= dailyLimit(team.plan, team.on_trial)) return json({ status: "failed", error_code: "ai_limit" });
     await admin.from("activity_log").insert({ research_project_id: projectId, actor_id: user.id, action: "wesy.agent", entity_type: "research_project", entity_id: projectId, details: {} });
   }
 
@@ -248,9 +441,29 @@ Deno.serve((req) => bindRequest(req, async () => {
     name: String(a?.name ?? `file ${i + 1}`).slice(0, 120),
     pages: (Array.isArray(a?.pages) ? a.pages : []).slice(0, 80).map((p: unknown) => String(p ?? "").slice(0, 6000)),
   }));
-  const ctx: Ctx = { db, userId: user.id, projectId, teamId: project.team_id, auth, attachments, members: {} };
+  // كلام الطالب نفسه بالمحادثة (نصوص رسائله، بدون نتائج الأدوات) — مصدر «نصه» لـ write_section
+  const studentWords = messages
+    .filter((m) => m.role === "user")
+    .flatMap((m) => (typeof m.content === "string" ? [m.content] : (m.content as { type: string; text?: string }[]).filter((b) => b.type === "text").map((b) => String(b.text ?? ""))));
+  const ctx: Ctx = { db, userId: user.id, projectId, teamId: project.team_id, auth, attachments, members: {}, studentWords };
   await loadMembers(ctx);
-  const system = `${AGENT_SYSTEM}\n\nAttached files in this conversation (read with read_attachment): ${attachments.length ? attachments.map((a: { ref: string; name: string; pages: string[] }) => `${a.ref} = ${a.name} (${a.pages.length} pages)`).join("; ") : "none"}.`;
+
+  // سياق الطالب: اسمه وجنسه، الصفحة اللي فاتحها، الساعة بالرياض، وكم غاب (بدون لوم)
+  const route = typeof body?.context?.route === "string" ? String(body.context.route).slice(0, 120) : null;
+  const [{ data: me }, { data: prev }] = await Promise.all([
+    db.from("profiles").select("name, gender").eq("id", user.id).maybeSingle(),
+    admin.from("activity_log").select("created_at").eq("research_project_id", projectId).eq("actor_id", user.id).eq("action", "wesy.agent").lt("created_at", new Date(Date.now() - 3_600_000).toISOString()).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const away = prev?.created_at ? Math.floor((Date.now() - Date.parse(prev.created_at)) / 86_400_000) : null;
+  const studentLine = contextLine({
+    name: me?.name ?? null,
+    gender: me?.gender ?? null,
+    route,
+    stage: typeof body?.context?.stage === "string" ? String(body.context.stage).slice(0, 40) : stageFromRoute(route),
+    localHour: new Date(Date.now() + 3 * 3_600_000).getUTCHours(),
+    daysAway: messages.length <= 1 ? away : null,
+  });
+  const system = `${AGENT_SYSTEM}\n\n${studentLine}\n\nAttached files in this conversation (read with read_attachment): ${attachments.length ? attachments.map((a: { ref: string; name: string; pages: string[] }) => `${a.ref} = ${a.name} (${a.pages.length} pages)`).join("; ") : "none"}.`;
 
   // رد متدفق (SSE): الطالب يشوف ويسي يشتغل لحظة بلحظة
   const enc = new TextEncoder();

@@ -26,9 +26,7 @@ export function literatureTsv(papers: EvidencePaper[]): string {
 /** جدول الدراسات للملحق: صفحة أفقية وأعمدة نموذج الدكتورة السبعة */
 export const literatureDoc = (papers: EvidencePaper[], projectTitle: string): Doc => ({
   title: "Overview of Studies Included in the Literature Review",
-  kicker: "Appendix",
   sub: projectTitle || undefined,
-  head: "band",
   rtl: false,
   landscape: true,
   blocks: [{ k: "table", cols: [...LITERATURE_COLUMNS], w: [12, 9, 17, 12, 14, 14, 22], rows: literatureRows(papers) }],

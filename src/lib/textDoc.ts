@@ -32,7 +32,7 @@ export function textToDoc(title: string, text: string, rtl: boolean, letter = fa
     else blocks.push(...textBlocks(l));
   }
   flush();
-  return { title: title.replace(/\s*\((?:عربي|إنجليزي|English|Arabic)\)$/, ""), head: letter ? "plain" : "band", rtl, blocks };
+  return { title: title.replace(/\s*\((?:عربي|إنجليزي|English|Arabic)\)$/, ""), rtl, blocks };
 }
 
 export async function downloadTextAsWord(title: string, text: string, rtl: boolean, filename: string, letter = false) {

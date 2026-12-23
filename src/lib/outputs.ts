@@ -73,7 +73,7 @@ export function specDoc(spec: DocSpec): Doc {
   ]);
   if (spec.references?.length) blocks.push({ k: "h", level: 1, text: rtl ? "المراجع" : "References" }, { k: "refs", items: spec.references });
   // جدول عريض ما ينقرأ بصفحة طولية
-  return { title: spec.title, sub: spec.subtitle, head: "band", rtl, landscape: spec.blocks.some((b) => (b.table?.columns.length ?? 0) > 5), blocks };
+  return { title: spec.title, sub: spec.subtitle, rtl, landscape: spec.blocks.some((b) => (b.table?.columns.length ?? 0) > 5), blocks };
 }
 
 export const buildDocx = async (spec: DocSpec): Promise<Blob> => (await import("./docs/word")).docToWord(specDoc(spec));

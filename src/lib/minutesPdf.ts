@@ -1,6 +1,5 @@
 import { savePdf } from "./docs/html";
 import type { Block, Doc } from "./docs/model";
-import { isEn, tr } from "./i18n";
 import { isSupabaseConfigured, supabase } from "./supabaseClient";
 
 /* المحضر الرسمي PDF. مكان شعار الجامعة فاضي لين الفريق يرفع شعاره (ما نخترع شعار). */
@@ -29,30 +28,28 @@ export interface PdfData {
 export const arNum = (n: number | string) => String(n);
 
 export function minutesPdfDoc(d: PdfData): Doc {
-  const list = (items: string[], mark: (i: number) => string): Block[] => (items.length ? items.map((text, i) => ({ k: "li", mark: mark(i), text })) : [{ k: "miss", text: tr("لا يوجد.") }]);
+  const list = (items: string[], mark: (i: number) => string): Block[] => (items.length ? items.map((text, i) => ({ k: "li", mark: mark(i), text })) : [{ k: "miss", text: "None." }]);
   const h = (text: string): Block => ({ k: "h", level: 1, text });
   return {
     title: d.title,
-    kicker: tr("محضر اجتماع"),
     sub: [d.dateLabel, d.timeRange].filter(Boolean).join(" · "),
-    head: "band",
-    rtl: !isEn,
+    rtl: false,
     logo: d.logoDataUrl,
-    stamp: d.approvedOn ? [tr("معتمد"), d.approvedOn] : null,
+    stamp: d.approvedOn ? ["Approved by the supervisor", d.approvedOn] : null,
     meta: [
-      [tr("رقم المحضر"), d.number],
-      [tr("عنوان البحث"), d.projectTitle],
-      [tr("المشرف/ة"), d.supervisorName],
-      [tr("الحضور"), `${d.attendees.join(tr("، ")) || "—"} (${tr("{0} من {1}", d.came, d.total)})`],
-      [tr("المكان"), d.room],
+      ["Minutes No.:", d.number],
+      ["Research title:", d.projectTitle],
+      ["Supervisor:", d.supervisorName],
+      [`Attendees (${d.came} of ${d.total}):`, d.attendees.join("\n")],
+      ["Place:", d.room],
     ],
     blocks: [
-      h(`1. ${tr("ملخص النقاش")}`), ...list(d.discussion, () => "•"),
-      h(`2. ${tr("القرارات")}`), ...list(d.decisions, (i) => `${i + 1}.`),
-      h(`3. ${tr("بنود العمل")}`),
-      ...(d.actions.length ? [{ k: "table", cols: [tr("البند"), tr("المسؤول"), tr("الموعد")], w: [58, 22, 20], rows: d.actions.map((a) => [a.text, a.owner, a.due]) } as Block] : list([], () => "")),
-      ...(d.open.length ? [h(`4. ${tr("مفتوح للاجتماع الجاي")}`), ...list(d.open, () => "•")] : []),
-      { k: "sign", cols: [tr("الصفة"), tr("الاسم"), tr("التوقيع")], rows: [[tr("كاتب المحضر"), d.writer || "—", ""], [tr("اعتماد المشرف/ة"), d.supervisorName || "—", ""]] },
+      h("1. Discussion"), ...list(d.discussion, () => "•"),
+      h("2. Decisions"), ...list(d.decisions, (i) => `${i + 1}.`),
+      h("3. Action Items"),
+      ...(d.actions.length ? [{ k: "table", cols: ["Task", "Owner", "Due date"], w: [54, 22, 24], rows: d.actions.map((a) => [a.text, a.owner, a.due]) } as Block] : list([], () => "")),
+      ...(d.open.length ? [h("4. Open for the next meeting"), ...list(d.open, () => "•")] : []),
+      { k: "sign", cols: ["Role", "Full Name", "Signature"], rows: [["Minutes taken by", d.writer, ""], ["Supervisor", d.supervisorName, ""]] },
     ],
   };
 }

@@ -110,8 +110,8 @@ export default function Methodology() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const exportPdf = async () => {
     setPdfBusy(true);
-    const title = project?.titleAr || project?.title || "";
-    await savePdf(methodologyDoc({ title, methodology: m }), safeExportFilename(`${tr("المنهجية")} - ${title}`, "pdf"));
+    const title = project?.titleEn?.trim() || project?.title || "";
+    await savePdf(methodologyDoc({ title, methodology: m }), safeExportFilename(`Methods - ${title}`, "pdf"));
     setPdfBusy(false);
   };
 

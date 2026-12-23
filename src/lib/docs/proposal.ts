@@ -1,146 +1,176 @@
 import type { WordExportInput } from "../wordExport";
 import { buildReferenceList } from "../citation";
-import { appendixBlocks, collectCaptions, declarationLines, fullExportSections, timelineRows } from "../fullExport";
-import { formatDateLong, formatDateLongEn } from "../date";
-import { textBlocks, type Block, type Doc } from "./model";
+import { ethicsBlocks } from "../ethicalApprovalExport";
+import { appendixBlocks, collectCaptions, fullExportSections, timelineRows, type TimelineRow } from "../fullExport";
+import { hasArabic, textBlocks, type Block, type Doc } from "./model";
 
-/* البحث الكامل كمستند. لغة العناوين تتبع لغة الكتابة نفسها: بحث عربي ← عنوان عربي وتحته الإنجليزي،
-   وبحث إنجليزي ← إنجليزي بس. كذا ما يطلع ملف نص عناوينه عربي ونصها إنجليزي. */
-
-type L = (ar: string, en: string) => string;
-
-function language(input: WordExportInput): boolean {
-  const all = [input.abstractAr || input.abstract, input.studyAim.statement, ...input.sections.map((s) => s.content), ...Object.values(input.writingSections ?? {}), input.methodology.studyDesign, input.methodology.dataCollectionProcedure].join(" ");
-  const ar = (all.match(/[\u0621-\u064A]/g) ?? []).length;
-  const en = (all.match(/[A-Za-z]/g) ?? []).length;
-  return ar || en ? ar >= en * 0.5 : /[\u0621-\u064A]/.test(input.projectTitle) || !input.projectTitle;
-}
+/* البحث الكامل بترتيب ملف KAU اللي اختاره المالك (٢٠٢٦-١٢-٢٣): غلاف، صفحة العنوان، Abstract، Background،
+   Literature Review، Purpose، Problem Statement، Methods، References، ثم Appendix I/II/III.
+   العناوين إنجليزي دايمًا. النص اللي كتبه الفريق ينزل زي ما هو بلغته. */
 
 const has = (s?: string) => !!s?.trim();
+const miss = (text = "Not written yet."): Block => ({ k: "miss", text });
+/** «Aim: نص» بسطر واحد، ولو النص عربي يصير العنوان بسطر والنص تحته */
+const lead = (name: string, text: string): Block[] => (hasArabic(text) ? [{ k: "p", text: name, tone: "strong" }, ...textBlocks(text)] : [{ k: "p", lead: name, text: text.trim() }]);
+const prose = (...texts: (string | undefined)[]): Block[] => {
+  const b = texts.flatMap((x) => (has(x) ? textBlocks(x!) : []));
+  return b.length ? b : [miss()];
+};
 
-export function methodologyBlocks(m: WordExportInput["methodology"], t: L, rtl: boolean): Block[] {
-  const miss: Block = { k: "miss", text: rtl ? "لم يُكتب بعد." : "Not written yet." };
-  const field = (ar: string, en: string, v?: string, optional?: boolean): Block[] => (optional && !has(v) ? [] : [{ k: "h", level: 3, text: t(ar, en) }, ...(has(v) ? textBlocks(v!) : [miss])]);
-  const list = (ar: string, en: string, items: string[]): Block[] => [{ k: "h", level: 3, text: t(ar, en) }, ...(items.length ? items.map((x): Block => ({ k: "li", mark: "•", text: x })) : [miss])];
+/** Methods مرقمة 5.1، 5.2… ومعايير الاشتمال والاستبعاد جدول بعمودين. num فاضي = بدون رقم */
+export function methodologyBlocks(m: WordExportInput["methodology"], num: string): Block[] {
+  let n = 0;
+  const h = (text: string): Block => ({ k: "h", level: 3, text: `${num ? `${num}.${++n} ` : ""}${text}:` });
+  const field = (title: string, body: Block[], optional?: boolean): Block[] => (body.length ? [h(title), ...body] : optional ? [] : [h(title), miss()]);
+  const text = (...v: (string | undefined)[]) => v.flatMap((x) => (has(x) ? textBlocks(x!) : []));
+  const inc = m.sampling.inclusionCriteria.filter(has);
+  const exc = m.sampling.exclusionCriteria.filter(has);
+  const line = (name: string, v: string): Block[] => (has(v) ? lead(name, v) : []);
   return [
-    ...field("تصميم الدراسة", "Design", m.studyDesign),
-    ...field("تبرير اختيار التصميم", "Design Justification", m.designJustification, true),
-    ...field("مكان الدراسة", "Setting", m.studySetting),
-    ...field("مجتمع الدراسة", "Population", m.population),
-    ...list("معايير الاشتمال", "Inclusion Criteria", m.sampling.inclusionCriteria),
-    ...list("معايير الاستبعاد", "Exclusion Criteria", m.sampling.exclusionCriteria),
-    ...field("حجم العينة", "Sample Size", m.sampling.sampleSize),
-    ...field("أسلوب اختيار العينة", "Sampling Technique", m.sampling.samplingTechnique),
-    ...list("طريقة وأداة جمع البيانات", "Data Collection Method/Tool", m.dataCollectionMethods),
-    ...field("إجراء جمع البيانات", "Data Collection Procedure", m.dataCollectionProcedure),
-    ...field("صدق الأداة", "Instrument Validity", m.toolValidity, true),
-    ...field("ثبات الأداة", "Instrument Reliability", m.toolReliability, true),
-    ...field("تحليل البيانات", "Data Analysis", m.dataAnalysis),
-    ...field("الاعتبارات الأخلاقية", "Ethical Considerations", m.ethicalConsiderations),
+    ...field("Study design", text(m.studyDesign, m.designJustification)),
+    ...field("Study setting", text(m.studySetting)),
+    ...field("Sampling and recruitment", [...line("Population:", m.population), ...line("Sampling technique:", m.sampling.samplingTechnique), ...line("Sample size:", m.sampling.sampleSize)]),
+    ...(inc.length || exc.length
+      ? [{ k: "p", text: "Eligibility Criteria", tone: "caption" }, { k: "table", cols: ["Inclusion Criteria", "Exclusion Criteria"], w: [50, 50], rows: Array.from({ length: Math.max(inc.length, exc.length) }, (_, i) => [inc[i] ?? "", exc[i] ?? ""]) }] as Block[]
+      : []),
+    ...field("Data collection method", m.dataCollectionMethods.filter(has).length > 1 ? m.dataCollectionMethods.filter(has).map((x): Block => ({ k: "li", mark: "•", text: x })) : text(...m.dataCollectionMethods)),
+    ...field("Data collection procedure", text(m.dataCollectionProcedure)),
+    ...field("Instrument validity", text(m.toolValidity), true),
+    ...field("Instrument reliability", text(m.toolReliability), true),
+    ...field("Data analysis", text(m.dataAnalysis)),
+    ...field("Ethical consideration", text(m.ethicalConsiderations)),
   ];
 }
 
-export function proposalDoc(input: WordExportInput): Doc {
-  const rtl = language(input);
-  const t: L = (ar, en) => (rtl ? `${ar} — ${en}` : en);
-  const one: L = (ar, en) => (rtl ? ar : en);
-  const missing = (ar: string, en: string): Block => ({ k: "miss", text: one(ar, en) });
-  const h1 = (text: string, page?: boolean): Block => ({ k: "h", level: 1, text, page });
-  const prose = (...texts: (string | undefined)[]): Block[] => {
-    const b = texts.flatMap((x) => (has(x) ? textBlocks(x!) : []));
-    return b.length ? b : [missing("لم يُكتب بعد.", "Not written yet.")];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Timeframe: المهام صفوف والشهور أعمدة وX بشهر كل مهمة. لو الشهور أكثر من ١٢ أو شهر واحد يطلع جدول تواريخ */
+function timeframe(rows: TimelineRow[]): Block[] {
+  if (!rows.length) return [miss("No dates recorded yet.")];
+  // مواعيد التقويم اليومية ما هي خطة بحث: تطلع بس لو ما فيه مهام
+  const list = rows.some((r) => r.kind === "task") ? rows.filter((r) => r.kind !== "event") : rows;
+  const name = (r: TimelineRow) => (r.kind === "start" ? "Research start" : r.kind === "end" ? "Final submission" : r.title ?? r.label);
+  const at = (d: string) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)) - 1;
+  const from = Math.min(...list.map((r) => at(r.date)));
+  const span = Math.max(...list.map((r) => at(r.date))) - from + 1;
+  if (span < 2 || span > 12) return [{ k: "table", cols: ["Research task", "Date"], w: [70, 30], mid: true, rows: list.map((r) => [name(r), r.date]) }];
+  const months = Array.from({ length: span }, (_, i) => from + i);
+  return [{ k: "table", cols: ["Research task", ...months.map((m) => `${MONTHS[m % 12]}\n${Math.floor(m / 12)}`)], w: [34, ...months.map(() => 66 / span)], mid: true, rows: list.map((r) => [name(r), ...months.map((m) => (m === at(r.date) ? "X" : ""))]) }];
+}
+
+/** أسئلة الاستبيان جدول: رقم، سؤال، خيارات بمربعات */
+function instrument(lines: string[]): Block[] {
+  const out: Block[] = [];
+  let rows: string[][] = [];
+  const flush = () => {
+    if (rows.length) out.push({ k: "table", cols: ["No.", "Question", "Response"], w: [9, 53, 38], rows });
+    rows = [];
   };
+  for (const l of lines) {
+    const opt = /^\s*○\s*(.+)$/.exec(l);
+    const q = /^\s*(\d+)\.\s+(.+)$/s.exec(l);
+    if (opt && rows.length) rows[rows.length - 1][2] += `${rows[rows.length - 1][2] ? "\n" : ""}☐ ${opt[1]}`;
+    else if (q) rows.push([q[1], q[2], ""]);
+    else {
+      flush();
+      out.push({ k: "p", text: l, tone: "strong" });
+    }
+  }
+  flush();
+  return out;
+}
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
+export function proposalDoc(input: WordExportInput): Doc {
+  const h1 = (text: string, page?: boolean): Block => ({ k: "h", level: 1, text, page });
+  const h3 = (text: string): Block => ({ k: "h", level: 3, text });
   const section = (key: string) => input.sections.find((s) => s.key === key)?.content;
-  const part = (ar: string, en: string, text?: string): Block[] => (has(text) ? [h1(t(ar, en)), ...prose(text)] : []);
+  const part = (title: string, text?: string): Block[] => (has(text) ? [h3(title), ...prose(text)] : []);
 
   const style = input.citationStyle ?? "apa";
   const refs = buildReferenceList(input.evidenceLibrary, style, input.citedPaperIds).split("\n\n").filter(Boolean);
-  const writing = fullExportSections(input.writingSections);
-  const caps = collectCaptions([...input.sections.map((s) => s.content), ...writing.map((s) => s.content)]);
-  const appendix = input.appendix ?? appendixBlocks();
-  const timeline = input.timeline ?? timelineRows();
-  const names = input.teamNames.filter((n) => n.trim());
-  const today = new Date().toISOString().slice(0, 10);
-  const title = input.projectTitle || one("بدون عنوان بعد", "Untitled");
-  const statement = rtl
-    ? declarationLines(names, input.projectTitle)[0]
-    : `We, the undersigned, declare that this research, titled “${title}”, is our own original work, that all material taken from others is cited, and that it has not been submitted, in whole or in part, for any other degree or course.`;
-  const label = (s: string) => (rtl ? s : s.replace(/^مهمة: /, "Task: ").replace("بداية البحث", "Research start").replace("موعد التسليم المستهدف", "Target submission date"));
-  const status: Record<string, string> = { "لم تبدأ": "Not started", "جارية": "In progress", "منجزة": "Done", "متأخرة": "Overdue" };
-  // الحالة توصل أحيانًا إنجليزي من قاموس صفحات البحث: ترجع للغة الملف
-  const state = (s: string) => (rtl ? Object.keys(status).find((k) => status[k].toLowerCase() === s.toLowerCase()) ?? s : status[s] ?? s);
+  // مرحلة المقترح ما فيها نتائج: أقسام ما بعد المنهجية تطلع أول ما ينكتب واحد منها، والناقص منها يتعلّم
+  const all = fullExportSections(input.writingSections);
+  const writing = all.some((s) => !s.missing) ? all : [];
+  const caps = collectCaptions([...input.sections.map((s) => s.content), ...all.map((s) => s.content)]);
+  const names = input.teamNames.filter(has);
+  const c = input.cover;
+  const id = (n: string) => c?.ids?.[n]?.trim() ?? "";
+  const en = has(input.titleEn) ? input.titleEn!.trim() : "";
+  const title = en || input.projectTitle || "Untitled";
+  const abstractEn = has(input.abstractEn);
+
+  let app = 0;
+  const appendix = (name: string, body: Block[]): Block[] => {
+    const no = `Appendix ${ROMAN[app++]}`;
+    return [{ k: "h", level: 1, text: no, big: true, toc: `${no}: ${name}` }, ...body];
+  };
+  const ea = input.ethicalApproval;
 
   return {
     title,
-    kicker: t("المقترح البحثي", "Research Proposal"),
-    sub: has(input.titleEn) && input.titleEn!.trim() !== input.projectTitle.trim() ? input.titleEn : undefined,
-    head: "cover",
-    rtl,
-    toc: t("المحتويات", "Contents"),
-    meta: [
-      [one("الفريق البحثي", "Research team"), names.join("\n")],
-      [one("المشرف الأكاديمي", "Academic supervisor"), input.supervisorName],
-      [one("تاريخ النسخة", "Version date"), rtl ? formatDateLong(today) : formatDateLongEn(today)],
+    rtl: false,
+    cover: {
+      org: [c?.ministry, c?.university, c?.faculty].filter(has) as string[],
+      lines: [c?.course, c?.program, c?.semester].filter(has) as string[],
+      groups: [
+        ...(names.length ? [{ title: names.some(id) ? "Students Names & ID" : "Students Names", lines: names.map((n) => (id(n) ? `${n}: ${id(n)}` : n)) }] : []),
+        ...(has(input.supervisorName) ? [{ title: "Supervisor Name", lines: [input.supervisorName] }] : []),
+      ],
+    },
+    toc: "Table of Contents",
+    front: [
+      h3("Academic Integrity Declaration"),
+      { k: "p", text: "We, the undersigned, declare that this research is our own original work, that all material taken from others is cited, and that it has not been submitted, in whole or in part, for any other degree or course." },
+      { k: "sign", cols: ["Name", "ID", "Signature", "Date"], rows: (names.length ? names : [""]).map((n) => [n, id(n), "", ""]) },
     ],
     blocks: [
-      h1(t("إقرار النزاهة الأكاديمية", "Academic Integrity Declaration"), true),
-      { k: "p", text: statement },
-      { k: "sign", cols: rtl ? ["الاسم", "التوقيع", "التاريخ"] : ["Name", "Signature", "Date"], rows: (names.length ? names : [""]).map((n) => [n, "", ""]) },
+      ...(caps.tables.length ? [h3("List of Tables"), ...caps.tables.map((text): Block => ({ k: "p", text }))] : []),
+      ...(caps.figures.length ? [h3("List of Figures"), ...caps.figures.map((text): Block => ({ k: "p", text }))] : []),
 
-      h1(t("قائمة الجداول", "List of Tables")),
-      ...(caps.tables.length ? caps.tables.map((x): Block => ({ k: "p", text: x })) : [missing("لا جداول معنونة بعد — ناقص.", "No captioned tables yet.")]),
-      h1(t("قائمة الأشكال", "List of Figures")),
-      ...(caps.figures.length ? caps.figures.map((x): Block => ({ k: "p", text: x })) : [missing("لا أشكال معنونة بعد — ناقص.", "No captioned figures yet.")]),
+      h1("Abstract", true),
+      ...prose(abstractEn ? input.abstractEn : input.abstractAr || input.abstract),
+      ...part("Significance", input.significance),
+      ...part("Limitations", input.limitations),
+      ...part("Novelty and Contribution", input.noveltyContribution),
 
-      h1(t("المستخلص", "Abstract"), true),
-      ...prose(input.abstractAr?.trim() ? input.abstractAr : input.abstract, input.abstractEn),
-      ...part("أهمية البحث", "Significance", input.significance),
-      ...part("حدود البحث", "Limitations", input.limitations),
-      ...part("الجدة والإسهام", "Novelty and Contribution", input.noveltyContribution),
-
-      h1(`1. ${t("الخلفية ومراجعة الأدبيات", "Background and Literature Review")}`, true),
-      ...prose(section("background"), section("literature-review")),
-      h1(`2. ${t("مشكلة البحث", "Statement of Problem")}`),
+      h1("1. Background", true),
+      ...prose(section("background")),
+      h1("2. Literature Review"),
+      ...prose(section("literature-review")),
+      ...part("Research gap and research significance", input.researchGap.gapStatement),
+      h1("3. Purpose of the Study"),
+      ...(has(input.studyAim.statement) ? lead("Aim:", input.studyAim.statement) : [miss()]),
+      h3("3.1 Research Questions"),
+      ...(input.researchQuestions.length ? input.researchQuestions.map((q, i): Block => ({ k: "li", mark: `${q.order || i + 1}.`, text: q.text })) : [miss()]),
+      h1("4. Problem Statement"),
       ...prose(section("problem")),
-      ...(has(input.researchGap.gapStatement) ? [{ k: "note", title: one("الفجوة البحثية", "Research Gap"), text: input.researchGap.gapStatement } as Block] : []),
-      h1(`3. ${t("هدف الدراسة", "Purpose of the Study")}`),
-      ...prose(input.studyAim.statement),
-      h1(`4. ${t("سؤال البحث", "Research Question")}`),
-      ...(input.researchQuestions.length ? input.researchQuestions.map((q, i): Block => ({ k: "li", mark: `${q.order || i + 1}.`, text: q.text })) : [missing("لم تتم صياغتها بعد.", "Not written yet.")]),
-      h1(`5. ${t("المنهجية", "Methods")}`),
-      ...methodologyBlocks(input.methodology, t, rtl),
+      h1("5. Methods"),
+      ...methodologyBlocks(input.methodology, "5"),
+      ...writing.flatMap((s) => [h1(`${s.number}. ${s.titleEn}`), ...prose(s.content)]),
 
-      ...writing.flatMap((s) => [h1(`${s.number}. ${t(s.titleAr, s.titleEn)}`), ...(s.missing ? [missing("لم يُكتب بعد — ناقص.", "Not written yet.")] : prose(s.content))]),
+      h1(`References (${style === "vancouver" ? "Vancouver" : style.toUpperCase()})`, true),
+      ...(refs.length ? [{ k: "refs", items: refs } as Block] : [miss("No references yet.")]),
 
-      h1(t(`قائمة المراجع (${style === "vancouver" ? "Vancouver" : style.toUpperCase()})`, "References"), true),
-      ...(refs.length ? [{ k: "refs", items: refs } as Block] : [missing("لم تُضَف مراجع بعد.", "No references yet.")]),
-
-      h1(t("الملاحق", "Appendices"), true),
-      ...appendix.flatMap((b): Block[] => [
-        { k: "h", level: 2, text: t(b.headingAr, b.headingEn) },
-        ...(b.missing
-          ? [missing("لم يُكتب بعد — ناقص.", "Not written yet.")]
-          : b.lines.flatMap((line): Block[] => {
-              if (b.key !== "instrument") return textBlocks(line);
-              const opt = /^\s*○\s*(.+)$/.exec(line);
-              const q = /^\s*(\d+)\.\s+(.+)$/s.exec(line);
-              return opt ? [{ k: "li", mark: "○", text: opt[1], deep: true }] : q ? [{ k: "li", mark: `${q[1]}.`, text: q[2] }] : [{ k: "p", text: line, tone: "strong" }];
-            })),
-      ]),
-
-      h1(t("الجدول الزمني", "Timeline")),
-      ...(timeline.length
-        ? [{ k: "table", cols: rtl ? ["التاريخ", "البند", "الحالة"] : ["Date", "Item", "Status"], w: [20, 58, 22], rows: timeline.map((r) => [r.date, label(r.label), state(r.detail)]) } as Block]
-        : [missing("لا مواعيد مسجلة بعد — ناقص.", "No dates recorded yet.")]),
+      ...appendix("Timeframe", [{ k: "h", level: 2, text: "Timeframe:" }, ...timeframe(input.timeline ?? timelineRows())]),
+      ...(ea && (has(ea.piName) || ea.applicationDate) ? appendix("Ethical Approval Application", [{ k: "h", level: 2, text: "Application for Nursing Research Ethical Approval" }, ...ethicsBlocks({ projectTitle: title, aim: input.studyAim.statement, design: input.methodology.studyDesign, setting: input.methodology.studySetting, methodology: input.methodology, ethicalApproval: ea })]) : []),
+      ...(input.appendix ?? appendixBlocks()).flatMap((b) => {
+        const name = b.headingEn.replace(/^Appendix \w+:\s*/, "");
+        const body = b.missing ? [miss()] : b.key === "instrument" ? instrument(b.lines) : b.lines.flatMap(textBlocks);
+        return appendix(name, [
+          { k: "h", level: 2, text: name },
+          ...body,
+          ...(b.key === "consent" && !b.missing ? [{ k: "sign", cols: ["Role", "Full Name", "Signature", "Date"], rows: [["Participant", "", "", ""], ["Researcher Obtaining Consent", "", "", ""]] } as Block] : []),
+        ]);
+      }),
     ],
   };
 }
 
 /** المنهجية لحالها (زر PDF بصفحة المنهجية) */
-export function methodologyDoc(input: { title: string; methodology: WordExportInput["methodology"] }): Doc {
-  const m = input.methodology;
-  const all = [m.studyDesign, m.studySetting, m.population, m.dataCollectionProcedure, m.dataAnalysis].join(" ");
-  const rtl = (all.match(/[\u0621-\u064A]/g) ?? []).length * 2 >= (all.match(/[A-Za-z]/g) ?? []).length;
-  const t: L = (ar, en) => (rtl ? `${ar} — ${en}` : en);
-  return { title: input.title || (rtl ? "بدون عنوان بعد" : "Untitled"), kicker: t("المنهجية", "Methods"), head: "band", rtl, blocks: methodologyBlocks(m, t, rtl) };
-}
+export const methodologyDoc = (input: { title: string; methodology: WordExportInput["methodology"] }): Doc => ({
+  title: input.title || "Untitled",
+  rtl: false,
+  blocks: [{ k: "h", level: 1, text: "Methods" }, ...methodologyBlocks(input.methodology, "")],
+});

@@ -138,6 +138,9 @@ export interface TimelineRow {
   date: string;
   label: string;
   detail: string;
+  /** لملف التصدير: النوع والعنوان الخام بدون «مهمة:» */
+  kind?: "start" | "task" | "event" | "end";
+  title?: string;
 }
 
 const TASK_STATUS_AR: Record<string, string> = {
@@ -159,18 +162,18 @@ export function timelineRows(input: TimelineInput = {}): TimelineRow[] {
     return m ? m[1] : "";
   };
   const start = day(input.startDate);
-  if (start) rows.push({ date: start, label: tre("بداية البحث"), detail: "" });
+  if (start) rows.push({ date: start, label: tre("بداية البحث"), detail: "", kind: "start" });
   for (const t of input.tasks ?? []) {
     const date = day(t.dueDate);
     if (!date || !t.title?.trim()) continue;
-    rows.push({ date, label: tre("مهمة: {0}", t.title.trim()), detail: t.status ? tre(TASK_STATUS_AR[t.status] ?? t.status) : "" });
+    rows.push({ date, label: tre("مهمة: {0}", t.title.trim()), detail: t.status ? tre(TASK_STATUS_AR[t.status] ?? t.status) : "", kind: "task", title: t.title.trim() });
   }
   for (const e of input.events ?? []) {
     const date = day(e.date);
     if (!date || !e.title?.trim()) continue;
-    rows.push({ date, label: tre("موعد: {0}", e.title.trim()), detail: (e.time ?? "").trim() });
+    rows.push({ date, label: tre("موعد: {0}", e.title.trim()), detail: (e.time ?? "").trim(), kind: "event", title: e.title.trim() });
   }
   const submission = day(input.targetSubmissionDate);
-  if (submission) rows.push({ date: submission, label: tre("موعد التسليم المستهدف"), detail: "" });
+  if (submission) rows.push({ date: submission, label: tre("موعد التسليم المستهدف"), detail: "", kind: "end" });
   return rows.sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label));
 }

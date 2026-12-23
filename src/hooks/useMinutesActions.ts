@@ -36,7 +36,7 @@ export interface JustSaved {
   sent: boolean;
 }
 
-const minutesFileName = (date: string, ext: "docx" | "pdf" = "docx") => tr("محضر اجتماع - {0}.{1}", date, ext);
+const minutesFileName = (date: string, ext: "docx" | "pdf" = "docx") => `Meeting Minutes ${date}.${ext}`;
 
 function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);

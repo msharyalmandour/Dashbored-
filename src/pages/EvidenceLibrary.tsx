@@ -123,7 +123,7 @@ export default function EvidenceLibrary() {
   const exportTableWord = async (list: EvidencePaper[]) => {
     setExportingTable(true);
     try {
-      downloadWordDoc(await buildLiteratureTableDoc(list, project?.title ?? ""), `${tr("جدول الدراسات")}.docx`);
+      downloadWordDoc(await buildLiteratureTableDoc(list, project?.title ?? ""), "Literature Review Table.docx");
     } finally {
       setExportingTable(false);
     }

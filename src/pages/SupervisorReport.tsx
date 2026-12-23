@@ -3,7 +3,7 @@ import WLogo from "../components/brand/WLogo";
 import { Link, useParams } from "react-router-dom";
 import { ChevronRight, Printer } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
-import { daysUntil, formatDateFull, formatDateShort } from "../lib/date";
+import { daysUntil, formatDateFull, formatDateFullEn, formatDateLongEn, formatDateShort } from "../lib/date";
 import { isEn, tr, trx } from "../lib/i18n";
 import { savePdf } from "../lib/docs/html";
 import type { Block } from "../lib/docs/model";
@@ -29,7 +29,7 @@ interface RSnapshot {
   ethics?: { outcome: string | null; stepsDone?: number } | null;
 }
 
-const OUTCOME: Record<string, string> = { pending: "بانتظار اللجنة", approved: "معتمدة", rejected: "مرفوضة", modifications: "مطلوب تعديلات" };
+const OUTCOME: Record<string, string> = { pending: "بانتظار اللجنة", granted: "معتمدة", rejected: "مرفوضة", amendments: "مطلوب تعديلات" };
 
 /** تقرير تقدّم الفريق بصفحة وحدة (A4) — المشرف/ة أو الفريق يحفظونه PDF من زر الطباعة ويرسلونه للقسم أو اللجنة */
 export default function SupervisorReport() {
@@ -98,35 +98,37 @@ export default function SupervisorReport() {
   // نفس أرقام الصفحة، بمستند A4 مرتب
   const download = () => {
     const h = (text: string): Block => ({ k: "h", level: 1, text });
-    const taskTable = (list: RTask[], empty: string): Block =>
-      list.length ? { k: "table", cols: [tr("المهمة"), tr("المسؤول"), tr("الموعد")], w: [56, 24, 20], rows: list.map((t) => [t.title, t.assigneeName ?? "", t.dueDate ? formatDateShort(t.dueDate) : ""]) } : { k: "miss", text: empty };
+    const list = (rows: [string, string][]): Block => (rows.length ? { k: "kv", w: 66, rows } : { k: "miss", text: "None." });
+    const taskTable = (rows: RTask[], empty: string): Block =>
+      rows.length ? { k: "table", cols: ["Task", "Owner", "Due date"], w: [54, 22, 24], rows: rows.map((t) => [t.title, t.assigneeName ?? "", t.dueDate ? formatDateLongEn(t.dueDate) : ""]) } : { k: "miss", text: empty };
     const due = snap.project?.targetSubmissionDate;
+    const state: Record<string, string> = { pending: "Awaiting the committee", granted: "Approved", rejected: "Rejected", amendments: "Changes requested" };
     return savePdf(
       {
-        title: snap.project?.title?.trim() || snap.teamName,
-        kicker: tr("تقرير تقدّم فريق البحث"),
-        sub: `${snap.teamName} · ${formatDateFull(today)}`,
-        head: "band",
-        rtl: !isEn,
+        title: "Research Team Progress Report",
+        sub: formatDateFullEn(today),
+        rtl: false,
         meta: [
-          [tr("المهام المنجزة"), `${pct}% (${tr("{0} من {1}", unproven ? done - unproven : done, tasks.length)})`],
-          [tr("أقسام المقترح المكتملة"), tr("{0} من {1}", secDone, sections.length || 7)],
-          [tr("أجزاء المنهجية"), tr("{0} من {1}", methodParts, 7)],
-          [tr("الموافقة الأخلاقية"), outcome ? tr(OUTCOME[outcome] ?? outcome) : tr("ما انرفعت للجنة")],
-          ...(due ? [[tr("موعد التسليم"), formatDateShort(due)] as [string, string]] : []),
+          ["Research title:", snap.project?.title?.trim() ?? ""],
+          ["Team:", snap.teamName],
+          ["Tasks completed:", `${pct}% (${unproven ? done - unproven : done} of ${tasks.length})`],
+          ["Proposal sections completed:", `${secDone} of ${sections.length || 7}`],
+          ["Methodology parts completed:", `${methodParts} of 7`],
+          ["Ethical approval:", outcome ? state[outcome] ?? outcome : "Not submitted yet"],
+          ...(due ? [["Submission date:", formatDateLongEn(due)] as [string, string]] : []),
         ],
         blocks: [
-          h(tr("أقسام المقترح")),
-          { k: "kv", wide: true, rows: sections.map((s) => [isEn ? s.labelEn || s.labelAr : s.labelAr, written(s) ? tr("مكتمل") : s.status === "done" ? tr("معلّم مكتمل · بدون نص") : s.status === "in-progress" ? tr("قيد الكتابة") : tr("ما بدأ")]) },
-          h(tr("مساهمة الأعضاء")),
-          { k: "kv", wide: true, rows: perMember.map((p) => [p.name, tr("{0} من {1}", p.done, p.total)]) },
-          h(tr("المتأخر ({0})", late.length)),
-          taskTable(late, tr("ما فيه مهام متأخرة ✓")),
-          h(tr("الجاي")),
-          taskTable(upcoming, tr("ما فيه مهام بمواعيد قريبة.")),
+          h("Proposal Sections"),
+          list(sections.map((s) => [s.labelEn || s.labelAr, written(s) ? "Completed" : s.status === "done" ? "Marked complete, no text" : s.status === "in-progress" ? "In progress" : "Not started"])),
+          h("Member Contributions"),
+          list(perMember.map((p) => [p.name, `${p.done} of ${p.total} tasks`])),
+          h(`Overdue Tasks (${late.length})`),
+          taskTable(late, "No overdue tasks."),
+          h("Upcoming Tasks"),
+          taskTable(upcoming, "No upcoming tasks with dates."),
         ],
       },
-      `${tr("تقرير تقدّم فريق البحث")}.pdf`,
+      "Research Team Progress Report.pdf",
     );
   };
 

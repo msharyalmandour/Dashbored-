@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { WSpin } from "../components/brand/WLogo";
 import { Link } from "react-router-dom";
 import { ArrowDown } from "lucide-react";
@@ -6,7 +6,10 @@ import Pond from "../components/hero/Pond";
 import { HNum, HRing, HeroData } from "../components/hero/HeroData";
 import { WxPath } from "../components/wx/Wx";
 import "../styles/write.css";
+import { useAuth } from "../context/AuthContext";
+import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { useResearchProject } from "../hooks/useResearchProject";
+import { loadCover, saveCover, type CoverInfo } from "../lib/coverInfo";
 import { useProposal } from "../hooks/useProposal";
 import { useMethodology } from "../hooks/useMethodology";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -22,6 +25,8 @@ import { formatDateLongEn } from "../lib/date";
 import { buildProposalWordDoc, downloadWordDoc, type WordExportInput } from "../lib/wordExport";
 import { downloadFullPdf } from "../lib/pdfExport";
 import { tr, tre } from "../lib/i18n";
+
+const COVER_FIELDS: [Exclude<keyof CoverInfo, "ids">, string][] = [["ministry", "Ministry"], ["university", "University"], ["faculty", "Faculty"], ["course", "Course"], ["program", "Program"], ["semester", "Semester"]];
 
 function sectionContent(sections: { key: string; content: string }[], key: string): string {
   return sections.find((s) => s.key === key)?.content ?? "";
@@ -59,6 +64,16 @@ export default function FullDocumentExport() {
   const { surveys } = useSurveys();
   const { tasks } = useTasksData();
   const { events } = useCalendarEvents();
+  const { ethicalApproval } = useEthicalApproval();
+  const { team } = useAuth();
+  const teamId = team?.id ?? "local";
+  const [cover, setCover] = useState<CoverInfo>(() => loadCover(teamId));
+  useEffect(() => setCover(loadCover(teamId)), [teamId]);
+  const editCover = (v: Partial<CoverInfo>) => {
+    const next = { ...cover, ...v };
+    setCover(next);
+    saveCover(teamId, next);
+  };
   // أسلوب التوثيق: APA افتراضيًا كما كان، وVancouver (مرقّم حسب الظهور) للتمريض/الصحي
   const [citationStyle, setCitationStyle] = useState<CitationStyle>("apa");
 
@@ -86,6 +101,8 @@ export default function FullDocumentExport() {
   const exporting = exportingWord || exportingPdf;
 
   const exportInput: WordExportInput = {
+    cover,
+    ethicalApproval,
     projectTitle: project?.titleAr || project?.title || "",
     abstract: project?.abstract ?? "",
     titleAr: project?.titleAr,
@@ -109,7 +126,7 @@ export default function FullDocumentExport() {
     appendix,
     timeline,
   };
-  const baseName = project?.title || tre("المقترح البحثي");
+  const baseName = project?.titleEn?.trim() || project?.title || "Research Proposal";
 
   const exportWord = async () => {
     if (exporting) return;
@@ -174,19 +191,19 @@ export default function FullDocumentExport() {
       ),
     },
     {
-      key: "background", name: tr("الخلفية والأدبيات"), title: "1. Background and Literature Review", ok: has(sectionContent(sections, "background")) && has(sectionContent(sections, "literature-review")),
-      body: <><Narrative text={sectionContent(sections, "background")} /><Narrative text={sectionContent(sections, "literature-review")} /></>,
+      key: "background", name: tr("الخلفية والأدبيات"), title: "1. Background", ok: has(sectionContent(sections, "background")) && has(sectionContent(sections, "literature-review")),
+      body: <><Narrative text={sectionContent(sections, "background")} /><h3 data-own-color="">2. Literature Review</h3><Narrative text={sectionContent(sections, "literature-review")} /></>,
     },
     {
-      key: "problem", name: tr("مشكلة البحث"), title: "2. Research Problem", ok: has(sectionContent(sections, "problem")),
+      key: "aim", name: tr("الهدف والأسئلة"), title: "3. Purpose of the Study", ok: has(aim.statement) && questions.length > 0,
+      body: <><Narrative text={aim.statement} /><h3 data-own-color="">3.1 Research Questions</h3>{questions.length > 0 ? <ol>{questions.map((q) => <li key={q.id} dir="auto">{q.text}</li>)}</ol> : <p className="xp-no">{tre("لم تتم صياغتها بعد.")}</p>}</>,
+    },
+    {
+      key: "problem", name: tr("مشكلة البحث"), title: "4. Problem Statement", ok: has(sectionContent(sections, "problem")),
       body: <><Narrative text={sectionContent(sections, "problem")} />{gap.gapStatement.trim() && <blockquote><h3 data-own-color="">Research Gap</h3><Narrative text={gap.gapStatement} /></blockquote>}</>,
     },
     {
-      key: "aim", name: tr("الهدف والأسئلة"), title: "3. Study Aim", ok: has(aim.statement) && questions.length > 0,
-      body: <><Narrative text={aim.statement} /><h3 data-own-color="">4. Research Questions</h3>{questions.length > 0 ? <ol>{questions.map((q) => <li key={q.id} dir="auto">{q.text}</li>)}</ol> : <p className="xp-no">{tre("لم تتم صياغتها بعد.")}</p>}</>,
-    },
-    {
-      key: "methodology", name: tr("المنهجية"), title: "5. Methodology", ok: has(methodology.studyDesign) && has(methodology.sampling.sampleSize) && methodology.dataCollectionMethods.length > 0,
+      key: "methodology", name: tr("المنهجية"), title: "5. Methods", ok: has(methodology.studyDesign) && has(methodology.sampling.sampleSize) && methodology.dataCollectionMethods.length > 0,
       body: (
         <div className="xp-fs">
           <Field label={tre("أ. تصميم الدراسة — Design")} value={methodology.studyDesign} />
@@ -257,6 +274,18 @@ export default function FullDocumentExport() {
           </button>
         ))}
       </div>
+      <details className="xp-cov">
+        <summary>{tr("بيانات الغلاف")}<small>{tr("الجهة والمقرر والأرقام الجامعية")}</small></summary>
+        <div dir="ltr" lang="en">
+          {COVER_FIELDS.map(([k, label]) => (
+            <label key={k}>{label}<input value={cover[k]} onChange={(e) => editCover({ [k]: e.target.value })} /></label>
+          ))}
+          {roster.map((m) => (
+            <label key={m.id}><span dir="auto">{m.name}</span><input inputMode="numeric" placeholder="Student ID" value={cover.ids[m.name] ?? ""} onChange={(e) => editCover({ ids: { ...cover.ids, [m.name]: e.target.value } })} /></label>
+          ))}
+        </div>
+        <p>{tr("محفوظة على هذا الجهاز.")}</p>
+      </details>
       {(exportError || exportNote) && <p role={exportError ? "alert" : "status"} className="xp-msg">{exportError || exportNote}</p>}
 
       <WxPath items={pages.map((x) => ({ key: x.key, label: x.name, done: x.ok }))} activeKey={pages[at].key} onPick={setOpen} label={tr("صفحات الملف")} />

@@ -1,38 +1,48 @@
 /* محرك المستندات: وصف واحد للمستند، ومنه يطلع Word (word.ts) وPDF (html.ts) بنفس الشكل بالضبط.
-   المالك (٢٠٢٦-١٢-٢٢): «مرتبة وفخمة وما فيها متشابك». القواعد اللي تمنع التشابك:
-   - كل فقرة لها اتجاه واحد، والكلمة الأجنبية داخلها تنعزل بجزء مستقل (segs).
-   - العنوان العربي سطر، والإنجليزي سطر تحته. ما يجتمعون بسطر.
+   المرجع (المالك ٢٠٢٦-١٢-٢٣): ملف بحث KAU أكاديمي كلاسيكي — أبيض وأسود، Times New Roman، غلاف بالنص،
+   نص مضبوط الطرفين، جداول بحدود سوداء، ملاحق Appendix I/II/III، وعناوين الملفات كلها إنجليزي.
+   القواعد اللي تمنع التشابك:
+   - كل فقرة لها اتجاه واحد، والكلمة من اللغة الثانية داخلها تنعزل بجزء مستقل (segs).
    - كل جدول أعمدته بعرض ثابت محسوب، والجدول العريض بصفحة أفقية. */
 
-/** ألوان المستند (الورق أبيض دايمًا عشان الطباعة وGoogle Drive) */
-export const INK = { text: "0B1019", navy: "0B1A33", blue: "1D4ECB", muted: "55607A", line: "D3DBEA", soft: "EEF3FD", sky: "9CC4FF", white: "FFFFFF" } as const;
+export const INK = { text: "000000", soft: "444444" } as const;
 
 export type Block =
-  | { k: "h"; level: 1 | 2 | 3; text: string; page?: boolean }
-  | { k: "p"; text: string; tone?: "strong" | "muted" | "caption"; flag?: string; rtl?: boolean }
+  /** big = عنوان ملحق بالنص (صفحة جديدة). toc = اسمه بالمحتويات */
+  | { k: "h"; level: 1 | 2 | 3; text: string; page?: boolean; big?: boolean; toc?: string }
+  | { k: "p"; text: string; lead?: string; tone?: "strong" | "muted" | "caption"; flag?: string; rtl?: boolean }
   | { k: "li"; mark: string; text: string; deep?: boolean }
-  | { k: "note"; title: string; text: string }
-  | { k: "kv"; rows: [string, string][]; wide?: boolean }
-  | { k: "table"; cols: string[]; rows: string[][]; w?: number[] }
+  | { k: "kv"; rows: [string, string][]; w?: number }
+  /** mid = الأعمدة بعد الأول بالنص (علامات ✔ أو X) */
+  | { k: "table"; cols: string[]; rows: string[][]; w?: number[]; mid?: boolean }
   | { k: "refs"; items: string[] }
-  /** خانات فاضية للتوقيع: كل صف أعمدته، والخانة الفاضية "" ترسم خط */
+  /** خانات فاضية للتوقيع: كل صف أعمدته، والخانة الفاضية "" تبقى فاضية للكتابة */
   | { k: "sign"; cols: string[]; rows: string[][] }
   | { k: "miss"; text: string };
 
+/** الغلاف الأكاديمي: الجهة فوق يسار، وتحتها أسطر المقرر، ثم مجموعات (الطلاب، المشرف) */
+export interface Cover {
+  org: string[];
+  lines: string[];
+  groups: { title: string; lines: string[] }[];
+  foot?: string;
+}
+
 export interface Doc {
   title: string;
-  /** اسم نوع المستند: فوق العنوان وبراس الصفحات */
-  kicker?: string;
   sub?: string;
-  /** cover = غلاف صفحة كاملة · band = شريط فوق · plain = خطاب رسمي بدون لون */
-  head: "cover" | "band" | "plain";
+  /** سطور الجهة فوق العنوان */
+  org?: string[];
+  cover?: Cover;
   meta?: [string, string][];
-  /** عنوان صفحة المحتويات (تطلع بعد الغلاف) */
+  /** عنوان المحتويات (تطلع بعد صفحة العنوان) */
   toc?: string;
+  /** بلوكات صفحة العنوان، قبل المحتويات */
+  front?: Block[];
   rtl: boolean;
   landscape?: boolean;
   logo?: string | null;
-  /** ختم الاعتماد: [الكلمة، التاريخ] */
+  /** الاعتماد: [الكلمة، التاريخ] */
   stamp?: [string, string] | null;
   blocks: Block[];
 }
@@ -49,7 +59,8 @@ export function isRtl(text: string, base: boolean): boolean {
   if (!ar && !la) return base;
   if (base && text.length < 60) return true;
   if (!ar) return false;
-  return ar >= la * (base ? 0.35 : 1.5);
+  // بمستند إنجليزي: السطر عربي لو بدأ عربي («وصفي مقطعي (Cross-sectional)»)، والجملة الإنجليزية اللي داخلها عنوان عربي تبقى إنجليزية
+  return ar >= la * (base || AR.test((/\p{L}/u.exec(text) ?? [""])[0]) ? 0.35 : 1.5);
 }
 
 /** يقسم النص لأجزاء كل جزء باتجاه واحد، والقوس والنسبة يمشون مع اللي داخلهم */

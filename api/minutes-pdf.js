@@ -63,7 +63,7 @@ export default async function handler(req, res) {
       printBackground: true,
       displayHeaderFooter: true,
       headerTemplate: "<span></span>",
-      footerTemplate: `<div style="width:100%;text-align:center;font-family:Tinos,serif;font-size:9px;color:#55607A" dir="ltr"><span class="pageNumber"></span> / <span class="totalPages"></span></div>`,
+      footerTemplate: `<div style="width:100%;text-align:center;font-family:Tinos,serif;font-size:10px;color:#000"><span class="pageNumber"></span></div>`,
     });
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(name)}`);

@@ -1,8 +1,13 @@
-import type { EvidencePaper, Methodology, ProposalSectionRow, ResearchGap, ResearchQuestion, StudyAim } from "../data/types";
+import type { CoverInfo } from "./coverInfo";
+import type { EthicalApproval, EvidencePaper, Methodology, ProposalSectionRow, ResearchGap, ResearchQuestion, StudyAim } from "../data/types";
 import type { CitationStyle } from "./citation";
 import type { AppendixBlock, TimelineRow, WritingSectionsInput } from "./fullExport";
 
 export interface WordExportInput {
+  /** بيانات الغلاف (الجهة والمقرر والأرقام الجامعية) */
+  cover?: CoverInfo;
+  /** لو تعبّى نموذج الأخلاقيات ينزل ملحق */
+  ethicalApproval?: EthicalApproval;
   projectTitle: string;
   abstract: string;
   /** حقول KAU اختيارية — اللي ما يمررها ما يتغير تصديره (توافق مع مسارات تصدير متوازية) */

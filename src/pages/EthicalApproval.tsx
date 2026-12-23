@@ -134,9 +134,9 @@ export default function EthicalApprovalPage() {
   const exportFile = async (kind: "word" | "pdf") => {
     setExporting(true);
     try {
-      const input = { projectTitle: project?.title ?? "", aim: aim.statement, design: methodology.studyDesign, setting: methodology.studySetting, ethicalApproval: ea };
-      if (kind === "word") downloadWordDoc(await buildEthicalApprovalDoc(input), tr("طلب-الموافقة-الأخلاقية.docx"));
-      else await savePdf(ethicsDoc(input), tr("طلب-الموافقة-الأخلاقية.docx").replace(/docx$/, "pdf"));
+      const input = { projectTitle: project?.titleEn?.trim() || project?.title || "", aim: aim.statement, design: methodology.studyDesign, setting: methodology.studySetting, methodology, ethicalApproval: ea };
+      if (kind === "word") downloadWordDoc(await buildEthicalApprovalDoc(input), "Ethical Approval Application.docx");
+      else await savePdf(ethicsDoc(input), "Ethical Approval Application.pdf");
     } finally {
       setExporting(false);
     }

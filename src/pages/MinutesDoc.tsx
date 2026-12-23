@@ -14,7 +14,7 @@ import { useTeamChat } from "../hooks/useTeamChat";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import { notifySupervisor } from "../lib/supervisorNotify";
 import { effectiveApproval } from "../lib/meetings";
-import { formatDateFull, formatDateShort, toISODate } from "../lib/date";
+import { formatDateFull, formatDateFullEn, formatDateLongEn, formatDateShort, toISODate } from "../lib/date";
 import { inferPlace, placeByKey } from "../lib/taskLinks";
 import { publicOrigin } from "../lib/publicUrl";
 import { tr } from "../lib/i18n";
@@ -122,7 +122,7 @@ export default function MinutesDoc() {
       {
         number: arNum(number),
         title,
-        dateLabel: formatDateFull(row.meeting_date),
+        dateLabel: formatDateFullEn(row.meeting_date),
         timeRange: timeRange.replace(" - ", " – "),
         projectTitle: project?.title ?? "",
         supervisorName: project?.supervisorName ?? approval?.supervisorName ?? "",
@@ -132,13 +132,13 @@ export default function MinutesDoc() {
         room: row.room ?? "",
         discussion,
         decisions,
-        actions: rows.length ? rows.map((a) => ({ text: a.text, owner: who(a.assigneeId)?.name.split(/\s+/)[0] ?? "—", due: dueLabel(a.dueDate) })) : legacyActions.map((t) => ({ text: t, owner: "—", due: "—" })),
+        actions: rows.length ? rows.map((a) => ({ text: a.text, owner: who(a.assigneeId)?.name.split(/\s+/)[0] ?? "—", due: a.dueDate ? formatDateLongEn(a.dueDate) : "—" })) : legacyActions.map((t) => ({ text: t, owner: "—", due: "—" })),
         open,
         writer: who(row.created_by)?.name ?? "",
         approvedOn: approved && approval?.resolvedAt ? new Date(approval.resolvedAt).toLocaleDateString("en-GB").replace(/\/0?/g, "/").replace(/^0/, "") : null,
         logoDataUrl: await logoDataUrl(team.id),
       },
-      tr("محضر {0} - {1}.pdf", title, row.meeting_date),
+      `Meeting Minutes ${row.meeting_date}.pdf`,
     );
     setBusy("");
     if (r === "failed") showToast({ title: tr("المتصفح منع النافذة — اسمحوا بالنوافذ المنبثقة وجرّبوا مرة ثانية."), icon: CircleAlert });

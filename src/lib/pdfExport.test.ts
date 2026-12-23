@@ -40,39 +40,39 @@ const input = (o: Partial<WordExportInput> = {}): WordExportInput => ({
 const seen = (html: string) => html.replace(/<[^>]+>/g, "");
 
 describe("HTML وثيقة PDF الكاملة", () => {
-  it("عربي RTL ويشمل الغلاف والإقرار والقوائم والملخصين والأقسام والمراجع والأبندكس والجدول الزمني", () => {
+  it("إنجليزي ويشمل الغلاف والإقرار والقوائم والملخصين والأقسام والمراجع والأبندكس والجدول الزمني", () => {
     const html = fullExportPdfHtml(input());
     expect(html.startsWith("<!doctype html>")).toBe(true);
-    expect(html).toContain('<html lang="ar" dir="rtl">');
+    expect(html).toContain('<html lang="en" dir="ltr">');
     for (const needle of [
       "الحمل المعرفي لدى طالبات التمريض",
-      "إقرار النزاهة الأكاديمية",
-      "قائمة الجداول",
-      "قائمة الأشكال",
-      "المستخلص",
+      "Academic Integrity Declaration",
+      "Table of Contents",
       "Abstract",
-      "ملخص عربي.",
       "English abstract.",
-      "1. الخلفية ومراجعة الأدبيات",
-      "5. المنهجية",
-      "6. النتائج",
+      "1. Background",
+      "2. Literature Review",
+      "5. Methods",
+      "6. Results",
       "أظهرت النتائج كذا.",
-      "10. التوصيات",
-      "قائمة المراجع (APA)",
+      "10. Recommendations",
+      "References (APA)",
       "Zed, Z. (2022). Study a.",
-      "Appendices",
-      "Appendix A: Survey Instrument",
+      "Survey Instrument",
       "سؤال أول؟",
       "Participant Information",
       "Consent Form",
-      "Timeline",
-      "2026-12-20",
+      "Timeframe",
+      // المواعيد تنعرض أعمدة شهور (Sep 2026 إلى Dec 2026)
+      "Sep2026",
+      "Dec2026",
+      "Final submission",
     ]) {
       expect(seen(html)).toContain(needle);
     }
-    // الترتيب: مراجع ثم أبندكس ثم جدول زمني
-    expect(seen(html).indexOf("References")).toBeLessThan(seen(html).indexOf("Appendices"));
-    expect(seen(html).indexOf("Appendices")).toBeLessThan(seen(html).indexOf("Timeline"));
+    // الترتيب: مراجع ثم الملاحق
+    expect(seen(html).lastIndexOf("References (APA)")).toBeLessThan(seen(html).lastIndexOf("Appendix I"));
+    expect(html.indexOf(">Appendix I<")).toBeLessThan(html.indexOf(">Appendix II<"));
   });
 
   it("الفارغ يُعلَّم ناقصًا ولا يُخترع، ونص المستخدم يُهرَّب من HTML", () => {
@@ -81,12 +81,12 @@ describe("HTML وثيقة PDF الكاملة", () => {
     );
     expect(html).not.toContain("<script>alert");
     expect(html).toContain("&lt;script&gt;");
-    expect(html).toContain("لا مواعيد مسجلة بعد — ناقص");
-    expect(html).toContain("لم يُكتب بعد — ناقص");
+    expect(html).toContain("No dates recorded yet.");
+    expect(html).toContain("Not written yet.");
   });
 
   it("Vancouver يظهر بعنوان المراجع عند اختياره", () => {
-    expect(seen(fullExportPdfHtml(input({ citationStyle: "vancouver" })))).toContain("قائمة المراجع (Vancouver)");
+    expect(seen(fullExportPdfHtml(input({ citationStyle: "vancouver" })))).toContain("References (Vancouver)");
   });
 });
 

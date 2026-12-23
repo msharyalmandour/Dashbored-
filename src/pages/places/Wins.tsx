@@ -105,7 +105,7 @@ export default function Wins() {
                 )}
               </p>
               <div className="wn-acts">
-                <Link className="wn-link" to={evidenceRoute(r)} onClick={() => r.status === "new" && mineOrTeam(r) && void rc.patch(r.id, { status: "seen" })}>
+                <Link className="wn-link" to={evidenceRoute(r)} onClick={() => r.status === "new" && mineOrTeam(r) && void rc.markSeen(r)}>
                   {tr("الدليل")}
                 </Link>
                 {r.recipientId === currentUser?.id && (

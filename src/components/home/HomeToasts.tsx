@@ -12,13 +12,16 @@ import { isSupabaseConfigured } from "../../lib/supabaseClient";
 import { num } from "../v3/WriteHeader";
 import { tr } from "../../lib/i18n";
 
-/* إشعارات الرئيسية: تنزل وحدة ورا الثانية بوسط الشاشة، كل وحدة 5 ثواني.
+/* إشعارات الرئيسية: تنزل وحدة ورا الثانية بوسط الشاشة، كل وحدة 5 ثواني (رسالة الدكتورة 11).
    1) رسالة المشرفة الجديدة  2) ربط Google Drive (لو مو مربوط)  3) تذكيرات الإيميل (لو مطفية)
    - مرة وحدة بكل جلسة. اللي يقفله المستخدم ما يرجع إلا بتحديث جديد (رسالة جديدة).
    - الماوس فوق الإشعار يوقف العدّاد، والضغط عليه يثبّته لين يقفله.
    - إشعار التفعيل يختفي نهائيًا بعد ما يتفعّل (لأن شرطه ما يعود يتحقق). */
 
 const LIFE_MS = 5000;
+/** رسالة الدكتورة كلام ينقرأ، فتبقى أطول */
+const READ_MS = 11_000;
+const lifeOf = (k?: Kind) => (k === "supervisor" ? READ_MS : LIFE_MS);
 const SESSION_KEY = "wesync.homeToasts.shown";
 const dismissedKey = (uid: string) => `wesync.homeToasts.dismissed.${uid}`;
 
@@ -123,7 +126,7 @@ export default function HomeToasts() {
   const [leaving, setLeaving] = useState(false);
   const [paused, setPaused] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const remaining = useRef(LIFE_MS);
+  const remaining = useRef<number | null>(null);
   const startedAt = useRef(0);
 
   const current = queue?.[index];
@@ -135,7 +138,7 @@ export default function HomeToasts() {
       setLeaving(false);
       setPinned(false);
       setPaused(false);
-      remaining.current = LIFE_MS;
+      remaining.current = null;
       setIndex((i) => i + 1);
     }, 400);
   }, []);
@@ -144,10 +147,11 @@ export default function HomeToasts() {
   useEffect(() => {
     if (!current || leaving || paused || pinned) return;
     startedAt.current = Date.now();
-    const t = setTimeout(next, remaining.current);
+    const left = remaining.current ?? lifeOf(current.kind);
+    const t = setTimeout(next, left);
     return () => {
       clearTimeout(t);
-      remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt.current));
+      remaining.current = Math.max(0, left - (Date.now() - startedAt.current));
     };
   }, [current, leaving, paused, pinned, next]);
 
@@ -229,23 +233,12 @@ export default function HomeToasts() {
   if (current.kind === "supervisor" && latest) {
     body = (
       <>
-        <div className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-ws-accent3 text-lg font-extrabold text-[#050608]" aria-hidden>
-          {/* بدون اسم حقيقي ما نعرض حرفًا مضلّلًا («م») — أيقونة المشرفة أوضح */}
-          {supFullName ? initial(supFullName) : <GraduationCap size={22} />}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <b className="break-words text-base">{tr("رسالة من {0}", supName)}</b>
-            <span className="shrink-0 text-xs text-[var(--ws-c-muted)]">· {tr("جديدة")}</span>
-          </div>
-          {/* ملاحظتها كاملة بلا قصّ — تنزل داخل البطاقة لو طالت */}
-          <p className="m-0 max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-[1.6] text-[#F4F4F5]" dir="auto">
-            «{latest.body}»
-          </p>
-        </div>
+        <span className="tst-i" aria-hidden>{supFullName ? initial(supFullName) : <GraduationCap size={24} />}</span>
+        <b className="tst-t">{tr("رسالة من {0}", supName)}</b>
+        <p className="tst-m" dir="auto">{latest.body}</p>
         <button
           type="button"
-          className="v3-bw shrink-0 !min-h-[40px] !px-[18px] !text-sm"
+          className="tst-go"
           onClick={() => {
             addDismissed(uid, current.key);
             navigate("/feedback");
@@ -258,16 +251,14 @@ export default function HomeToasts() {
   } else if (current.kind === "drive") {
     body = (
       <>
-        <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-xl bg-white shadow-[0_8px_18px_rgba(0,0,0,.35)]" aria-hidden>
+        <span className="tst-i logo" aria-hidden>
           <GoogleDriveLogo size={26} />
         </span>
-        <div className="min-w-0 flex-1">
-          <b className="text-base">{driveState === "done" ? tr("انربط Google Drive") : tr("نربط Google Drive")}</b>
-          <p className="m-0 text-sm text-[#F4F4F5]">{driveMsg ?? tr("مجلد واحد للفريق، وينشارك مع المشرف/ة")}</p>
-        </div>
-        <div className="flex min-w-[120px] shrink-0 items-center justify-end gap-2" aria-live="polite">
+        <b className="tst-t">{driveState === "done" ? tr("انربط Google Drive") : tr("نربط Google Drive")}</b>
+        <p className="tst-m">{driveMsg ?? tr("مجلد واحد للفريق، وينشارك مع المشرف/ة")}</p>
+        <div className="tst-a" aria-live="polite">
           {driveState === "idle" || driveState === "error" ? (
-            <button type="button" className="v3-bd !min-h-[40px] !px-4 !text-sm" onClick={connectDrive}>
+            <button type="button" className="tst-go" onClick={connectDrive}>
               {driveState === "error" ? tr("جرّبوا مرة ثانية") : tr("اربطوه")}
             </button>
           ) : driveState === "connecting" ? (
@@ -291,16 +282,14 @@ export default function HomeToasts() {
     const on = emailState === "saving" || emailState === "on";
     body = (
       <>
-        <span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-xl bg-white shadow-[0_8px_18px_rgba(0,0,0,.35)]" aria-hidden>
+        <span className="tst-i logo" aria-hidden>
           <GmailLogo size={26} />
         </span>
-        <div className="min-w-0 flex-1">
-          <b className="text-base">{tr("تذكيرات الإيميل")}</b>
-          <p className="m-0 text-sm text-[#F4F4F5]">
+        <b className="tst-t">{tr("تذكيرات الإيميل")}</b>
+        <p className="tst-m">
             {emailState === "error" ? tr("ما انحفظ. جرّبوا مرة ثانية.") : tr("المتأخر + تقرير الفريق كل أسبوع")}
           </p>
-        </div>
-        <div className="flex min-w-[110px] shrink-0 items-center justify-end gap-2" aria-live="polite">
+        <div className="tst-a" aria-live="polite">
           {emailState === "on" ? (
             <>
               <span className="text-sm font-bold text-[var(--ws-c-done)]">{tr("شغّالة")}</span>
@@ -328,26 +317,27 @@ export default function HomeToasts() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-[64px] z-[45] md:inset-x-auto md:top-auto md:bottom-6 md:left-6 md:w-[600px] md:max-w-[calc(100vw-360px)] flex justify-center px-4" role="region" aria-label={tr("إشعارات")}>
+    <div className="tst-w print:hidden" role="region" aria-label={tr("إشعارات")}>
       <div
         key={current.key}
-        className={clsx("ws-toast pointer-events-auto relative w-full max-w-[600px] overflow-hidden rounded-3xl px-4 pb-4 pt-3.5", leaving && "out")}
+        className={clsx("tst", current.kind === "supervisor" && "say", leaving && "out")}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onPointerDown={() => setPinned(true)}
         onFocus={() => setPaused(true)}
         role="status"
       >
-        <div className="mb-1 flex items-center justify-end gap-2">
-          <span className="text-xs text-[var(--ws-c-muted)]">{tr("{0} من {1}", num(index + 1), num(total))}</span>
-          <button type="button" onClick={dismiss} aria-label={tr("إغلاق")} className="grid h-8 w-8 place-items-center rounded-full text-[var(--ws-c-muted)] hover:bg-white/10 hover:text-[var(--ws-c-text)]">
-            <X size={15} />
-          </button>
-        </div>
-        <div className="flex items-center gap-3.5">{body}</div>
-        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/[0.07]" aria-hidden>
-          <i className="ws-life" style={{ animationPlayState: paused || pinned || leaving ? "paused" : "running" }} />
-        </div>
+        <button type="button" onClick={dismiss} aria-label={tr("إغلاق")} className="tst-x"><X size={20} /></button>
+        {body}
+        {total > 1 && (
+          <span className="tst-n" role="img" aria-label={tr("{0} من {1}", num(index + 1), num(total))}>
+            {queue!.map((q, i) => (
+              <i key={q.key} className={i < index ? "done" : ""}>
+                {i === index && <u style={{ animationDuration: `${lifeOf(current.kind)}ms`, animationPlayState: paused || pinned || leaving ? "paused" : "running" }} />}
+              </i>
+            ))}
+          </span>
+        )}
       </div>
     </div>
   );

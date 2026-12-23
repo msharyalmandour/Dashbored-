@@ -25,7 +25,7 @@ export default function HomeDock({ items, now }: { items: DayItem[]; now: Date }
 
   const parts: { id: Id; icon: LucideIcon; name: string; note: string; c: string; body: ReactNode }[] = [
     {
-      id: "cal", icon: CalendarDays, name: tr("التقويم"), c: "#5EE0C0",
+      id: "cal", icon: CalendarDays, name: tr("التقويم"), c: "var(--wx-blue-text)",
       note: next[0] ? relativeDayLabel(next[0].day, now) : tr("فاضي"),
       body: (
         <>
@@ -43,7 +43,7 @@ export default function HomeDock({ items, now }: { items: DayItem[]; now: Date }
       ),
     },
     {
-      id: "files", icon: FolderOpen, name: tr("الملفات"), c: "#FFC93C", note: tr("{0} ملف", num(files.length)),
+      id: "files", icon: FolderOpen, name: tr("الملفات"), c: "var(--wx-blue-light)", note: tr("{0} ملف", num(files.length)),
       body: (
         <>
           {latest.length ? (
@@ -62,7 +62,7 @@ export default function HomeDock({ items, now }: { items: DayItem[]; now: Date }
       ),
     },
     {
-      id: "drive", icon: Cloud, name: tr("الدرايف"), c: "#7AA8FF", note: folder ? tr("مربوط") : tr("ما انربط"),
+      id: "drive", icon: Cloud, name: tr("الدرايف"), c: "var(--wx-blue-text)", note: folder ? tr("مربوط") : tr("ما انربط"),
       body: (
         <>
           <p>{folder ? tr("كل ملف ترفعونه ينحفظ بمجلد فريقكم.") : tr("اربطوه مرة، وكل ملف ينحفظ بمجلد فريقكم لحاله.")}</p>

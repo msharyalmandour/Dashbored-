@@ -14,6 +14,7 @@ import { Button, EmptyState, NextStepCard, RequirementCard, Sheet, Toast } from 
 import { useFeedbackBoard } from "../../hooks/useFeedbackBoard";
 import { evaluateGate, OVERRIDE_MIN, validOverrideReason, type GateResult } from "../../lib/stageGate";
 import { askConfirm } from "../../components/modals/ConfirmHost";
+import { RubricGradeCard } from "../../components/RubricGradeCard";
 import "../../styles/stage-page.css";
 
 /* صفحة المرحلة — قالب واحد لكل مرحلة (A5): الرأس، الخطوة الجاية، المتطلبات كبطاقات، الأدوات، الفريق، ويسي.
@@ -306,6 +307,8 @@ export default function StagePage() {
               )}
             </section>
           )}
+
+          <RubricGradeCard projectId={pid} stageKey={key} stageName={tr(STAGE_BY_KEY.get(key)?.ar ?? key)} reqs={data.reqs} />
 
           <section className="sp-list" aria-label={tr("متطلبات المرحلة")}>
             <h2 className="sp-h">

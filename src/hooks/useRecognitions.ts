@@ -28,7 +28,7 @@ export function useRecognitions() {
     void load();
   }, [load]);
 
-  const patch = async (id: string, p: { status?: RecognitionStatus; visibility?: RecognitionVisibility }) => {
+  const patch = async (id: string, p: { status?: RecognitionStatus; visibility?: RecognitionVisibility; prefs?: Record<string, unknown> }) => {
     setItems((prev) => prev.map((x) => (x.id === id ? { ...x, ...p } : x)));
     if (!isSupabaseConfigured) return {};
     const { error } = await supabase!.from("recognitions").update(p).eq("id", id);

@@ -25,9 +25,11 @@ function Pic({ to }: { to: string }) {
 }
 
 /** الرئيسية لكل الشاشات: سماء، ثم خطوات اليوم على خط واحد (الحالية أكبرها)، ثم كروت مرسومة كرتين بالصف */
-export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock }: {
+export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock }: {
   firstName: string;
   hello: string;
+  /** بعد ١٢ الليل: سطر يهدّي مكان التاريخ */
+  calm?: string | null;
   part: "day" | "eve";
   todayIso: string;
   pct: number;
@@ -59,7 +61,7 @@ export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysL
         <i className="hph-gr" aria-hidden />
         <h1>
           {trx("{0} يا {1}،", hello, <bdi>{firstName}</bdi>)}
-          <small>{formatWeekday(todayIso)} · {formatDateShort(todayIso)}</small>
+          <small>{calm ?? `${formatWeekday(todayIso)} · ${formatDateShort(todayIso)}`}</small>
         </h1>
       </header>
 

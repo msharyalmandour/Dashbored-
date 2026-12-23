@@ -57,6 +57,10 @@ import { supabase } from "../lib/supabaseClient";
 import { useUiV2 } from "../lib/uiFlag";
 import { loggedOutRoute } from "../lib/publicPaths";
 import ShellV2 from "./shell/ShellV2";
+import { AgentTalkProvider } from "./companion/AgentTalk";
+import Companion from "./companion/Companion";
+import WelcomeBack from "./companion/WelcomeBack";
+import Recognized from "./companion/Recognized";
 
 const GrandLanding = lazyPage(() => import("../pages/GrandLanding"));
 const PublicPricingPage = lazyPage(() => import("../pages/PublicPricingPage"));
@@ -223,6 +227,7 @@ export default function Layout() {
     if (location.pathname === "/start" || location.pathname === "/quest") return <Navigate to="/setup" replace />;
     return (
       <ResearchAgentProvider>
+    <AgentTalkProvider>
         <ShellV2 banners={showTrialBanner || showReadOnlyBanner ? <div className="sh-banners">{bannersEl}</div> : null}>
           <div data-sec={sectionOf(location.pathname)} key={location.pathname} className={fitPage ? "sh-fit animate-[page-in_0.3s_ease-out]" : "animate-[page-in_0.3s_ease-out]"}>
             <Suspense fallback={<RouteFallback />}>{isHome ? <HomeV2 /> : outlet}</Suspense>
@@ -236,16 +241,21 @@ export default function Layout() {
         <GlobalDrop />
         <StudToast />
         <Celebrate />
+        <Companion />
+        <WelcomeBack />
+        <Recognized />
         <WesyCall />
         {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
         <StyleCardHost />
         <StageWatchers trialDaysLeft={trialDaysLeft} showTrial={!!showTrialBanner} onCheckout={() => setCheckoutOpen(true)} />
-      </ResearchAgentProvider>
+      </AgentTalkProvider>
+    </ResearchAgentProvider>
     );
   }
 
   return (
     <ResearchAgentProvider>
+    <AgentTalkProvider>
     <div className="relative flex min-h-screen overflow-x-clip bg-surface">
       {/* رابط تخطٍّ لقارئ الشاشة ولوحة المفاتيح — HashRouter فما نغيّر الرابط، ننقل التركيز بس */}
       <a
@@ -296,6 +306,9 @@ export default function Layout() {
       <LayerHost layers={layers} current={current} onMenu={() => setMobileNavOpen(true)} renderChrome={(content, key) => <LayerChrome path={key}>{content}</LayerChrome>} />
       <StudToast />
       <Celebrate />
+      <Companion />
+      <WelcomeBack />
+      <Recognized />
       <WesyCall />
       <FocusHost />
       {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
@@ -303,6 +316,7 @@ export default function Layout() {
       <StyleCardHost />
       <StageWatchers trialDaysLeft={trialDaysLeft} showTrial={!!showTrialBanner} onCheckout={() => setCheckoutOpen(true)} />
     </div>
+    </AgentTalkProvider>
     </ResearchAgentProvider>
   );
 }

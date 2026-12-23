@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Award, EyeOff, Lock, Sprout, Users } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -7,6 +7,7 @@ import { useTeamRoster } from "../../hooks/useTeamRoster";
 import { locale, tr } from "../../lib/i18n";
 import { KIND_LABEL, evidenceRoute, growthReflection, visibleRecognitions, type Recognition } from "../../lib/recognition";
 import { EmptyState, Skeleton } from "../../components/ds";
+import { celebrationsOff, celebrationsOffHere, prefRow, setCelebrationsHere } from "../../lib/celebrations";
 import "../../styles/wins.css";
 
 /* إنجازاتكم (U8 · X07). كل بطاقة من حدث حقيقي بالقاعدة ومعها رابط دليلها؛ ما فيه تقدير يدوي ولا مقارنة بين الأعضاء.
@@ -23,6 +24,9 @@ export default function Wins() {
   const rc = useRecognitions();
   const list = useMemo(() => visibleRecognitions(rc.items), [rc.items]);
   const growth = useMemo(() => (currentUser ? growthReflection(rc.items, currentUser.id) : null), [rc.items, currentUser]);
+  const uid = currentUser?.id ?? "";
+  const [back, setBack] = useState(false);
+  const quiet = !!uid && !back && (celebrationsOffHere(uid) || celebrationsOff(rc.items, uid));
   const nameOf = (id: string | null) => (id ? (roster.find((m) => m.id === id)?.name ?? tr("عضو")) : tr("الفريق كله"));
   const mineOrTeam = (r: Recognition) => !r.recipientId || r.recipientId === currentUser?.id;
 
@@ -61,6 +65,20 @@ export default function Wins() {
           <Sprout size={18} aria-hidden="true" />
           <p>{growth.text}</p>
         </section>
+      )}
+      {quiet && (
+        <button
+          type="button"
+          className="wn-btn"
+          onClick={() => {
+            setBack(true);
+            setCelebrationsHere(uid, true);
+            const row = prefRow(rc.items, uid);
+            if (row) void rc.patch(row.id, { prefs: { ...row.prefs, celebrations: true } });
+          }}
+        >
+          {tr("رجّعوا الاحتفالات")}
+        </button>
       )}
       {list.length === 0 ? (
         <EmptyState icon={Award} title={tr("لسا ما فيه إنجازات مسجلة")} why={tr("أول ما تخلص مهمة أو تنقفل مرحلة أو تتحققون من ملاحظة، تطلع هنا.")} action={tr("افتحوا المهام")} onAction={() => (window.location.hash = "#/tasks")} />

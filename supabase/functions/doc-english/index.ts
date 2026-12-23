@@ -35,7 +35,7 @@ async function ask(system: string, schema: unknown, input: unknown, maxTokens: n
 // deno-lint-ignore no-explicit-any
 async function cover(db: any, teamId: string) {
   // نفلتر بالفريق والمشروع صراحة، لأن حساب الإدارة معفى من RLS
-  const project = await db.from("research_projects").select("id, supervisor_name").eq("team_id", teamId).maybeSingle();
+  const project = await db.from("research_projects").select("id, supervisor_name, college, department, program, academic_level").eq("team_id", teamId).maybeSingle();
   const pid = (project.data?.id as string | undefined) ?? "00000000-0000-0000-0000-000000000000";
   const [members, team, chat, wesy, files, ethics] = await Promise.all([
     db.from("profiles").select("id, name, email").eq("team_id", teamId),
@@ -55,7 +55,7 @@ async function cover(db: any, teamId: string) {
     ...((files.data ?? []) as { name: string; drop_items: { extracted_text: string | null } | null }[]).map((f) => ({ from: `file: ${f.name}`, text: (f.drop_items?.extracted_text ?? "").slice(0, 1500) })).filter((f) => f.text),
     ...(ethics.data ? [{ from: "ethics form", text: [ethics.data.pi_name, ethics.data.pi_affiliation, ethics.data.registration_no && `registration no. of ${ethics.data.pi_name}: ${ethics.data.registration_no}`, ethics.data.other_researchers].filter(Boolean).join("\n").slice(0, 1500) }] : []),
   ];
-  const raw = await ask(COVER_SYSTEM, COVER_SCHEMA, { members: people.map((p) => ({ name: p.name, email: p.email ?? "" })), supervisor: project.data?.supervisor_name ?? "", teamUniversity: team.data?.university ?? "", sources }, 2500);
+  const raw = await ask(COVER_SYSTEM, COVER_SCHEMA, { members: people.map((p) => ({ name: p.name, email: p.email ?? "" })), supervisor: project.data?.supervisor_name ?? "", teamUniversity: team.data?.university ?? "", project: { college: project.data?.college ?? "", department: project.data?.department ?? "", program: project.data?.program ?? "", academicLevel: project.data?.academic_level ?? "" }, sources }, 2500);
   return raw ? { ...cleanCover(raw, people.map((p) => p.name), sources), supervisor: String(project.data?.supervisor_name ?? "") } : null;
 }
 

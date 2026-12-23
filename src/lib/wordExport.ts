@@ -1,3 +1,4 @@
+import { blobFileName } from "./docs/english";
 import type { CoverInfo } from "./coverInfo";
 import type { EthicalApproval, EvidencePaper, Methodology, ProposalSectionRow, ResearchGap, ResearchQuestion, StudyAim } from "../data/types";
 import type { CitationStyle } from "./citation";
@@ -77,5 +78,5 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export function downloadWordDoc(blob: Blob, filename = "wesync-proposal.docx") {
-  downloadBlob(blob, safeExportFilename(filename, "docx"));
+  downloadBlob(blob, safeExportFilename(blobFileName(blob, filename), "docx"));
 }

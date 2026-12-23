@@ -1,3 +1,4 @@
+import { englishDoc, englishFileName } from "./english";
 import { INK, hasArabic, isRtl, segs, splitHead, widths, type Block, type Doc } from "./model";
 import { isSupabaseConfigured, supabase } from "../supabaseClient";
 
@@ -110,7 +111,9 @@ function saveBlob(blob: Blob, name: string) {
 }
 
 /** ينزّل PDF حقيقي من السيرفر، ولو تعذر يفتح نافذة طباعة بنفس الشكل. failed = المتصفح منع النافذة */
-export async function savePdf(doc: Doc, name: string): Promise<"server" | "print" | "failed"> {
+export async function savePdf(input: Doc, fileName: string): Promise<"server" | "print" | "failed"> {
+  const doc = await englishDoc(input);
+  const name = englishFileName(fileName, doc.title);
   try {
     const token = isSupabaseConfigured ? (await supabase!.auth.getSession()).data.session?.access_token : null;
     if (token) {

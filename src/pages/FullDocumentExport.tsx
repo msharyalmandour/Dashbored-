@@ -9,6 +9,7 @@ import "../styles/write.css";
 import { useAuth } from "../context/AuthContext";
 import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { useResearchProject } from "../hooks/useResearchProject";
+import { isArabicText } from "../lib/docs/english";
 import { loadCover, saveCover, type CoverInfo } from "../lib/coverInfo";
 import { useProposal } from "../hooks/useProposal";
 import { useMethodology } from "../hooks/useMethodology";
@@ -26,7 +27,7 @@ import { buildProposalWordDoc, downloadWordDoc, type WordExportInput } from "../
 import { downloadFullPdf } from "../lib/pdfExport";
 import { tr, tre } from "../lib/i18n";
 
-const COVER_FIELDS: [Exclude<keyof CoverInfo, "ids">, string][] = [["ministry", "Ministry"], ["university", "University"], ["faculty", "Faculty"], ["course", "Course"], ["program", "Program"], ["semester", "Semester"]];
+const COVER_FIELDS: [Exclude<keyof CoverInfo, "ids" | "names">, string][] = [["ministry", "Ministry"], ["university", "University"], ["faculty", "Faculty"], ["course", "Course"], ["program", "Program"], ["semester", "Semester"]];
 
 function sectionContent(sections: { key: string; content: string }[], key: string): string {
   return sections.find((s) => s.key === key)?.content ?? "";
@@ -275,13 +276,16 @@ export default function FullDocumentExport() {
         ))}
       </div>
       <details className="xp-cov">
-        <summary>{tr("بيانات الغلاف")}<small>{tr("الجهة والمقرر والأرقام الجامعية")}</small></summary>
+        <summary>{tr("بيانات الغلاف")}<small>{tr("الجهة والمقرر والأسماء والأرقام الجامعية")}</small></summary>
         <div dir="ltr" lang="en">
           {COVER_FIELDS.map(([k, label]) => (
             <label key={k}>{label}<input value={cover[k]} onChange={(e) => editCover({ [k]: e.target.value })} /></label>
           ))}
           {roster.map((m) => (
             <label key={m.id}><span dir="auto">{m.name}</span><input inputMode="numeric" placeholder="Student ID" value={cover.ids[m.name] ?? ""} onChange={(e) => editCover({ ids: { ...cover.ids, [m.name]: e.target.value } })} /></label>
+          ))}
+          {[...new Set([...roster.map((m) => m.name), project?.supervisorName ?? ""])].filter(isArabicText).map((n) => (
+            <label key={`en-${n}`}><span dir="auto">{n}</span><input placeholder="Name in English" value={cover.names[n] ?? ""} onChange={(e) => editCover({ names: { ...cover.names, [n]: e.target.value } })} /></label>
           ))}
         </div>
         <p>{tr("محفوظة على هذا الجهاز.")}</p>

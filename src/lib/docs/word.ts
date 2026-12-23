@@ -1,4 +1,5 @@
 import type { Paragraph as P, Table as T } from "docx";
+import { englishDoc, setBlobTitle } from "./english";
 import { INK, hasArabic, isRtl, segs, splitHead, widths, type Block, type Doc } from "./model";
 
 /* Word من وصف المستند. ملاحظات تمنع خراب الملف بالجوال وGoogle Docs وWord:
@@ -8,7 +9,8 @@ import { INK, hasArabic, isRtl, segs, splitHead, widths, type Block, type Doc } 
 
 const FONT = { ascii: "Times New Roman", hAnsi: "Times New Roman", cs: "Times New Roman", eastAsia: "Times New Roman" };
 
-export async function docToWord(doc: Doc): Promise<Blob> {
+export async function docToWord(input: Doc): Promise<Blob> {
+  const doc = await englishDoc(input);
   const d = await import("docx");
   const { AlignmentType, Bookmark, BorderStyle, Document, Footer, HeadingLevel, HeightRule, ImageRun, InternalHyperlink, LineRuleType, Packer, PageNumber, PageOrientation, Paragraph, Table, TableCell, TableLayoutType, TableRow, TabStopType, TextRun, VerticalAlign, WidthType } = d;
 
@@ -166,7 +168,7 @@ export async function docToWord(doc: Doc): Promise<Blob> {
   const blank = new Footer({ children: [new Paragraph({ children: [] })] });
 
   const style = (id: string, name: string) => ({ id, name, basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, bold: true, color: INK.text } });
-  return Packer.toBlob(new Document({
+  return setBlobTitle(await Packer.toBlob(new Document({
     creator: "Wesync",
     title: doc.title,
     styles: {
@@ -184,5 +186,5 @@ export async function docToWord(doc: Doc): Promise<Blob> {
       footers: { default: footer, first: blank },
       children: [...front, ...body, ...end],
     }],
-  }));
+  })), doc.title);
 }

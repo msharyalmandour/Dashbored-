@@ -705,6 +705,12 @@
   "الخطوة": "Step",
   "المهام المنجزة": "Tasks done",
   "بيانات الغلاف": "Cover details",
-  "الجهة والمقرر والأرقام الجامعية": "University, course and student IDs",
-  "محفوظة على هذا الجهاز.": "Saved on this device."
+  "محفوظة على هذا الجهاز.": "Saved on this device.",
+  "الجهة والمقرر والأسماء والأرقام الجامعية": "University, course, names and student IDs",
+  "نترجم الملف للإنجليزي": "Translating the file to English",
+  "ثواني وينزل.": "It will download in a few seconds.",
+  "الملف فيه نص باقي بالعربي": "Some text is still in Arabic",
+  "{0} ما انترجم. صدّروا مرة ثانية.": "{0} not translated. Export again.",
+  "الملف صار إنجليزي": "The file is in English",
+  "راجعوا الترجمة قبل التسليم.": "Review the translation before you submit."
 }

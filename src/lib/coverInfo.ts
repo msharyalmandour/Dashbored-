@@ -9,6 +9,8 @@ export interface CoverInfo {
   semester: string;
   /** اسم العضو ← رقمه الجامعي */
   ids: Record<string, string>;
+  /** الاسم بالعربي ← اسمه بالإنجليزي، يستعمله كل ملف مصدّر */
+  names: Record<string, string>;
 }
 
 /** «First Semester 2026/1448» من تاريخ اليوم */
@@ -32,6 +34,7 @@ export const defaultCover = (): CoverInfo => ({
   program: "Baccalaureate Program",
   semester: semesterNow(),
   ids: {},
+  names: {},
 });
 
 const key = (teamId: string) => `wesync.cover.${teamId}`;
@@ -39,7 +42,7 @@ const key = (teamId: string) => `wesync.cover.${teamId}`;
 export function loadCover(teamId: string): CoverInfo {
   try {
     const v = JSON.parse(localStorage.getItem(key(teamId)) ?? "{}") as Partial<CoverInfo>;
-    return { ...defaultCover(), ...v, ids: { ...(v.ids ?? {}) } };
+    return { ...defaultCover(), ...v, ids: { ...(v.ids ?? {}) }, names: { ...(v.names ?? {}) } };
   } catch {
     return defaultCover();
   }
@@ -50,5 +53,18 @@ export function saveCover(teamId: string, v: CoverInfo) {
     localStorage.setItem(key(teamId), JSON.stringify(v));
   } catch {
     /* التخزين ممنوع: يبقى للجلسة هذي بس */
+  }
+}
+
+/** الأسماء الإنجليزية المكتوبة على هذا الجهاز */
+export function knownNames(): [string, string][] {
+  try {
+    return Object.keys(localStorage)
+      .filter((k) => k.startsWith("wesync.cover."))
+      .flatMap((k) => Object.entries((JSON.parse(localStorage.getItem(k) ?? "{}") as Partial<CoverInfo>).names ?? {}))
+      .filter(([a, e]) => a.trim() && e.trim())
+      .map(([a, e]): [string, string] => [a, e.trim()]);
+  } catch {
+    return [];
   }
 }

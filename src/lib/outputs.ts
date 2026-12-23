@@ -1,3 +1,4 @@
+import { blobFileName } from "./docs/english";
 /* المخرجات (2026-12-09): مواصفة واحدة ← ملف Word أو PDF أو PowerPoint أو Excel حقيقي بالمتصفح.
    المواصفة تنحفظ بجدول project_outputs، والملف ينبني من جديد كل ما تنزّلونه (دايمًا من آخر بيانات محفوظة بالمواصفة). */
 
@@ -47,7 +48,7 @@ export function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename;
+  a.download = blobFileName(blob, filename);
   document.body.appendChild(a);
   a.click();
   a.remove();

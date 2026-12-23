@@ -103,9 +103,9 @@ export function SourceLogo({ name, size = 22 }: { name: SourceName; size?: numbe
     return (
       <span className={tile} style={{ width: size, height: size }} aria-hidden>
         <svg viewBox="0 0 24 24" width={size * 0.82} height={size * 0.82}>
-          <path d="M4 8.5 11 4.5l7 4" fill="none" stroke="#3EB1C8" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M4 8.5 11 4.5l7 4" fill="none" stroke="var(--wx-blue-text)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M20 15.5 13 19.5l-7-4" fill="none" stroke="#EFEDE6" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M4 12.5 11 8.5l7 4" fill="none" stroke="#3EB1C8" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" opacity=".55" />
+          <path d="M4 12.5 11 8.5l7 4" fill="none" stroke="var(--wx-blue-text)" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" opacity=".55" />
         </svg>
       </span>
     );

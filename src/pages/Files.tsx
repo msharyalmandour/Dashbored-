@@ -150,7 +150,7 @@ export default function Files() {
             const inside = (
               <>
                 <span className="fli" data-kind={kind} aria-hidden>
-                  {kind === "image" ? <svg viewBox="0 0 60 60"><circle cx="42" cy="17" r="7" fill="#FFD25A" /><path d="M4 54 22 26l12 16 7-8 15 20z" fill="#2F6BFF" /></svg> : kind === "sheet" ? Array.from({ length: 12 }, (_, k) => <s key={k} />) : <><s /><s /><s /><s /><s /></>}
+                  {kind === "image" ? <svg viewBox="0 0 60 60"><circle cx="42" cy="17" r="7" fill="var(--wx-blue-light)" /><path d="M4 54 22 26l12 16 7-8 15 20z" fill="#2F6BFF" /></svg> : kind === "sheet" ? Array.from({ length: 12 }, (_, k) => <s key={k} />) : <><s /><s /><s /><s /><s /></>}
                   <em>{kindName[kind]}</em>
                 </span>
                 <b><bdi>{file.name}</bdi></b>

@@ -1,3 +1,4 @@
+import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Avatar from "../ui/Avatar";
@@ -156,9 +157,7 @@ export function CatchupSheet({ away, lines, onClose, onJump }: { away: string; l
       <div aria-hidden className="ci-scrim" onClick={onClose} />
       <section role="dialog" aria-modal="true" aria-labelledby="ci-catch-h" className="ci-catch">
         <div className="flex items-center gap-3">
-          <div className="sup-obj h-[84px] w-[84px] flex-none" role="img" aria-label={tr("كروت زجاج وخيط ذهبي")}>
-            <img src="/sup/glass.jpg" alt="" width={84} height={84} />
-          </div>
+          <PixelWesy act="write" size={92} />
           <div>
             <div className="text-xs font-bold text-ws-accent3">{away}</div>
             <h2 id="ci-catch-h" className="m-0 bg-gradient-to-b from-[#F4F4F5] to-[#5B9DFF] bg-clip-text text-[24px] font-extrabold text-transparent">

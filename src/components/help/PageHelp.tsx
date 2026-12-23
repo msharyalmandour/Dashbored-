@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Play, X } from "lucide-react";
+import PopCard from "../ui/PopCard";
+import { heroFor } from "../../data/heroes";
 import clsx from "clsx";
 import ar from "../../content/page-help.ar.json";
 import en from "../../content/page-help.en.json";
@@ -40,21 +40,9 @@ export function PageHelpButton({ className }: { className?: string }) {
   const { startAt, startTour } = useTour();
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const help = helpFor(pathname);
 
   useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    panel.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", key);
-    const b = btn.current;
-    return () => {
-      window.removeEventListener("keydown", key);
-      b?.focus();
-    };
-  }, [open]);
 
   if (!help) return null;
 
@@ -76,44 +64,24 @@ export function PageHelpButton({ className }: { className?: string }) {
       <button ref={btn} type="button" className={clsx("ph-btn", className)} aria-label={tr("وش هذي الصفحة؟")} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} title={tr("وش هذي الصفحة؟")}>
         ؟
       </button>
-      {open &&
-        createPortal(
-          <>
-            <div className="ph-scrim" aria-hidden onClick={() => setOpen(false)} />
-            <div ref={panel} className="ph-sheet" role="dialog" aria-modal="true" aria-labelledby="ph-title" tabIndex={-1}>
-              <div className="flex items-start justify-between gap-3">
-                <span className="pt-3 text-sm font-extrabold text-ws-accent3">{tr("وش هذي الصفحة؟")}</span>
-                <button type="button" className="ph-x" onClick={() => setOpen(false)} aria-label={tr("إغلاق")}>
-                  <X size={18} />
-                </button>
-              </div>
-              <h2 id="ph-title" className="lx-h1 !mt-3 !text-[44px]">
-                {help.name}
-              </h2>
-              <p className="m-0 mt-3 text-base leading-[1.9] text-ws-text-accent">{rich(help.lead)}</p>
-              <ol className="m-0 mt-4 flex list-none flex-col gap-2.5 p-0">
-                {help.symbols.slice(0, 3).map((s, i) => (
-                  <li key={i} className="ph-row">
-                    <span className="ph-n" aria-hidden>
-                      {i + 1}
-                    </span>
-                    <span className="min-w-0 flex-1 leading-[1.5]">
-                      <b className="block text-base text-ws-text">{s.title}</b>
-                      <span className="block text-sm text-ws-muted">{s.sub}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-              <span className="min-h-6 flex-1" />
-              <button type="button" className="ph-show" onClick={showMe}>
-                <Play size={15} aria-hidden />
-                {tr("ورّوني بنفسي (30 ثانية)")}
-              </button>
-              <p className="m-0 mt-3 text-center text-xs text-ws-muted">{tr("علامة ؟ فوق كل صفحة تفتح هذا")}</p>
-            </div>
-          </>,
-          document.body,
-        )}
+      {open && (
+        <PopCard
+          onClose={() => setOpen(false)}
+          kicker={tr("وش هذي الصفحة؟")}
+          title={help.name}
+          text={rich(help.lead)}
+          photo={heroFor(pathname)?.img}
+          focus={heroFor(pathname)?.at}
+          act="look"
+          actions={<button type="button" className="pc-go" onClick={showMe}>{tr("ورّوني بنفسي (30 ثانية)")}</button>}
+        >
+          <ol className="pc-st">
+            {help.symbols.slice(0, 3).map((s, i) => (
+              <li key={i}><i>{i + 1}</i><span><b>{s.title}</b><small>{s.sub}</small></span></li>
+            ))}
+          </ol>
+        </PopCard>
+      )}
     </>
   );
 }

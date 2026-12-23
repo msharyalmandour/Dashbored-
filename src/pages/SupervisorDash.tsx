@@ -2,43 +2,45 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import WLogo from "../components/brand/WLogo";
 import { avatarLetter } from "../lib/avatarLetter";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Award, BarChart3, Bell, CalendarDays, FileText, HelpCircle, Hourglass as HourglassIcon, Home, Languages, Link2, MessageCircle, Radar as RadarIcon, Settings, Users, X } from "lucide-react";
+import { Award, BarChart3, Bell, CalendarDays, FileText, HelpCircle, Hourglass as HourglassIcon, Home, Languages, Link2, MessageCircle, MoreHorizontal, Radar as RadarIcon, Settings, Users, X } from "lucide-react";
 import { publicBase, publicOrigin } from "../lib/publicUrl";
 import { supabase } from "../lib/supabaseClient";
-import Wesy from "../components/brand/Wesy";
+import PixelWesy from "../components/brand/PixelWesy";
+import PixelSky from "../components/wesychat/PixelSky";
+import MotionAsk from "../components/motion/MotionAsk";
+import PopForm from "../components/ui/PopForm";
 import { isEn, setLang, tr } from "../lib/i18n";
 import { formatDateShort } from "../lib/date";
 import { forgetTeam, loadTeams, rememberTeam } from "../lib/supervisorLocal";
-import { relTime } from "../components/supervisor/SvParts";
 import SvTeam from "../components/supervisor/SvTeam";
 import LinkExpired from "../components/supervisor/LinkExpired";
 import { Ledger, type LedgerRow } from "../components/sup/SupParts";
 import { AwaySheet, DeadlinesSheet, ExtCard, TimeLog } from "../components/sup/SvTime";
-import { DocDay, DocTeams, DocWaitStrip } from "../components/sup/DocHome";
+import { DocDay, DocHello, DocTeams, DocWait } from "../components/sup/DocHome";
 import { DocChatView } from "../components/sup/DocChat";
 import DocCal from "../components/sup/DocCal";
 import { lastActivity, loadTeam, proofProgress, radarOf, requestChips, teamStatus, waitingItems, type TeamData, type WaitItem, type WaitKind } from "../lib/supervisorDash";
 
 type View = "home" | "chat" | "teams" | "requests" | "meetings" | "reports" | "settings";
 const NAME_KEY = "wesync-supervisor-name";
-const AV = ["#5B9DFF", "#5B9DFF", "#F4F4F5", "#5B9DFF"];
 const dateFmt = new Intl.DateTimeFormat(isEn ? "en-GB" : "ar-u-ca-gregory-nu-latn", { weekday: "long", day: "numeric", month: "long" });
 const todayISO = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
 
 const WAIT_ICON: Record<WaitKind, ReactNode> = {
-  extension: <HourglassIcon size={18} aria-hidden />,
-  receipt: <Award size={18} aria-hidden />,
-  minutes: <FileText size={18} aria-hidden />,
-  decision: <HelpCircle size={18} aria-hidden />,
-  booking: <CalendarDays size={18} aria-hidden />,
-  question: <HelpCircle size={18} aria-hidden />,
-  radar: <RadarIcon size={18} aria-hidden />,
+  extension: <HourglassIcon size={22} aria-hidden />,
+  receipt: <Award size={22} aria-hidden />,
+  minutes: <FileText size={22} aria-hidden />,
+  decision: <HelpCircle size={22} aria-hidden />,
+  booking: <CalendarDays size={22} aria-hidden />,
+  question: <HelpCircle size={22} aria-hidden />,
+  radar: <RadarIcon size={22} aria-hidden />,
 };
 
 function docName(raw: string): string {
   const n = raw.trim();
   if (!n) return "";
-  return /^(د\.|د |dr\.?\s)/i.test(n) ? n : `${tr("د.")} ${n}`;
+  // اللقب بلغة الاسم نفسه، عشان ما يصير «Dr. منى»
+  return /^(د\.|د |dr\.?\s)/i.test(n) ? n : `${/[؀-ۿ]/.test(n) ? "د." : "Dr."} ${n}`;
 }
 
 export default function SupervisorDash() {
@@ -56,7 +58,7 @@ export default function SupervisorDash() {
     }
   });
   const [teams, setTeams] = useState<TeamData[]>(() => loadTeams().map((s) => ({ token: s.token, name: s.teamName, state: "loading", dash: null, board: null, items: [] })));
-  const [sheet, setSheet] = useState<null | "away" | { deadlines: string }>(null);
+  const [sheet, setSheet] = useState<null | "away" | "more" | { deadlines: string }>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [link, setLink] = useState("");
   const [docCode, setDocCode] = useState<string | null>(null);
@@ -148,15 +150,12 @@ export default function SupervisorDash() {
 
   const tones = ok.map((t) => teamStatus(t, waits).tone);
   const behind = tones.filter((x) => x !== "ok").length;
-  const fine = tones.length - behind;
   const teamsWord = (n: number) => (n === 1 ? tr("فريق") : n === 2 ? tr("فريقين") : tr("{0} فرق", n));
   const statusLine = !ok.length
     ? tr("أضيفوا رابط فريق عشان تبدأ اللوحة")
     : behind === 0
       ? tr("كل الفرق ماشية تمام")
-      : fine === 0
-        ? tr("{0} يحتاجونك شوي", teamsWord(behind))
-        : tr("{0} ماشين، و{1} يحتاجك شوي", teamsWord(fine), teamsWord(behind));
+      : behind === 1 ? tr("فريق واحد يحتاجك شوي") : tr("{0} يحتاجونك شوي", teamsWord(behind));
   const addLink = () => {
     const m = link.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
     if (!m) return setToast(tr("الرابط ما فيه رمز فريق — انسخوه كامل من رسالة الفريق."));
@@ -170,16 +169,16 @@ export default function SupervisorDash() {
   const pendingBookings = ok.reduce((n, t) => n + (t.board?.waiting.bookings.length ?? 0), 0);
   const minutesWaiting = waits.filter((w) => w.kind === "minutes" || w.kind === "extension" || w.kind === "receipt").length;
   // DocHome2: 5 بس — الرئيسية / المحادثات / المواعيد / فرقي / المحاضر. التقارير والإعدادات تحت كرت ساعات المكتب.
-  const NAV: { v: View; label: string; icon: ReactNode; badge?: number; tab?: boolean }[] = [
-    { v: "home", label: tr("الرئيسية"), icon: <Home size={18} aria-hidden />, tab: true },
-    { v: "chat", label: tr("المحادثات"), icon: <MessageCircle size={18} aria-hidden />, badge: unread, tab: true },
-    { v: "meetings", label: tr("المواعيد"), icon: <CalendarDays size={18} aria-hidden />, badge: pendingBookings, tab: true },
-    { v: "teams", label: tr("فرقي"), icon: <Users size={18} aria-hidden />, tab: true },
-    { v: "requests", label: tr("المحاضر والطلبات"), icon: <FileText size={18} aria-hidden />, badge: minutesWaiting },
+  const NAV: { v: View; label: string; short?: string; icon: ReactNode; badge?: number; tab?: boolean }[] = [
+    { v: "home", label: tr("الرئيسية"), icon: <Home size={22} aria-hidden />, tab: true },
+    { v: "chat", label: tr("المحادثات"), short: tr("الرسائل"), icon: <MessageCircle size={22} aria-hidden />, badge: unread, tab: true },
+    { v: "meetings", label: tr("المواعيد"), short: tr("التقويم"), icon: <CalendarDays size={22} aria-hidden />, badge: pendingBookings, tab: true },
+    { v: "teams", label: tr("فرقي"), short: tr("فِرقك"), icon: <Users size={22} aria-hidden />, tab: true },
+    { v: "requests", label: tr("المحاضر والطلبات"), icon: <FileText size={22} aria-hidden />, badge: minutesWaiting },
   ];
   const NAV2: { v: View; label: string; icon: ReactNode }[] = [
-    { v: "reports", label: tr("التقارير"), icon: <BarChart3 size={18} aria-hidden /> },
-    { v: "settings", label: tr("الإعدادات"), icon: <Settings size={18} aria-hidden /> },
+    { v: "reports", label: tr("التقارير"), icon: <BarChart3 size={22} aria-hidden /> },
+    { v: "settings", label: tr("الإعدادات"), icon: <Settings size={22} aria-hidden /> },
   ];
   const nowMin = (() => {
     const d = new Date();
@@ -188,7 +187,7 @@ export default function SupervisorDash() {
   const tabBtns = NAV.filter((n) => n.tab).map((n) => (
     <button key={n.v} type="button" className="dh-tab" aria-current={view === n.v ? "page" : undefined} onClick={() => go(n.v)}>
       {n.icon}
-      <span>{n.label}</span>
+      <span>{n.short ?? n.label}</span>
       {!!n.badge && <i className="dh-tab-b">{n.badge}</i>}
     </button>
   ));
@@ -201,121 +200,21 @@ export default function SupervisorDash() {
   ));
 
   // ───────── الكتل ─────────
-  const toneCls = (tone?: string) => (tone === "late" ? "sd-late" : tone === "orange" ? "sd-orange" : "sd-gold");
-  const avatars = (t: TeamData) => (
-    <div className="sd-avs" aria-hidden>
-      {(t.dash?.members ?? []).slice(0, 5).map((m, i) => (
-        <span key={m.id} style={{ background: AV[i % AV.length] }}>
-          {avatarLetter(m.name)}
-        </span>
-      ))}
-    </div>
-  );
+  const teamCards = (full: boolean) => <DocTeams teams={ok} waits={waits} onChat={(t) => setParams({ v: "chat", team: t.token })} onOpen={(t) => openTeam(t.token)} onDeadlines={full ? (t) => setSheet({ deadlines: t.token }) : undefined} />;
   const teamsBlock = (full: boolean) => (
     <section className="sd-glass sd-in sd-d2" aria-labelledby="sd-teams-h">
-      <div className="sd-h" style={{ marginBottom: 10 }}>
-        <span className="sup-ic">
-          <Users size={16} aria-hidden />
-        </span>
-        <b id="sd-teams-h">{tr("فرقك")}</b>
-        <span style={{ fontSize: 14, color: "#A1A1AA" }}>{tr("مرتبة حسب اللي يحتاجك")}</span>
-      </div>
-      {rows.length === 0 && teams.every((t) => t.state !== "loading") && <p style={{ margin: 0, fontSize: 14, color: "#A1A1AA" }}>{tr("ما فيه فرق بعد. الصقوا رابط المتابعة اللي أرسله لكم الفريق:")}</p>}
+      {full && <h2 id="sd-teams-h" className="dx-h2">{tr("ضيفوا فريق")}</h2>}
+      {rows.length === 0 && teams.every((t) => t.state !== "loading") && <p style={{ margin: 0, fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("ما فيه فرق بعد. الصقوا رابط المتابعة اللي أرسله لكم الفريق:")}</p>}
       {teams.some((t) => t.state === "loading") && rows.length === 0 && (
         <div style={{ display: "grid", gap: 10 }}>
           <div className="sup-skel" />
           <div className="sup-skel" style={{ width: "70%" }} />
         </div>
       )}
-      <div className="sd-tdesk">
-        {rows.length > 0 && (
-          <div className="sd-tgrid sd-thead" style={{ paddingTop: 0 }}>
-            <span>{tr("الفريق")}</span>
-            <span>{tr("التقدّم بالدليل")}</span>
-            <span>{tr("طلباتك")}</span>
-            <span>{tr("التسليم")}</span>
-            <span>{tr("آخر نشاط")}</span>
-            <span />
-          </div>
-        )}
-        {rows.map(({ t, prog, radar, chips, last }) => (
-          <div key={t.token} className="sd-tgrid sd-trow">
-            <div style={{ minWidth: 0 }}>
-              <b style={{ fontSize: 16 }}>{t.name || tr("فريق بدون اسم")}</b>
-              {avatars(t)}
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <b style={{ fontSize: 18, width: 46 }} dir="ltr">
-                {prog ? `${prog.pct}%` : "—"}
-              </b>
-              <span className="sd-bar">
-                <span style={{ width: `${prog?.pct ?? 0}%` }} />
-              </span>
-            </div>
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {chips.waiting > 0 && <span className="sup-chip gold">{tr("ينتظر {0}", chips.waiting)}</span>}
-              {chips.doing > 0 && <span className="sup-chip">{tr("قيد {0}", chips.doing)}</span>}
-              {chips.done > 0 && <span className="sup-chip">{tr("خلص {0}", chips.done)}</span>}
-              {!chips.waiting && !chips.doing && !chips.done && <span style={{ fontSize: 12, color: "#A1A1AA" }}>—</span>}
-            </div>
-            <div style={{ lineHeight: 1.35 }}>
-              {t.dash?.project?.deadline ? <b style={{ fontSize: 14 }}>{formatDateShort(t.dash.project.deadline)}</b> : <span style={{ fontSize: 14, color: "#A1A1AA" }}>{tr("بدون موعد")}</span>}
-              {radar && (
-                <div className={`sd-risk ${toneCls(radar.tone)}`}>
-                  <i />
-                  {radar.short}
-                </div>
-              )}
-            </div>
-            <span style={{ fontSize: 14, color: "#5B9DFF" }}>{last ? relTime(last) : "—"}</span>
-            <div style={{ display: "grid", gap: 6 }}>
-              <button type="button" className="sd-open" onClick={() => openTeam(t.token)}>
-                {tr("افتحوا")}
-              </button>
-              {full && t.dash && (
-                <button type="button" className="sd-open" onClick={() => setSheet({ deadlines: t.token })}>
-                  {tr("المواعيد النهائية")}
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="sd-tmob">
-        {rows.map(({ t, prog, radar }) => (
-          <div key={t.token} className="sd-glass sd-mteam">
-            <button type="button" onClick={() => openTeam(t.token)} style={{ color: "inherit", display: "block", width: "100%", textAlign: "start", background: "none", border: 0, padding: 0, font: "inherit", cursor: "pointer" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <b style={{ flex: 1, fontSize: 16 }}>{t.name || tr("فريق بدون اسم")}</b>
-                {radar && (
-                  <span className={`sd-risk ${toneCls(radar.tone)}`}>
-                    <i />
-                    {radar.short}
-                  </span>
-                )}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8 }}>
-                <b style={{ fontSize: 16 }} dir="ltr">
-                  {prog ? `${prog.pct}%` : "—"}
-                </b>
-                <span className="sd-bar">
-                  <span style={{ width: `${prog?.pct ?? 0}%` }} />
-                </span>
-                <span style={{ fontSize: 12, color: "#5B9DFF", whiteSpace: "nowrap" }}>{t.dash?.project?.deadline ? tr("تسليم {0}", formatDateShort(t.dash.project.deadline)) : tr("بدون موعد")}</span>
-              </div>
-            </button>
-            {full && t.dash && (
-              <button type="button" className="sd-open" style={{ width: "100%", marginTop: 10 }} onClick={() => setSheet({ deadlines: t.token })}>
-                {tr("المواعيد النهائية")}
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
       {full && (
-        <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+        <div className="dx-add">
           <label className="sd-field" style={{ flex: 1 }}>
-            <Link2 size={16} aria-hidden style={{ color: "#A1A1AA" }} />
+            <Link2 size={16} aria-hidden style={{ color: "var(--wx-pop-text)" }} />
             <input value={link} onChange={(e) => setLink(e.target.value)} placeholder={tr("الصقوا رابط فريق جديد")} aria-label={tr("الصقوا رابط فريق جديد")} dir="ltr" />
           </label>
           <button type="button" className="sup-btn-cream" style={{ flex: "none", padding: "0 18px", minHeight: 48 }} disabled={!link.trim()} onClick={addLink}>
@@ -334,7 +233,7 @@ export default function SupervisorDash() {
             .filter((t) => t.state === "error")
             .map((t) => (
               <div key={t.token} className="sup-row sup-dim">
-                <span style={{ flex: 1, fontSize: 14 }}>{tr("{0} — الرابط ما عاد يشتغل", t.name || tr("فريق"))}</span>
+                <span style={{ flex: 1, fontSize: 16 }}>{tr("{0} — الرابط ما عاد يشتغل", t.name || tr("فريق"))}</span>
                 <button type="button" className="sup-star" aria-label={tr("إزالة من القائمة")} onClick={() => (forgetTeam(t.token), setTeams((p) => p.filter((x) => x.token !== t.token)))}>
                   <X size={16} aria-hidden />
                 </button>
@@ -364,7 +263,7 @@ export default function SupervisorDash() {
           <i style={{ width: 2, height: 10, background: "#F4F4F5" }} /> {tr("الموعد")}
         </span>
       </div>
-      {rows.filter((r) => r.radar).length === 0 && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#A1A1AA" }}>{needsSql ? tr("الرادار يشتغل بعد تحديث قاعدة البيانات.") : tr("ما فيه بيانات كفاية بعد.")}</p>}
+      {rows.filter((r) => r.radar).length === 0 && <p style={{ margin: "6px 0 0", fontSize: 16, color: "var(--wx-pop-text)" }}>{needsSql ? tr("الرادار يشتغل بعد تحديث قاعدة البيانات.") : tr("ما فيه بيانات كفاية بعد.")}</p>}
       {rows
         .filter((r) => r.radar)
         .map(({ t, radar }, i) => {
@@ -373,7 +272,7 @@ export default function SupervisorDash() {
           const f = r.pos.finish;
           return (
             <div key={t.token} style={{ padding: "10px 0", borderTop: i ? "1px solid rgba(255,255,255,0.06)" : undefined }}>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 16 }}>
                 <b>{t.name}</b>
                 <span style={{ color, fontWeight: 800 }}>{r.label}</span>
               </div>
@@ -398,19 +297,16 @@ export default function SupervisorDash() {
   // SupInvite / CeoSupInvite: ويسي الرسمي (ما يغمز ولا يضحك) + «أرسلوها واتساب» (برتقالي) + «انسخوا الرابط» (زجاج)
   const inviteBlock = (
     <section className="si-card sd-in" aria-labelledby="sd-inv-h">
-      <div className="si-wesy" aria-hidden>
-        <Wesy formal state="idle" size={132} shadow={false} />
-        <span className="si-plaque">{tr("ويسي · مساعد {0}", dn || tr("المشرف/ة"))}</span>
-      </div>
+      <span className="dx-inv-w" aria-hidden><PixelWesy act="carry" size={150} /></span>
       <div style={{ flex: 1, minWidth: 220, lineHeight: 1.45 }}>
         <b id="sd-inv-h" style={{ fontSize: 20 }}>
           {tr("عندكم فرق ثانية؟")}
         </b>
-        <p style={{ margin: "4px 0 0", fontSize: 14, color: "#5B9DFF" }}>{tr("أرسلوا لهم رابطكم، وكل فريق يسجّل منه يطلع عندكم بلوحة وحدة.")}</p>
+        <p style={{ margin: "4px 0 0", fontSize: 16, color: "var(--wx-blue-light)" }}>{tr("أرسلوا لهم رابطكم، وكل فريق يسجّل منه يطلع عندكم بلوحة وحدة.")}</p>
         <p className="si-msg" dir="auto">
           {inviteMsg}
         </p>
-        {docJoined > 0 && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#5B9DFF", fontWeight: 800 }}>{docJoined === 1 ? tr("فريق سجّل من رابطكم ✓") : tr("{0} فرق سجّلت من رابطكم ✓", docJoined)}</p>}
+        {docJoined > 0 && <p style={{ margin: "6px 0 0", fontSize: 16, color: "var(--wx-blue-light)", fontWeight: 800 }}>{docJoined === 1 ? tr("فريق سجّل من رابطكم ✓") : tr("{0} فرق سجّلت من رابطكم ✓", docJoined)}</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
           <a className="dc-send" style={{ textDecoration: "none" }} href={`https://wa.me/?text=${encodeURIComponent(inviteMsg)}`} target="_blank" rel="noreferrer">
             <MessageCircle size={16} aria-hidden />
@@ -452,8 +348,8 @@ export default function SupervisorDash() {
             <div key={w.key} className="sup-row">
               <span className="sup-ic">{WAIT_ICON[w.kind]}</span>
               <div style={{ flex: 1, minWidth: 0, lineHeight: 1.35 }}>
-                <b style={{ fontSize: 14 }}>{w.title}</b>
-                <div style={{ fontSize: 12, color: "#A1A1AA", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{w.sub}</div>
+                <b style={{ fontSize: 16 }}>{w.title}</b>
+                <div style={{ fontSize: 15, color: "var(--wx-pop-text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{w.sub}</div>
               </div>
               <button type="button" className="sd-open" onClick={() => openWait(w)}>
                 {w.action}
@@ -462,13 +358,13 @@ export default function SupervisorDash() {
           ))}
         </section>
       )}
-      {needsSql && <p className="sd-glass" style={{ margin: 0, fontSize: 14, color: "#5B9DFF" }}>{tr("طلبات التمديد تشتغل بعد تحديث قاعدة البيانات.")}</p>}
+      {needsSql && <p className="sd-glass" style={{ margin: 0, fontSize: 16, color: "var(--wx-blue-light)" }}>{tr("طلبات التمديد تشتغل بعد تحديث قاعدة البيانات.")}</p>}
       <div className="sd-bottom" style={{ gridTemplateColumns: undefined }}>
         <div style={{ display: "grid", gap: 18 }}>
           {pendingExt.length === 0 && !needsSql && (
             <section className="sd-glass">
               <b style={{ fontSize: 18 }}>{tr("طلبات الوقت")}</b>
-              <p style={{ margin: "6px 0 0", fontSize: 14, color: "#A1A1AA" }}>{tr("ما فيه طلبات تمديد معلّقة.")}</p>
+              <p style={{ margin: "6px 0 0", fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("ما فيه طلبات تمديد معلّقة.")}</p>
             </section>
           )}
           {pendingExt.map(({ e, t }, i) => (
@@ -490,10 +386,10 @@ export default function SupervisorDash() {
         </span>
         <b>{tr("التقارير")}</b>
       </div>
-      <p style={{ margin: "4px 0 6px", fontSize: 14, color: "#A1A1AA" }}>{tr("تقرير شهري لكل فريق، جاهز للطباعة أو PDF.")}</p>
+      <p style={{ margin: "4px 0 6px", fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("تقرير شهري لكل فريق، جاهز للطباعة أو PDF.")}</p>
       {ok.map((t) => (
         <div key={t.token} className="sup-row">
-          <span style={{ flex: 1, fontSize: 14, fontWeight: 700 }}>{t.name}</span>
+          <span style={{ flex: 1, fontSize: 16, fontWeight: 700 }}>{t.name}</span>
           <Link to={`/supervisor/${t.token}/report`} className="sd-open">
             {tr("افتحوا التقرير")}
           </Link>
@@ -542,7 +438,7 @@ export default function SupervisorDash() {
           </button>
         </div>
       </div>
-      <p style={{ margin: 0, fontSize: 12, color: "#A1A1AA" }}>{tr("إشعارات الإيميل لكل فريق من صفحة الفريق نفسه.")}</p>
+      <p style={{ margin: 0, fontSize: 15, color: "var(--wx-pop-text)" }}>{tr("إشعارات الإيميل لكل فريق من صفحة الفريق نفسه.")}</p>
     </section>
   );
   const settingsWithInvite = (
@@ -556,13 +452,14 @@ export default function SupervisorDash() {
 
   return (
     <div className="sd-page">
+      <PixelSky low deep className="ly-ground fix" />
       <div className="sd-wrap">
         <aside className="sd-side" aria-label={tr("بوابة المشرف/ة")}>
           <div className="sd-brand">
             <WLogo size={34} />
             <div style={{ lineHeight: 1.2 }}>
               <b style={{ fontSize: 20 }}>Wesync</b>
-              <div style={{ fontSize: 12, color: "#5B9DFF" }}>{tr("بوابة المشرف/ة")}</div>
+              <div style={{ fontSize: 15, color: "var(--wx-blue-light)" }}>{tr("بوابة المشرف/ة")}</div>
             </div>
           </div>
           {navBtns}
@@ -581,7 +478,7 @@ export default function SupervisorDash() {
             </button>
           ))}
           <button type="button" className="sd-nav sd-nav-sm" onClick={() => setLang(isEn ? "ar" : "en")} aria-label={isEn ? "التبديل للعربية" : "Switch to English"}>
-            <Languages size={18} aria-hidden />
+            <Languages size={22} aria-hidden />
             {isEn ? "العربية" : "English"}
           </button>
           <div className="sd-me">
@@ -589,40 +486,33 @@ export default function SupervisorDash() {
               {avatarLetter(dn)}
             </span>
             <div style={{ lineHeight: 1.35 }}>
-              <div style={{ fontWeight: 700, fontSize: 14 }}>{dn || tr("المشرف/ة")}</div>
-              <div style={{ fontSize: 12, color: "#A1A1AA" }}>{ok.length === 1 ? tr("فريق واحد") : tr("{0} فرق", ok.length)}</div>
+              <div style={{ fontWeight: 700, fontSize: 16 }}>{dn || tr("المشرف/ة")}</div>
+              <div style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>{ok.length === 1 ? tr("فريق واحد") : tr("{0} فرق", ok.length)}</div>
             </div>
           </div>
         </aside>
 
         <main className="sd-main">
-          <header style={{ display: "flex", alignItems: "flex-end", gap: 14, flexWrap: "wrap" }}>
-            <div style={{ flex: 1, minWidth: 220 }}>
-              <div className="sd-hi">{hour < 12 ? tr("صباح الخير يا") : tr("مساء الخير يا")}</div>
-              <h1 className="sd-name" style={{ margin: 0 }}>
-                {dn || tr("أهلًا بكم")}
-              </h1>
-              {!dn && (
-                <button type="button" onClick={() => go("settings")} style={{ background: "none", border: 0, padding: "4px 0", minHeight: 44, color: "#5B9DFF", font: "inherit", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
-                  {tr("أضيفوا اسمكم عشان يظهر للطلاب")}
-                </button>
-              )}
-              <div className="sd-sub">
-                {dateFmt.format(new Date())} · {statusLine}
-              </div>
-            </div>
-            <button type="button" className="sd-pill" onClick={() => setSheet("away")}>
-              <i className={away ? "away" : ""} aria-hidden />
-              {away ? tr("مو متاح/ة لين {0}", formatDateShort(away.to)) : tr("متاح/ة اليوم")}
-              {away && <span>{tr("عدّلوا")}</span>}
+          <header className="dx-top" data-home={view === "home" || !!teamToken || undefined}>
+            <WLogo size={34} />
+            {view !== "home" && !teamToken && <h1>{[...NAV, ...NAV2].find((n) => n.v === view)?.label}</h1>}
+            <i />
+            <button type="button" className="dx-away" data-away={away ? "" : undefined} onClick={() => setSheet("away")}>
+              <i aria-hidden />
+              <span>{away ? tr("مو متاح/ة لين {0}", formatDateShort(away.to)) : tr("متاح/ة اليوم")}</span>
             </button>
-            <button type="button" className="sd-bell" aria-label={waits.length ? tr("التنبيهات: {0} تنتظركم", waits.length) : tr("التنبيهات")} onClick={() => go("requests")}>
-              <Bell size={18} aria-hidden />
-              {waits.length > 0 && <i />}
+            <button type="button" className="dx-bell" aria-label={waits.length ? tr("التنبيهات: {0} تنتظركم", waits.length) : tr("التنبيهات")} onClick={() => go("requests")}>
+              <Bell size={22} aria-hidden />
+              {waits.length > 0 && <i>{waits.length}</i>}
             </button>
           </header>
           <nav className="dh-tabbar" aria-label={tr("بوابة المشرف/ة")}>
             {tabBtns}
+            <button type="button" className="dh-tab" aria-haspopup="dialog" aria-current={["requests", "reports", "settings"].includes(view) ? "page" : undefined} onClick={() => setSheet("more")}>
+              <MoreHorizontal size={22} aria-hidden />
+              <span>{tr("المزيد")}</span>
+              {minutesWaiting > 0 && <i className="dh-tab-b">{minutesWaiting}</i>}
+            </button>
           </nav>
 
           {teamToken &&
@@ -636,16 +526,17 @@ export default function SupervisorDash() {
             })()}
           {!teamToken && view === "home" && (
             <>
-              <article className="sd-focus">
-                <p>{tr("بدون حساب")}</p>
-                <h2>{slots[0] ? tr("اليوم {0} مع {1}", slots[0].time, slots[0].team) : tr("ما فيه اجتماع اليوم")}</h2>
-                <button type="button" onClick={() => go("requests")}>
-                  {minutesWaiting ? tr("{0} ينتظر اعتمادكم", minutesWaiting) : tr("المحاضر والطلبات")}
-                </button>
-              </article>
-              <DocWaitStrip waits={waits} icon={(w) => WAIT_ICON[w.kind]} onOpen={openWait} onAll={() => go("requests")} />
-              <DocDay slots={slots.map((x) => ({ id: x.id, time: x.time, durationMin: x.durationMin, team: x.team }))} nowMin={nowMin} onAll={() => go("meetings")} />
-              {rows.length === 0 && teams.every((t) => t.state !== "loading") ? teamsBlock(false) : <DocTeams teams={ok} waits={waits} onChat={(t) => setParams({ v: "chat", team: t.token })} onOpen={(t) => openTeam(t.token)} />}
+              <DocHello hi={`${hour < 12 ? tr("صباح الخير") : tr("مساء الخير")} · ${dateFmt.format(new Date())}`} name={dn || tr("أهلًا بكم")} line={statusLine} />
+              {!dn && (
+                <button type="button" className="dx-name" onClick={() => go("settings")}>{tr("أضيفوا اسمكم عشان يظهر للطلاب")}</button>
+              )}
+              {ok.length > 0 && (
+                <div className="dx-two">
+                  <DocWait waits={waits} onOpen={openWait} onAll={() => go("requests")} />
+                  <DocDay slots={slots.map((x) => ({ id: x.id, time: x.time, durationMin: x.durationMin, team: x.team }))} nowMin={nowMin} onAll={() => go("meetings")} />
+                </div>
+              )}
+              {rows.length === 0 && teams.every((t) => t.state !== "loading") ? teamsBlock(true) : teamCards(false)}
               {teams.some((t) => t.state === "loading") && rows.length === 0 && teamsBlock(false)}
               {ok.length > 0 && inviteBlock}
             </>
@@ -653,6 +544,7 @@ export default function SupervisorDash() {
           {!teamToken && view === "chat" && <DocChatView teams={ok} name={dn} initial={params.get("team") ?? ""} onOpenTeam={(tk) => openTeam(tk)} />}
           {!teamToken && view === "teams" && (
             <>
+              {teamCards(true)}
               {teamsBlock(true)}
               <div className="sd-bottom">
                 {ledgerBlock}
@@ -667,6 +559,16 @@ export default function SupervisorDash() {
         </main>
       </div>
 
+      {sheet === "more" && (
+        <PopForm title={tr("المزيد")} onClose={() => setSheet(null)} photo="/ph/m1.webp" focus="50% 22%" act="wave">
+          <ul className="dx-more">
+            {[NAV[4], ...NAV2].map((n) => (
+              <li key={n.v}><button type="button" onClick={() => (setSheet(null), go(n.v))}><i>{n.icon}</i>{n.label}{!!("badge" in n && n.badge) && <b>{String(n.badge)}</b>}</button></li>
+            ))}
+            <li><button type="button" onClick={() => setLang(isEn ? "ar" : "en")}><i><Languages size={22} aria-hidden /></i>{isEn ? "العربية" : "English"}</button></li>
+          </ul>
+        </PopForm>
+      )}
       {sheet === "away" && (
         <AwaySheet
           teams={ok.map((t) => ({ token: t.token, dash: t.dash, pendingCount: waits.filter((w) => w.token === t.token && w.kind !== "radar").length }))}
@@ -678,6 +580,7 @@ export default function SupervisorDash() {
         />
       )}
       {deadlineTeam?.dash && <DeadlinesSheet token={deadlineTeam.token} team={deadlineTeam.name} dash={deadlineTeam.dash} name={dn || tr("المشرف/ة")} onClose={() => setSheet(null)} onSaved={(m) => (setToast(m), void reload())} />}
+      <MotionAsk />
       {toast && (
         <div className="sd-toast" role="status">
           {toast}

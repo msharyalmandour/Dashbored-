@@ -1,3 +1,4 @@
+import PixelSky from "../wesychat/PixelSky";
 import { Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { UNSAFE_LocationContext, useLocation, useNavigate, useNavigationType, type Location } from "react-router-dom";
 import { ArrowRight, Menu, X } from "lucide-react";
@@ -135,6 +136,8 @@ export default function LayerHost({
             <X size={18} />
           </button>
         </header>
+        {/* أرضية كل الصفحات: بكسلات زرقا تتحرك تحت (ويسي عنده سماه) */}
+        {open && !current?.startsWith("/wesy") && <PixelSky low deep className="ly-ground" />}
         <div className="ly-stack" ref={stack}>
           {layers.map((l) => {
             const on = l.key === current;

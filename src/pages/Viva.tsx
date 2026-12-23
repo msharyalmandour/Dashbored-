@@ -83,19 +83,17 @@ export default function Viva() {
         id="viva"
         uid={currentUser?.id ?? ""}
         pill={tr("تدريب المناقشة")}
-        title={<>{tr("اسمعوا أسئلة اللجنة")}<br />{tr("قبل اللجنة.")}</>}
+        title={tr("اسمعوا أسئلة اللجنة قبل اللجنة")}
+        photo="/ph/o3.webp"
+        focus="40% 40%"
+        act="think"
         points={[
           { icon: MessagesSquare, t: tr("أسئلة من بحثكم أنتم"), d: tr("ويسي يقرا مقترحكم ويسأل عن الناقص والضعيف فيه.") },
           { icon: Lightbulb, t: tr("تلميح، مو جواب جاهز"), d: tr("يدلكم على اتجاه الجواب، والكلام كلامكم.") },
           { icon: Presentation, t: tr("مخطط شرائح لعرضكم"), d: tr("مع كل جلسة، ولكم 3 جلسات بالشهر.") },
         ]}
         cta={tr("يلا نتدرّب")}
-      >
-        <small>{tr("سؤال متوقّع")}</small>
-        <b>{tr("ليش اخترتوا هالعينة؟")}</b>
-        <i /><i />
-        <em>{tr("جاهزين")}</em>
-      </FeatureIntro>
+      />
       <HeroData>
         <HNum n={result?.questions.length ?? 0} label={tr("سؤال متوقّع")} />
         <HRing pct={result?.questions.length ? (readyCount / result.questions.length) * 100 : 0} label={tr("جاهزين له")} />

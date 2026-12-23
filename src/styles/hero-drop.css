@@ -32,7 +32,7 @@
 .hd-tin { animation: hdT .6s cubic-bezier(.2,.8,.2,1) .2s both; }
 .hd-cin { animation: hdC .5s cubic-bezier(.3,1.4,.5,1) both; }
 .hd-emb { position: absolute; border-radius: 50%; background: radial-gradient(circle, #5B9DFF, #5B9DFF 50%, rgba(91, 157, 255,0) 75%); box-shadow: 0 0 10px rgba(91, 157, 255,.9); animation: hdEmb 1.6s ease-out both; pointer-events: none; }
-.hd-pulse3 { position: absolute; left: 30%; right: 30%; top: 38%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,231,176,.75), rgba(91, 157, 255,0)); mix-blend-mode: screen; animation: hdPulse3 .8s ease-in-out 3 both; }
+.hd-pulse3 { position: absolute; left: 30%; right: 30%; top: 38%; height: 16%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--wx-blue-light) 75%, transparent), rgba(91, 157, 255,0)); mix-blend-mode: screen; animation: hdPulse3 .8s ease-in-out 3 both; }
 
 /* الأماكن الستة (تطلع بتتابع 150ms) */
 .hd-place { position: absolute; width: 200px; height: 48px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 800; background: rgba(224,236,253,.05); box-shadow: inset 0 0 0 1px rgba(224,236,253,.12); color: #5B9DFF; transform: translate(-50%, -50%); }

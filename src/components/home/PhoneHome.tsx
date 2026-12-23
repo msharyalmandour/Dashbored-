@@ -7,6 +7,8 @@ import { pageSceneFor } from "../../data/pageScenes";
 import { openAgent } from "../../lib/agentBus";
 import { formatDateShort, formatWeekday } from "../../lib/date";
 import { ART } from "../scene/art";
+import { callWesy } from "../../lib/wesyPal";
+import PixelSky from "../wesychat/PixelSky";
 import PixelWesy from "../brand/PixelWesy";
 import { num } from "../v3/WriteHeader";
 import { tr, trx } from "../../lib/i18n";
@@ -54,10 +56,11 @@ export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct,
   return (
     <div className="hph">
       <header className={`hph-sky ${part}`}>
+        <PixelSky full deep={part === "eve"} className="hph-px" />
         <i className="hph-orb" aria-hidden />
         <i className="hph-cl" aria-hidden />
         <i className="hph-cl b" aria-hidden />
-        <PixelWesy className="hph-wz" act="wave" rounds={2} />
+        <button type="button" className="hph-wz hph-wb" onClick={callWesy} aria-label={tr("سولفوا مع ويسي")}><PixelWesy act="wave" rounds={2} /></button>
         <i className="hph-gr" aria-hidden />
         <h1>
           {trx("{0} يا {1}،", hello, <bdi>{firstName}</bdi>)}

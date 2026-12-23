@@ -1,3 +1,5 @@
+import PixelPhoto from "../brand/PixelPhoto";
+import { teamShot } from "../sup/DocHome";
 import { useRef, useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import SvCommitments from "../sup/SvCommitments";
 import { SvTimePanel } from "../sup/SvTime";
@@ -497,6 +499,7 @@ export default function SvTeam({
 
       {/* رأس الفريق: الاسم والموضوع وأزرار الفريق */}
       <section className="sd-glass sv-team-head" aria-labelledby="sv-team-h">
+        <span className="dx-team-p"><PixelPhoto src={teamShot(token)[0]} focus={teamShot(token)[1]} /></span>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 14, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 240 }}>
             <p className="m-0 text-sm font-bold text-ws-accent3">
@@ -562,9 +565,6 @@ export default function SvTeam({
         )}
 
 
-      {/* إيصالات طلباتها + أثر ملاحظاتها + سجل الوعود */}
-      <SvCommitments token={token} name={nameDraft.trim()} teamName={snapshot.teamName} openTarget={openTarget} onToast={setToast} onPending={setReceiptPending} />
-
       <div className="sv-team-cols">
         <div className="sv-team-col">
         {/* 4) تنتظركم */}
@@ -578,6 +578,8 @@ export default function SvTeam({
         </section>
 
 
+      {/* إيصالات طلباتها + أثر ملاحظاتها + سجل الوعود */}
+      <SvCommitments token={token} name={nameDraft.trim()} teamName={snapshot.teamName} openTarget={openTarget} onToast={setToast} onPending={setReceiptPending} />
           <SvTimePanel token={token} name={nameDraft.trim()} openTarget={openTarget} primary={!receiptPending && waitingCount === 0} onToast={setToast} />
 
         {/* 8) المهام */}
@@ -794,7 +796,7 @@ function SvMeetCard({ token }: { token: string }) {
       </span>
       <div style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}>
         <b style={{ display: "block", fontSize: 16 }}>{live ? tr("الفريق في اجتماع الحين") : tr("اجتماع فيديو مع الفريق")}</b>
-        <span style={{ fontSize: 12, color: "#5B9DFF" }}>{live ? tr("{0} داخلين", s!.names.filter(Boolean).slice(0, 3).join(tr("، ")) || s!.count) : tr("تدخلون برابطكم بدون حساب، وما ينسجل فيديو.")}</span>
+        <span style={{ fontSize: 15, color: "var(--wx-blue-light)" }}>{live ? tr("{0} داخلين", s!.names.filter(Boolean).slice(0, 3).join(tr("، ")) || s!.count) : tr("تدخلون برابطكم بدون حساب، وما ينسجل فيديو.")}</span>
       </div>
       <Link to={`/supervisor/${token}/meet`} className="sup-btn-cream" style={{ display: "flex", alignItems: "center", padding: "0 16px", minHeight: 44, flex: "none" }}>
         {tr("ادخلوا")}

@@ -147,7 +147,7 @@ export default function SvCommitments({ token, name, teamName, openTarget, onToa
                 {r.important ? SupIcons.starFill : SupIcons.starLine(18)}
               </button>
             ) : r.status !== "done" ? (
-              <button type="button" className="sup-btn-ghost" style={{ minHeight: 44, fontSize: 12, padding: "0 12px", whiteSpace: "nowrap" }} disabled={busy === r.id} onClick={() => void fulfil(r.id)}>
+              <button type="button" className="sup-btn-ghost" style={{ minHeight: 44, fontSize: 15, padding: "0 12px", whiteSpace: "nowrap" }} disabled={busy === r.id} onClick={() => void fulfil(r.id)}>
                 {tr("تمّ")}
               </button>
             ) : null

@@ -22,12 +22,12 @@ export default function LinkExpired({ state, teamName }: { state: Extract<Superv
       style={{ border: "1px solid rgba(128,128,128,.35)", borderRadius: 20, padding: 20, display: "grid", gap: 10, maxWidth: 560, margin: "24px auto", lineHeight: 1.6 }}
     >
       <b style={{ fontSize: 18 }}>{state === "revoked" ? tr("رابط المتابعة ملغى") : tr("انتهت صلاحية رابط المتابعة")}</b>
-      <p style={{ margin: 0, fontSize: 14, opacity: 0.8 }}>
+      <p style={{ margin: 0, fontSize: 16, opacity: 0.8 }}>
         {state === "revoked"
           ? tr("قائدة الفريق ألغت هذا الرابط، فما عاد يعرض بيانات الفريق. لو تحتاجون الوصول، اطلبوا من الفريق يفعّل الرابط أو يرسل رابطًا جديدًا.")
           : tr("هذا الرابط له صلاحية زمنية وانتهت، فما عاد يعرض بيانات الفريق. اطلبوا من قائدة الفريق تجدّده من صفحة الفريق، وبعدها يشتغل من جديد.")}
       </p>
-      <p style={{ margin: 0, fontSize: 14, border: "1px dashed rgba(128,128,128,.35)", borderRadius: 12, padding: "10px 12px" }}>{msg}</p>
+      <p style={{ margin: 0, fontSize: 16, border: "1px dashed rgba(128,128,128,.35)", borderRadius: 12, padding: "10px 12px" }}>{msg}</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button
           type="button"

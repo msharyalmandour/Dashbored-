@@ -180,11 +180,7 @@ export default function MinutesDoc() {
 
   const seal = approved ? (
     <section className="sup-glass flex flex-col items-center text-center" aria-label={tr("اعتماد المحضر")}>
-      <div className="sup-seal">
-        <div className="sup-obj" role="img" aria-label={tr("ختم ذهبي")} style={{ width: 150, height: 150 }}>
-          <img src="/sup/seal.jpg" alt="" width={150} height={150} />
-        </div>
-      </div>
+      <PixelWesy act="cheer" size={150} />
       <div className="-mt-1 text-xs font-bold text-ws-accent3">{tr("معتمد من المشرف/ة")}</div>
       <div className="mt-1 text-[24px] font-extrabold text-ws-text">{approval?.supervisorName || project?.supervisorName || tr("المشرف/ة")}</div>
       <div className="mt-2 w-full border-t border-white/10 pt-2 text-xs text-ws-text-accent">{approval?.resolvedAt ? `${formatDateFull(approval.resolvedAt.slice(0, 10))} · ${hhmm(approval.resolvedAt)}` : ""}</div>

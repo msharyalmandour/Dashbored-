@@ -10,6 +10,13 @@ describe("celebrations", () => {
     const l = [rec({ id: "mine" }), rec({ id: "team", recipient_id: null }), rec({ id: "other", recipient_id: "you" }), rec({ id: "seen", status: "seen" }), rec({ id: "empty", message: "" })];
     expect(toCelebrate(l, "me").map((r) => r.id)).toEqual(["mine", "team"]);
   });
+  it("shows a team row to every member once, even after a teammate saw it", () => {
+    const now = new Date("2026-12-22T12:00:00Z");
+    const l = [rec({ id: "team", recipient_id: null, status: "seen" }), rec({ id: "old", recipient_id: null, occurred_at: "2026-11-01" }), rec({ id: "gone", recipient_id: null, status: "dismissed" })];
+    expect(toCelebrate(l, "me", new Set(), now).map((r) => r.id)).toEqual(["team"]);
+    expect(toCelebrate(l, "me", new Set(["team"]), now)).toEqual([]);
+    expect(toCelebrate(l, "me", null, now).map((r) => r.id)).toEqual(["old"]);
+  });
   it("shows a private one to its owner only", () => {
     const l = [rec({ id: "p", visibility: "private" })];
     expect(toCelebrate(l, "me")).toHaveLength(1);

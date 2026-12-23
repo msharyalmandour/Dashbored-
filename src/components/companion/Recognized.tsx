@@ -44,12 +44,12 @@ export default function Recognized() {
   const uid = currentUser?.id ?? "";
   const { pathname } = useLocation();
   const rc = useRecognitions();
-  const { items, reload, patch } = rc;
+  const { items, seen, reload, patch, markSeen } = rc;
   const [now, setNow] = useState<Recognition | null>(null);
   const [off, setOff] = useState(false);
   const shown = useRef(new Set<string>());
   const quiet = !uid || off || celebrationsOffHere(uid) || celebrationsOff(items, uid);
-  const next = quiet || now || shown.current.size >= MAX ? undefined : toCelebrate(items, uid).find((r) => !shown.current.has(r.id));
+  const next = quiet || now || shown.current.size >= MAX ? undefined : toCelebrate(items, uid, seen).find((r) => !shown.current.has(r.id));
   const clear = useNoDialog(!!next);
 
   // الصف ينكتب بالقاعدة بعد الحدث: نقرأ من جديد لما يخلص شي أو ينتقل الطالب لصفحة ثانية
@@ -81,7 +81,7 @@ export default function Recognized() {
     if (!next || !clear) return;
     shown.current.add(next.id);
     setNow(next);
-    void patch(next.id, { status: "seen" });
+    void markSeen(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [next?.id, clear]);
 

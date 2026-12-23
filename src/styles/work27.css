@@ -105,3 +105,23 @@ html:root .wt-inline-go, html:root .wt-inline-later { min-height: 48px; padding:
 html:root .pg .wk-day :is(b, small) { color: inherit; }
 a.pc-no { display: grid; place-items: center; text-decoration: none; }
 @media (max-width: 767px) { html:root .hph-sky .hph-orb { top: 166px; scale: .56; } }
+
+/* إشعارات الرئيسية: صلبة، فما يبان الكلام اللي وراها */
+.tst-w { position: fixed; z-index: 45; top: 78px; inset-inline: 12px; pointer-events: none; }
+.tst { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; padding: 24px; border-radius: 36px; background: var(--wx-pop); color: #fff; box-shadow: var(--ds-shadow); pointer-events: auto; animation: tst-in .7s cubic-bezier(.16,1.15,.3,1) both; }
+.tst.out { animation: tst-out .35s ease-in both; }
+@keyframes tst-in { from { opacity: 0; transform: translateY(-46px) scale(.92); } } @keyframes tst-out { to { opacity: 0; transform: translateY(-34px) scale(.95); } }
+.tst-i { grid-row: span 2; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 22px; background: var(--wx-blue); color: #fff; font: 600 28px/1 var(--ws-font-head); } .tst-i.logo { background: #fff; }
+.tst-t { grid-column: 2; padding-inline-end: 48px; font: 600 22px/1.45 var(--ws-font-head); overflow-wrap: anywhere; }
+html:root .tst .tst-m { grid-column: 2; margin: 0; color: var(--wx-pop-text); font: 400 16px/1.65 var(--ws-font); }
+.tst.say .tst-i { grid-row: auto; } html:root .tst.say .tst-m { grid-column: 1 / -1; max-height: 34dvh; margin-top: 14px; padding: 18px 20px; overflow-y: auto; border-radius: 24px; background: #fff; color: var(--wx-black); font-size: 18px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tst-a { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin-top: 14px; } .tst-a > span:first-child:not([aria-hidden]) { font-size: 17px; font-weight: 600; }
+html:root .tst-go { grid-column: 1 / -1; width: 100%; min-height: 54px; margin-top: 12px; padding: 0 24px; border: 0; border-radius: 99px; background: var(--ws-btn-bg); color: var(--ws-btn-ink); font: 600 18px var(--ws-font); cursor: pointer; transition: transform .3s cubic-bezier(.3,1.5,.5,1); } .tst-a .tst-go { margin: 0 !important; } .tst-go:active { transform: scale(.97); }
+html:root .tst.say .tst-go { background: var(--wx-blue); color: #fff; }
+.tst-x { position: absolute; top: 16px; inset-inline-end: 16px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--wx-pop-2); color: var(--wx-pop-text); cursor: pointer; } .tst-x:hover { background: var(--wx-pop-3); color: #fff; }
+.tst-n { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 18px; } .tst-n i { flex: 1; height: 5px; overflow: hidden; border-radius: 5px; background: var(--wx-pop-3); } .tst-n i.done { background: #fff; } .tst-n u { display: block; height: 100%; border-radius: 5px; background: #fff; transform-origin: right; animation: tst-life 5s linear both; } [dir="ltr"] .tst-n u { transform-origin: left; } @keyframes tst-life { from { transform: scaleX(0); } }
+.tst :focus-visible { outline: 3px solid var(--wx-blue-light); outline-offset: 2px; }
+@media (min-width: 768px) { .tst-w { top: auto; bottom: 24px; inset-inline: auto 92px; width: 440px; } @keyframes tst-in { from { opacity: 0; transform: translateY(46px) scale(.92); } } @keyframes tst-out { to { opacity: 0; transform: translateY(34px) scale(.95); } } }
+@media (prefers-reduced-motion: reduce) { .tst, .tst.out, .tst-n u { animation: none; } } [data-reduce-motion="true"] :is(.tst, .tst-n u) { animation: none; }
+/* شريط التقويم والملفات: بالجوال الاسم ياخذ عرضه كامل */
+@media (max-width: 767px) { html:root .dkh-bar button { flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; } html:root .dkh-bar button :is(b, small) { overflow: visible; text-overflow: clip; } }

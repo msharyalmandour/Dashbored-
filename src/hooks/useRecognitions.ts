@@ -8,6 +8,8 @@ export function useRecognitions() {
   const { team } = useAuth();
   const teamId = team?.id;
   const [items, setItems] = useState<Recognition[]>([]);
+  /** التقديرات اللي شفتها أنا (recognition_views). null = الجدول لسا ما انضاف، فنرجع للحالة المشتركة */
+  const [seen, setSeen] = useState<Set<string> | null>(null);
   const [ready, setReady] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
 
@@ -19,6 +21,8 @@ export function useRecognitions() {
       setLoading(false);
       return;
     }
+    const mine = await supabase!.from("recognition_views").select("recognition_id").limit(1000);
+    setSeen(mine.error ? null : new Set((mine.data ?? []).map((v) => String(v.recognition_id))));
     setReady(true);
     setItems(((data ?? []) as Record<string, unknown>[]).map(normalizeRecognition).filter((x): x is Recognition => !!x));
     setLoading(false);
@@ -36,5 +40,14 @@ export function useRecognitions() {
     return { error: error?.message };
   };
 
-  return { items, ready, loading, patch, reload: load };
+  /** تقدير الفريق ينحفظ «انشاف» لكل عضو لحاله، والشخصي يبقى على صفه */
+  const markSeen = async (r: Recognition) => {
+    if (r.recipientId || !seen) return patch(r.id, { status: "seen" });
+    setSeen((prev) => new Set(prev).add(r.id));
+    const { error } = await supabase!.from("recognition_views").insert({ recognition_id: r.id });
+    // 23505 = مسجّل من قبل (جهاز ثاني)
+    return { error: error && error.code !== "23505" ? error.message : undefined };
+  };
+
+  return { items, seen, ready, loading, patch, markSeen, reload: load };
 }

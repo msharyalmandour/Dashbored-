@@ -1,9 +1,9 @@
-import { knownNames } from "../coverInfo";
+import { wesyNames } from "../coverInfo";
 import { isSupabaseConfigured, supabase } from "../supabaseClient";
 import type { Doc } from "./model";
 
 /* كل ملف Word وPDF يطلع إنجليزي بالكامل (المالك ٢٠٢٦-١٢-٢٣). الملف يمر من هنا قبل ما ينرسم:
-   النص العربي يترجم بدالة doc-english، والأسماء من «بيانات الغلاف» لو مكتوبة.
+   النص العربي يترجم بدالة doc-english، والأسماء يجيبها ويسي (wesyNames).
    أي رقم ضاع بالترجمة يرفضها، والفقرة تبقى بلغتها ونقول للفريق كم فقرة باقية. */
 
 const LETTER = /[\u0621-\u064A\u0671-\u06D3]/;
@@ -113,8 +113,10 @@ const notify = (detail: EnglishNotice) => {
   if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("wesync:doc-english", { detail }));
 };
 
-export async function englishDoc(doc: Doc, translate: Translate | null = isSupabaseConfigured ? viaServer : null): Promise<Doc> {
-  const names = knownNames().sort((a, b) => b[0].length - a[0].length);
+export async function englishDoc(doc: Doc, translate: Translate | null = isSupabaseConfigured ? viaServer : null, given?: Pair[]): Promise<Doc> {
+  let arabic = false;
+  mapText(doc, (s) => ((arabic ||= LETTER.test(s)), s));
+  const names = (given ?? (arabic && translate === viaServer ? await wesyNames() : [])).sort((a, b) => b[0].length - a[0].length);
   const named = (s: string) => names.reduce((t, [a, e]) => t.split(a).join(e), s);
   const found = new Set<string>();
   mapText(doc, (s) => {

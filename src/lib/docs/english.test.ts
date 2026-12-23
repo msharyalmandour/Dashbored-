@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readReply, readRequest } from "../../../supabase/functions/doc-english/lib";
+import { cleanCover, readReply, readRequest, usefulSources } from "../../../supabase/functions/doc-english/lib";
 import { englishDoc, englishFileName, isArabicText, latinSigns, numbersKept, translateAll, type Translate } from "./english";
+import { toCover } from "../coverInfo";
 import { docToHtml } from "./html";
 import type { Doc } from "./model";
 
@@ -52,10 +53,8 @@ describe("English export", () => {
     expect(seen).toHaveBeenLastCalledWith({ state: "partial", left: 1 });
   });
 
-  it("uses the English names the team typed", async () => {
-    const saved = { "wesync.cover.t1": JSON.stringify({ names: { "نورة القحطاني": "Norah Alqahtani" } }) } as Record<string, string>;
-    vi.stubGlobal("localStorage", Object.assign(Object.create({ getItem: (k: string) => saved[k] ?? null }), saved));
-    const out = await englishDoc({ title: "T", rtl: false, blocks: [{ k: "p", text: "نورة القحطاني" }] }, fake);
+  it("uses the English names Wesy found", async () => {
+    const out = await englishDoc({ title: "T", rtl: false, blocks: [{ k: "p", text: "نورة القحطاني" }] }, fake, [["نورة القحطاني", "Norah Alqahtani"]]);
     expect(out.blocks[0]).toMatchObject({ text: "Norah Alqahtani" });
   });
 
@@ -74,5 +73,25 @@ describe("English export", () => {
     expect(readRequest({ items: ["أ"], glossary: [["a", "b"], "bad"] })).toEqual({ items: ["أ"], glossary: [["a", "b"]] });
     expect(readReply({ items: [{ i: 1, t: " B " }, { i: 9, t: "x" }] }, 2)).toEqual(["", "B"]);
     expect(latinSigns("٢٠٢٦، «نص»؟")).toBe("2026, “نص”?");
+  });
+
+  it("Wesy fills the cover from the chat and never invents a number", () => {
+    const sources = usefulSources([{ from: "سارة", text: "رقمي ٢٤٠٠٠٠١" }, { from: "ريم", text: "جوالي 0551234567 ورقم الجامعة 2400003" }, { from: "نورة", text: "صباح الخير" }]);
+    expect(sources).toHaveLength(2);
+    const reply = cleanCover(
+      { university: "King Saud University", faculty: "كلية التمريض", course: "NUR 410", program: "", supervisorEn: "Dr. Huda Alomari", members: [
+        { name: "سارة", nameEn: "Sara", id: "2400001" },
+        { name: "ريم", nameEn: "Reem", id: "0551234567" },
+        { name: "نورة", nameEn: "Norah", id: "2400009" },
+        { name: "غريب", nameEn: "X", id: "2400003" },
+      ] },
+      ["سارة", "ريم", "نورة"],
+      sources,
+    );
+    expect(reply.members.map((m) => m.id)).toEqual(["2400001", "", ""]);
+    expect(reply.faculty).toBe("");
+    const cover = toCover(reply, "د. هدى العمري");
+    expect(cover).toMatchObject({ university: "King Saud University", faculty: "Faculty of Nursing", course: "NUR 410", ids: { "سارة": "2400001" } });
+    expect(cover.names["د. هدى العمري"]).toBe("Dr. Huda Alomari");
   });
 });

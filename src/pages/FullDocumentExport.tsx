@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { WSpin } from "../components/brand/WLogo";
 import { Link } from "react-router-dom";
 import { ArrowDown } from "lucide-react";
@@ -6,11 +6,10 @@ import Pond from "../components/hero/Pond";
 import { HNum, HRing, HeroData } from "../components/hero/HeroData";
 import { WxPath } from "../components/wx/Wx";
 import "../styles/write.css";
-import { useAuth } from "../context/AuthContext";
 import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { useResearchProject } from "../hooks/useResearchProject";
-import { isArabicText } from "../lib/docs/english";
-import { loadCover, saveCover, type CoverInfo } from "../lib/coverInfo";
+import { wesyCover } from "../lib/coverInfo";
+import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { useProposal } from "../hooks/useProposal";
 import { useMethodology } from "../hooks/useMethodology";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -26,8 +25,6 @@ import { formatDateLongEn } from "../lib/date";
 import { buildProposalWordDoc, downloadWordDoc, type WordExportInput } from "../lib/wordExport";
 import { downloadFullPdf } from "../lib/pdfExport";
 import { tr, tre } from "../lib/i18n";
-
-const COVER_FIELDS: [Exclude<keyof CoverInfo, "ids" | "names">, string][] = [["ministry", "Ministry"], ["university", "University"], ["faculty", "Faculty"], ["course", "Course"], ["program", "Program"], ["semester", "Semester"]];
 
 function sectionContent(sections: { key: string; content: string }[], key: string): string {
   return sections.find((s) => s.key === key)?.content ?? "";
@@ -66,15 +63,6 @@ export default function FullDocumentExport() {
   const { tasks } = useTasksData();
   const { events } = useCalendarEvents();
   const { ethicalApproval } = useEthicalApproval();
-  const { team } = useAuth();
-  const teamId = team?.id ?? "local";
-  const [cover, setCover] = useState<CoverInfo>(() => loadCover(teamId));
-  useEffect(() => setCover(loadCover(teamId)), [teamId]);
-  const editCover = (v: Partial<CoverInfo>) => {
-    const next = { ...cover, ...v };
-    setCover(next);
-    saveCover(teamId, next);
-  };
   // أسلوب التوثيق: APA افتراضيًا كما كان، وVancouver (مرقّم حسب الظهور) للتمريض/الصحي
   const [citationStyle, setCitationStyle] = useState<CitationStyle>("apa");
 
@@ -102,7 +90,6 @@ export default function FullDocumentExport() {
   const exporting = exportingWord || exportingPdf;
 
   const exportInput: WordExportInput = {
-    cover,
     ethicalApproval,
     projectTitle: project?.titleAr || project?.title || "",
     abstract: project?.abstract ?? "",
@@ -129,13 +116,21 @@ export default function FullDocumentExport() {
   };
   const baseName = project?.titleEn?.trim() || project?.title || "Research Proposal";
 
+  /** ويسي يجيب بيانات الغلاف، ويقول وش الرقم اللي ما لقاه */
+  const withCover = async (): Promise<WordExportInput> => {
+    const cover = await wesyCover(project?.supervisorName ?? "");
+    const missing = roster.filter((m) => !cover.ids[m.name]).map((m) => m.name.split(/\s+/)[0]);
+    if (missing.length && isSupabaseConfigured) setExportNote(tr("ويسي ما لقى الرقم الجامعي لـ {0}. اكتبوه بمحادثة الفريق، وهو ينقله للملف.", missing.join(tr("، "))));
+    return { ...exportInput, cover };
+  };
+
   const exportWord = async () => {
     if (exporting) return;
     setExportingWord(true);
     setExportError("");
     setExportNote("");
     try {
-      const blob = await buildProposalWordDoc(exportInput);
+      const blob = await buildProposalWordDoc(await withCover());
       downloadWordDoc(blob, `${baseName}.docx`);
     } catch {
       setExportError(tre("ما نزل ملف Word — صار خطأ أثناء إنشاء الملف. جرّبوا مرة ثانية، وإذا تكرر أبلغونا."));
@@ -150,7 +145,7 @@ export default function FullDocumentExport() {
     setExportError("");
     setExportNote("");
     try {
-      const how = await downloadFullPdf(exportInput, `${baseName}.pdf`);
+      const how = await downloadFullPdf(await withCover(), `${baseName}.pdf`);
       if (how === "print") {
         setExportNote(tre("تعذر إنشاء ملف PDF مباشرة، ففتحنا نافذة طباعة بنفس المحتوى — اختاروا «حفظ كـ PDF» منها."));
       }
@@ -275,21 +270,6 @@ export default function FullDocumentExport() {
           </button>
         ))}
       </div>
-      <details className="xp-cov">
-        <summary>{tr("بيانات الغلاف")}<small>{tr("الجهة والمقرر والأسماء والأرقام الجامعية")}</small></summary>
-        <div dir="ltr" lang="en">
-          {COVER_FIELDS.map(([k, label]) => (
-            <label key={k}>{label}<input value={cover[k]} onChange={(e) => editCover({ [k]: e.target.value })} /></label>
-          ))}
-          {roster.map((m) => (
-            <label key={m.id}><span dir="auto">{m.name}</span><input inputMode="numeric" placeholder="Student ID" value={cover.ids[m.name] ?? ""} onChange={(e) => editCover({ ids: { ...cover.ids, [m.name]: e.target.value } })} /></label>
-          ))}
-          {[...new Set([...roster.map((m) => m.name), project?.supervisorName ?? ""])].filter(isArabicText).map((n) => (
-            <label key={`en-${n}`}><span dir="auto">{n}</span><input placeholder="Name in English" value={cover.names[n] ?? ""} onChange={(e) => editCover({ names: { ...cover.names, [n]: e.target.value } })} /></label>
-          ))}
-        </div>
-        <p>{tr("محفوظة على هذا الجهاز.")}</p>
-      </details>
       {(exportError || exportNote) && <p role={exportError ? "alert" : "status"} className="xp-msg">{exportError || exportNote}</p>}
 
       <WxPath items={pages.map((x) => ({ key: x.key, label: x.name, done: x.ok }))} activeKey={pages[at].key} onPick={setOpen} label={tr("صفحات الملف")} />

@@ -6,6 +6,10 @@ export interface AgentPending {
   name: string;
   summary: string;
   valid: boolean;
+  /** write_section: معاينة النص اللي بينحفظ */
+  preview?: string;
+  /** "replace" = بيمسح النص الحالي ويحط الجديد مكانه */
+  warning?: "replace";
 }
 export interface AgentStep {
   tool: string;
@@ -37,6 +41,16 @@ export interface AgentRequest {
   partial?: unknown[];
   decisions?: { approve: string[]; reject: string[] };
   continue?: boolean;
+  /** وين الطالب الحين (الصفحة/المرحلة) — ويسي يفهم السؤال بدون ما يسأل «وين وصلت؟» */
+  context?: { route?: string; stage?: string };
+}
+
+/** الصفحة الحالية من رابط الموقع (HashRouter: #/journey/stage/ethics) */
+export function currentContext(hash: string = typeof window !== "undefined" ? window.location.hash : ""): { route?: string; stage?: string } {
+  const route = String(hash ?? "").replace(/^#/, "").split("?")[0].slice(0, 120);
+  if (!route) return {};
+  const stage = /\/stages?\/([a-z-]{2,40})/.exec(route)?.[1];
+  return stage ? { route, stage } : { route };
 }
 
 /** يقرأ رد ويسي المتدفق (SSE) حدث حدث — الطالب يشوف الشغل وهو يصير */
@@ -101,6 +115,12 @@ export const TOOL_LABEL: Record<string, string> = {
   list_events: "شفت التقويم",
   read_attachment: "قريت الملف",
   latest_grade: "شفت آخر تصحيح",
+  get_project_radar: "فحصت صحة المشروع",
+  list_feedback: "شفت ملاحظات المشرفة",
+  get_ethics: "شفت حالة الأخلاقيات",
+  list_library: "شفت مكتبة الأدلة",
+  list_minutes: "شفت محاضر الاجتماعات",
+  get_contribution: "شفت مساهمة الفريق",
   write_section: "حفظت بالقسم",
   create_task: "سويت مهمة",
   update_task: "عدّلت مهمة",

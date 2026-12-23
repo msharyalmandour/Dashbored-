@@ -15,6 +15,8 @@ import {
   monthlyGrades,
   normalizeGrades,
   STAGE_SECTIONS,
+  SECTION_SOURCE,
+  ethicsText,
   stageText,
   summarizeGrades,
   type CleanGrade,
@@ -83,6 +85,12 @@ Deno.serve((req) => bindRequest(req, async () => {
   for (const s of (secRows ?? []) as { section_key: string; label_ar: string | null; content: string | null }[]) {
     sections[s.section_key] = String(s.content ?? "");
     if (s.label_ar) labels[s.section_key] = s.label_ar;
+  }
+  // «ethics» مو قسم مكتوب: نصه من نموذج ethical_approval (بصلاحيات الطالب)
+  if (keys.includes("ethics") && SECTION_SOURCE.ethics === "ethical_approval") {
+    const { data: eth } = await db.from("ethical_approval").select("*").eq("research_project_id", projectId).maybeSingle();
+    sections.ethics = ethicsText(eth as Record<string, unknown> | null);
+    labels.ethics = "نموذج الأخلاقيات";
   }
   const { text, chars, truncated } = stageText(sections, labels);
 

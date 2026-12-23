@@ -1,0 +1,28 @@
+/* «ويسي الوكيل» — توكنز بس (الشكل النهائي لجلسة التصميم) */
+.wa { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; gap: var(--ds-4); max-inline-size: 820px; margin-inline: auto; padding: var(--ds-4); min-block-size: 70vh; grid-template-rows: auto 1fr auto; }
+.wa__head { display: grid; gap: var(--ds-2); justify-items: start; }
+.wa__head h1 { margin: 0; font-size: var(--ds-fs-xl, 1.5rem); color: var(--ds-text); }
+.wa__head p { margin: 0; color: var(--ds-text-2); font-size: var(--ds-fs-s); }
+.wa__log { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: var(--ds-3); margin: 0; padding: 0; list-style: none; align-content: start; }
+.wa__examples { display: flex; flex-wrap: wrap; gap: var(--ds-2); }
+.wa__examples button { padding: var(--ds-2) var(--ds-3); border-radius: var(--ds-r-m); border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-text); font: inherit; font-size: var(--ds-fs-s); cursor: pointer; text-align: start; }
+.wa__examples button:hover { border-color: var(--wx-blue); }
+.wa__turn { display: grid; min-inline-size: 0; gap: var(--ds-2); padding: var(--ds-3) var(--ds-4); border-radius: var(--ds-r-l); border: 1px solid var(--ds-line); background: var(--ds-surface); }
+.wa__turn--user { justify-self: end; max-inline-size: 85%; background: var(--ds-surface-2); }
+.wa__turn p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ds-text); line-height: 1.7; }
+.wa__turn small { color: var(--ds-text-2); font-size: var(--ds-fs-xs); }
+.wa__steps { display: flex; flex-wrap: wrap; gap: var(--ds-1); margin: 0; padding: 0; list-style: none; }
+.wa__steps li { display: inline-flex; gap: 4px; align-items: center; padding: 2px var(--ds-2); border-radius: 999px; background: var(--ds-surface-2); font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+.wa__steps li svg { color: var(--ds-accent-text); }
+.wa__steps li.is-bad svg { color: var(--ds-text); }
+.wa__thinking { color: var(--ds-text-2) !important; }
+.wa__error { color: var(--ds-text) !important; font-size: var(--ds-fs-s); }
+.wa__confirm { display: grid; gap: var(--ds-2); padding: var(--ds-3); border-radius: var(--ds-r-m); border: 1px solid color-mix(in srgb, var(--wx-blue) 50%, var(--ds-line)); background: var(--ds-surface-2); }
+.wa__confirm ul { display: grid; gap: var(--ds-1); margin: 0; padding: 0; list-style: none; }
+.wa__confirm label { display: flex; gap: var(--ds-2); align-items: start; font-size: var(--ds-fs-s); color: var(--ds-text); }
+.wa__confirm-actions { display: flex; flex-wrap: wrap; gap: var(--ds-2); }
+.wa__composer { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--ds-1); padding-block: var(--ds-2); background: var(--ds-bg, var(--ds-surface)); }
+.wa__row { min-inline-size: 0; display: flex; gap: var(--ds-2); align-items: end; }
+.wa__row textarea { flex: 1; min-inline-size: 0; resize: vertical; padding: var(--ds-2) var(--ds-3); border-radius: var(--ds-r-m); border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-text); font: inherit; }
+.wa__files, .wa__hint { color: var(--ds-text-2); font-size: var(--ds-fs-xs); }
+.wa__row > button { flex: none; }

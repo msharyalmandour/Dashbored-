@@ -5,6 +5,7 @@
 // كل تذكير ينسجّل في reminder_log (ما يتكرر)، ولو فشل الإرسال نفك التسجيل.
 // أسرار: RESEND_API_KEY و EMAIL_FROM (نفس team-digest) · مفاتيح الإشعارات من جدول push_config (يولّدها push-notify).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { sendViaResend } from "../_shared/email.ts";
 import webpush from "npm:web-push@3.6.7";
 import { coveredIds, nudgeKind, nudgeMessage, type PayRow } from "./nudge.ts";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
@@ -81,17 +82,10 @@ function emailHtml(title: string, body: string, ctaUrl: string, ctaLabel: string
 <p style="margin:0">Wesync · بحثكم يخلص بوقته، مو بآخر ليلة</p></div></td></tr>
 </table></td></tr></table></div>`;
 }
+/** true = انتهينا من هذا المستلم (وصل، أو فشل دائم/عنوان ما يوصل فما نعيد). false = فشل مؤقت يتعاد */
 async function email(to: string, subject: string, html: string, text: string): Promise<boolean> {
-  const key = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("EMAIL_FROM");
-  if (!key || !from) return false;
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [to], subject, html, text }),
-  });
-  if (!r.ok) console.error("resend failed", r.status, (await r.text()).slice(0, 300));
-  return r.ok;
+  const r = await sendViaResend(to, subject, html, text);
+  return r.ok || r.permanent;
 }
 
 // ── التشغيل اليومي ──

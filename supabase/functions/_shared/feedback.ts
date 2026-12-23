@@ -98,7 +98,7 @@ export function normalizeEvent(r: Record<string, unknown>): FeedbackEvent {
 }
 
 /** خطوات الرحلة المسموحة (C33: من الاستلام للرد للتعديل للمراجعة، بدون قفز للتحقق) */
-const NEXT: Record<FeedbackStatus, FeedbackStatus[]> = {
+const FEEDBACK_NEXT: Record<FeedbackStatus, FeedbackStatus[]> = {
   new: ["under_review", "accepted", "rejected"],
   under_review: ["accepted", "rejected"],
   accepted: ["in_progress", "rejected"],
@@ -108,13 +108,13 @@ const NEXT: Record<FeedbackStatus, FeedbackStatus[]> = {
   verified: ["in_progress"],
 };
 
-export const nextFeedbackStatuses = (s: FeedbackStatus): FeedbackStatus[] => NEXT[s];
+export const nextFeedbackStatuses = (s: FeedbackStatus): FeedbackStatus[] => FEEDBACK_NEXT[s];
 
 export type MoveCheck = { ok: true } | { ok: false; reason: "not_allowed" | "needs_proof" | "needs_reason" };
 
 /** هل تقدرون تنقلونها؟ resolved يبي إثبات (ملاحظة حل أو نسخة أو مهمة)، verified يبي ملاحظة أو نسخة، والرفض يبي سبب */
 export function canMoveFeedback(f: Pick<Feedback, "status" | "resolutionNote" | "versionId" | "taskId">, to: FeedbackStatus, note = ""): MoveCheck {
-  if (!NEXT[f.status].includes(to)) return { ok: false, reason: "not_allowed" };
+  if (!FEEDBACK_NEXT[f.status].includes(to)) return { ok: false, reason: "not_allowed" };
   const hasNote = note.trim().length > 0 || f.resolutionNote.trim().length > 0;
   if (to === "verified" && !hasNote && !f.versionId) return { ok: false, reason: "needs_proof" };
   if (to === "resolved" && !hasNote && !f.versionId && !f.taskId) return { ok: false, reason: "needs_proof" };

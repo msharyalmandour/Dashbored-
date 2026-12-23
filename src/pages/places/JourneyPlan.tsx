@@ -88,7 +88,8 @@ export default function JourneyPlan() {
     return backwardPlan({ stages: input, deadline: deadline || null, today: today(), startDate: data?.startDate });
   }, [rows, pins, deadline, data]);
   const planBy = useMemo(() => new Map(plan.stages.map((p) => [p.key, p])), [plan]);
-  const late = useMemo(() => (data ? behind(data.stages.map((s) => ({ key: s.key, due: s.due, done: s.status === "done", kind: s.kind, applies: s.applies })), data.deadline, today()) : null), [data]);
+  // نفس مصدر التواريخ اللي يشوفها الطالب بالخط الزمني (الخطة المحسوبة)، مو التواريخ المحفوظة القديمة (U13)
+  const late = useMemo(() => (data ? behind(data.stages.map((s) => ({ key: s.key, due: planBy.get(s.key)?.due ?? s.due, done: s.status === "done", kind: s.kind, applies: s.applies })), data.deadline, today()) : null), [data, planBy]);
 
   if (!data) return <div className="jp jp--loading" aria-busy="true" />;
 

@@ -339,7 +339,7 @@
 | M17.11 | الوصول | PARTIAL (`a11yGuard.test`) |
 | M17.12 | التجاوب | PARTIAL (لقطات يدوية) |
 | M17.13 | الأداء | PARTIAL (precache −37%) |
-| M17.14 | طرف لطرف | MISSING |
+| M17.14 | طرف لطرف | PARTIAL (جولة الوضع التجريبي `scripts/e2e/demo-walk.cjs`؛ الحي ينتظر فريق اختبار) |
 | M17.15 | مشروع تمريض تجريبي واقعي يمر بالدورة كاملة (14 نقطة) بنتائج متوقعة صريحة | MISSING |
 | M17.16 | `docs/qa/ACCEPTANCE_CRITERIA.md` + `docs/qa/TEST_RESULTS.md` | N/A-DOC · MISSING |
 

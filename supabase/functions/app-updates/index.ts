@@ -5,6 +5,7 @@
 // التوثيق بنفس سر الجدولة (x-digest-secret) اللي تستخدمه team-digest. كل إرسال ينسجّل في reminder_log فما يتكرر،
 // واللي فشل يتعاد بالدورة الجاية. أسرار: RESEND_API_KEY، EMAIL_FROM (وSITE_URL اختياري).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isDeliverable, sendViaResend } from "../_shared/email.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
@@ -28,19 +29,6 @@ function layout(title: string, bodyHtml: string): string {
 <tr><td style="padding:18px 28px 6px;direction:rtl;text-align:right"><a href="${site()}/#/" style="display:inline-block;background:#FF6A00;background-image:linear-gradient(90deg,#FF6A00,#FF9A3C);color:#1A0802;font-family:${FONT};font-size:15px;font-weight:800;text-decoration:none;padding:13px 26px;border-radius:999px">افتحوا Wesync ←</a></td></tr>
 <tr><td style="padding:22px 28px 26px;direction:rtl;text-align:right"><div style="border-top:1px solid #2A1C14;padding-top:14px;font-family:${FONT};font-size:12px;line-height:1.8;color:#8F857C"><p style="margin:0 0 6px">${STOP_HINT}</p><p style="margin:0">Wesync · بحثكم يخلص بوقته، مو بآخر ليلة</p></div></td></tr>
 </table></td></tr></table></div>`;
-}
-
-async function sendEmail(to: string, subject: string, html: string, text: string): Promise<boolean> {
-  const key = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("EMAIL_FROM");
-  if (!key || !from) return false;
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [to], subject, html, text }),
-  });
-  if (!r.ok) console.error("resend failed", r.status, (await r.text()).slice(0, 300));
-  return r.ok;
 }
 
 const claim = async (kind: string, refId: string, key: string) => !(await admin.from("reminder_log").insert({ kind, ref_id: refId, recipient: key })).error;
@@ -84,13 +72,15 @@ async function run() {
         (u.closing ? `<p style="margin:14px 0 0;color:#ABA095">${esc(u.closing)}</p>` : "");
       const html = layout(u.title, body);
       for (const m of people) {
-        if (!m.email || m.email_reminders === false) continue;
+        if (!m.email || m.email_reminders === false || !isDeliverable(m.email)) continue;
         if (!(await claim("app-update-email", u.id, m.id))) continue;
-        if (await sendEmail(m.email, u.title, html, [u.title, ...lines, u.closing ?? ""].join("\n"))) emails++;
-        else {
+        const sent = await sendViaResend(m.email, u.title, html, [u.title, ...lines, u.closing ?? ""].join("\n"));
+        if (sent.ok) emails++;
+        else if (!sent.permanent) {
+          // فشل مؤقت (شبكة/429/5xx): نفك التسجيل ونعيد بالدورة الجاية
           await release("app-update-email", u.id, m.id);
           failed = true;
-        }
+        } // فشل دائم: يبقى مسجّل وما نعيد — ولا يعلّق التحديث للأبد
       }
     } else failed = true; // الإيميل مو مضبوط: نخلي الصف ينتظر بدل ما يضيع
     if (!failed) await admin.from("app_updates").update({ sent_at: new Date().toISOString() }).eq("id", u.id);

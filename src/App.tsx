@@ -95,6 +95,7 @@ const TimeMachine = lazyPage(() => import("./pages/places/TimeMachine"));
 const FeedbackBoard = lazyPage(() => import("./pages/places/FeedbackBoard"));
 const Pulse = lazyPage(() => import("./pages/places/Pulse"));
 const WesyAgent = lazyPage(() => import("./pages/places/WesyAgent"));
+const Wins = lazyPage(() => import("./pages/places/Wins"));
 const JourneyPlan = lazyPage(() => import("./pages/places/JourneyPlan"));
 const StagePage = lazyPage(() => import("./pages/places/StagePage"));
 const TeamContribution = lazyPage(() => import("./pages/places/TeamContribution"));
@@ -251,6 +252,7 @@ export default function App() {
         <Route path="/feedback-board" element={<FeedbackBoard />} />
         <Route path="/pulse" element={<Pulse />} />
         <Route path="/agent" element={<WesyAgent />} />
+        <Route path="/wins" element={<Wins />} />
         <Route path="/study-kit" element={<StudyKit />} />
         <Route path="/surveys" element={<Surveys />} />
         <Route path="/surveys/:id" element={<SurveyBuilder />} />

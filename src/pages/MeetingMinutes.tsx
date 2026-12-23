@@ -5,9 +5,11 @@ import { Art } from "../components/kit/Kit";
 import "../styles/meet26.css";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import PixelWesy from "../components/brand/PixelWesy";
+import PixelPhoto from "../components/brand/PixelPhoto";
+import PixelSky from "../components/wesychat/PixelSky";
 import type { Act } from "../components/brand/pixelFrames";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { CalendarPlus, Check, CheckCircle2, Circle, CloudUpload, Copy, Download, ExternalLink, HardDrive, MessageCircle, NotebookPen, Send, Trash2, Video, X } from "lucide-react";
+import { CalendarPlus, Check, CloudUpload, Copy, Download, ExternalLink, HardDrive, MessageCircle, NotebookPen, Send, Trash2, Video, X } from "lucide-react";
 import { WSpin } from "../components/brand/WLogo";
 import Dialog from "../components/ui/Dialog";
 import AppointmentsTab from "../components/meetings/AppointmentsTab";
@@ -102,11 +104,32 @@ function Day({ date, big }: { date: string; big?: boolean }) {
 function Blank({ photo, focus, act, title, text, children }: { photo: string; focus: string; act: Act; title: string; text: string; children?: ReactNode }) {
   return (
     <div className="mb-0">
-      <div><img src={photo} alt="" loading="lazy" decoding="async" style={{ objectPosition: focus }} /><PixelWesy act={act} size={112} /></div>
+      <div><PixelPhoto src={photo} focus={focus} /><PixelWesy act={act} size={124} /></div>
       <section><h3>{title}</h3><p>{text}</p>{children}</section>
     </div>
   );
 }
+
+/** العد التنازلي: ساعات ودقايق وثواني تتحرك لو الموعد خلال يوم، وأبعد من كذا كلمة وحدة */
+function Count({ date, time }: { date: string; time: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const ms = new Date(`${date.slice(0, 10)}T${hhmm(time) || "00:00"}:00`).getTime() - now;
+  if (ms <= 0) return <p className="tkt-n one">{tr("وقته الحين")}</p>;
+  if (ms > 86_400_000) return <p className="tkt-n one">{untilLabel(date, time, new Date(now))}</p>;
+  const s = Math.floor(ms / 1000);
+  const part = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60];
+  const unit = isEn ? ["hrs", "min", "sec"] : ["ساعة", "دقيقة", "ثانية"];
+  return (
+    <p className="tkt-n" role="timer" aria-label={untilLabel(date, time, new Date(now))}>
+      {part.map((n, i) => <span key={unit[i]} aria-hidden><b key={n}>{String(n).padStart(2, "0")}</b><small>{unit[i]}</small></span>)}
+    </p>
+  );
+}
+const Face = ({ name }: { name: string }) => <i className="rc-f" aria-hidden>{[...name.replace(/^د\.\s*/, "")][0]}</i>;
 
 export default function MeetingMinutes() {
   const { currentUser, isLeader, canWrite, team } = useAuth();
@@ -307,21 +330,27 @@ export default function MeetingMinutes() {
                   ))}
                 </ul>
               )}
-              <article className="mb-next" key={bk.id}>
-                <Day date={bk.date} big />
-                <div>
-                  <p className="mb-st" data-k={BOOKING_PILL[bk.status].cls}>{BOOKING_PILL[bk.status].label}</p>
+              <article className="tkt" key={bk.id}>
+                <div className="tkt-p"><PixelPhoto src="/ph/m1.webp" focus="50% 22%" /></div>
+                <div className="tkt-m">
+                  <p className="tkt-st" data-k={BOOKING_PILL[bk.status].cls}><i aria-hidden />{BOOKING_PILL[bk.status].label}</p>
                   <h3>{bookingTitle}</h3>
-                  <p>{relativeDayLabel(bk.date)}، {hhmm(bk.time)} · {tr("{0} دقيقة", String(bk.durationMin || 30))}</p>
-                  {bk.note && <p dir="auto" className="mb-q">{bk.note}</p>}
-                  {bk.supervisorNote && <p dir="auto" className="mb-q"><b>{tr("ملاحظة الدكتورة")}</b> {bk.supervisorNote}</p>}
+                  <Count date={bk.date} time={bk.time} />
+                  {bk.note && <p dir="auto" className="tkt-q">{bk.note}</p>}
+                  {bk.supervisorNote && <p dir="auto" className="tkt-q"><b>{tr("ملاحظة الدكتورة")}</b> {bk.supervisorNote}</p>}
+                  <footer className="mb-a">
+                    <button type="button" className="mb-b go" onClick={() => nav("/meet")}><Video size={21} aria-hidden />{tr("ابدأوا الاجتماع")}</button>
+                    <button type="button" className="mb-b ic" title={tr("انسخوا الدعوة")} aria-label={tr("انسخوا الدعوة")} onClick={() => void copyInvite()}><Copy size={21} aria-hidden /></button>
+                    <button type="button" className="mb-b ic" title={tr("للتقويم")} aria-label={tr("للتقويم")} onClick={() => downloadIcs(bk.date, hhmm(bk.time), bk.durationMin || 30, supName)}><CalendarPlus size={21} aria-hidden /></button>
+                    {canWrite && <button type="button" className="mb-b t" onClick={() => void cancelBk(bk)}>{tr("إلغاء")}</button>}
+                  </footer>
                 </div>
-                <footer className="mb-a">
-                  <button type="button" className="mb-b go" onClick={() => nav("/meet")}><Video size={21} aria-hidden />{tr("ابدأوا الاجتماع")}</button>
-                  <button type="button" className="mb-b" onClick={() => void copyInvite()}><Copy size={20} aria-hidden />{tr("انسخوا الدعوة")}</button>
-                  <button type="button" className="mb-b" onClick={() => downloadIcs(bk.date, hhmm(bk.time), bk.durationMin || 30, supName)}><CalendarPlus size={20} aria-hidden />{tr("للتقويم")}</button>
-                  {canWrite && <button type="button" className="mb-b t" onClick={() => void cancelBk(bk)}>{tr("إلغاء")}</button>}
-                </footer>
+                <div className="tkt-s">
+                  <span>{relativeDayLabel(bk.date)}</span>
+                  <Day date={bk.date} big />
+                  <span dir="ltr">{hhmm(bk.time)}</span>
+                  <small>{tr("{0} دقيقة", String(bk.durationMin || 30))}</small>
+                </div>
               </article>
             </div>
           )}
@@ -337,16 +366,17 @@ export default function MeetingMinutes() {
               {canWrite && <Link to={minutesTo} className="mb-b go">{tr("اكتبوا أول محضر")}</Link>}
             </Blank>
           ) : (
-            <div className={`mb-sum${a.minutes.length > 1 ? "" : " one"}`}>
+            <div className="rc-w">
               {a.minutes.length > 1 && (
-                <ul className="mb-list" aria-label={tr("المحاضر")}>
+                <ul className="rc-l" aria-label={tr("المحاضر")}>
                   {a.minutes.map((x) => {
                     const st = effectiveApproval(meetings.approvals.find((y) => y.minutesId === x.id));
                     return (
                       <li key={x.id}>
                         <button type="button" aria-current={m.id === x.id} onClick={() => setMinutesId(x.id)}>
                           <Day date={x.meetingDate} />
-                          <span><b dir="auto">{firstLine(x.agenda) || tr("اجتماع الفريق")}</b><small data-k={approvalPill(st)}>{SHORT[st]}</small></span>
+                          <b dir="auto">{firstLine(x.agenda) || tr("اجتماع الفريق")}</b>
+                          <small data-k={approvalPill(st)}><i aria-hidden />{SHORT[st]}</small>
                         </button>
                       </li>
                     );
@@ -354,93 +384,93 @@ export default function MeetingMinutes() {
                 </ul>
               )}
 
-              <article className="mb-doc" key={m.id}>
-                <header>
-                  <p>{[formatDateFull(m.meetingDate), formatHijri(m.meetingDate)].filter(Boolean).join(" · ")}</p>
-                  <h3 dir="auto">{firstLine(m.agenda) || tr("اجتماع الفريق")}</h3>
-                  {m.attendees.length > 0 && <p>{m.attendees.join(tr("، "))}</p>}
+              <article className="rc" key={m.id}>
+                <header className="rc-c">
+                  <PixelSky className="rc-sky" deep full />
+                  <div>
+                    <p>{[formatDateFull(m.meetingDate), formatHijri(m.meetingDate)].filter(Boolean).join(" · ")}</p>
+                    <h3 dir="auto">{firstLine(m.agenda) || tr("اجتماع الفريق")}</h3>
+                    {m.attendees.length > 0 && <p className="rc-who"><span aria-hidden>{m.attendees.slice(0, 5).map((n) => <Face key={n} name={n} />)}</span>{m.attendees.join(tr("، "))}</p>}
+                  </div>
+                  <span className="rc-st" data-k={approvalPill(status)}>{SHORT[status]}</span>
+                  <PixelWesy act={status === "approved" ? "cheer" : status === "pending" ? "coffee" : "write"} size={120} className="rc-wz" />
                 </header>
 
-                {status === "changes_requested" && approval && (
-                  <div className="mb-w" role="note">
-                    <PixelWesy act="look" size={72} />
-                    <p><b>{tr("{0} طلب تعديل", approval.supervisorName || tr("المشرف/ة"))}</b><span dir="auto">{approval.note}</span></p>
-                  </div>
-                )}
-                {status === "pending" && approval && (
-                  <div className="mb-w" role="note">
-                    <PixelWesy act="coffee" size={72} />
-                    <p><b>{tr("بانتظار اعتماد {0}", supName || tr("المشرف/ة"))}</b><span>{approvalReminderDue(approval) ? tr("ما وصل رد {0}، وما ينحسب معتمد إلا بردها.", waited(approvalWaitHours(approval))) : tr("وصلها، وننتظر ردها.")}</span></p>
-                    {supervisorUrl && <a href={whatsappUrl(approvalRequestMessage(formatDateFull(m.meetingDate), supervisorUrl))} target="_blank" rel="noreferrer" className="mb-b go"><MessageCircle size={20} aria-hidden />{tr("ذكّروها")}</a>}
-                  </div>
-                )}
-                {status === "approved" && (
-                  <div className="mb-w ok" role="note"><PixelWesy act="cheer" size={72} /><p><b>{tr("معتمد من {0}", supName || tr("المشرف/ة"))}</b></p></div>
-                )}
+                <div className="rc-p">
+                  {m.discussion.trim() && <p dir="auto" className="rc-lead">{m.discussion}</p>}
 
-                {m.discussion.trim() && <p dir="auto" className="mb-lead">{m.discussion}</p>}
+                  {status === "changes_requested" && approval && (
+                    <div className="rc-ap" role="note"><p><b>{tr("{0} طلب تعديل", approval.supervisorName || tr("المشرف/ة"))}</b><span dir="auto">{approval.note}</span></p></div>
+                  )}
+                  {status === "pending" && approval && (
+                    <div className="rc-ap" role="note">
+                      <p><b>{tr("بانتظار اعتماد {0}", supName || tr("المشرف/ة"))}</b><span>{approvalReminderDue(approval) ? tr("ما وصل رد {0}، وما ينحسب معتمد إلا بردها.", waited(approvalWaitHours(approval))) : tr("وصلها، وننتظر ردها.")}</span></p>
+                      {supervisorUrl && <a href={whatsappUrl(approvalRequestMessage(formatDateFull(m.meetingDate), supervisorUrl))} target="_blank" rel="noreferrer" className="mb-b go"><MessageCircle size={20} aria-hidden />{tr("ذكّروها")}</a>}
+                    </div>
+                  )}
 
-                <div className="mb-two">
-                  <section>
-                    <h4>{tr("الخطوات الجاية")}{prog.total > 0 && <i>{tr("{0} من {1}", String(prog.done), String(prog.total))}</i>}</h4>
-                    {mActions.length > 0 ? (
-                      <ul className="mb-steps">
-                        {mActions.map((x) => {
-                          const done = isActionDone(x, a.tasks);
-                          return (
-                            <li key={x.id} className={done ? "done" : undefined}>
-                              {done ? <CheckCircle2 size={24} aria-hidden /> : <Circle size={24} aria-hidden />}
-                              <span><b dir="auto">{x.text}</b><small>{a.memberName(x.assigneeId) || tr("بدون مسؤول")}{x.dueDate ? ` · ${formatDateShort(x.dueDate)}` : ""}</small></span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    ) : m.actionItems.trim() ? (
-                      <ul className="mb-steps">{linesOf(m.actionItems).map((t, i) => <li key={i}><Circle size={24} aria-hidden /><span><b dir="auto">{bare(t)}</b></span></li>)}</ul>
-                    ) : (
-                      <p>{tr("ما فيه خطوات بهالمحضر.")}</p>
-                    )}
-                  </section>
-                  {m.decisions.trim() && (
+                  <div className="rc-g">
                     <section>
-                      <h4>{tr("القرارات")}</h4>
-                      <ol className="mb-dec">{linesOf(m.decisions).map((d, i) => <li key={i} dir="auto">{bare(d)}</li>)}</ol>
+                      <h4>{tr("الخطوات الجاية")}{prog.total > 0 && <i>{tr("{0} من {1}", String(prog.done), String(prog.total))}</i>}</h4>
+                      {mActions.length > 0 ? (
+                        <ul className="rc-do">
+                          {mActions.map((x) => {
+                            const who = a.memberName(x.assigneeId);
+                            return (
+                              <li key={x.id} className={isActionDone(x, a.tasks) ? "done" : undefined}>
+                                {isActionDone(x, a.tasks) ? <i className="rc-f"><Check size={20} strokeWidth={3} aria-hidden /></i> : <Face name={who || "؟"} />}
+                                <span><b dir="auto">{x.text}</b><small>{who || tr("بدون مسؤول")}{x.dueDate ? ` · ${formatDateShort(x.dueDate)}` : ""}</small></span>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : m.actionItems.trim() ? (
+                        <ul className="rc-do">{linesOf(m.actionItems).map((t, i) => <li key={i}><i className="rc-f o" aria-hidden /><span><b dir="auto">{bare(t)}</b></span></li>)}</ul>
+                      ) : (
+                        <p>{tr("ما فيه خطوات بهالمحضر.")}</p>
+                      )}
                     </section>
-                  )}
-                </div>
+                    {m.decisions.trim() && (
+                      <section>
+                        <h4>{tr("القرارات")}</h4>
+                        <ol className="rc-dec">{linesOf(m.decisions).map((d, i) => <li key={i} dir="auto"><b aria-hidden>{i + 1}</b><span>{bare(d)}</span></li>)}</ol>
+                      </section>
+                    )}
+                  </div>
 
-                <footer className="mb-a">
-                  <Link to={`/meeting-minutes/${m.id}`} className="mb-b go"><NotebookPen size={21} aria-hidden />{tr("افتحوا المحضر")}</Link>
-                  {(status === "none" || status === "changes_requested") && canWrite && (
-                    <button
-                      type="button"
-                      className="mb-b"
-                      disabled={sending}
-                      onClick={async () => {
-                        setSending(true);
-                        await a.handleSendApproval(m);
-                        setSending(false);
-                      }}
-                    >
-                      {sending ? <WSpin size={18} /> : <Send size={20} aria-hidden />}
-                      {status === "none" ? tr("أرسلوه للاعتماد") : tr("أعيدوا الإرسال")}
-                    </button>
-                  )}
-                  <button type="button" className="mb-b" onClick={() => void a.handleDownload(m, "word")}><Download size={20} aria-hidden />Word</button>
-                  <button type="button" className="mb-b" onClick={() => void a.handleDownload(m, "pdf")}><Download size={20} aria-hidden />PDF</button>
-                  {m.driveViewLink ? (
-                    <a href={m.driveViewLink} target="_blank" rel="noreferrer" className="mb-b"><ExternalLink size={20} aria-hidden />{tr("درايف")}</a>
-                  ) : (
-                    a.driveStatus?.connected && (
-                      <button type="button" className="mb-b" disabled={a.uploadingId === m.id} onClick={() => void a.handleUploadDrive(m)}>
-                        {a.uploadingId === m.id ? <WSpin size={18} /> : <CloudUpload size={20} aria-hidden />}{tr("درايف")}
+                  <footer className="mb-a">
+                    <Link to={`/meeting-minutes/${m.id}`} className="mb-b go"><NotebookPen size={21} aria-hidden />{tr("افتحوا المحضر")}</Link>
+                    {(status === "none" || status === "changes_requested") && canWrite && (
+                      <button
+                        type="button"
+                        className="mb-b"
+                        disabled={sending}
+                        onClick={async () => {
+                          setSending(true);
+                          await a.handleSendApproval(m);
+                          setSending(false);
+                        }}
+                      >
+                        {sending ? <WSpin size={18} /> : <Send size={20} aria-hidden />}
+                        {status === "none" ? tr("أرسلوه للاعتماد") : tr("أعيدوا الإرسال")}
                       </button>
-                    )
-                  )}
-                  {(isLeader || m.createdById === currentUser?.id) && (
-                    <button type="button" className="mb-b t" aria-label={tr("حذف المحضر")} onClick={() => void delMinutes(m)}><Trash2 size={21} aria-hidden /></button>
-                  )}
-                </footer>
+                    )}
+                    <button type="button" className="mb-b" onClick={() => void a.handleDownload(m, "word")}><Download size={20} aria-hidden />Word</button>
+                    <button type="button" className="mb-b" onClick={() => void a.handleDownload(m, "pdf")}><Download size={20} aria-hidden />PDF</button>
+                    {m.driveViewLink ? (
+                      <a href={m.driveViewLink} target="_blank" rel="noreferrer" className="mb-b"><ExternalLink size={20} aria-hidden />{tr("درايف")}</a>
+                    ) : (
+                      a.driveStatus?.connected && (
+                        <button type="button" className="mb-b" disabled={a.uploadingId === m.id} onClick={() => void a.handleUploadDrive(m)}>
+                          {a.uploadingId === m.id ? <WSpin size={18} /> : <CloudUpload size={20} aria-hidden />}{tr("درايف")}
+                        </button>
+                      )
+                    )}
+                    {(isLeader || m.createdById === currentUser?.id) && (
+                      <button type="button" className="mb-b t" aria-label={tr("حذف المحضر")} onClick={() => void delMinutes(m)}><Trash2 size={21} aria-hidden /></button>
+                    )}
+                  </footer>
+                </div>
               </article>
             </div>
           )}

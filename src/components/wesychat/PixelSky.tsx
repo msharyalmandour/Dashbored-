@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { calm, ramp as shades } from "../brand/pixels";
 
 /* سما ويسي: مربعات بنفس لغة ويسي البكسل، ألوانها تتموّج من الأسود للأزرق للسماوي للأبيض.
    لوحة صغيرة (مربع لكل بكسل) يكبّرها المتصفح، فما تتعب الآيباد. الألوان من tokens.css.
@@ -6,15 +7,8 @@ import { useEffect, useRef } from "react";
 
 const CELL = 20;
 const TOKENS = ["--wx-black", "--wx-blue-deep", "--wx-blue", "--wx-blue-text", "--wx-blue-light", "--wx-white"];
-const rgb = (hex: string) => {
-  const h = hex.trim().slice(1);
-  const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reduceMotion === "true";
-
-/** busy: ويسي يشتغل، فالألوان تمشي أسرع */
-export default function PixelSky({ busy = false }: { busy?: boolean }) {
+/** busy: ويسي يشتغل، فالألوان تمشي أسرع · deep: بدون الأبيض، لو فوقها كلام أبيض · full: تعبّي المكان كله */
+export default function PixelSky({ busy = false, deep = false, full = false, className = "wsky" }: { busy?: boolean; deep?: boolean; full?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const speed = useRef(1);
   useEffect(() => {
@@ -24,8 +18,7 @@ export default function PixelSky({ busy = false }: { busy?: boolean }) {
     const cv = ref.current;
     const cx = cv?.getContext("2d");
     if (!cv || !cx || typeof ResizeObserver === "undefined") return;
-    const css = getComputedStyle(document.documentElement);
-    const ramp = TOKENS.map((t) => rgb(css.getPropertyValue(t) || "#000000"));
+    const ramp = shades(deep ? TOKENS.slice(0, 3) : TOKENS);
     let img: ImageData | null = null;
     let raf = 0;
     let last = 0;
@@ -41,7 +34,7 @@ export default function PixelSky({ busy = false }: { busy?: boolean }) {
           const grain = (Math.sin(x * 127.1 + y * 311.7) * 43758.5453) % 1;
           const blink = Math.sin(t * 1.3 + grain * 40) * 0.05;
           // فوق أسود عشان العنوان يبان، والنور يطلع من تحت
-          const k = Math.max(0, Math.min(0.999, (v - 0.34 + wave * 0.085) * 1.25 + grain * 0.1 + blink)) * (ramp.length - 1);
+          const k = Math.max(0, Math.min(0.999, (v - (full ? -0.12 : 0.34) + wave * 0.085) * (full ? 0.8 : 1.25) + grain * 0.1 + blink)) * (ramp.length - 1);
           const a = ramp[Math.floor(k)];
           const b = ramp[Math.floor(k) + 1];
           const f = Math.round((k % 1) * 3) / 3;
@@ -77,6 +70,6 @@ export default function PixelSky({ busy = false }: { busy?: boolean }) {
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, []);
-  return <canvas ref={ref} className="wsky" aria-hidden />;
+  }, [deep, full]);
+  return <canvas ref={ref} className={className} aria-hidden />;
 }

@@ -24,7 +24,7 @@ export default function MissingIds({ names, onClose }: { names: string[]; onClos
       }
     >
       <ul className="pc-ids">
-        {names.map((n) => <li key={n} dir="auto"><i aria-hidden>{[...n][0]}</i>{n}<b aria-hidden>• • •</b></li>)}
+        {names.map((n) => <li key={n}><i aria-hidden>{[...n][0]}</i><span dir="auto">{n}</span><b aria-hidden><s /><s /><s /><s /><s /></b></li>)}
       </ul>
     </PopCard>
   );

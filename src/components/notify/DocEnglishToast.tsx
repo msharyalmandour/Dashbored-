@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Check, CircleAlert } from "lucide-react";
 import { useToast } from "../../context/ToastContext";
 import type { EnglishNotice } from "../../lib/docs/english";
+import PixelSky from "../wesychat/PixelSky";
 import { WesyOnW } from "../brand/WesyLoad";
 import { tr } from "../../lib/i18n";
 
@@ -39,14 +40,12 @@ export default function DocEnglishToast() {
   const steps = [tr("يجمع بيانات الغلاف"), tr("يترجم للإنجليزي"), tr("يرتّب الصفحات")];
   return createPortal(
     <div className="pc">
+      <PixelSky className="pc-sky" busy />
       <div className="pc-c pc-wait" role="status" aria-live="polite">
-        <WesyOnW />
-        <h2>{tr("ويسي يجهّز ملفكم")}</h2>
-        <ol>
-          {steps.map((s, i) => (
-            <li key={s} className={i < at ? "done" : i === at ? "on" : ""}><i aria-hidden>{i < at && <Check size={14} strokeWidth={3} />}</i>{s}</li>
-          ))}
-        </ol>
+        <WesyOnW at={[0.3, 0.66, 1][at]} />
+        <p>{tr("ويسي يجهّز ملفكم")}</p>
+        <h2 key={at}>{steps[at]}</h2>
+        <span className="pc-seg" aria-hidden>{steps.map((s, i) => <i key={s} data-k={i < at ? "done" : i === at ? "on" : ""} />)}</span>
         <button type="button" className="pc-no" onClick={() => setHide(true)}>{tr("كمّلوا شغلكم، والملف ينزل لحاله")}</button>
       </div>
     </div>,

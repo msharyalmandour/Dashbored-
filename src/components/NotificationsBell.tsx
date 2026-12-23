@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { Award, Bell, CalendarDays, Check, CheckCheck, Clock, MessageSquare, X } from "lucide-react";
+import { ArrowLeft, Bell, CheckCheck, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTasksData } from "../hooks/useTasksData";
 import { useSupervisorMessages } from "../hooks/useSupervisorMessages";
@@ -12,7 +12,9 @@ import { DocAv } from "./chat/Groups";
 import { relTime } from "./supervisor/SvParts";
 import { useModal } from "../hooks/useModal";
 import PixelWesy from "./brand/PixelWesy";
-import { tr } from "../lib/i18n";
+import PixelSky from "./wesychat/PixelSky";
+import { useLeave } from "./ui/PopCard";
+import { isEn, tr } from "../lib/i18n";
 import {
   DEFAULT_PREFS,
   bellBadge,
@@ -23,6 +25,7 @@ import {
   loadSavedNotifications,
   markSavedRead,
   unreadCount,
+  type NotificationKind,
   type NotificationPrefs,
   type SavedNotification,
 } from "../lib/notifications";
@@ -31,7 +34,9 @@ import {
    صف الموعد فيه «نحضر ✓»، وصف الرسالة فيه «ردّوا عليها»، وغير المقروء نقطة برتقالية. */
 
 type Filter = "all" | "doc" | "meet" | "task";
-const KIND_IC: Record<NotifKind, typeof Bell> = { meeting: CalendarDays, message: MessageSquare, request: Check, approval: Award };
+/** صورة لكل نوع، عشان ينعرف التنبيه قبل ما ينقرا */
+const PHOTO: Partial<Record<NotifKind | NotificationKind, string>> = { meeting: "m1", message: "t4", request: "m3", approval: "t2", task: "w1", deadline: "o1", info: "s4" };
+const dayWord = (n: number) => ((isEn ? n > 1 : n >= 3 && n <= 10) ? tr("أيام") : tr("يوم"));
 
 /** onOpen: القائمة الجانبية تنقفل لما تنفتح التنبيهات، عشان ما تصير طبقة فوق طبقة */
 export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = {}) {
@@ -55,10 +60,10 @@ export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = 
     .filter((t) => t.assigneeId === currentUser?.id && t.status !== "done")
     .map((t) => ({ t, days: daysUntil(t.dueDate), title: t.title, link: `/tasks?task=${t.id}` }))
     .filter(({ days }) => days <= 2)
-    .sort((a, b) => a.days - b.days)
-    .slice(0, 3);
+    .sort((a, b) => a.days - b.days);
   // ما نكرر مهمة لها إشعار محفوظ أصلًا
-  const urgent = derivedNotSaved(urgentAll, saved);
+  const urgentTotal = derivedNotSaved(urgentAll, saved).length;
+  const urgent = derivedNotSaved(urgentAll.slice(0, 3), saved);
   const badge = bellBadge({ savedUnread: unreadCount(saved), derivedUnread: unread + urgent.length, prefs });
   const quiet = inQuietHours(prefs);
   const shown = items.filter((n) => (filter === "meet" ? n.kind === "meeting" : filter === "task" ? false : true));
@@ -68,6 +73,7 @@ export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = 
     [tr("قبل"), shown.filter((n) => dayBucket(n.at) === "older")],
   ];
   const close = () => setOpen(false);
+  const [out, leave] = useLeave(() => setOpen(false));
   const fresh = unread + unreadCount(saved);
   const empty = shown.length === 0 && saved.length === 0 && (filter !== "all" || urgent.length === 0);
 
@@ -79,15 +85,15 @@ export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = 
       </button>
       {open &&
         createPortal(
-          <div className="nb" onClick={(e) => e.target === e.currentTarget && close()}>
-            <Sheet onClose={close}>
+          <div className={out ? "nb out" : "nb"} onClick={(e) => e.target === e.currentTarget && leave()}>
+            <Sheet onClose={leave}>
+              <PixelSky className="nb-sky" deep />
               <header className="nb-h">
                 <div>
-                  <h2 id="nb-h">{tr("التنبيهات")}</h2>
-                  <p>{fresh ? tr("{0} جديدة لكم", fresh) : tr("كل شي مقروء")}</p>
+                  <h2 id="nb-h">{fresh ? (fresh === 1 ? tr("تنبيه جديد") : tr("{0} جديدة لكم", fresh)) : tr("التنبيهات")}</h2>
                 </div>
-                <PixelWesy act={fresh ? "wave" : "coffee"} size={92} className="nb-w" />
-                <button type="button" className="pc-x" data-first onClick={close} aria-label={tr("إغلاق")}>
+                <PixelWesy act={fresh ? "wave" : "coffee"} size={112} className="nb-w" />
+                <button type="button" className="pc-x" data-first onClick={leave} aria-label={tr("إغلاق")}>
                   <X size={22} aria-hidden />
                 </button>
               </header>
@@ -105,21 +111,31 @@ export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = 
                   </button>
                 ))}
               </div>
-              <div className="nb-l">
+              <div className="nb-l" key={filter}>
+                {(filter === "all" || filter === "task") && urgent.length > 0 && (
+                  <section className="nb-now">
+                    <h3>{urgentTotal === 1 ? tr("مهمة تنتظركم") : urgentTotal > 10 ? tr("{0} مهمة تنتظركم", urgentTotal) : tr("{0} مهام تنتظركم", urgentTotal)}</h3>
+                    {urgent.map(({ t, days }) => (
+                      <Link key={t.id} to={`/tasks?task=${t.id}`} onClick={close}>
+                        <span className="nb-n1">
+                          {days < 0 ? <><b>{-days}</b><small>{dayWord(-days)}</small></> : <b className="w">{days === 0 ? tr("اليوم") : days === 1 ? tr("بكرة") : tr("يومين")}</b>}
+                        </span>
+                        <span><b dir="auto">{t.title}</b><small>{days < 0 ? tr("تأخرت") : tr("موعد تسليمها")}</small></span>
+                        <ArrowLeft size={22} aria-hidden />
+                      </Link>
+                    ))}
+                    {urgentTotal > urgent.length && <Link to="/tasks" onClick={close} className="nb-all">{tr("شوفوا الباقي")}</Link>}
+                  </section>
+                )}
                 {(filter === "all" || filter === "task" || filter === "meet") &&
                   saved.filter((n) => filter === "all" || (filter === "task" ? n.kind === "task" || n.kind === "deadline" : n.kind === "meeting")).map((n) => {
                     const row = (
                       <>
-                        <span className="nb-i" aria-hidden>
-                          <Bell size={22} />
-                        </span>
+                        <img className="nb-ph" src={`/ph/${PHOTO[n.kind] ?? "s4"}.webp`} alt="" loading="lazy" />
                         <span className="nb-c">
+                          <small>{!n.readAt && <i className="nb-d" aria-label={tr("جديد")} />}{relTime(n.createdAt)}</small>
                           <b dir="auto">{n.title}</b>
                           {n.body && <span dir="auto">{n.body}</span>}
-                        </span>
-                        <span className="nb-t">
-                          {!n.readAt && <i className="nb-d" aria-label={tr("جديد")} />}
-                          {relTime(n.createdAt)}
                         </span>
                       </>
                     );
@@ -141,59 +157,38 @@ export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = 
                       </div>
                     );
                   })}
-                {(filter === "all" || filter === "task") &&
-                  urgent.map(({ t, days }) => (
-                    <Link key={t.id} to={`/tasks?task=${t.id}`} onClick={close} className="nb-r">
-                      <span className="nb-i" aria-hidden>
-                        <Clock size={22} />
-                      </span>
-                      <span className="nb-c">
-                        <b>{t.title}</b>
-                        <span className={days < 0 ? "late" : undefined}>{days < 0 ? tr("متأخرة") : days === 0 ? tr("مستحقة اليوم") : days === 1 ? tr("مستحقة بكرة") : tr("مستحقة بعد يومين")}</span>
-                      </span>
-                    </Link>
-                  ))}
                 {groups.map(([label, list]) =>
                   list.length ? (
-                    <section key={label}>
+                    <section key={label} className="nb-day">
                       <h3 className="nb-g">{label}</h3>
                       {list.map((n) => {
-                        const Ic = KIND_IC[n.kind];
                         const going = rsvps[n.id] === "yes";
                         return (
-                          <div key={n.id} className={n.unread ? "nb-r unread" : "nb-r"}>
-                            <span className="nb-v">
-                              <DocAv name={docName} size={52} />
-                              <i className="nb-k" aria-hidden>
-                                <Ic size={14} />
-                              </i>
-                            </span>
+                          <article key={n.id} className={n.unread ? "nb-r unread" : "nb-r"}>
+                            {n.kind === "message" ? <DocAv name={docName} size={84} /> : <img className="nb-ph" src={`/ph/${PHOTO[n.kind]}.webp`} alt="" loading="lazy" />}
                             <span className="nb-c">
+                              <small>{n.unread && <i className="nb-d" aria-label={tr("جديد")} />}{relTime(n.at)}</small>
                               <b>{n.title}</b>
                               <span dir="auto">{n.sub}</span>
-                              {n.kind === "meeting" && (
-                                <span className="nb-as">
-                                  <button type="button" className={going ? "nb-a on" : "nb-a go"} aria-pressed={going} onClick={() => void rsvp(n.id, "yes")}>
-                                    {going ? tr("بنحضر ✓") : tr("نحضر ✓")}
-                                  </button>
-                                  <button type="button" className="nb-a" onClick={() => (close(), nav("/chat?g=doc"))}>
-                                    {tr("اقترحوا وقت")}
-                                  </button>
-                                </span>
-                              )}
-                              {n.kind === "message" && (
-                                <span className="nb-as">
-                                  <button type="button" className="nb-a go" onClick={() => (close(), nav("/chat?g=doc"))}>
-                                    {tr("ردّوا")}
-                                  </button>
-                                </span>
-                              )}
                             </span>
-                            <span className="nb-t">
-                              {n.unread && <i className="nb-d" aria-label={tr("جديد")} />}
-                              {relTime(n.at)}
-                            </span>
-                          </div>
+                            {n.kind === "meeting" && (
+                              <span className="nb-as">
+                                <button type="button" className={going ? "nb-a on" : "nb-a go"} aria-pressed={going} onClick={() => void rsvp(n.id, "yes")}>
+                                  {going ? tr("بنحضر ✓") : tr("نحضر ✓")}
+                                </button>
+                                <button type="button" className="nb-a" onClick={() => (close(), nav("/chat?g=doc"))}>
+                                  {tr("اقترحوا وقت")}
+                                </button>
+                              </span>
+                            )}
+                            {n.kind === "message" && (
+                              <span className="nb-as">
+                                <button type="button" className="nb-a go" onClick={() => (close(), nav("/chat?g=doc"))}>
+                                  {tr("ردّوا")}
+                                </button>
+                              </span>
+                            )}
+                          </article>
                         );
                       })}
                     </section>

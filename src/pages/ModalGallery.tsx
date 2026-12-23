@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlarmClock, Crown, DoorOpen, GraduationCap, Trash2, type LucideIcon } from "lucide-react";
-import { DeleteModal, OfferModal, SupervisorAskModal, TrialEndingModal, WelcomeModal } from "../components/modals/WesyModals";
+import { AlarmClock, Crown, DoorOpen, Gift, GraduationCap, Trash2, type LucideIcon } from "lucide-react";
+import { DeleteModal, SupervisorAskModal, WelcomeModal } from "../components/modals/WesyModals";
+import { GiftCard, UpgradeCard } from "../components/modals/Upgrade";
 import { tr } from "../lib/i18n";
-import { TIER_PRICES } from "../lib/plans";
 
-type Kind = "welcome" | "offer" | "warning" | "delete" | "request";
+type Kind = "welcome" | "gift" | "offer" | "warning" | "delete" | "request";
 
 const CARDS: { id: Kind; label: string; sub: string; icon: LucideIcon; c: string }[] = [
   { id: "welcome", label: tr("ترحيب وتسجيل"), sub: tr("أول ما يدخل الزائر"), icon: DoorOpen, c: "#2F6BFF" },
+  { id: "gift", label: tr("هدية"), sub: tr("أول ما يدخلون"), icon: Gift, c: "#2F6BFF" },
   { id: "offer", label: tr("عرض"), sub: tr("باقة الفرق المؤسِّسة"), icon: Crown, c: "#2F6BFF" },
   { id: "warning", label: tr("تحذير"), sub: tr("التجربة قرّبت تخلص"), icon: AlarmClock, c: "#2F6BFF" },
   { id: "delete", label: tr("تأكيد حذف"), sub: tr("قرار ما يرجع"), icon: Trash2, c: "#2F6BFF" },
@@ -51,8 +52,9 @@ export default function ModalGallery() {
       </div>
 
       <WelcomeModal open={open === "welcome"} onClose={close} />
-      <OfferModal open={open === "offer"} onClose={close} onActivate={close} founding price={TIER_PRICES.founding.month} was={TIER_PRICES.team.month} />
-      <TrialEndingModal open={open === "warning"} onClose={close} onSubscribe={close} daysLeft={3} />
+      {open === "gift" && <GiftCard daysLeft={13} onClose={close} onPlans={() => setOpen("offer")} />}
+      {open === "offer" && <UpgradeCard why="offer" daysLeft={5} onClose={close} onPick={close} />}
+      {open === "warning" && <UpgradeCard why="trial" daysLeft={2} onClose={close} onPick={close} />}
       <DeleteModal
         open={open === "delete"}
         onClose={close}

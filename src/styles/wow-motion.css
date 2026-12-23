@@ -588,9 +588,9 @@ html[lang="en"] .wtr h2 em { font-family: Georgia, serif; font-style: italic; fo
 .nf { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 72vh; padding: 40px 24px; border-radius: 36px; background: #fff; color: #14171F; text-align: center; overflow: hidden; }
 .nf svg { width: 190px; animation: nf-walk 1.8s linear both; }
 @keyframes nf-walk { from { transform: translateX(-60vw); } to { transform: none; } }
-.nf-body { transform-origin: 100px 150px; animation: nf-bob .3s ease-in-out 6 alternate; }
+.nf-body { transform-origin: 100px 150px; animation: nf-bob .42s ease-in-out infinite alternate; }
 @keyframes nf-bob { from { transform: rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
-.nf-legs path { transform-box: fill-box; transform-origin: 50% 0; animation: nf-leg .3s ease-in-out 6 alternate; }
+.nf-legs path { transform-box: fill-box; transform-origin: 50% 0; animation: nf-leg .42s ease-in-out infinite alternate; }
 .nf-legs .b { animation-direction: alternate-reverse; }
 @keyframes nf-leg { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
 .nf-eyes { animation: nf-look 1.4s ease-in-out 2s; }

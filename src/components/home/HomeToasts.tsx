@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { GraduationCap, X } from "lucide-react";
-import clsx from "clsx";
 import { GmailLogo, GoogleDriveLogo } from "../ui/BrandLogos";
 import { useAuth } from "../../context/AuthContext";
 import { useSupervisorMessages } from "../../hooks/useSupervisorMessages";
@@ -9,19 +7,15 @@ import { useResearchProject } from "../../hooks/useResearchProject";
 import { useEmailReminders } from "../../hooks/useEmailReminders";
 import { driveErrorMessage, getDriveStatus, peekDriveStatus, startDriveConnect, type DriveStatus } from "../../lib/driveTeam";
 import { isSupabaseConfigured } from "../../lib/supabaseClient";
-import { num } from "../v3/WriteHeader";
+import { popsShown, usePopTurn } from "../../hooks/usePopTurn";
+import PopCard from "../ui/PopCard";
 import { tr } from "../../lib/i18n";
 
-/* إشعارات الرئيسية: تنزل وحدة ورا الثانية بوسط الشاشة، كل وحدة 5 ثواني (رسالة الدكتورة 11).
-   1) رسالة المشرفة الجديدة  2) ربط Google Drive (لو مو مربوط)  3) تذكيرات الإيميل (لو مطفية)
-   - مرة وحدة بكل جلسة. اللي يقفله المستخدم ما يرجع إلا بتحديث جديد (رسالة جديدة).
-   - الماوس فوق الإشعار يوقف العدّاد، والضغط عليه يثبّته لين يقفله.
-   - إشعار التفعيل يختفي نهائيًا بعد ما يتفعّل (لأن شرطه ما يعود يتحقق). */
+/* تنبيهات الرئيسية بشكل الكرت المنبثق، واحد بس بكل فتحة للموقع والباقي بالفتحة الجاية:
+   1) رسالة الدكتورة الجديدة  2) ربط Google Drive (لو مو مربوط)  3) تذكيرات الإيميل (لو مطفية)
+   - × يقفله وما يرجع إلا بشي جديد. «ذكّروني بعدين» يرجع بعد ٣ أيام.
+   - يمشي بالدور مع باقي الكروت (usePopTurn)، ولو طلع قبله كرت ثاني، الدرايف والإيميل ينتظرون الفتحة الجاية. */
 
-const LIFE_MS = 5000;
-/** رسالة الدكتورة كلام ينقرأ، فتبقى أطول */
-const READ_MS = 11_000;
-const lifeOf = (k?: Kind) => (k === "supervisor" ? READ_MS : LIFE_MS);
 const SESSION_KEY = "wesync.homeToasts.shown";
 const dismissedKey = (uid: string) => `wesync.homeToasts.dismissed.${uid}`;
 
@@ -30,6 +24,15 @@ interface ToastItem {
   key: string;
   kind: Kind;
 }
+const LATER_MS = 3 * 864e5;
+const laterKey = (uid: string, key: string) => `wesync.homeToasts.later.${uid}.${key}`;
+const snoozed = (uid: string, key: string) => {
+  try {
+    return Date.now() < Number(localStorage.getItem(laterKey(uid, key)) ?? 0);
+  } catch {
+    return false;
+  }
+};
 
 function readDismissed(uid: string): string[] {
   try {
@@ -46,17 +49,6 @@ function addDismissed(uid: string, key: string) {
     // بدون تخزين: يرجع بالجلسة الجاية
   }
 }
-
-/** أول حرف من الاسم بدون «د.» */
-const initial = (name: string) => name.replace(/^\s*(د\.|Dr\.?)\s*/i, "").trim().replace(/^ال(?=\S{2})/, "").charAt(0) || "؟";
-
-const Dots = () => (
-  <span className="v3-typing" aria-hidden>
-    <i />
-    <i />
-    <i />
-  </span>
-);
 
 export default function HomeToasts() {
   const { currentUser } = useAuth();
@@ -85,6 +77,7 @@ export default function HomeToasts() {
   const latest = useMemo(() => [...messages].reverse().find((m) => m.sender === "supervisor") ?? null, [messages]);
 
   // ── نبني الطابور مرة وحدة بعد ما توصل البيانات (أو بعد 3 ثواني كحد أقصى) ──
+  const shownHere = useRef(false);
   const [queue, setQueue] = useState<ToastItem[] | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -109,10 +102,10 @@ export default function HomeToasts() {
     const items: ToastItem[] = [];
     if (latest && (unread > 0 || demo) && !dismissed.includes(`sup:${latest.id}`)) items.push({ key: `sup:${latest.id}`, kind: "supervisor" });
     const driveNeeded = demo || (drive?.configured && !drive.connected && !drive.unreachable && drive.isLeader);
-    if (driveNeeded && !dismissed.includes("drive")) items.push({ key: "drive", kind: "drive" });
+    if (driveNeeded && !dismissed.includes("drive") && !snoozed(uid, "drive")) items.push({ key: "drive", kind: "drive" });
     const emailOff = demo || (!email.loading && email.value === false);
-    if (emailOff && !dismissed.includes("email")) items.push({ key: "email", kind: "email" });
-    setQueue(items);
+    if (emailOff && !dismissed.includes("email") && !snoozed(uid, "email")) items.push({ key: "email", kind: "email" });
+    setQueue(items.slice(0, 1));
     if (items.length) {
       try {
         sessionStorage.setItem(SESSION_KEY, "1");
@@ -122,41 +115,26 @@ export default function HomeToasts() {
     }
   }, [queue, dataReady, currentUser, uid, latest, unread, demo, drive, email.loading, email.value]);
 
-  const [index, setIndex] = useState(0);
-  const [leaving, setLeaving] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const remaining = useRef<number | null>(null);
-  const startedAt = useRef(0);
-
-  const current = queue?.[index];
-  const total = queue?.length ?? 0;
-
-  const next = useCallback(() => {
-    setLeaving(true);
-    setTimeout(() => {
-      setLeaving(false);
-      setPinned(false);
-      setPaused(false);
-      remaining.current = null;
-      setIndex((i) => i + 1);
-    }, 400);
-  }, []);
-
-  // عمر الإشعار: 5 ثواني، يوقف مع الماوس أو بعد الضغط
+  const item = queue?.[0];
+  const mine = usePopTurn(!!item, 1800);
+  // كرت ثاني طلع قبلنا: ما نكوّم الكروت، والدرايف والإيميل بالفتحة الجاية
+  const current = mine && (item?.kind === "supervisor" || popsShown() < 2 || shownHere.current) ? item : undefined;
   useEffect(() => {
-    if (!current || leaving || paused || pinned) return;
-    startedAt.current = Date.now();
-    const left = remaining.current ?? lifeOf(current.kind);
-    const t = setTimeout(next, left);
-    return () => {
-      clearTimeout(t);
-      remaining.current = Math.max(0, left - (Date.now() - startedAt.current));
-    };
-  }, [current, leaving, paused, pinned, next]);
-
+    if (current) shownHere.current = true;
+    else if (mine) setQueue([]);
+  }, [current, mine]);
+  const next = useCallback(() => setQueue([]), []);
   const dismiss = () => {
     if (current) addDismissed(uid, current.key);
+    next();
+  };
+  const later = () => {
+    if (!current) return;
+    try {
+      localStorage.setItem(laterKey(uid, current.key), String(Date.now() + LATER_MS));
+    } catch {
+      // بدون تخزين: يرجع بالفتحة الجاية
+    }
     next();
   };
 
@@ -165,7 +143,6 @@ export default function HomeToasts() {
   const [driveMsg, setDriveMsg] = useState<string | null>(null);
   const popup = useRef<Window | null>(null);
   const connectDrive = async () => {
-    setPinned(true);
     setDriveState("connecting");
     setDriveMsg(null);
     if (demo) {
@@ -204,7 +181,7 @@ export default function HomeToasts() {
   }, [driveState, demo]);
   useEffect(() => {
     if (driveState !== "done") return;
-    const t = setTimeout(next, 2500);
+    const t = setTimeout(next, 4000);
     return () => clearTimeout(t);
   }, [driveState, next]);
 
@@ -212,7 +189,6 @@ export default function HomeToasts() {
   const [emailState, setEmailState] = useState<"off" | "saving" | "on" | "error">("off");
   const turnOnEmail = async () => {
     if (emailState === "saving" || emailState === "on") return;
-    setPinned(true);
     setEmailState("saving");
     const ok = demo ? true : await email.update(true);
     // نخلي المفتاح ينزلق أول قبل ما تطلع «شغّالة»
@@ -220,125 +196,89 @@ export default function HomeToasts() {
   };
   useEffect(() => {
     if (emailState !== "on") return;
-    const t = setTimeout(next, 2200);
+    const t = setTimeout(next, 4000);
     return () => clearTimeout(t);
   }, [emailState, next]);
 
   if (!current) return null;
+  const supName = latest?.senderName?.trim() || project?.supervisorName?.trim() || tr("المشرف/ة");
 
-  const supFullName = latest?.senderName?.trim() || project?.supervisorName?.trim() || "";
-  const supName = supFullName || tr("المشرف/ة");
-
-  let body: ReactNode = null;
-  if (current.kind === "supervisor" && latest) {
-    body = (
-      <>
-        <span className="tst-i" aria-hidden>{supFullName ? initial(supFullName) : <GraduationCap size={24} />}</span>
-        <b className="tst-t">{tr("رسالة من {0}", supName)}</b>
-        <p className="tst-m" dir="auto">{latest.body}</p>
-        <button
-          type="button"
-          className="tst-go"
-          onClick={() => {
-            addDismissed(uid, current.key);
-            navigate("/feedback");
-          }}
-        >
-          {tr("ردّوا")}
-        </button>
-      </>
-    );
-  } else if (current.kind === "drive") {
-    body = (
-      <>
-        <span className="tst-i logo" aria-hidden>
-          <GoogleDriveLogo size={26} />
-        </span>
-        <b className="tst-t">{driveState === "done" ? tr("انربط Google Drive") : tr("نربط Google Drive")}</b>
-        <p className="tst-m">{driveMsg ?? tr("مجلد واحد للفريق، وينشارك مع المشرف/ة")}</p>
-        <div className="tst-a" aria-live="polite">
-          {driveState === "idle" || driveState === "error" ? (
-            <button type="button" className="tst-go" onClick={connectDrive}>
-              {driveState === "error" ? tr("جرّبوا مرة ثانية") : tr("اربطوه")}
-            </button>
-          ) : driveState === "connecting" ? (
-            <>
-              <span className="text-sm text-[var(--ws-c-warn)]">{tr("جاري الربط")}</span>
-              <Dots />
-              <span className="ws-spin" aria-hidden />
-            </>
-          ) : (
-            <>
-              <span className="text-sm font-bold text-[var(--ws-c-done)]">{tr("انربط")}</span>
-              <span className="ws-ok" aria-hidden>
-                ✓
-              </span>
-            </>
-          )}
-        </div>
-      </>
-    );
-  } else if (current.kind === "email") {
-    const on = emailState === "saving" || emailState === "on";
-    body = (
-      <>
-        <span className="tst-i logo" aria-hidden>
-          <GmailLogo size={26} />
-        </span>
-        <b className="tst-t">{tr("تذكيرات الإيميل")}</b>
-        <p className="tst-m">
-            {emailState === "error" ? tr("ما انحفظ. جرّبوا مرة ثانية.") : tr("المتأخر + تقرير الفريق كل أسبوع")}
-          </p>
-        <div className="tst-a" aria-live="polite">
-          {emailState === "on" ? (
-            <>
-              <span className="text-sm font-bold text-[var(--ws-c-done)]">{tr("شغّالة")}</span>
-              <span className="ws-ok" aria-hidden>
-                ✓
-              </span>
-            </>
-          ) : (
+  if (current.kind === "supervisor" && latest)
+    return (
+      <PopCard
+        onClose={dismiss}
+        title={tr("رسالة من {0}", supName)}
+        photo="/ph/m1.webp"
+        focus="50% 22%"
+        act="write"
+        actions={
+          <>
             <button
               type="button"
-              role="switch"
-              aria-checked={on}
-              aria-label={tr("شغّلوا تذكيرات الإيميل")}
-              onClick={turnOnEmail}
-              className="grid min-h-[44px] min-w-[56px] place-items-center"
+              className="pc-go"
+              onClick={() => {
+                addDismissed(uid, current.key);
+                navigate("/feedback");
+              }}
             >
-              <span className={clsx("ws-toggle", on && "on")}>
-                <b />
-              </span>
+              {tr("ردّوا")}
             </button>
-          )}
-        </div>
-      </>
+            <button type="button" className="pc-no" onClick={dismiss}>{tr("قرأتها")}</button>
+          </>
+        }
+      >
+        <blockquote className="pc-say" dir="auto">{latest.body}</blockquote>
+      </PopCard>
+    );
+
+  if (current.kind === "drive") {
+    const busy = driveState === "connecting";
+    const done = driveState === "done";
+    return (
+      <PopCard
+        onClose={dismiss}
+        title={done ? tr("انربط Google Drive") : busy ? tr("نربط Google Drive") : tr("ملفاتكم بمكان واحد")}
+        text={done ? tr("كل ملف جديد ينحفظ بمجلد الفريق.") : driveMsg ?? (busy ? tr("كمّلوا بنافذة قوقل، وإحنا ننتظركم هنا.") : tr("اربطوا Google Drive: مجلد واحد للفريق، وينشارك مع المشرف/ة."))}
+        photo="/ph/o2.webp"
+        focus="50% 40%"
+        badge={<GoogleDriveLogo size={34} />}
+        act={done ? "cheer" : "carry"}
+        actions={
+          busy ? (
+            <span className="pc-seg wide" role="status" aria-label={tr("جاري الربط")}><i data-k="done" /><i data-k="on" /><i /></span>
+          ) : done ? (
+            <button type="button" className="pc-go" onClick={next}>{tr("تمام")}</button>
+          ) : (
+            <>
+              <button type="button" className="pc-go" onClick={connectDrive}>{driveState === "error" ? tr("جرّبوا مرة ثانية") : tr("اربطوه")}</button>
+              <button type="button" className="pc-no" onClick={later}>{tr("ذكّروني بعدين")}</button>
+            </>
+          )
+        }
+      />
     );
   }
 
+  const on = emailState === "on";
   return (
-    <div className="tst-w print:hidden" role="region" aria-label={tr("إشعارات")}>
-      <div
-        key={current.key}
-        className={clsx("tst", current.kind === "supervisor" && "say", leaving && "out")}
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onPointerDown={() => setPinned(true)}
-        onFocus={() => setPaused(true)}
-        role="status"
-      >
-        <button type="button" onClick={dismiss} aria-label={tr("إغلاق")} className="tst-x"><X size={20} /></button>
-        {body}
-        {total > 1 && (
-          <span className="tst-n" role="img" aria-label={tr("{0} من {1}", num(index + 1), num(total))}>
-            {queue!.map((q, i) => (
-              <i key={q.key} className={i < index ? "done" : ""}>
-                {i === index && <u style={{ animationDuration: `${lifeOf(current.kind)}ms`, animationPlayState: paused || pinned || leaving ? "paused" : "running" }} />}
-              </i>
-            ))}
-          </span>
-        )}
-      </div>
-    </div>
+    <PopCard
+      onClose={dismiss}
+      title={on ? tr("التذكيرات شغّالة") : tr("نذكّركم بالإيميل؟")}
+      text={emailState === "error" ? tr("ما انحفظ. جرّبوا مرة ثانية.") : on ? tr("يوصلكم المتأخر، وتقرير الفريق كل أسبوع.") : tr("المتأخر أول بأول، وتقرير الفريق كل أسبوع.")}
+      photo="/ph/w2.webp"
+      focus="50% 40%"
+      badge={<GmailLogo size={32} />}
+      act={on ? "cheer" : "carry"}
+      actions={
+        on ? (
+          <button type="button" className="pc-go" onClick={next}>{tr("تمام")}</button>
+        ) : (
+          <>
+            <button type="button" className="pc-go" disabled={emailState === "saving"} onClick={turnOnEmail}>{tr("شغّلوا التذكيرات")}</button>
+            <button type="button" className="pc-no" onClick={later}>{tr("ذكّروني بعدين")}</button>
+          </>
+        )
+      }
+    />
   );
 }

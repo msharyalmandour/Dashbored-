@@ -30,6 +30,7 @@ const toMin = (hhmm: string) => {
   const [h, m] = (hhmm || "0:0").split(":").map(Number);
   return h * 60 + (m || 0);
 };
+const hhmm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** أيام الأسبوع (الأحد–الخميس). بعد الخميس نعرض الأسبوع الجاي */
@@ -125,6 +126,25 @@ export default function DocCal({ teams, today, name, onOpenTeam, onToast, onChan
             </li>
           </ul>
         </div>
+        <ol className="dx-ag">
+          {days.map((d) => {
+            const list = [...timed.filter((e) => e.day === d).sort((a, b) => a.start - b.start), ...dues.filter((e) => e.day === d)];
+            return (
+              <li key={d} data-today={d === today ? "" : undefined}>
+                <span className="dx-ag-d"><b dir="ltr">{new Date(`${d}T12:00:00`).getDate()}</b><small>{formatWeekday(d)}</small></span>
+                <div>
+                  {list.length === 0 && <p>{tr("فاضي")}</p>}
+                  {list.map((e) => (
+                    <button key={e.key} type="button" data-k={e.kind} disabled={!e.token} onClick={() => e.token && onOpenTeam(e.token, e.id ? `booking:${e.id}` : "")}>
+                      <b dir="auto">{e.title}</b>
+                      <small>{e.start >= 0 && <bdi dir="ltr">{hhmm(e.start)}–{hhmm(e.end)}</bdi>} {e.sub}</small>
+                    </button>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
         <div className="cal-scroll">
           <div className="cal-grid" style={{ ["--rows" as string]: H1 - H0 }}>
             <div className="cal-corner" />
@@ -191,7 +211,7 @@ export default function DocCal({ teams, today, name, onOpenTeam, onToast, onChan
                 {formatWeekday(req.b.date)} · <span dir="ltr">{req.b.time}</span>
               </b>
               <span style={{ flex: 1 }} />
-              <span style={{ fontSize: 12, fontWeight: 800, color: free ? "#5B9DFF" : "#5B9DFF" }}>{free ? tr("فاضية ✓") : tr("فيه تعارض")}</span>
+              <span style={{ fontSize: 15, fontWeight: 800, color: free ? "#5B9DFF" : "#5B9DFF" }}>{free ? tr("فاضية ✓") : tr("فيه تعارض")}</span>
             </div>
             <div className="cal-acts">
               <button type="button" className="dc-send" disabled={busy} onClick={approve}>
@@ -205,7 +225,7 @@ export default function DocCal({ teams, today, name, onOpenTeam, onToast, onChan
         ) : (
           <section className="sd-glass sd-in sd-d2">
             <b style={{ fontSize: 18 }}>{tr("ما فيه طلبات مواعيد")}</b>
-            <p style={{ margin: "4px 0 0", fontSize: 14, color: "#A1A1AA" }}>{tr("الطلاب يحجزون من ساعات مكتبكم، ويوصلكم الطلب هنا.")}</p>
+            <p style={{ margin: "4px 0 0", fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("الطلاب يحجزون من ساعات مكتبكم، ويوصلكم الطلب هنا.")}</p>
           </section>
         )}
 
@@ -216,13 +236,13 @@ export default function DocCal({ teams, today, name, onOpenTeam, onToast, onChan
             </span>
             <b id="cal-due-h">{tr("التسليمات الجاية")}</b>
           </div>
-          {upcoming.length === 0 && <p style={{ margin: "6px 0 0", fontSize: 14, color: "#A1A1AA" }}>{tr("ما فيه تسليمات قريبة.")}</p>}
+          {upcoming.length === 0 && <p style={{ margin: "6px 0 0", fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("ما فيه تسليمات قريبة.")}</p>}
           {upcoming.map(({ x, t }) => (
             <button key={x.id} type="button" className="cal-due-row" onClick={() => onOpenTeam(t.token)}>
               <b className="d">{formatWeekday(x.dueDate!)}</b>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <b style={{ display: "block", fontSize: 16 }}>{x.title}</b>
-                <span style={{ fontSize: 12, color: "#A1A1AA" }}>
+                <span style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>
                   {t.name}
                   {x.assigneeName ? ` · ${x.assigneeName}` : ""}
                 </span>
@@ -233,7 +253,7 @@ export default function DocCal({ teams, today, name, onOpenTeam, onToast, onChan
 
         <section className="sd-glass sd-in sd-d4">
           <b style={{ fontSize: 16 }}>{tr("ساعات مكتبك")}</b>
-          <p style={{ margin: "4px 0 8px", fontSize: 14, color: "#A1A1AA" }}>{tr("الطلاب يشوفون الأوقات الفاضية ويحجزون منها.")}</p>
+          <p style={{ margin: "4px 0 8px", fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("الطلاب يشوفون الأوقات الفاضية ويحجزون منها.")}</p>
           {teams[0] && (
             <button type="button" className="dh-link" style={{ padding: 0 }} onClick={() => onOpenTeam(teams[0].token, "setup:0")}>
               {tr("عدّلوها")}

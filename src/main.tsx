@@ -50,6 +50,7 @@ import "./index.css";
 import { loadDictionary } from "./lib/i18n";
 import { syncCanonicalLink } from "./lib/publicUrl";
 import { applyReduceMotion, getReduceMotion } from "./lib/motionPref";
+import { bootMotion } from "./lib/motionOn";
 import { captureDocCode, captureSignupRef } from "./lib/signupSource";
 
 syncCanonicalLink();
@@ -57,6 +58,7 @@ captureSignupRef();
 // wesyncapp.com/j/<كود الدكتورة> → التسجيل (HashRouter)
 if (captureDocCode()) window.history.replaceState(null, "", "/#/login?mode=signup&ref=supervisor");
 applyReduceMotion(getReduceMotion());
+bootMotion();
 // مفتاح الواجهة الجديدة لهالجهاز: ?ui=v2 يشغّله و ?ui=v1 يطفيه (المرحلة ٦)
 captureUiParam();
 

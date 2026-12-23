@@ -1,8 +1,9 @@
+import PopForm from "../ui/PopForm";
 import { getSupervisorDigest, setSupervisorDigest, type DigestMode } from "../../lib/supervisorEmail";
 import { WSpin } from "../brand/WLogo";
 import { avatarLetter } from "../../lib/avatarLetter";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarClock, Check, ChevronDown, Plus, Trash2, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { CalendarClock, Check, ChevronDown, Plus, Trash2 } from "lucide-react";
 import SupervisorEmailCard from "../SupervisorEmailCard";
 import { formatDateFull, formatDateShort, relativeDayLabel } from "../../lib/date";
 import { WEEKDAY_NAMES } from "../../lib/meetings";
@@ -38,37 +39,9 @@ export function SvAvatar({ name, initials, i, active, sm }: { name: string; init
   );
 }
 
-/** Bottom sheet: يطلع من تحت بالجوال، وبالكمبيوتر بعرض العمود نفسه. Esc أو الضغط برا يقفله. */
-export function SvSheet({ title, onClose, children }: { title: ReactNode; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-      prev?.focus?.();
-    };
-  }, [onClose]);
-  return (
-    <>
-      <div className="sv-scrim" onClick={onClose} aria-hidden />
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined} tabIndex={-1} className="sv-sheet sv-sheet-in outline-none">
-        <div className="sv-grab" aria-hidden />
-        <div className="sv-sh">
-          <h2>{title}</h2>
-          <button onClick={onClose} className="sv-x" aria-label={tr("إغلاق")}>
-            <X size={18} />
-          </button>
-        </div>
-        {children}
-      </div>
-    </>
-  );
+/** نافذة الدكتورة: نفس الكرت المنبثق بكل الموقع */
+export function SvSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  return <PopForm title={title} onClose={onClose} photo="/ph/m1.webp" focus="50% 22%" act="write">{children}</PopForm>;
 }
 
 // ───────────────────────────── «تنتظركم» ─────────────────────────────

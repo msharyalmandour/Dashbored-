@@ -8,4 +8,5 @@ export const ramp = (tokens: string[], at: Element = document.documentElement) =
   const css = getComputedStyle(at);
   return tokens.map((t) => rgb(css.getPropertyValue(t).trim() || "#000000"));
 };
-export const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reduceMotion === "true";
+/** بدون متصفح (رسم بالسيرفر والاختبارات) = ثابت */
+export const calm = () => typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.reduceMotion === "true";

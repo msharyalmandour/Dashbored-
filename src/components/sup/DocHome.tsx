@@ -1,53 +1,81 @@
-import type { ReactNode } from "react";
-import { ChevronLeft, MessageCircle } from "lucide-react";
-import { avatarLetter } from "../../lib/avatarLetter";
+import { useState } from "react";
+import { ArrowLeft, CalendarDays, MessageCircle } from "lucide-react";
+import PixelPhoto from "../brand/PixelPhoto";
+import PixelWesy from "../brand/PixelWesy";
+import PixelSky from "../wesychat/PixelSky";
+import type { Act } from "../brand/pixelFrames";
 import { tr } from "../../lib/i18n";
-import { relTime } from "../supervisor/SvParts";
-import { TEAM_TONE, TONE_RANK, teamStatus, type TeamData, type WaitItem } from "../../lib/supervisorDash";
+import { formatDateShort } from "../../lib/date";
+import { loadTeams } from "../../lib/supervisorLocal";
+import { TEAM_TONE, TONE_RANK, teamStatus, type TeamData, type WaitItem, type WaitKind } from "../../lib/supervisorDash";
 
-/* بوابة الدكتورة — الرئيسية (DocHome2 / DocHomeM2):
-   الشريط البرتقالي «أشياء تنتظرك» (3 بلاطات بالكثير، فعل واحد لكل وحدة) ← «يومك» (3 بلاطات، الجاي كريمي) ← كروت الفرق مرتبة باللي يحتاجك أكثر. */
+/* بوابة الدكتورة — الرئيسية (2026-12-23): ترحيب وويسي ← شي واحد ينتظر ردها بكرت أبيض ← مواعيد اليوم ← فرقها بكروت لها صور.
+   فعل واحد واضح بكل كرت، والتفاصيل داخل صفحة الفريق. */
 
-const AV = ["#5B9DFF", "#5B9DFF", "#F4F4F5", "#5B9DFF"];
+const SHOTS: [string, string][] = [["/ph/t1.webp", "50% 22%"], ["/ph/t3.webp", "50% 25%"], ["/ph/s3.webp", "50% 20%"], ["/ph/t2.webp", "50% 15%"], ["/ph/w4.webp", "50% 20%"], ["/ph/s1.webp", "50% 15%"]];
+/** لكل فريق صورة ثابتة حسب ترتيبه عند الدكتورة */
+export const teamShot = (token: string) => SHOTS[Math.max(0, loadTeams().findIndex((t) => t.token === token)) % SHOTS.length];
 
-export function DocWaitStrip({ waits, icon, onOpen, onAll }: { waits: WaitItem[]; icon: (w: WaitItem) => ReactNode; onOpen: (w: WaitItem) => void; onAll: () => void }) {
+export function DocHello({ hi, name, line, act = "wave" }: { hi: string; name: string; line: string; act?: Act }) {
+  return (
+    <section className="dx-hi">
+      <PixelSky full deep className="dx-sky" />
+      <div>
+        <p>{hi}</p>
+        <h1><bdi>{name}</bdi></h1>
+        <span>{line}</span>
+      </div>
+      <span className="dx-hi-w"><PixelWesy act={act} size={170} /></span>
+    </section>
+  );
+}
+
+const KIND: Record<WaitKind, { label: () => string; go: () => string; act: Act }> = {
+  extension: { label: () => tr("طلب وقت"), go: () => tr("شوفوه وردّوا"), act: "coffee" },
+  receipt: { label: () => tr("خلّصوا طلبك"), go: () => tr("شوفوا اللي سووه"), act: "cheer" },
+  minutes: { label: () => tr("محضر اجتماع"), go: () => tr("اقروه واعتمدوه"), act: "write" },
+  decision: { label: () => tr("ينتظرون قرارك"), go: () => tr("جاوبوهم"), act: "think" },
+  booking: { label: () => tr("طلب موعد"), go: () => tr("ردّوا على الموعد"), act: "wave" },
+  question: { label: () => tr("سؤال من الفريق"), go: () => tr("جاوبوهم"), act: "think" },
+  radar: { label: () => tr("انتبهوا"), go: () => tr("افتحوا الفريق"), act: "search" },
+};
+
+/** شي واحد كبير بالمرة، و«اللي بعده» يقلّب الباقي */
+export function DocWait({ waits, onOpen, onAll }: { waits: WaitItem[]; onOpen: (w: WaitItem) => void; onAll: () => void }) {
   const list = waits.filter((w) => w.kind !== "radar");
+  const [at, setAt] = useState(0);
   if (!list.length)
     return (
-      <section className="sd-glass sd-calm sd-in">
-        <b style={{ fontSize: 22 }}>{tr("ما فيه شي ينتظرك")}</b>
-        <p style={{ margin: "4px 0 0", fontSize: 14, color: "#5B9DFF" }}>{tr("كل الطلبات ماشية مع الطلاب.")}</p>
+      <section className="dx-now calm">
+        <h2>{tr("ما فيه شي ينتظرك")}</h2>
+        <p>{tr("كل الطلبات ماشية مع الطلاب.")}</p>
+        <span className="dx-now-w"><PixelWesy act="coffee" size={120} /></span>
       </section>
     );
+  const i = at % list.length;
+  const w = list[i];
+  const k = KIND[w.kind];
+  const detail = w.sub.startsWith(`${w.team} · `) ? w.sub.slice(w.team.length + 3) : w.sub;
   return (
-    <section className="dh-wait sd-in" aria-labelledby="dh-wait-h">
-      <div className="dh-wait-h">
-        <b className="dh-wait-n" dir="ltr">
-          {list.length}
-        </b>
-        <b id="dh-wait-h" style={{ fontSize: 22 }}>
-          {list.length === 1 ? tr("شي واحد ينتظرك") : tr("أشياء تنتظرك")}
-        </b>
-        <span style={{ fontSize: 14, fontWeight: 700, color: "#050608" }}>{tr("والباقي ماشي مع الطلاب")}</span>
-        {list.length > 3 && (
-          <button type="button" className="dh-wait-all" onClick={onAll}>
-            {tr("كلها ({0})", list.length)}
+    <section className="dx-now" data-more={list.length > 1 || undefined} aria-labelledby="dx-now-h">
+      <header>
+        <b id="dx-now-h">{list.length === 1 ? tr("شي واحد ينتظرك") : tr("{0} أشياء تنتظرك", list.length)}</b>
+        {list.length > 1 && <button type="button" onClick={onAll}>{tr("كلها")}</button>}
+      </header>
+      <div className="dx-now-b" key={w.key}>
+        <small>{k.label()} · <bdi>{w.team}</bdi></small>
+        <h2 dir="auto">{w.kind === "extension" || w.kind === "question" ? w.title : detail || w.title}</h2>
+        {(w.kind === "extension" || w.kind === "question") && detail && <p dir="auto">{detail}</p>}
+      </div>
+      <span className="dx-now-w" key={w.kind}><PixelWesy act={k.act} size={120} /></span>
+      <footer>
+        <button type="button" className="dx-go" onClick={() => onOpen(w)}>{k.go()}</button>
+        {list.length > 1 && (
+          <button type="button" className="dx-next" onClick={() => setAt(i + 1)}>
+            {tr("التالي")} <bdi>{(i % list.length) + 1}/{list.length}</bdi>
           </button>
         )}
-      </div>
-      <div className="dh-tiles">
-        {list.slice(0, 3).map((w) => (
-          <button key={w.key} type="button" className="dh-tile" onClick={() => onOpen(w)}>
-            <span className="dh-tile-ic">{icon(w)}</span>
-            <b className="dh-tile-t">{w.title}</b>
-            <span className="dh-tile-s">{w.sub}</span>
-            <span className="dh-tile-go">
-              {w.kind === "extension" ? tr("وافقوا أو اقترحوا يوم") : w.kind === "minutes" ? tr("شوفوه واعتمدوه") : w.kind === "question" || w.kind === "decision" ? tr("جاوبوهم") : w.action}
-              <ChevronLeft size={14} aria-hidden />
-            </span>
-          </button>
-        ))}
-      </div>
+      </footer>
     </section>
   );
 }
@@ -57,7 +85,6 @@ export interface DaySlot {
   time: string;
   durationMin: number;
   team: string;
-  note?: string;
 }
 
 const toMin = (hhmm: string) => {
@@ -70,116 +97,76 @@ export function DocDay({ slots, nowMin, onAll }: { slots: DaySlot[]; nowMin: num
   const next = upcoming[0];
   const shown = (upcoming.length ? upcoming : slots).slice(0, 3);
   return (
-    <section className="sd-glass sd-in sd-d2 dh-daycard" aria-labelledby="dh-day-h">
-      <div className="sd-h">
-        <b id="dh-day-h">{tr("يومك")}</b>
-        <span style={{ flex: 1 }} />
-        <button type="button" className="dh-link" onClick={onAll}>
-          {tr("كل المواعيد")}
-        </button>
-      </div>
+    <section className="dx-day" aria-labelledby="dx-day-h">
+      <header>
+        <h2 id="dx-day-h">{tr("يومك")}</h2>
+        <button type="button" onClick={onAll}>{tr("كل المواعيد")}</button>
+      </header>
       {shown.length === 0 ? (
-        <p style={{ margin: "8px 0 0", fontSize: 14, color: "#A1A1AA" }}>{tr("ما فيه اجتماعات اليوم.")}</p>
+        <p className="dx-none"><CalendarDays size={26} aria-hidden />{tr("ما فيه اجتماعات اليوم.")}</p>
       ) : (
-        <div className="dh-day">
+        <ol>
           {shown.map((s) => {
-            const isNext = s === next;
             const inMin = toMin(s.time) - nowMin;
             return (
-              <div key={s.id} className={isNext ? "dh-slot next" : "dh-slot"}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <b className="dh-slot-t" dir="ltr">
-                    {s.time}
-                  </b>
-                  {isNext && inMin > 0 && inMin <= 180 && <span className="dh-soon">{inMin < 60 ? tr("بعد {0} دقيقة", inMin) : tr("بعد {0} ساعة", Math.round(inMin / 60))}</span>}
-                  {isNext && inMin <= 0 && <span className="dh-soon">{tr("الحين")}</span>}
-                </div>
-                <b style={{ fontSize: 16 }}>{s.team}</b>
-                <span className="dh-slot-n">{s.note || tr("{0} دقيقة", s.durationMin)}</span>
-              </div>
+              <li key={s.id} className={s === next ? "on" : ""}>
+                <b dir="ltr">{s.time}</b>
+                <span>
+                  <strong><bdi>{s.team}</bdi></strong>
+                  <small>{s === next && inMin <= 0 ? tr("الحين") : s === next && inMin < 60 ? tr("بعد {0} دقيقة", inMin) : tr("{0} دقيقة", s.durationMin)}</small>
+                </span>
+              </li>
             );
           })}
-        </div>
+        </ol>
       )}
     </section>
   );
 }
 
-function Ring({ pct, color }: { pct: number | null; color: string }) {
-  const r = 34;
-  const c = 2 * Math.PI * r;
-  const v = pct ?? 0;
+/** التقدّم عشر مربعات بدل حلقة: نفس لغة البكسل */
+export function PxBar({ pct }: { pct: number | null }) {
+  const n = Math.round((pct ?? 0) / 10);
   return (
-    <span className="dh-ring" aria-hidden>
-      <svg width="84" height="84" viewBox="0 0 84 84">
-        <circle cx="42" cy="42" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="8" />
-        <circle cx="42" cy="42" r={r} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(c * v) / 100} ${c}`} transform="rotate(-90 42 42)" />
-      </svg>
-      <b dir="ltr">{pct === null ? "—" : `${pct}%`}</b>
+    <span className="dx-bar" role="img" aria-label={pct === null ? tr("ما فيه بيانات كافية بعد") : `${pct}%`}>
+      {Array.from({ length: 10 }, (_, i) => <i key={i} className={i < n ? "on" : ""} style={{ animationDelay: `${0.3 + i * 0.05}s` }} />)}
     </span>
   );
 }
 
-export function DocTeams({ teams, waits, onChat, onOpen }: { teams: TeamData[]; waits: WaitItem[]; onChat: (t: TeamData) => void; onOpen: (t: TeamData) => void }) {
+export function DocTeams({ teams, waits, onChat, onOpen, onDeadlines }: { teams: TeamData[]; waits: WaitItem[]; onChat: (t: TeamData) => void; onOpen: (t: TeamData) => void; onDeadlines?: (t: TeamData) => void }) {
   const rows = teams
     .filter((t) => t.state === "ok")
     .map((t) => ({ t, s: teamStatus(t, waits) }))
     .sort((a, b) => TONE_RANK[a.s.tone] - TONE_RANK[b.s.tone] || (a.s.pct ?? 0) - (b.s.pct ?? 0));
   if (!rows.length) return null;
   return (
-    <>
-      <div className="dh-sep">
-        <b>{tr("فرقك")}</b> · {tr("مرتبة باللي يحتاجك أكثر")}
-      </div>
-      <div className="dh-teams">
-        {rows.map(({ t, s }, i) => {
-          const tone = TEAM_TONE[s.tone];
-          const msg = t.dash?.lastTeamMessage;
+    <section className="dx-teams" aria-labelledby="dx-teams-h">
+      <h2 id="dx-teams-h">{tr("فرقك")}</h2>
+      <div>
+        {rows.map(({ t, s }) => {
+          const [src, at] = teamShot(t.token);
+          const due = t.dash?.project?.deadline;
           return (
-            <article key={t.token} className={`dh-team sd-in sd-d${Math.min(4, i + 2)}${s.tone !== "ok" ? " hot" : ""}`}>
-              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <b className="dh-team-n">{t.name || tr("فريق بدون اسم")}</b>
-                  <div className="sd-avs" aria-hidden>
-                    {(t.dash?.members ?? []).slice(0, 5).map((m, k) => (
-                      <span key={m.id} style={{ background: AV[k % AV.length] }}>
-                        {avatarLetter(m.name)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <Ring pct={s.pct} color={tone.color} />
-              </div>
-              <div className="dh-tone" style={{ color: tone.color }}>
-                <i style={{ background: tone.color }} />
-                {tr(tone.label)}
-              </div>
-              <p className="dh-why">{s.reason}</p>
-              <div className="dh-msg">
-                {msg ? (
-                  <>
-                    <span className="dh-msg-t">{tr("آخر رسالة · {0}", relTime(msg.at))}</span>
-                    <span className="dh-msg-b" dir="auto">
-                      {msg.body}
-                    </span>
-                  </>
-                ) : (
-                  <span className="dh-msg-t">{tr("ما فيه رسائل بعد")}</span>
+            <article key={t.token} className="dx-team" data-tone={s.tone}>
+              <button type="button" className="dx-team-o" onClick={() => onOpen(t)}>
+                <span className="dx-team-p"><PixelPhoto src={src} focus={at} /></span>
+                <em>{tr(TEAM_TONE[s.tone].label)}</em>
+                <h3><bdi>{t.name || tr("فريق بدون اسم")}</bdi></h3>
+                <span className="dx-team-n"><b dir="ltr">{s.pct === null ? "—" : `${s.pct}%`}</b><PxBar pct={s.pct} /></span>
+                <span className="dx-team-y" dir="auto">{s.reason}</span>
+              </button>
+              <footer>
+                <button type="button" onClick={() => onOpen(t)}>{tr("افتحوا البحث")}<ArrowLeft size={20} className="ltr:rotate-180" aria-hidden /></button>
+                <button type="button" className="ic" onClick={() => onChat(t)} aria-label={tr("كلّموا {0}", t.name)}><MessageCircle size={22} aria-hidden /></button>
+                {onDeadlines && t.dash && (
+                  <button type="button" className="wide" onClick={() => onDeadlines(t)}><CalendarDays size={20} aria-hidden />{due ? tr("التسليم {0}", formatDateShort(due)) : tr("حددوا موعد التسليم")}</button>
                 )}
-              </div>
-              <div className="dh-acts">
-                <button type="button" className="dh-cream" onClick={() => onChat(t)}>
-                  <MessageCircle size={16} aria-hidden />
-                  {tr("كلّموهم")}
-                </button>
-                <button type="button" className="dh-glass" onClick={() => onOpen(t)}>
-                  {tr("افتحوا البحث")}
-                </button>
-              </div>
+              </footer>
             </article>
           );
         })}
       </div>
-    </>
+    </section>
   );
 }

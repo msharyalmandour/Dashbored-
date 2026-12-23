@@ -62,7 +62,7 @@ export default function SvRubric({ token, name, onToast }: { token: string; name
       <h2 id="sv-rubric-h" style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 17 }}>
         <ListChecks size={18} aria-hidden /> {tr("بنود الروبريك واعتمادها")}
       </h2>
-      <p style={{ fontSize: 13, opacity: 0.85 }}>
+      <p style={{ fontSize: 15, opacity: 0.85 }}>
         {tr("{0} من {1} بند معتمد منكم. الاعتماد هنا هو الاعتماد الرسمي اللي يشوفه الفريق.", approved, reqs.length)}
         {pctTotal > 0 && tr(" مجموع أوزان البنود {0}٪{1}.", pctTotal, Math.abs(pctTotal - 100) <= 0.5 ? "" : tr(" — لازم يكون ١٠٠٪"))}
       </p>
@@ -71,19 +71,19 @@ export default function SvRubric({ token, name, onToast }: { token: string; name
           <li key={r.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 220 }}>
               <b dir="auto">{r.title}</b>
-              <div style={{ fontSize: 12, opacity: 0.8 }}>
+              <div style={{ fontSize: 15, opacity: 0.8 }}>
                 {[r.chapter, r.weightValue != null ? (r.weightType === "percentage" ? `${r.weightValue}٪` : `${r.weightValue}`) : "", tr(PROGRESS_LABEL_AR[r.progressStatus] ?? r.progressStatus)]
                   .filter(Boolean)
                   .join(" · ")}
               </div>
               {r.detail && (
-                <p dir="auto" style={{ margin: "4px 0 0", fontSize: 13, opacity: 0.9 }}>
+                <p dir="auto" style={{ margin: "4px 0 0", fontSize: 15, opacity: 0.9 }}>
                   {r.detail}
                 </p>
               )}
             </div>
             <div style={{ flexBasis: "100%", display: "grid", gap: 6 }}>
-              {r.supervisorNote && <p dir="auto" style={{ margin: 0, fontSize: 13 }}>{tr("ملاحظتكم السابقة: {0}", r.supervisorNote)}</p>}
+              {r.supervisorNote && <p dir="auto" style={{ margin: 0, fontSize: 15 }}>{tr("ملاحظتكم السابقة: {0}", r.supervisorNote)}</p>}
               <label style={{ display: "grid", gap: 4, fontSize: 12.5 }}>
                 {tr("ملاحظة للفريق على هالبند (اختيارية، توصلهم مع قراركم)")}
                 <input

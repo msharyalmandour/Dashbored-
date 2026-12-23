@@ -1,9 +1,8 @@
 import WesyLoad from "./brand/WesyLoad";
 import { WSpin } from "./brand/WLogo";
 import { GmailLogo } from "./ui/BrandLogos";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import Dialog from "./ui/Dialog";
 import { useAuth } from "../context/AuthContext";
 import { usePush, type PushState } from "../hooks/usePush";
 import { useEmailReminders } from "../hooks/useEmailReminders";
@@ -96,19 +95,6 @@ function SkeletonRows() {
 
 /** نافذة «وريني الخطوات بالصور» — 3 لقطات آيفون من التصميم */
 function IosStepsModal({ onClose }: { onClose: () => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [onClose]);
-
   const Phone = ({ children, caption }: { children: ReactNode; caption: string }) => (
     <figure className="m-0 flex flex-col items-center gap-2.5">
       <div className="wsa-phone" aria-hidden="true">
@@ -121,17 +107,8 @@ function IosStepsModal({ onClose }: { onClose: () => void }) {
     </figure>
   );
 
-  return createPortal(
-    <div className="wsa-modal-bg" onClick={onClose}>
-      <div className="wsa-modal" role="dialog" aria-modal="true" aria-labelledby="wsa-ios-title" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="wsa-ios-title" className="wsa-h m-0">
-            {tr("فعّلوا الإشعارات بالآيفون")}
-          </h2>
-          <button ref={closeRef} type="button" className="wsa-x" onClick={onClose} aria-label={tr("إغلاق")}>
-            <X size={18} />
-          </button>
-        </div>
+  return (
+    <Dialog open onClose={onClose} title={tr("فعّلوا الإشعارات بالآيفون")}>
         <div className="flex gap-4 overflow-x-auto pb-2 sm:justify-center">
           <Phone caption={tr("1 اضغطوا زر المشاركة")}>
             <div className="wsa-s absolute inset-x-4 top-14 text-center" dir="ltr">
@@ -171,9 +148,7 @@ function IosStepsModal({ onClose }: { onClose: () => void }) {
             </div>
           </Phone>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </Dialog>
   );
 }
 

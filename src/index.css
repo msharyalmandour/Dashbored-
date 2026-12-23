@@ -29,6 +29,8 @@
 @import "./styles/pixel.css";
 @import "./styles/fine.css";
 @import "./styles/pop26.css";
+@import "./styles/card28.css";
+@import "./styles/doc28.css";
 
 @theme {
   --font-sans: "Wesync Text", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;

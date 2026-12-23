@@ -1,3 +1,4 @@
+import PixelSky from "../components/wesychat/PixelSky";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { ChevronRight, Gift, Info, Users } from "lucide-react";
@@ -208,6 +209,7 @@ export default function Login() {
     <div className="au2 photo">
       {/* صورة حقيقية غامقة متدرّجة فوق (الاتجاه A اللي اختاره المالك 2026-12-09) */}
       <div className="au2-photo" style={{ backgroundImage: `url(/auth/${signUpView ? "community" : "walk"}.webp)` }} aria-hidden />
+      <PixelSky low deep className="ly-ground fix" />
       <header className="au2-top">
         <Link to="/" className="au2-back" aria-label={tr("Wesync — الصفحة الرئيسية")}>
           <ChevronRight size={22} aria-hidden />

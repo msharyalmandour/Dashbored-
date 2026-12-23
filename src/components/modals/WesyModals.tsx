@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlarmClock, BellRing, ChevronDown, CreditCard, GraduationCap, LogIn, Mail, Trash2, UserRound } from "lucide-react";
-import StageModal, { ModalAction, ModalOr, ModalPoints, ModalPrice, type StageSlide } from "../ui/StageModal";
+import { ChevronDown, UserRound } from "lucide-react";
+import StageModal, { ModalAction, ModalPoints, ModalPrice, type StageSlide } from "../ui/StageModal";
 import { INTRO_DISCOUNT, TIER_PRICES, TRIAL_DAYS, personPrice } from "../../lib/plans";
 import { tr } from "../../lib/i18n";
 
@@ -9,10 +9,10 @@ import { tr } from "../../lib/i18n";
    المكان اللي تطلع فيه: StageWatchers (داخل التطبيق)، صفحة الهبوط (الترحيب)، وaskConfirm (بدل confirm). */
 
 const WELCOME_SLIDES: StageSlide[] = [
-  { img: "/ph/m1.webp", kicker: tr("للفريق والدكتورة"), title: tr("طلبات الدكتورة ما تضيع"), sub: tr("كل ملاحظة منها تصير مهمة على واحد منكم، بموعد، وتشوف هي وش خلص."), label: tr("الدكتورة") },
+  { img: "/ph/m1.webp", at: "50% 22%", kicker: tr("للفريق والدكتورة"), title: tr("طلبات الدكتورة ما تضيع"), sub: tr("كل ملاحظة منها تصير مهمة على واحد منكم، بموعد، وتشوف هي وش خلص."), label: tr("الدكتورة") },
   { img: "/ph/m4.webp", kicker: tr("اجتماعات"), title: tr("اجتماع يكتب محضره بنفسه"), sub: tr("ويسي يكتب الكلام وأنتم تتكلمون، ويطلع لكم المحضر والمهام."), label: tr("الاجتماعات") },
   { img: "/ph/s4.webp", kicker: tr("بحث"), title: tr("دراسات حقيقية، ملخّصة بالعربي"), sub: tr("PubMed وOpenAlex وCrossref مع بعض، وسبب كل دراسة لبحثكم."), label: tr("البحث") },
-  { img: "/ph/t1.webp", kicker: tr("فريق"), title: tr("فريق واحد، خطوة كل أسبوع"), sub: tr("كل واحد يعرف وش عليه، والتقويم يذكّركم قبل كل موعد."), label: tr("الفريق") },
+  { img: "/ph/t1.webp", at: "50% 20%", kicker: tr("فريق"), title: tr("فريق واحد، خطوة كل أسبوع"), sub: tr("كل واحد يعرف وش عليه، والتقويم يذكّركم قبل كل موعد."), label: tr("الفريق") },
 ];
 
 /** ترحيب للزائر: إنشاء حساب أو دخول */
@@ -26,7 +26,6 @@ export function WelcomeModal({ open, onClose }: { open: boolean; onClose: () => 
     <StageModal
       open={open}
       onClose={onClose}
-      brand
       title={tr("هلا بكم")}
       sub={tr("بحث التخرج كامل بمكان واحد. جرّبوه {0} يوم مجانًا، بدون بطاقة.", TRIAL_DAYS)}
       slides={WELCOME_SLIDES}
@@ -40,14 +39,13 @@ export function WelcomeModal({ open, onClose }: { open: boolean; onClose: () => 
         </>
       }
     >
-      <ModalAction variant="primary" icon={<Mail size={18} />} onClick={() => go("/login?signup=1")}>
+      <ModalAction variant="primary" onClick={() => go("/login?signup=1")}>
         {tr("أنشئوا حساب بالإيميل")}
       </ModalAction>
-      <ModalAction icon={<LogIn size={18} />} onClick={() => go("/login")}>
+      <ModalAction onClick={() => go("/login")}>
         {tr("عندي حساب، أبي أدخل")}
       </ModalAction>
-      <ModalOr />
-      <ModalAction icon={<GraduationCap size={18} />} onClick={() => go("/supervisor")}>
+      <ModalAction onClick={() => go("/supervisor")}>
         {tr("أنا الدكتورة / المشرف")}
       </ModalAction>
     </StageModal>
@@ -64,14 +62,13 @@ export function LaunchOfferModal({ open, onClose }: { open: boolean; onClose: ()
     <StageModal
       open={open}
       onClose={onClose}
-      brand
       eyebrow={tr("عرض البداية")}
       title={tr("{0}٪ خصم لأول 3 شهور", pct)}
       sub={tr("جرّبوا {0} يوم مجانًا، واشتركوا قبل ما تخلص التجربة.", TRIAL_DAYS)}
       slides={[
-        { img: "/ph/t2.webp", kicker: tr("عرض البداية"), title: tr("{0}٪ أقل، 3 شهور كاملة", pct), sub: tr("الخصم على الاشتراك الشهري لكل طالب بالفريق."), label: tr("العرض") },
+        { img: "/ph/t2.webp", at: "50% 15%", kicker: tr("عرض البداية"), title: tr("{0}٪ أقل، 3 شهور كاملة", pct), sub: tr("الخصم على الاشتراك الشهري لكل طالب بالفريق."), label: tr("العرض") },
         { img: "/ph/m4.webp", kicker: tr("اجتماعات"), title: tr("ويسي يكتب محضركم"), sub: tr("نص حي ومحضر جاهز ومهام على كل واحد."), label: tr("الاجتماعات") },
-        { img: "/ph/m1.webp", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب."), label: tr("الدكتورة") },
+        { img: "/ph/m1.webp", at: "50% 22%", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب."), label: tr("الدكتورة") },
       ]}
       footer={tr("السعر لكل طالب بالفريق. لحالك أو الفرق المؤسِّسة؟ نفس الخصم على سعركم.")}
     >
@@ -85,7 +82,6 @@ export function LaunchOfferModal({ open, onClose }: { open: boolean; onClose: ()
       />
       <ModalAction
         variant="primary"
-        icon={<Mail size={18} />}
         onClick={() => {
           onClose();
           navigate("/login?signup=1");
@@ -94,91 +90,6 @@ export function LaunchOfferModal({ open, onClose }: { open: boolean; onClose: ()
         {tr("ابدأوا تجربتكم المجانية")}
       </ModalAction>
       <ModalAction onClick={onClose}>{tr("بعدين")}</ModalAction>
-    </StageModal>
-  );
-}
-
-/** عرض الباقة. السعر يجي من plans.ts حسب شريحة الفريق — «was» بس للفرق المؤسِّسة (سعر الفريق العادي مشطوب) */
-export function OfferModal({
-  open,
-  onClose,
-  onActivate,
-  price,
-  was,
-  founding,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onActivate: () => void;
-  price: number;
-  was?: number;
-  founding: boolean;
-}) {
-  const slides: StageSlide[] = [
-    founding
-      ? { img: "/ph/t2.webp", kicker: tr("الفرق المؤسِّسة"), title: tr("سعر يظل لكم لين تتخرجون"), sub: tr("فريقكم من أول 50 فريق، وسعركم ما يتغيّر."), label: tr("السعر") }
-      : { img: "/ph/t2.webp", kicker: tr("الباقة"), title: tr("كل الفريق بسعر واحد"), sub: tr("السعر لكل طالب، وأي عضو يقدر يدفع حصته."), label: tr("السعر") },
-    { img: "/ph/s3.webp", kicker: tr("ويسي كامل"), title: tr("الوكيل والبحث والمحضر"), sub: tr("كل شي داخل الباقة، ما فيه إضافات مخفية."), label: tr("ويسي") },
-    { img: "/ph/m2.webp", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب ولا دفع."), label: tr("الدكتورة") },
-  ];
-  return (
-    <StageModal
-      open={open}
-      onClose={onClose}
-      brand
-      eyebrow={founding ? tr("عرض الفرق المؤسِّسة") : tr("قبل ما تخلص تجربتكم")}
-      title={tr("باقة الفريق كاملة")}
-      slides={slides}
-      footer={tr("الدفع آمن عبر ميسّر. السعر لكل طالب، والدكتورة مجانًا.")}
-    >
-      <ModalPrice now={String(price)} was={was ? String(was) : undefined} unit={tr("ر.س / للطالب شهريًا")} />
-      <ModalPoints
-        items={[
-          tr("ويسي يجهّز اجتماعاتكم ويكتب المحضر"),
-          tr("بحث دراسات حقيقية مع ملخص عربي"),
-          tr("ملاحظات الدكتورة تصير مهام تلقائيًا"),
-        ]}
-      />
-      <ModalAction variant="primary" icon={<CreditCard size={18} />} onClick={onActivate}>
-        {tr("فعّلوا الباقة")}
-      </ModalAction>
-      <ModalAction onClick={onClose}>{tr("أكمل التجربة المجانية")}</ModalAction>
-    </StageModal>
-  );
-}
-
-/** تحذير: التجربة قرّبت تخلص */
-export function TrialEndingModal({
-  open,
-  onClose,
-  onSubscribe,
-  daysLeft,
-  isLeader = true,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onSubscribe: () => void;
-  daysLeft: number;
-  isLeader?: boolean;
-}) {
-  const left = daysLeft <= 0 ? tr("أقل من يوم") : daysLeft === 1 ? tr("يوم") : daysLeft === 2 ? tr("يومين") : tr("{0} أيام", daysLeft);
-  return (
-    <StageModal
-      open={open}
-      onClose={onClose}
-      tone="warning"
-      icon={<AlarmClock size={22} strokeWidth={2.4} />}
-      eyebrow={tr("تنبيه")}
-      title={daysLeft <= 1 ? tr("تجربتكم تخلص بكرة") : tr("تجربتكم تخلص بعد {0}", left)}
-      sub={tr("بعدها يوقف ويسي والبحث والمحضر. شغلكم كله يظل محفوظ ويرجع أول ما تشتركون.")}
-      slides={[{ img: "/ph/o1.webp", kicker: tr("باقي {0}", left), title: tr("لا يوقف شغلكم قبل التسليم"), sub: tr("اشتركوا الحين وكمّلوا من نفس المكان."), label: tr("الموعد") }]}
-    >
-      <ModalAction variant="primary" icon={<CreditCard size={18} />} onClick={onSubscribe}>
-        {isLeader ? tr("اشتركوا الحين") : tr("ادفعوا حصتكم")}
-      </ModalAction>
-      <ModalAction icon={<BellRing size={18} />} onClick={onClose}>
-        {tr("ذكّروني بكرة")}
-      </ModalAction>
     </StageModal>
   );
 }
@@ -195,7 +106,6 @@ export function ConfirmModal({
   confirmLabel,
   cancelLabel = tr("لا، رجّعوني"),
   danger = false,
-  icon,
   img = "/ph/w3.webp",
 }: {
   open: boolean;
@@ -209,21 +119,19 @@ export function ConfirmModal({
   confirmLabel: string;
   cancelLabel?: string;
   danger?: boolean;
-  icon?: ReactNode;
   img?: string;
 }) {
   return (
     <StageModal
       open={open}
       onClose={onCancel}
-      tone={danger ? "danger" : "warning"}
       dismissible={false}
-      icon={icon ?? (danger ? <Trash2 size={22} strokeWidth={2.4} /> : <AlarmClock size={22} strokeWidth={2.4} />)}
+      act={danger ? "think" : "look"}
       title={title}
-      sub={sub}
+      sub={<>{name && name !== title && !title.includes(name) && <b className="pc-nm" dir="auto">{name}</b>}{sub}{details && <span className="pc-dt">{details}</span>}</>}
       slides={[{ img, kicker: danger ? tr("اللي بينحذف") : tr("قبل ما تكملون"), title: name ?? title, sub: details, label: danger ? tr("الحذف") : tr("التأكيد") }]}
     >
-      <ModalAction variant={danger ? "danger" : "primary"} icon={danger ? <Trash2 size={18} /> : undefined} onClick={onConfirm}>
+      <ModalAction variant={danger ? "danger" : "primary"} onClick={onConfirm}>
         {confirmLabel}
       </ModalAction>
       <ModalAction onClick={onCancel}>{cancelLabel}</ModalAction>
@@ -293,14 +201,14 @@ export function SupervisorAskModal({
     <StageModal
       open={open}
       onClose={onClose}
-      tone="request"
-      icon={<GraduationCap size={22} strokeWidth={2.4} />}
+      act="write"
       eyebrow={from}
       title={tr("الدكتورة طلبت منكم {0}", asks.length === 1 ? tr("شي واحد") : tr("{0} أشياء", asks.length))}
-      sub={tr("اختاروا مين يمسك كل طلب، ونحطها مهام بموعدها.")}
+      sub={<>{first?.quote && <span className="pc-say" dir="auto">{first.quote}</span>}{tr("اختاروا مين يمسك كل طلب، ونحطها مهام بموعدها.")}</>}
       slides={[
         {
           img: "/ph/m1.webp",
+          at: "50% 22%",
           kicker: from,
           title: first?.quote ? `«${first.quote}»` : tr("طلبات الدكتورة"),
           sub: tr("ويسي التقطها من كلامها، وأنتم تقررون."),
@@ -308,17 +216,17 @@ export function SupervisorAskModal({
         },
       ]}
     >
-      <ul className="wm-asks">
+      <ul className="pc-ask">
         {asks.map((a) => (
           <li key={a.id} data-off={off[a.id] ? "" : undefined}>
-            <label className="wm-ask-check">
+            <label className="pc-ask-c">
               <input type="checkbox" checked={!off[a.id]} onChange={(e) => setOff((o) => ({ ...o, [a.id]: !e.target.checked }))} />
               <span>
                 <b>{a.title}</b>
                 {a.due && <small>{a.due}</small>}
               </span>
             </label>
-            <label className="wm-ask-who">
+            <label className="pc-ask-w">
               <UserRound size={14} />
               <select value={who[a.id] ?? ""} onChange={(e) => setWho((w) => ({ ...w, [a.id]: e.target.value }))} aria-label={tr("مين يمسكه")}>
                 <option value="">{tr("مين؟")}</option>

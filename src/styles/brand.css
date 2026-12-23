@@ -57,3 +57,8 @@ html[data-reduce-motion="true"] .bs-line, html[data-reduce-motion="true"] .bs-bt
 .bl-load--fixed { position: fixed; inset: 0; z-index: 200; }
 .bl-load__mark { color: var(--wx-blue); }
 .bl-load__line { margin: 0; font-size: 16px; font-weight: 500; color: var(--wx-grey-400); text-align: center; animation: wl-fade 0.4s ease-out both; }
+
+/* الشعار حي: ضوء أزرق يمشي على الموجة، والموجة نفسها تتنفس (WLogo) */
+.wl-g { stroke: var(--wx-blue); stroke-dasharray: 20 180; stroke-dashoffset: 22; opacity: 0; animation: wl-run 4.6s cubic-bezier(.45,0,.3,1) infinite; }
+@keyframes wl-run { 0% { stroke-dashoffset: 22; opacity: 0; } 6% { opacity: 1; } 42% { opacity: 1; } 50%, 100% { stroke-dashoffset: -102; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wl-g { display: none; } } html[data-reduce-motion="true"] .wl-g { display: none; } @media print { .wl-g { display: none; } }

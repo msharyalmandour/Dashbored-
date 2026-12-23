@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { tr } from "../../lib/i18n";
-import WLogo from "../brand/WLogo";
+import { calm } from "../brand/pixels";
+import type { Act } from "../brand/pixelFrames";
+import PopCard from "./PopCard";
 
 /** شريحة بالجهة المصوّرة: صورة كاملة + عنوان كبير + اسم قصير تحت شريط التقدّم */
 export interface StageSlide {
   img: string;
+  /** وين الوجه بالصورة */
+  at?: string;
   /** شارة صغيرة فوق العنوان (مثل «جديد») */
   kicker?: string;
   title: string;
@@ -15,20 +17,13 @@ export interface StageSlide {
   label: string;
 }
 
-/** نبرة النافذة: لون الأيقونة والزر الأساسي والتفاصيل */
-export type StageTone = "brand" | "offer" | "warning" | "danger" | "request";
-
 /**
- * نافذة «المسرح»: نصّين — المحتوى والقرار بجهة، وصور متحركة تشرح بالجهة الثانية.
- * نستخدمها للترحيب والعروض والتحذيرات وطلبات الدكتورة. على الجوال تصير ورقة من تحت والصور فوق.
- * تتقفل بـEsc أو الضغط برا أو زر ×، والصور توقف لما المؤشر فوقها أو لو «قلّل الحركة» مفعّل.
+ * نافذة الترحيب والعروض والتحذيرات وطلبات الدكتورة، بشكل الكرت المنبثق (PopCard).
+ * لو فيه أكثر من صورة، تتبدّل بالبكسل كل كم ثانية ومعها سطرها، وتوقف مع «قلّل الحركة».
  */
 export default function StageModal({
   open,
   onClose,
-  tone = "brand",
-  brand = false,
-  icon,
   eyebrow,
   title,
   sub,
@@ -37,83 +32,38 @@ export default function StageModal({
   slides,
   interval = 6000,
   dismissible = true,
+  act = "wave",
+  badge,
 }: {
   open: boolean;
   onClose: () => void;
-  tone?: StageTone;
-  /** شعار Wesync (أبيض) + الاسم بدل الأيقونة — للترحيب والعروض */
-  brand?: boolean;
-  icon?: ReactNode;
   eyebrow?: string;
   title: string;
   sub?: ReactNode;
-  /** الأزرار والمحتوى (ModalAction / ModalOr / ModalPoints …) */
+  /** المحتوى والأزرار (ModalAction / ModalPoints …) */
   children?: ReactNode;
   footer?: ReactNode;
   slides: StageSlide[];
   interval?: number;
   /** false = لازم يختار زر (ما تتقفل بالضغط برا) — للتحذيرات المهمة */
   dismissible?: boolean;
+  act?: Act;
+  badge?: ReactNode;
 }) {
-  const card = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-
+  const [idx, setIdx] = useState(0);
+  const many = slides.length > 1;
   useEffect(() => {
-    if (!open) return;
-    const prev = document.activeElement as HTMLElement | null;
-    card.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && dismissible) onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-      prev?.focus?.();
-    };
-  }, [open, onClose, dismissible]);
-
+    if (!open || !many || calm()) return;
+    const t = window.setInterval(() => setIdx((i) => (i + 1) % slides.length), interval);
+    return () => window.clearInterval(t);
+  }, [open, many, slides.length, interval]);
   if (!open) return null;
-
-  return createPortal(
-    <div
-      className="wm"
-      data-tone={tone}
-      onMouseDown={(e) => {
-        if (dismissible && e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div ref={card} className="wm-card" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
-        <div className="wm-body">
-          {brand ? (
-            <div className="wm-brand">
-              <WLogo size={40} />
-              <span>Wesync</span>
-            </div>
-          ) : (
-            icon && <div className="wm-icon">{icon}</div>
-          )}
-          {eyebrow && <p className="wm-eyebrow">{eyebrow}</p>}
-          <h2 id={titleId} className="wm-title">
-            {title}
-          </h2>
-          {sub && <div className="wm-sub">{sub}</div>}
-          {children && <div className="wm-actions">{children}</div>}
-          {footer && <div className="wm-foot">{footer}</div>}
-        </div>
-
-        <StageMedia slides={slides} interval={interval}>
-          {dismissible && (
-            <button type="button" className="wm-x" onClick={onClose} aria-label={tr("إغلاق")}>
-              <X size={16} strokeWidth={2.6} />
-            </button>
-          )}
-        </StageMedia>
-      </div>
-    </div>,
-    document.body,
+  const cur = slides[idx % slides.length];
+  return (
+    <PopCard onClose={onClose} title={title} text={sub} kicker={eyebrow} photo={cur.img} focus={cur.at} act={act} badge={badge} dismissible={dismissible} foot={footer}>
+      {many && <p key={idx} className="pc-sl">{cur.title}</p>}
+      {children && <div className="pc-a">{children}</div>}
+    </PopCard>
   );
 }
 
@@ -187,42 +137,19 @@ export function StageMedia({
   );
 }
 
-/** زر بعرض النافذة: primary (لون النبرة) أو ghost (حدّ خفيف) أو danger */
-export function ModalAction({
-  icon,
-  children,
-  onClick,
-  variant = "ghost",
-  disabled,
-  type = "button",
-}: {
-  icon?: ReactNode;
-  children: ReactNode;
-  onClick?: () => void;
-  variant?: "primary" | "ghost" | "danger";
-  disabled?: boolean;
-  type?: "button" | "submit";
-}) {
+/** زر الكرت: primary أبيض كبير، danger مثله بأحمر الحذف، وghost خيار هادي تحته */
+export function ModalAction({ children, onClick, variant = "ghost", disabled }: { children: ReactNode; onClick?: () => void; variant?: "primary" | "ghost" | "danger"; disabled?: boolean }) {
   return (
-    <button type={type} className="wm-btn" data-variant={variant} onClick={onClick} disabled={disabled}>
-      {icon && <span className="wm-btn-ico">{icon}</span>}
-      <span>{children}</span>
+    <button type="button" className={variant === "ghost" ? "pc-no" : variant === "danger" ? "pc-go bad" : "pc-go"} onClick={onClick} disabled={disabled}>
+      {children}
     </button>
-  );
-}
-
-export function ModalOr({ label = tr("أو") }: { label?: string }) {
-  return (
-    <div className="wm-or" role="separator">
-      <span>{label}</span>
-    </div>
   );
 }
 
 /** نقاط قصيرة بعلامة ✓ (مزايا عرض، أو اللي بيصير لو كمّلتوا) */
 export function ModalPoints({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="wm-points">
+    <ul className="pc-pt">
       {items.map((it, i) => (
         <li key={i}>{it}</li>
       ))}
@@ -233,7 +160,7 @@ export function ModalPoints({ items }: { items: ReactNode[] }) {
 /** سعر كبير مع السعر القديم مشطوب (اختياري) */
 export function ModalPrice({ now, was, unit }: { now: string; was?: string; unit: string }) {
   return (
-    <div className="wm-price">
+    <div className="pc-pr">
       <b>{now}</b>
       {was && <s>{was}</s>}
       <span>{unit}</span>

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Check, ExternalLink, FileText, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { GoogleDriveLogo } from "./BrandLogos";
+import PixelWesy from "../brand/PixelWesy";
 import { driveNotice, useDriveNotice } from "../../lib/driveNotice";
 import { tr } from "../../lib/i18n";
 
-/** إشعار الرفع لدرايف: ينزل من فوق ← شريط تقدّم ← أيقونة الملف تطير لشعار درايف ← ✓ خضراء ← النتيجة، ويختفي بعد 4 ثواني */
+/** إشعار الرفع لدرايف: ويسي شايل الملف ← ✓ والنتيجة، ويختفي بعد 4 ثواني */
 export default function DriveNotice() {
   const n = useDriveNotice();
   const [flown, setFlown] = useState(false);
@@ -28,60 +29,18 @@ export default function DriveNotice() {
   const failed = n.phase === "failed";
   const done = n.phase === "done" && flown;
 
+  const at = failed ? tr("ما انرفع لدرايف") : done ? tr("انحفظ في درايف") : tr("نرفع المحضر لدرايف…");
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-[250] flex justify-center px-4" role="status" aria-live="polite">
-      <div className="drive-notice pointer-events-auto w-full max-w-[420px] overflow-hidden rounded-3xl border border-[rgba(91, 157, 255,.3)] bg-[rgba(24,16,8,.95)] p-4 text-ws-text shadow-[0_24px_70px_rgba(0,0,0,.6)] backdrop-blur-[18px]">
-        <div className="flex items-center gap-4">
-          {/* مسار الطيران: الملف يمين ← درايف يسار (اتجاه ثابت بغض النظر عن RTL) */}
-          <div dir="ltr" className="relative flex h-12 w-28 shrink-0 items-center justify-between">
-            <span
-              className={`drive-notice__file absolute left-0 flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-ws-accent3 ${n.phase === "done" ? "drive-notice__file--fly" : ""} ${flown ? "opacity-0" : ""}`}
-              style={failed ? { opacity: 1, transform: "none" } : undefined}
-            >
-              <FileText size={20} />
-            </span>
-            <span className="ml-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.07] ring-1 ring-white/15">
-              {done ? (
-                <span className="drive-notice__check flex h-9 w-9 items-center justify-center rounded-full bg-ws-accent3 text-[#050608]">
-                  <Check size={20} strokeWidth={3.2} />
-                </span>
-              ) : failed ? (
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-400/90 text-[#050608]">
-                  <X size={20} strokeWidth={3.2} />
-                </span>
-              ) : (
-                <GoogleDriveLogo size={26} />
-              )}
-            </span>
-          </div>
-          <div className="min-w-0 flex-1 text-start">
-            {failed ? (
-              <>
-                <p className="text-sm font-bold">{tr("ما انرفع لدرايف")}</p>
-                <p className="text-xs text-ws-muted">{n.message ?? tr("المحضر محفوظ عندنا. جرّبوا «رفع لدرايف» من المحضر.")}</p>
-              </>
-            ) : done ? (
-              <>
-                <p className="text-sm font-bold">{tr("انحفظ في درايف")}</p>
-                <p className="text-xs text-ws-muted">{tr("وصل للفريق وللمشرف")}</p>
-                {n.link && (
-                  <a href={n.link} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-ws-accent3 hover:underline">
-                    <ExternalLink size={12} />{tr("افتح الملف")}</a>
-                )}
-              </>
-            ) : (
-              <>
-                <p className="text-sm font-bold">{tr("نرفع المحضر لدرايف…")}</p>
-                <p className="text-xs text-ws-muted">{tr("ثواني ويوصل لمجلد الفريق")}</p>
-              </>
-            )}
-          </div>
+    <div className="tt-w top print:hidden" role="status" aria-live="polite">
+      <div className="tt" data-tone={failed ? "rose" : "brand"}>
+        <span className="tt-s"><PixelWesy key={failed ? "f" : done ? "d" : "u"} act={failed ? "think" : done ? "cheer" : "carry"} loop={!failed && !done} size={64} /></span>
+        <div>
+          <b>{at}</b>
+          <p>{failed ? (n.message ?? tr("المحضر محفوظ عندنا. جرّبوا «رفع لدرايف» من المحضر.")) : done ? tr("وصل للفريق وللمشرف") : tr("ثواني ويوصل لمجلد الفريق")}</p>
+          {done && n.link && <a href={n.link} target="_blank" rel="noreferrer">{tr("افتح الملف")}</a>}
         </div>
-        {!failed && (
-          <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
-            <div className={`h-full rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent ${n.phase === "uploading" ? "drive-notice__bar" : "w-full"}`} />
-          </div>
-        )}
+        <i className="wt" aria-hidden>{done ? <Check size={22} strokeWidth={3} /> : failed ? <X size={22} strokeWidth={3} /> : <GoogleDriveLogo size={24} />}</i>
+        {!failed && !done && <span className="pc-seg" aria-hidden><i data-k="on" /></span>}
       </div>
     </div>
   );

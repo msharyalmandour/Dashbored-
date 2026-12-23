@@ -1,3 +1,5 @@
+import { Flag } from "lucide-react";
+import PixelWesy from "../brand/PixelWesy";
 import { useState, type ReactNode } from "react";
 import { avatarLetter } from "../../lib/avatarLetter";
 import { Link } from "react-router-dom";
@@ -234,7 +236,7 @@ export function RequestCard({
           )}
         </div>
         <button type="button" className="sup-star" aria-pressed={c.important} aria-label={tr("مهم عند الدكتورة")} disabled={!canWrite} onClick={() => onStar(!c.important)}>
-          {c.important ? I.starFill : I.starLine(20)}
+          <Flag size={20} fill={c.important ? "currentColor" : "none"} aria-hidden />
         </button>
       </div>
       <div className="mb-1 mt-2.5 flex flex-wrap gap-1.5">
@@ -403,12 +405,10 @@ export function Ledger({ rows, docName, action, viewer = "team" }: { rows: Ledge
 export function ThreadExplainer() {
   return (
     <section className="sup-glass flex items-center gap-3.5">
-      <div className="sup-obj" role="img" aria-label={tr("كروت زجاج وخيط ذهبي")} style={{ width: 110, height: 110, flex: "none" }}>
-        <img src="/sup/glass.jpg" alt="" width={110} height={110} />
-      </div>
+      <PixelWesy act="write" size={110} />
       <div className="text-sm leading-[1.7] text-ws-text-accent">
         <b className="block text-ws-text">{tr("خيط الالتزام")}</b>
-        {tr("كل طلب من الدكتورة ينربط بخيط ذهبي: رسالتها ← المهمة ← الإيصال.")}
+        {tr("كل طلب من الدكتورة ينربط بخيط واحد: رسالتها ← المهمة ← الإيصال.")}
       </div>
     </section>
   );
@@ -443,13 +443,9 @@ export function ReceiptCard({
   return (
     <section className="sup-glass" style={{ borderRadius: 28, padding: "14px 16px 18px" }} aria-labelledby="sup-rcpt-h">
       <div className="flex flex-col items-center text-center">
-        <div className="sup-seal">
-          <div className="sup-obj" role="img" aria-label={tr("ختم ذهبي")} style={{ width: 170, height: 170, flex: "none" }}>
-            <img src="/sup/seal.jpg" alt="" width={170} height={170} />
-          </div>
-        </div>
+        <PixelWesy act="cheer" size={150} />
         <div className="-mt-2 text-xs font-bold tracking-[.06em] text-ws-accent3">{tr("إيصال إنجاز · {0}", teamName)}</div>
-        <h2 id="sup-rcpt-h" className="mb-0.5 mt-1 bg-gradient-to-b from-[#F4F4F5] to-[#5B9DFF] bg-clip-text text-[30px] font-extrabold text-transparent">
+        <h2 id="sup-rcpt-h" className="mb-0.5 mt-1 text-[32px] font-bold">
           {tr("طلبك خلص ✓")}
         </h2>
         <p className="m-0 text-base text-ws-text" dir="auto">
@@ -459,7 +455,7 @@ export function ReceiptCard({
       </div>
       {file && (
         <div className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5" style={{ background: "rgba(0,0,0,0.25)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)" }}>
-          <span aria-hidden className="relative flex h-[35px] w-[30px] flex-none items-end justify-center rounded-xl pb-[5px] text-xs font-extrabold text-[#050608]" style={{ background: "linear-gradient(180deg,#5B9DFF,#D4D4D8)", boxShadow: "0 6px 14px rgba(0,0,0,0.4)" }} dir="ltr">
+          <span aria-hidden className="dx-ext" dir="ltr">
             {(file.name.split(".").pop() || "FILE").slice(0, 4).toUpperCase()}
           </span>
           <div className="min-w-0 flex-1 leading-[1.35]">
@@ -483,7 +479,7 @@ export function ReceiptCard({
           <button type="button" className="sup-btn-primary" style={{ flex: 1, fontSize: 16 }} disabled={busy} onClick={onOk}>
             {tr("تمام")}
           </button>
-          <button type="button" className="sup-btn-ghost" style={{ flex: 1, fontSize: 14 }} disabled={busy} onClick={onNote}>
+          <button type="button" className="sup-btn-ghost" style={{ flex: 1, fontSize: 16 }} disabled={busy} onClick={onNote}>
             {tr("عندي ملاحظة")}
           </button>
         </div>

@@ -192,11 +192,20 @@ export function strictReview(input: {
     });
   }
   const late = tasks.filter((t) => t.status !== "done" && !!t.dueDate && t.dueDate < today);
-  if (late.length) out.push({ id: "late", count: late.length, text: tr("{0} مهام عدّى موعدها وما خلصت.", late.length), fix: tr("حدّثوا الموعد أو خلّصوها"), to: "/tasks" });
+  if (late.length) out.push({ id: "late", count: late.length, text: late.length === 1 ? tr("مهمة وحدة عدّى موعدها وما خلصت.") : tr("{0} مهام عدّى موعدها وما خلصت.", late.length), fix: tr("حدّثوا الموعد أو خلّصوها"), to: "/tasks" });
   const noOwner = sections.filter((s) => !s.ownerId);
   if (sections.length && noOwner.length) out.push({ id: "owners", count: noOwner.length, text: tr("{0} من {1} أقسام المقترح بدون مسؤول. القسم اللي ما له اسم ما أحد بيكتبه.", noOwner.length, sections.length), fix: tr("وزّعوا الأقسام"), to: "/proposal" });
   if (!deadline) out.push({ id: "deadline", count: 1, text: tr("ما فيه موعد تسليم. بدونه ما نقدر نقول لكم إذا أنتم متأخرين."), fix: tr("حطّوا الموعد"), to: "/" });
   const unplaced = tasks.filter((t) => t.status !== "done" && !placeOf(t));
   if (unplaced.length) out.push({ id: "unplaced", count: unplaced.length, text: tr("{0} مهام ما ندري وين شغلها بالموقع.", unplaced.length), fix: tr("حددوا وين الشغل"), to: "/tasks" });
   return out;
+}
+
+/** نقسم نص المشكلة لعنوان وتفصيل: الرقم ينعرض كبير لحاله، والأقواس ما تنقص بنص الاسم */
+export function issueParts(text: string): { title: string; sub: string } {
+  const t = text.trim().replace(/[.،]$/, "").replace(/^\d+\s+/, "");
+  const cut = t.search(/\s\(|[.،,]\s/);
+  if (cut < 0) return { title: t, sub: "" };
+  const sub = t.slice(cut + 1).trim();
+  return { title: t.slice(0, cut), sub: sub.startsWith("(") ? sub.slice(1).replace(")", "") : sub };
 }

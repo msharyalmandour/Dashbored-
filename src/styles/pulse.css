@@ -4,7 +4,7 @@
 .pl-head::before { content: ""; position: absolute; z-index: -1; inset-block-start: -60%; inset-inline-end: -10%; inline-size: 44%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--wx-blue) 18%, transparent); filter: blur(56px); pointer-events: none; }
 .pl-eyebrow { display: inline-flex; align-items: center; gap: var(--ds-1); margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); }
 .pl-title { margin: 0; font: 700 var(--ds-fs-xl)/1.2 var(--ds-font-display); }
-[dir="ltr"] .pl-title { font-weight: 400; }
+[dir="ltr"] .pl-title { font-weight: 600; }
 .pl-sub { margin: 0; max-inline-size: 64ch; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text-2); }
 .pl-summary { display: flex; flex-wrap: wrap; gap: var(--ds-2) var(--ds-4); margin: var(--ds-1) 0 0; font-size: var(--ds-fs-s); color: var(--ds-text-2); }
 .pl-summary b { color: var(--ds-text); }

@@ -43,7 +43,7 @@ async function makeProgressCard(percent: number, stageAr: string | null): Promis
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   try {
-    await Promise.all([document.fonts.load("900 200px 'IBM Plex Sans Arabic'"), document.fonts.load("700 44px 'IBM Plex Sans Arabic'")]);
+    await Promise.all([document.fonts.load("600 200px 'Wesync Display'", "أ1"), document.fonts.load("600 44px 'Wesync Text'", "أa")]);
   } catch {
     // نكمل بالخط الاحتياطي
   }
@@ -62,18 +62,18 @@ async function makeProgressCard(percent: number, stageAr: string | null): Promis
   ctx.textAlign = "center";
   ctx.direction = "rtl";
   ctx.fillStyle = "#EFEDE6";
-  ctx.font = "900 330px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "900 330px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(`${percent}%`, W / 2, 700);
   ctx.fillStyle = "#ffffff";
-  ctx.font = "700 58px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "700 58px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr("من رحلة بحثنا انتهت"), W / 2, 810);
   if (stageAr) {
     ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "500 44px 'IBM Plex Sans Arabic', sans-serif";
+    ctx.font = "500 44px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
     ctx.fillText(tr("مرحلتنا الحالية: {0}", stageAr), W / 2, 900);
   }
   ctx.fillStyle = "rgba(255,255,255,0.55)";
-  ctx.font = "500 34px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "500 34px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr("بحثكم يخلص بوقته.. مو بآخر ليلة"), W / 2, H - 110);
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
 }

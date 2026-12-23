@@ -16,7 +16,7 @@
 .rqv-head .rqv-bar { background: rgba(255, 255, 255, 0.18); }
 .rqv-head__text { display: grid; gap: var(--ds-2); min-inline-size: 0; }
 .rqv-title { margin: 0; font: 700 var(--ds-fs-xl)/1.2 var(--ds-font-display); color: var(--ds-text); }
-[dir="ltr"] .rqv-title { font-weight: 400; }
+[dir="ltr"] .rqv-title { font-weight: 600; }
 .rqv-sub { margin: 0; font-size: var(--ds-fs-s); color: var(--ds-text-2); }
 .rqv-bar { display: block; block-size: 6px; max-inline-size: 420px; border-radius: var(--ds-r-pill); background: var(--ds-surface-2); overflow: hidden; }
 .rqv-bar i { display: block; block-size: 100%; border-radius: inherit; background: var(--ds-accent); transition: inline-size var(--ds-base) var(--ds-ease); }

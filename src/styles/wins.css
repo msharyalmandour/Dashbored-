@@ -4,7 +4,7 @@
 .wn-head::before { content: ""; position: absolute; z-index: -1; inset-block-end: -70%; inset-inline-start: -12%; inline-size: 46%; aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--wx-blue) 18%, transparent); filter: blur(56px); pointer-events: none; }
 .wn-eyebrow { display: inline-flex; align-items: center; gap: var(--ds-1); margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); }
 .wn-title { margin: 0; font: 700 var(--ds-fs-xl)/1.2 var(--ds-font-display); }
-[dir="ltr"] .wn-title { font-weight: 400; }
+[dir="ltr"] .wn-title { font-weight: 600; }
 .wn-sub { margin: 0; max-inline-size: 64ch; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text-2); }
 .wn-growth { display: flex; align-items: flex-start; gap: var(--ds-2); padding: var(--ds-3) var(--ds-4); border-radius: var(--ds-r-m); border: 1px dashed var(--ds-line-strong); background: var(--ds-surface-2); }
 .wn-growth svg { flex: none; margin-block-start: 2px; color: var(--ds-accent-text); }

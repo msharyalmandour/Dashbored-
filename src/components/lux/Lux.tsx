@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ChevronLeft, Clock, Copy, Flag, MapPin, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { issueParts } from "../../lib/taskLinks";
+import "../../styles/work27.css";
 import clsx from "clsx";
 import { tr } from "../../lib/i18n";
 
@@ -51,66 +53,32 @@ export function Segmented<T extends string>({ items, value, onChange, label }: {
 }
 
 export type ReviewRow = { id: string; count: number; text: string; fix: string; to: string };
-const REVIEW_ICON: Record<string, typeof AlertCircle> = { unproven: AlertCircle, dup: Copy, late: Clock, owners: UserRound, deadline: Flag, unplaced: MapPin };
 
-/** «قبل لا تشوفها الدكتورة»: مشاكل حقيقية من بياناتكم، مرتبة من الأهم، وكل وحدة لها حل */
-export function ReviewCard({ items, className, limit, moreTo = "/tasks" }: { items: ReviewRow[]; className?: string; limit?: number; moreTo?: string }) {
-  const shown = limit ? items.slice(0, limit) : items;
-  const more = items.length - shown.length;
+/** «قبل لا تشوفها الدكتورة»: مشاكل حقيقية من بياناتكم. الأهم كبيرة بلون، والباقي سطور تحتها، وكل وحدة لها حل */
+export function ReviewCard({ items }: { items: ReviewRow[] }) {
   return (
-    <section className={clsx("lx-card lx-in p-[18px]", className)} aria-labelledby="lx-rv-h">
-      <div className="flex items-center gap-2.5">
-        <span className="lx-ic" aria-hidden>
-          <ShieldCheck size={17} />
-        </span>
-        <h2 id="lx-rv-h" className="lx-h2 flex-1">
-          {tr("قبل لا تشوفها الدكتورة")}
-        </h2>
-        <span className="lx-pill-n" dir="ltr">
-          {items.length}
-        </span>
-      </div>
-      <p className="m-0 mt-1 text-sm text-ws-muted">{tr("مرتبة من الأهم. كل وحدة لها حل واحد.")}</p>
+    <section className="rvw" aria-labelledby="rvw-h">
+      <h2 id="rvw-h">{tr("قبل لا تشوفها الدكتورة")}</h2>
       {items.length === 0 ? (
-        <p className="m-0 mt-4 text-sm text-ws-text-accent">{tr("ما لقينا شي يضعّف شغلكم ✓")}</p>
+        <p className="rvw-ok">{tr("ما لقينا شي يضعّف شغلكم ✓")}</p>
       ) : (
-        <ol className="m-0 mt-2 list-none p-0">
-          {shown.map((it) => {
-            const Icon = REVIEW_ICON[it.id] ?? AlertCircle;
-            const text = it.text.replace(/[.،]\s*$/, "");
-            const cut = text.search(/[.،]\s/);
-            const title = cut > 0 ? text.slice(0, cut) : text;
-            const sub = cut > 0 ? text.slice(cut + 1).trim() : "";
+        <ol>
+          {items.map((it, i) => {
+            const { title, sub } = issueParts(it.text);
             return (
-              <li key={it.id} className="lx-rv-row">
-                <span className="lx-ic lg" aria-hidden>
-                  <Icon size={18} />
-                </span>
-                {/* الحل تحت النص (مو جنبه) عشان النص ياخذ عرض البطاقة كله حتى بالشاشات الصغيرة */}
-                <div className="min-w-0 flex-1 leading-[1.45]">
-                  <b className="line-clamp-2 block text-base text-ws-text" dir="auto">
-                    {title}
-                  </b>
-                  {sub && (
-                    <span className="line-clamp-2 block text-sm text-ws-muted" dir="auto">
-                      {sub}
-                    </span>
-                  )}
-                  <Link to={it.to} className="lx-fix !min-h-[36px]">
-                    {it.fix}
-                    <ChevronLeft size={15} aria-hidden />
-                  </Link>
-                </div>
+              <li key={it.id} style={{ "--i": i } as CSSProperties}>
+                <Link to={it.to}>
+                  <b className="rvw-n" aria-label={String(it.count)}>{it.count}</b>
+                  <span>
+                    <strong dir="auto">{title}</strong>
+                    {sub && <small dir="auto">{sub}</small>}
+                    <em>{it.fix}<ArrowLeft size={18} className="ltr:rotate-180" aria-hidden /></em>
+                  </span>
+                </Link>
               </li>
             );
           })}
         </ol>
-      )}
-      {more > 0 && (
-        <Link to={moreTo} className="lx-fix mt-1 !min-h-[44px] text-sm">
-          {tr("شوفوا الباقي ({0})", more)}
-          <ChevronLeft size={15} aria-hidden />
-        </Link>
       )}
     </section>
   );

@@ -19,6 +19,7 @@ export default function DaySheet({ items, today }: { items: DayItem[]; today: st
 
   return (
     <section className="ds" aria-label={tr("أسبوعكم")}>
+      <h2 className="ds-h">{tr("أسبوعكم")}</h2>
       <i className="ds-grip" aria-hidden />
       <div className="ds-week" role="group" aria-label={tr("أيام الأسبوع")}>
         {week.map((d) => (

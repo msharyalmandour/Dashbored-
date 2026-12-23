@@ -7,8 +7,8 @@
   @media (min-width: 768px) { .lv-sec { margin-top: 140px; } }
 
   .lv-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #5B9DFF; padding: 5px 14px; border-radius: 999px; background: rgba(91, 157, 255,.08); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.22); }
-  .lv-title { font-family: var(--ws-font); font-weight: 800; font-size: 32px; line-height: 1.3; letter-spacing: -.01em; color: #F4F4F5; margin: 14px 0 0; }
-  @media (min-width: 768px) { .lv-title { font-size: 46px; line-height: 1.25; } }
+  .lv-title { font-family: var(--ws-font-head); font-weight: 800; font-size: 32px; line-height: 1.3; letter-spacing: -.01em; color: #F4F4F5; margin: 14px 0 0; }
+  @media (min-width: 768px) { .lv-title { font-size: 46px; font-family: var(--ws-font-head); line-height: 1.25; } }
   .lv-desc { color: #A1A1AA; font-size: 18px; line-height: 1.7; margin: 12px auto 0; max-width: 56ch; }
   .lv-num { font-family: var(--ws-font); font-weight: 800; direction: ltr; display: inline-block; letter-spacing: -.02em; line-height: 1; }
 
@@ -36,7 +36,7 @@
   .lv-bcard { padding: 22px; display: flex; flex-direction: column; }
   .lv-bk { font-size: 14px; font-weight: 700; color: #5B9DFF; }
   .lv-bt { font-family: var(--ws-font); font-weight: 800; font-size: 21px; line-height: 1.45; color: #F4F4F5; margin-top: 6px; }
-  @media (min-width: 1024px) { .lv-bt { font-size: 24px; } }
+  @media (min-width: 1024px) { .lv-bt { font-size: 24px; font-family: var(--ws-font-head); } }
   .lv-gauge { position: absolute; left: 50%; bottom: -30px; width: min(78%, 400px); transform: translateX(-50%); border-radius: var(--ws-r-l); padding: 18px 18px 44px; }
   .lv-coach { background: linear-gradient(165deg, #123A7A 0%, #123A7A 55%, #050608 100%); box-shadow: inset 0 1px 0 rgba(255,220,190,.28), 0 40px 80px rgba(0,0,0,.45); }
   .lv-coach-box { margin-top: auto; border-radius: var(--ws-r-m); padding: 14px 16px; background: linear-gradient(180deg, rgba(60,22,18,.5), rgba(30,10,10,.68)); box-shadow: inset 0 1px 0 rgba(255,225,205,.3), inset 0 0 0 1px rgba(255,210,190,.16); }
@@ -50,7 +50,7 @@
   }
   .lv-pain::before { content: ""; position: absolute; top: -90px; right: -90px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(closest-side, rgba(91, 157, 255,.55), transparent); filter: blur(6px); pointer-events: none; }
   .lv-pain > * { position: relative; }
-  .lv-pain-n { font-family: var(--ws-font); font-weight: 800; font-size: 54px; line-height: 1; color: #EFEDE6; direction: ltr; display: inline-block; }
+  .lv-pain-n { font-family: var(--ws-font-head); font-weight: 800; font-size: 54px; line-height: 1; color: #EFEDE6; direction: ltr; display: inline-block; }
   .lv-pain-t { font-family: var(--ws-font); font-weight: 700; font-size: 20px; line-height: 1.5; color: #F4F4F5; margin-top: 14px; }
   .lv-pain-fix { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,240,225,.08); color: #5B9DFF; font-size: 16px; line-height: 1.7; display: flex; gap: 8px; align-items: flex-start; }
 
@@ -78,8 +78,8 @@
   .lv-seg button[aria-pressed="true"] { background: #F4F4F5; color: #050608; }
   .lv-price-card { border-radius: var(--ws-r-l); padding: 26px 22px; }
   @media (min-width: 768px) { .lv-price-card { padding: 34px; } }
-  .lv-price { font-family: var(--ws-font); font-weight: 800; font-size: 84px; line-height: .95; letter-spacing: -.03em; direction: ltr; display: inline-block; }
-  @media (min-width: 768px) { .lv-price { font-size: 104px; } }
+  .lv-price { font-family: var(--ws-font-head); font-weight: 800; font-size: 84px; line-height: .95; letter-spacing: -.03em; direction: ltr; display: inline-block; }
+  @media (min-width: 768px) { .lv-price { font-size: 104px; font-family: var(--ws-font-head); } }
   .lv-gold-num { background: linear-gradient(180deg, #5B9DFF, #5B9DFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lv-green-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--ws-r-s); font-size: 14px; color: #5B9DFF; background: rgba(91, 157, 255,.08); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.25); }
   .lv-ghost-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #F4F4F5; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); transition: background .2s, transform .2s; }
@@ -108,15 +108,15 @@
   .lv-free-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; border-radius: var(--ws-r-l); padding: 16px 20px; background: rgba(91, 157, 255,.06); box-shadow: inset 0 0 0 1px rgba(91, 157, 255,.22); }
 
   /* ── الأسئلة ── */
-  .lv-faq-word { font-family: var(--ws-font); font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -.02em; color: #F4F4F5; }
-  @media (min-width: 768px) { .lv-faq-word { font-size: 110px; } }
+  .lv-faq-word { font-family: var(--ws-font-head); font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -.02em; color: #F4F4F5; }
+  @media (min-width: 768px) { .lv-faq-word { font-size: 110px; font-family: var(--ws-font-head); } }
   .lv-q { position: relative; overflow: hidden; border-radius: var(--ws-r-m); background: #140E0B; box-shadow: inset 0 0 0 1px rgba(255,190,140,.12); }
   .lv-q::before { content: ""; position: absolute; top: 50%; right: -120px; width: 240px; height: 240px; transform: translateY(-50%); border-radius: 50%; pointer-events: none;
     background: radial-gradient(closest-side, rgba(91, 157, 255,.95), rgba(91, 157, 255,.45) 45%, rgba(82, 82, 91,.12) 75%, transparent); filter: blur(10px); opacity: .55; }
   @media (min-width: 768px) { .lv-q::before { width: 380px; height: 380px; right: -200px; } }
   .lv-q > * { position: relative; }
   .lv-q-btn { display: flex; width: 100%; align-items: center; gap: 16px; padding: 20px 20px; text-align: start; font-weight: 800; font-size: 18px; line-height: 1.5; color: #F4F4F5; min-height: 64px; }
-  @media (min-width: 768px) { .lv-q-btn { font-size: 22px; padding: 24px 28px; } }
+  @media (min-width: 768px) { .lv-q-btn { font-size: 22px; font-family: var(--ws-font-head); padding: 24px 28px; } }
   .lv-plus { position: relative; width: 30px; height: 30px; flex: none; margin-inline-start: auto; }
   @media (min-width: 768px) { .lv-plus { width: 46px; height: 46px; } }
   .lv-plus::before, .lv-plus::after { content: ""; position: absolute; left: 50%; top: 50%; background: #EFEDE6; border-radius: 2px; transition: transform .3s ease, opacity .3s ease; }

@@ -143,7 +143,7 @@ html[data-reduce-motion="true"] .dr-fly > .dr-flycard { animation: drFadeOut .45
 .dp-emb { position: absolute; border-radius: 50%; background: radial-gradient(circle, #5B9DFF, #5B9DFF 50%, transparent 75%); box-shadow: 0 0 10px rgba(91, 157, 255,.9); opacity: 0; pointer-events: none; }
 .dp-d-text { margin-top: -70px; position: relative; z-index: 2; }
 .dp-h1 { margin: 0; padding-top: .2em; margin-top: -.08em; font-weight: 800; line-height: 1.02; letter-spacing: 0; background: linear-gradient(180deg, #F4F4F5, #5B9DFF); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 10px 60px rgba(91, 157, 255,.22); }
-.dp-sub { margin: 4px 0 0; font-size: 22px; font-weight: 700; color: #5B9DFF; }
+.dp-sub { margin: 4px 0 0; font-size: 22px; font-family: var(--ws-font-head); font-weight: 700; color: #5B9DFF; }
 .dp-go { height: 60px; padding: 0 34px; border-radius: var(--ws-r-m); background: linear-gradient(90deg, #2F6BFF, #5B9DFF); color: #050608; font-weight: 800; font-size: 18px; box-shadow: 0 12px 30px rgba(91, 157, 255,0.3); white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .dp-go:disabled { opacity: .5; box-shadow: none; }
 .dp-glass { min-height: 56px; padding: 0 12px; border-radius: var(--ws-r-m); background: rgba(255,255,255,0.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10); color: #F4F4F5; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }

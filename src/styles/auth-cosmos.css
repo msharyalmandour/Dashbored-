@@ -27,7 +27,7 @@
 
 .au2-main { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; width: min(520px, 100% - 32px); margin: 0 auto; padding: 8vh 0 40px; text-align: center; }
 .au2-kick { font-size: 13px; letter-spacing: 0.28em; color: rgba(255, 255, 255, 0.55); direction: ltr; }
-.au2 h1 { font-size: clamp(56px, 12vw, 96px); line-height: 1.05; animation: au2-title 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.au2 h1 { font-size: clamp(56px, 12vw, 96px); font-family: var(--ws-font-head); line-height: 1.05; animation: au2-title 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes au2-title { from { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 .au2-pill { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: rgba(40, 42, 50, 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 16px; font-weight: 500; }
 .au2-pill svg { color: rgba(255, 255, 255, 0.7); }
@@ -89,7 +89,7 @@
 .au2-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(5, 6, 12, 0.35) 0%, rgba(5, 6, 12, 0.05) 30%, rgba(5, 6, 12, 0.55) 70%, #050608 100%); }
 @keyframes au2-photo { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 .au2.photo .au2-main { align-items: stretch; text-align: start; padding-top: calc(58vh - 190px); gap: 10px; }
-.au2.photo h1 { font-size: clamp(48px, 9vw, 76px); text-shadow: 0 6px 30px rgba(5, 6, 12, 0.6); }
+.au2.photo h1 { font-size: clamp(48px, 9vw, 76px); font-family: var(--ws-font-head); text-shadow: 0 6px 30px rgba(5, 6, 12, 0.6); }
 .au2.photo .au2-kick { letter-spacing: 0.08em; }
 .au2.photo .au2-pill { align-self: flex-start; padding: 8px 16px; font-size: 14px; }
 .au2.photo .au2-tabs { margin-top: 10px; }
@@ -105,6 +105,6 @@
 @media (max-width: 640px) {
   .au2-photo { height: 50vh; min-height: 330px; }
   .au2.photo .au2-main { padding-top: calc(50vh - 150px); }
-  .au2.photo h1 { font-size: 52px; }
+  .au2.photo h1 { font-size: 52px; font-family: var(--ws-font-head); }
 }
 @media (prefers-reduced-motion: reduce) { .au2-photo { animation: none; } }

@@ -16,7 +16,7 @@
 [dir="rtl"] .sp-crumbs svg { transform: scaleX(-1); }
 .sp-hero__text { flex: 1; display: grid; gap: var(--ds-2); justify-items: start; min-inline-size: 0; }
 .sp-hero__title { margin: 0; font: 700 var(--ds-fs-2xl)/1.15 var(--ds-font-display); color: var(--wx-white); }
-[dir="ltr"] .sp-hero__title { font-weight: 400; }
+[dir="ltr"] .sp-hero__title { font-weight: 600; }
 .sp-hero__why { margin: 0; max-inline-size: 32em; font-size: var(--ds-fs-s); line-height: 1.6; color: var(--wx-grey-100); }
 .sp-due { display: inline-flex; align-items: center; min-block-size: 30px; padding-inline: var(--ds-3); border-radius: var(--ds-r-pill); font-size: var(--ds-fs-xs); font-weight: 600; border: 1px dashed rgba(255, 255, 255, 0.45); }
 .sp-due--official { background: var(--wx-blue); border: 0; }

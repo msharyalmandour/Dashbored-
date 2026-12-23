@@ -23,7 +23,7 @@
 
 .tm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .tm-stat { display: flex; align-items: baseline; gap: 8px; padding: 11px 14px; border-radius: 16px; color: var(--ink); }
-.tm-stat b { font-weight: 500; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.tm-stat b { font-weight: 500; font-size: 24px; font-family: var(--ws-font-head); line-height: 1; font-variant-numeric: tabular-nums; }
 .tm-stat span { font-size: 13px; color: rgba(4, 16, 31, 0.7); }
 .tm-stat.orange { background: var(--orange); }
 .tm-stat.yellow { background: var(--yellow); }

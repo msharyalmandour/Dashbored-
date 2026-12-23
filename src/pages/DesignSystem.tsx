@@ -127,7 +127,7 @@ export default function DesignSystem() {
         </div>
       </Section>
 
-      <Section title={tr("الخط")} note="IBM Plex Sans Arabic · Alexandria · Anton">
+      <Section title={tr("الخط")} note="Alyamama · IBM Plex Sans Arabic · Instrument Sans">
         <p className="ds-display">{dir === "rtl" ? "صرتوا على نفس الإيقاع" : "Research, in sync"}</p>
         <p className="dsg-type-l">{tr("عنوان صغير ٢٠")}</p>
         <p className="dsg-type-m">{tr("نص أساسي ١٦: ارفعوا الروبرك، وويسي يطلع لكم الخطة.")}</p>

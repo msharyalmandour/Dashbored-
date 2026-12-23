@@ -18,11 +18,11 @@
 .hg-hello { font-size: 16px; color: #5B9DFF; font-weight: 500; }
 .hg-name {
   padding-top: .2em;
-  font-family: var(--ws-font); font-weight: 800; font-size: 48px; line-height: 1.05; letter-spacing: -.01em;
+  font-family: var(--ws-font-head); font-weight: 800; font-size: 48px; line-height: 1.05; letter-spacing: -.01em;
   background: linear-gradient(180deg, #F4F4F5, #5B9DFF); -webkit-background-clip: text; background-clip: text; color: transparent;
   overflow-wrap: anywhere;
 }
-@media (min-width: 1024px) { .hg-hello { font-size: 18px; } .hg-name { font-size: 58px; } }
+@media (min-width: 1024px) { .hg-hello { font-size: 18px; } .hg-name { font-size: 58px; font-family: var(--ws-font-head); } }
 
 /* ── الكرت الزجاجي ── */
 .hg-card {

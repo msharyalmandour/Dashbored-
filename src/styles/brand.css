@@ -38,7 +38,7 @@ html[data-reduce-motion="true"] :is(.wl-loading, .wl-sync) :is(.wl-a, .wl-b) { a
 @keyframes bs-in-r { from { transform: translateX(110vw); } to { transform: none; } }
 @keyframes bs-in-l { from { transform: translateX(-110vw); } to { transform: none; } }
 .bs-line {
-  margin: 8px 0 0; font-family: var(--ws-font-head-ar); font-weight: 700; font-size: clamp(20px, 5.4vw, 28px); line-height: 1.4; text-align: center;
+  margin: 8px 0 0; font-family: var(--ws-font-head); font-weight: 700; font-size: clamp(20px, 5.4vw, 28px); line-height: 1.4; text-align: center;
   animation: bs-rise 0.45s 1s ease-out both;
 }
 .bs-btn {

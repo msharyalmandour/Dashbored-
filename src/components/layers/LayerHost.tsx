@@ -1,10 +1,11 @@
-import { Suspense, useEffect, useRef, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { UNSAFE_LocationContext, useLocation, useNavigate, useNavigationType, type Location } from "react-router-dom";
 import { ArrowRight, Menu, X } from "lucide-react";
 import clsx from "clsx";
 import { layerTitle, menuItemFor } from "../../lib/appMenu";
 import RouteFallback from "../ui/RouteFallback";
 import { tr } from "../../lib/i18n";
+import { replay } from "../motion/useAlive";
 
 /* الطبقات (2026-12-09، طلب المالك «تطبيق واحد»): الرئيسية تبقى تحت دايمًا، وأي قسم ينفتح فوقها كطبقة.
    - الرابط نفسه ما تغيّر (HashRouter): /tasks يبقى /tasks — يعني الروابط والإشعارات والرجوع بالمتصفح تشتغل.
@@ -59,6 +60,15 @@ export default function LayerHost({
   useEffect(() => {
     wasOpen.current = open;
   }, [open]);
+
+  // الصفحة المفتوحة من قبل ترجع بحركتها. أول فتح ما يحتاج: حركتها تشتغل لحالها
+  const seen = useRef(new Set<string>());
+  const stack = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!current) return;
+    if (seen.current.has(current)) replay(stack.current?.querySelector(".ly-page.on") ?? null);
+    seen.current.add(current);
+  }, [current]);
 
   // الصفحة تحت ما تتحرك وهي مغطاة، والتركيز يروح للطبقة
   useEffect(() => {
@@ -125,7 +135,7 @@ export default function LayerHost({
             <X size={18} />
           </button>
         </header>
-        <div className="ly-stack">
+        <div className="ly-stack" ref={stack}>
           {layers.map((l) => {
             const on = l.key === current;
             return (

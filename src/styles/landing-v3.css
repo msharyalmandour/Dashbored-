@@ -20,8 +20,8 @@
 .l3-kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: 14px; font-weight: 700; color: var(--gold); }
 .l3-num { font-variant-numeric: tabular-nums; direction: ltr; }
 .l3-rule { width: 56px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); opacity: .7; }
-.l3-h1 { margin: 0; font-size: clamp(46px, 8.4vw, 104px); line-height: 1.08; font-weight: 800; color: #F4F4F5; }
-.l3-h2 { margin: 0; font-size: clamp(32px, 5vw, 60px); line-height: 1.15; font-weight: 800; color: #F4F4F5; }
+.l3-h1 { margin: 0; font-size: clamp(46px, 8.4vw, 104px); font-family: var(--ws-font-head); line-height: 1.08; font-weight: 800; color: #F4F4F5; }
+.l3-h2 { margin: 0; font-size: clamp(32px, 5vw, 60px); font-family: var(--ws-font-head); line-height: 1.15; font-weight: 800; color: #F4F4F5; }
 .l3-grad { padding-top: .2em; margin-top: -.2em; background: linear-gradient(90deg, var(--ember), var(--ember2) 55%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .l3-lead { margin: 18px 0 0; max-width: 34em; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.85; color: var(--text); }
 
@@ -55,8 +55,8 @@
 .l3-big { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 90px 16px 40px; color: var(--cream-ink); text-align: center; }
 .l3-big .l3-kicker { color: #123A7A; }
 .l3-big .l3-rule { background: linear-gradient(90deg, transparent, #123A7A); }
-.l3-big-top { position: relative; z-index: 4; margin: 0; font-size: clamp(18px, 2.2vw, 26px); font-weight: 800; }
-.l3-words { display: flex; flex-direction: column; align-items: center; line-height: .86; font-weight: 800; font-size: clamp(110px, 24vw, 330px); color: #D4D4D8; margin-top: 8px; will-change: transform; }
+.l3-big-top { position: relative; z-index: 4; margin: 0; font-size: clamp(18px, 2.2vw, 26px); font-family: var(--ws-font-head); font-weight: 800; }
+.l3-words { display: flex; flex-direction: column; align-items: center; line-height: .86; font-weight: 800; font-size: clamp(110px, 24vw, 330px); font-family: var(--ws-font-head); color: #D4D4D8; margin-top: 8px; will-change: transform; }
 .l3-big-sub { position: relative; z-index: 4; margin: 10px 0 0; max-width: 30em; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.8; color: #52525B; }
 .l3-disclaimer { position: absolute; bottom: 14px; inset-inline-start: 16px; margin: 0; font-size: 12px; color: #7A6E64; }
 .l3-faces { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
@@ -115,7 +115,7 @@
 .l3-price-card::before { content: ""; position: absolute; inset: 10px; border-radius: var(--ws-r-l); border: 1px solid rgba(91, 157, 255,.14); pointer-events: none; }
 .l3-price-k { margin: 0; font-size: 14px; font-weight: 800; color: var(--gold); }
 .l3-price-n { margin: 10px 0 0; font-size: 20px; color: var(--text); }
-.l3-price-n b { font-size: 76px; line-height: 1; font-weight: 800; color: #F4F4F5; margin-inline-end: 6px; }
+.l3-price-n b { font-size: 76px; font-family: var(--ws-font-head); line-height: 1; font-weight: 800; color: #F4F4F5; margin-inline-end: 6px; }
 .l3-price-s { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 .l3-price-card ul { list-style: none; margin: 26px auto 0; padding: 0; display: grid; gap: 12px; text-align: start; max-width: 360px; }
 .l3-price-card li { display: flex; gap: 10px; align-items: center; font-size: 16px; color: var(--text); }
@@ -130,7 +130,7 @@
 .l3-faq details { border-bottom: 1px solid rgba(91, 157, 255,.14); }
 .l3-faq summary { display: flex; align-items: center; min-height: 60px; cursor: pointer; font-size: 18px; font-weight: 700; color: #F4F4F5; list-style: none; }
 .l3-faq summary::-webkit-details-marker { display: none; }
-.l3-faq summary::after { content: "+"; margin-inline-start: auto; font-size: 22px; color: var(--gold); }
+.l3-faq summary::after { content: "+"; margin-inline-start: auto; font-size: 22px; font-family: var(--ws-font-head); color: var(--gold); }
 .l3-faq details[open] summary::after { content: "−"; }
 .l3-faq p { margin: 0 0 20px; font-size: 16px; line-height: 1.8; color: var(--muted); }
 .l3-foot { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: center; margin-top: 90px; padding: 24px 16px; font-size: 14px; color: var(--muted); border-top: 1px solid rgba(91, 157, 255,.1); }

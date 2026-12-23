@@ -31,7 +31,7 @@
 .wa-title {
   position: relative;
   margin: 18px 0 0;
-  font-family: var(--ws-font-head-ar);
+  font-family: var(--ws-font-head);
   font-weight: 700;
   font-size: clamp(32px, 5vw, 54px);
   line-height: 1.2;

@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { readDocPages } from "../lib/docPages";
 import { tr } from "../lib/i18n";
 import { MAX_AUTO_CONTINUE } from "../../supabase/functions/_shared/agentTools.ts";
-import { streamAgent, type AgentAttachment, type AgentEvent, type AgentPending, type AgentRequest, type AgentStep } from "../lib/wesyAgent";
+import { currentContext, streamAgent, type AgentAttachment, type AgentEvent, type AgentPending, type AgentRequest, type AgentStep } from "../lib/wesyAgent";
 
 export interface AgentTurn {
   id: string;
@@ -33,7 +33,7 @@ export function useWesyAgent(projectId: string | undefined) {
     for (let round = 0; req && round <= MAX_AUTO_CONTINUE; round++) {
       const current: Omit<AgentRequest, "projectId" | "messages" | "attachments"> = req;
       req = null;
-      await streamAgent({ projectId, messages: messages.current, attachments: attachments.current, ...current }, (e: AgentEvent) => {
+      await streamAgent({ projectId, messages: messages.current, attachments: attachments.current, context: currentContext(), ...current }, (e: AgentEvent) => {
         if (e.event === "text") patch(turnId, (t) => ({ ...t, text: t.text + e.delta }));
         else if (e.event === "step") patch(turnId, (t) => ({ ...t, steps: [...(t.steps ?? []), e.step] }));
         else if (e.event === "confirm") {

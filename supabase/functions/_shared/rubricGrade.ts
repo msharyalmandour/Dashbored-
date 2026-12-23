@@ -22,6 +22,58 @@ export const STAGE_SECTIONS: Record<string, string[]> = {
   "final-submission": ["*"],
 };
 
+/** مراحل نصها مو بـ proposal_sections: «ethics» مصدرها نموذج ethical_approval (يتحول لنص بـ ethicsText) */
+export const SECTION_SOURCE: Record<string, "ethical_approval"> = { ethics: "ethical_approval" };
+
+const ETHICS_FIELDS: [string, string][] = [
+  ["pi_name", "Principal investigator"],
+  ["pi_affiliation", "Affiliation"],
+  ["supervisor_names", "Supervisors"],
+  ["other_researchers", "Other researchers"],
+  ["expected_start_date", "Expected start"],
+  ["expected_end_date", "Expected end"],
+  ["persons_involved", "Participants"],
+  ["data_management_confidentiality", "Data management and confidentiality"],
+  ["funding_details", "Funding"],
+  ["principle_written_explanation", "Written explanation to participants"],
+  ["principle_oral_explanation", "Oral explanation to participants"],
+  ["principle_written_consent", "Written consent"],
+  ["principle_oral_consent", "Oral consent"],
+  ["principle_voluntary_informed", "Voluntary participation"],
+  ["principle_withdraw_option", "Right to withdraw"],
+  ["principle_harm_informed", "Risks explained"],
+  ["principle_confidentiality_guaranteed", "Confidentiality guaranteed"],
+  ["principle_anonymity_guaranteed", "Anonymity guaranteed"],
+  ["principle_vulnerable_groups_informed", "Vulnerable groups"],
+  ["principle_safe_data_storage", "Safe data storage"],
+  ["principle_will_publish", "Publication plan"],
+  ["outcome", "Committee outcome"],
+  ["ref_number", "Committee reference"],
+  ["site_org_name", "Research site"],
+  ["site_outcome", "Site approval outcome"],
+];
+const ETHICS_ATTACH: [string, string][] = [
+  ["attach_protocol_or_proposal", "protocol/proposal"],
+  ["attach_participant_info_sheet", "participant information sheet"],
+  ["attach_consent_form", "consent form"],
+  ["attach_study_tools", "study tools"],
+  ["attach_other_supportive_docs", "other supporting documents"],
+];
+
+/** نموذج الأخلاقيات كنص «Label: value» عشان التصحيح يقتبس منه دليل حرفي. فاضي = "" */
+export function ethicsText(row: Record<string, unknown> | null | undefined): string {
+  if (!row) return "";
+  const lines: string[] = [];
+  for (const [k, label] of ETHICS_FIELDS) {
+    const v = row[k];
+    if (v == null || (typeof v === "string" && !v.trim())) continue;
+    lines.push(`${label}: ${String(v).trim()}`);
+  }
+  const att = ETHICS_ATTACH.filter(([k]) => row[k] === true).map(([, l]) => l);
+  if (att.length) lines.push(`Attached documents: ${att.join(", ")}`);
+  return lines.join("\n");
+}
+
 export const VERDICTS = ["met", "partial", "missing", "unclear"] as const;
 export type Verdict = (typeof VERDICTS)[number];
 

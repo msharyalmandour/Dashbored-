@@ -91,7 +91,11 @@ export default function LayerHost({
   }, [open, navigate]);
 
   if (!layers.length) return null;
-  const recent = layers.filter((l) => menuItemFor(l.location.pathname)).slice(-4).reverse();
+  const recent = layers.filter((l) => {
+    const item = menuItemFor(l.location.pathname);
+    // المخفي بالقائمة (مساحة المشروع، المهارات) صار داخل ويسي، فما يطلع تبويب لحاله
+    return item && (!item.hidden || l.key === current);
+  }).slice(-4).reverse();
 
   return (
     <div className={clsx("ly-root", open && "on")} aria-hidden={!open}>

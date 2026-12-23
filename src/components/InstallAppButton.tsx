@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { Download, MoreVertical, PlusSquare, Share, X } from "lucide-react";
+import { useState } from "react";
+import PopCard from "./ui/PopCard";
+import { Download, MoreVertical, PlusSquare, Share } from "lucide-react";
 import { useInstallApp } from "../hooks/useInstallApp";
 import { tr } from "../lib/i18n";
 
@@ -11,29 +11,10 @@ const btn: Record<Variant, string> = {
   light: "border-brand-200 bg-paper text-brand-800 hover:bg-surface-muted",
 };
 
-function Step({ n, icon: Icon, children }: { n: number; icon: typeof Share; children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-3">
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-xs font-extrabold text-amber-300">{n}</span>
-      <span className="pt-0.5 text-sm leading-relaxed text-white/80">
-        {children}
-        <Icon size={14} className="mx-1.5 inline-block align-[-2px] text-amber-300" />
-      </span>
-    </li>
-  );
-}
-
 /** زر "ثبّتوا التطبيق" — يخفي نفسه لو التطبيق مثبّت أصلًا. أندرويد: نافذة التثبيت مباشرة. آيفون: خطوات مصوّرة. */
 export default function InstallAppButton({ variant = "dark", className = "" }: { variant?: Variant; className?: string }) {
   const { mode, install } = useInstallApp();
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
-
   if (mode === "installed") return null;
 
   const onClick = async () => {
@@ -41,63 +22,33 @@ export default function InstallAppButton({ variant = "dark", className = "" }: {
     else setOpen(true);
   };
 
+  const steps: [string, typeof Share?][] =
+    mode === "ios"
+      ? [[tr("اضغطوا زر المشاركة أسفل سفاري"), Share], [tr("مرّروا لتحت واختاروا «إضافة إلى الشاشة الرئيسية»"), PlusSquare], [tr("اضغطوا «إضافة»")]]
+      : mode === "ios-other-browser"
+        ? [[tr("افتحوا الموقع بسفاري")], [tr("زر المشاركة، وبعده «إضافة إلى الشاشة الرئيسية»"), Share]]
+        : [[tr("افتحوا قائمة المتصفح"), MoreVertical], [tr("اختاروا «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»")]];
+  const tile = className.includes("nv-p");
+
   return (
     <>
-      <button
-        onClick={onClick}
-        className={`inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-colors ${btn[variant]} ${className}`}
-      >
-        <Download size={14} />{tr("ثبّتوا التطبيق على جوالكم")}</button>
-
-      {open &&
-        createPortal(
-          <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center" onClick={() => setOpen(false)}>
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={tr("Wesync على شاشتكم الرئيسية")}
-              dir="rtl"
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm animate-[panel-in_0.3s_ease-out] rounded-3xl border border-white/20 bg-[#0b1116] p-6 shadow-2xl"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-display text-lg font-extrabold text-white">{tr("Wesync على شاشتكم الرئيسية")}</p>
-                  <p className="mt-1 text-xs text-white/50">{tr("يفتح بملء الشاشة مثل أي تطبيق، وبدون ما تنزّلون شي من المتجر.")}</p>
-                </div>
-                <button onClick={() => setOpen(false)} className="rounded-full p-1.5 text-white/40 hover:bg-white/10 hover:text-white" aria-label={tr("إغلاق")}>
-                  <X size={16} />
-                </button>
-              </div>
-
-              {mode === "ios" && (
-                <ol className="mt-5 space-y-4">
-                  <Step n={1} icon={Share}>{tr("اضغطوا زر المشاركة أسفل سفاري")}</Step>
-                  <Step n={2} icon={PlusSquare}>{tr("مرّروا لتحت واختاروا «إضافة إلى الشاشة الرئيسية»")}</Step>
-                  <li className="flex items-start gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-xs font-extrabold text-amber-300">3</span>
-                    <span className="pt-0.5 text-sm text-white/80">{tr("اضغطوا «إضافة» — وتلقون أيقونة Wesync بين تطبيقاتكم")}</span>
-                  </li>
-                </ol>
-              )}
-
-              {mode === "ios-other-browser" && (
-                <p className="mt-5 rounded-2xl bg-amber-400/10 px-4 py-3 text-sm leading-relaxed text-amber-200">{tr("على الآيفون التثبيت يشتغل من ")}<b>{tr("سفاري")}</b>{tr(" فقط. انسخوا الرابط وافتحوه بسفاري، وبعدها اضغطوا زر المشاركة ← «إضافة إلى الشاشة الرئيسية».")}</p>
-              )}
-
-              {mode === "manual" && (
-                <ol className="mt-5 space-y-4">
-                  <Step n={1} icon={MoreVertical}>{tr("افتحوا قائمة المتصفح")}</Step>
-                  <li className="flex items-start gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-xs font-extrabold text-amber-300">2</span>
-                    <span className="pt-0.5 text-sm text-white/80">{tr("اختاروا «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»")}</span>
-                  </li>
-                </ol>
-              )}
-            </div>
-          </div>,
-          document.body,
-        )}
+      <button type="button" onClick={onClick} className={tile ? className : `inline-flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-colors ${btn[variant]} ${className}`}>
+        <i aria-hidden><Download size={tile ? 22 : 14} /></i><span>{tr("ثبّتوا التطبيق على جوالكم")}</span>
+      </button>
+      {open && (
+        <PopCard
+          onClose={() => setOpen(false)}
+          photo="/ph/o4.webp"
+          focus="40% 50%"
+          title={tr("Wesync على شاشتكم الرئيسية")}
+          text={tr("يفتح بملء الشاشة مثل أي تطبيق، وبدون ما تنزّلون شي من المتجر.")}
+          actions={<button type="button" className="pc-go" data-first onClick={() => setOpen(false)}>{tr("تمام")}</button>}
+        >
+          <ol className="pc-st">
+            {steps.map(([t, Ic], i) => <li key={t}><i aria-hidden>{i + 1}</i><span>{t}</span>{Ic && <Ic size={22} aria-hidden />}</li>)}
+          </ol>
+        </PopCard>
+      )}
     </>
   );
 }

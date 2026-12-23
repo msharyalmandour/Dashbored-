@@ -1,8 +1,11 @@
 import PixelWesy from "../brand/PixelWesy";
+import PixelPhoto from "../brand/PixelPhoto";
+import PixelSky from "../wesychat/PixelSky";
+import { useLeave } from "../ui/PopCard";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Bell, CalendarDays, Check, ClipboardList, Compass, Copy, FolderOpen, MessageCircle, MessagesSquare, Share, Smartphone, UserPlus, Users, Video, X } from "lucide-react";
+import { Bell, Check, Compass, Copy, FolderOpen, MessageCircle, MessagesSquare, Share, Smartphone, X } from "lucide-react";
 import WLogo, { WSpin } from "../brand/WLogo";
 import { AppleLogo, GoogleCalendarLogo } from "../ui/BrandLogos";
 import { useAuth } from "../../context/AuthContext";
@@ -22,25 +25,23 @@ interface Meta {
   title: string;
   sub: string;
   body: string;
-  icon: ReactNode;
+  /** صورة الخطوة، ووين المهم فيها */
+  photo: [string, string];
   art: "think" | "look" | "wave" | "coffee" | "write";
 }
 
 const META: Record<SetupId, Meta> = {
-  cal: { title: tr("مواعيدكم بجوالكم"), sub: tr("قوقل أو آبل"), body: tr("كل موعد ومهمة وتسليم يطلع بتقويم جوالكم لحاله، ويتحدّث لحاله. ما تحتاجون تفتحون الموقع عشان تعرفون وش عليكم بكرة."), icon: <CalendarDays size={30} />, art: "think" },
-  push: { title: tr("التنبيهات"), sub: tr("ولا تعليق يفوتكم"), body: tr("يوصلكم إشعار لما الدكتورة تعلّق، أو أحد يسند لكم مهمة، أو يقرب موعد تسليم."), icon: <Bell size={30} />, art: "look" },
-  app: { title: tr("ويسينك على شاشتكم"), sub: tr("مثل أي تطبيق"), body: tr("يفتح بملء الشاشة من أيقونة بين تطبيقاتكم، بدون ما تنزّلون شي من المتجر."), icon: <Smartphone size={30} />, art: "wave" },
-  team: { title: tr("ادعوا فريقكم"), sub: tr("رابط واحد"), body: tr("ترسلون الرابط بقروب الواتساب، وكل من يفتحه يدخل فريقكم على طول."), icon: <UserPlus size={30} />, art: "coffee" },
-  sup: { title: tr("ادعوا الدكتورة"), sub: tr("بدون حساب"), body: tr("تدخل من رابط بدون حساب: تشوف تقدّمكم، تعتمد المحاضر، وتحجز معكم مواعيد. ما تقدر تعدّل على شغلكم."), icon: <Users size={30} />, art: "write" },
-  drive: { title: tr("اربطوا الدرايف"), sub: tr("مجلد واحد للكل"), body: tr("مجلد Wesync واحد بدرايف الفريق، ينشارك مع الأعضاء والدكتورة، والمحاضر والملفات تنحفظ فيه لحالها."), icon: <FolderOpen size={30} />, art: "look" },
-  wesy: { title: tr("اسألوا ويسي"), sub: tr("بكل صفحة"), body: tr("زر ويسي موجود بكل صفحة: اسألوه عن بحثكم، يلخّص دراسة، يرتّب دراساتكم ثيمات، أو يعطيكم مسودة تراجعونها."), icon: <MessagesSquare size={30} />, art: "wave" },
-  requests: { title: tr("طلبات الدكتورة"), sub: tr("ولا طلب يضيع"), body: tr("أي طلب منها له مكان وموعد ومكان تسليم. الصقوا رسالتها من الواتساب، وويسي يطلّع الطلبات بمواعيدها."), icon: <ClipboardList size={30} />, art: "write" },
-  meetings: { title: tr("الاجتماعات"), sub: tr("الغرفة والمحضر"), body: tr("غرفة الفيديو، والمحضر اللي تصير بنوده مهام، والحجز مع الدكتورة — كلها بمكان واحد."), icon: <Video size={30} />, art: "look" },
-  tour: { title: tr("جولة بدقيقة"), sub: tr("وين كل شي"), body: tr("ويسي يمشي معكم على الموقع ويوريكم وين كل شي، بدقيقة وحدة."), icon: <Compass size={30} />, art: "wave" },
+  cal: { title: tr("مواعيدكم بجوالكم"), sub: tr("قوقل أو آبل"), body: tr("كل موعد ومهمة وتسليم يطلع بتقويم جوالكم لحاله، ويتحدّث لحاله. ما تحتاجون تفتحون الموقع عشان تعرفون وش عليكم بكرة."), photo: ["/ph/o1.webp", "50% 20%"], art: "think" },
+  push: { title: tr("التنبيهات"), sub: tr("ولا تعليق يفوتكم"), body: tr("يوصلكم إشعار لما الدكتورة تعلّق، أو أحد يسند لكم مهمة، أو يقرب موعد تسليم."), photo: ["/ph/t4.webp", "50% 22%"], art: "look" },
+  app: { title: tr("ويسينك على شاشتكم"), sub: tr("مثل أي تطبيق"), body: tr("يفتح بملء الشاشة من أيقونة بين تطبيقاتكم، بدون ما تنزّلون شي من المتجر."), photo: ["/ph/o4.webp", "30% 55%"], art: "wave" },
+  team: { title: tr("ادعوا فريقكم"), sub: tr("رابط واحد"), body: tr("ترسلون الرابط بقروب الواتساب، وكل من يفتحه يدخل فريقكم على طول."), photo: ["/ph/t2.webp", "50% 24%"], art: "coffee" },
+  sup: { title: tr("ادعوا الدكتورة"), sub: tr("بدون حساب"), body: tr("تدخل من رابط بدون حساب: تشوف تقدّمكم، تعتمد المحاضر، وتحجز معكم مواعيد. ما تقدر تعدّل على شغلكم."), photo: ["/ph/m1.webp", "50% 28%"], art: "write" },
+  drive: { title: tr("اربطوا الدرايف"), sub: tr("مجلد واحد للكل"), body: tr("مجلد Wesync واحد بدرايف الفريق، ينشارك مع الأعضاء والدكتورة، والمحاضر والملفات تنحفظ فيه لحالها."), photo: ["/ph/o2.webp", "50% 45%"], art: "look" },
+  wesy: { title: tr("اسألوا ويسي"), sub: tr("بكل صفحة"), body: tr("زر ويسي موجود بكل صفحة: اسألوه عن بحثكم، يلخّص دراسة، يرتّب دراساتكم ثيمات، أو يعطيكم مسودة تراجعونها."), photo: ["/ph/s3.webp", "50% 22%"], art: "wave" },
+  requests: { title: tr("طلبات الدكتورة"), sub: tr("ولا طلب يضيع"), body: tr("أي طلب منها له مكان وموعد ومكان تسليم. الصقوا رسالتها من الواتساب، وويسي يطلّع الطلبات بمواعيدها."), photo: ["/ph/m3.webp", "50% 60%"], art: "write" },
+  meetings: { title: tr("الاجتماعات"), sub: tr("الغرفة والمحضر"), body: tr("غرفة الفيديو، والمحضر اللي تصير بنوده مهام، والحجز مع الدكتورة — كلها بمكان واحد."), photo: ["/ph/m4.webp", "50% 40%"], art: "look" },
+  tour: { title: tr("جولة بدقيقة"), sub: tr("وين كل شي"), body: tr("ويسي يمشي معكم على الموقع ويوريكم وين كل شي، بدقيقة وحدة."), photo: ["/ph/m2.webp", "50% 55%"], art: "wave" },
 };
-
-const GROUP_LABEL = { ready: tr("جهّزوا"), know: tr("اعرفوا") };
-/** الصفحات اللي ما تنفتح فيها النافذة لحالها */
 
 export default function SetupGuide() {
   const { currentUser, team } = useAuth();
@@ -79,13 +80,15 @@ export default function SetupGuide() {
     setOpen(false);
   };
 
+  const [out, leaveCard] = useLeave(close);
+
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     card.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && leaveCard();
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = overflow;
@@ -100,7 +103,6 @@ export default function SetupGuide() {
   const steps = s.steps;
   const cur: SetupStep = steps.find((x) => x.id === active) ?? steps.find((x) => !x.done) ?? steps[0];
   const idx = steps.indexOf(cur);
-  const groupSteps = steps.filter((x) => x.group === cur.group);
   const meta = META[cur.id];
   const first = currentUser.name.trim().split(/\s+/)[0] ?? "";
   const allDone = s.doneCount === steps.length;
@@ -319,73 +321,46 @@ export default function SetupGuide() {
     }
   };
 
-  let lastGroup = "";
   return createPortal(
-    <div className="sg" role="dialog" aria-modal="true" aria-labelledby="sg-title" onClick={close}>
-      <div className="sg-card" ref={card} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="sg-x" aria-label={tr("إغلاق")} onClick={close}>
-          <X size={18} aria-hidden />
+    <div className={out ? "pc sg out" : "pc sg"} role="dialog" aria-modal="true" aria-labelledby="sg-title" onClick={leaveCard}>
+      <PixelSky className="pc-sky" />
+      <div className="pc-c sg-c" ref={card} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
+        <div className="pc-p">
+          <PixelPhoto key={cur.id} src={meta.photo[0]} focus={meta.photo[1]} />
+          <WLogo size={62} tone="bare" className="pc-w" />
+          <span className="pc-s" key={`w${cur.id}`}><PixelWesy act={meta.art} size={132} /></span>
+        </div>
+        <button type="button" className="pc-x" aria-label={tr("إغلاق")} onClick={leaveCard}>
+          <X size={22} aria-hidden />
         </button>
 
-        <aside className="sg-side">
-          <div className="sg-brand">
-            <WLogo size={30} />
-            <span>Wesync</span>
-          </div>
-          <h2 id="sg-title">{first ? tr("هلا {0}، خلّوا ويسينك جاهز", first) : tr("خلّوا ويسينك جاهز")}</h2>
-          <div className="sg-prog">
-            <span>
-              {tr("{0} من {1} جاهزة", String(s.doneCount), String(steps.length))}
-            </span>
-            <b>{s.pct}%</b>
-          </div>
-          <div className="sg-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={s.pct} aria-label={tr("جاهزيتكم")}>
-            <i style={{ width: `${s.pct}%` }} />
-          </div>
-          <ol className="sg-list">
-            {steps.map((x) => {
-              const head = x.group !== lastGroup ? GROUP_LABEL[x.group] : null;
-              lastGroup = x.group;
-              return (
-                <li key={x.id}>
-                  {head && <div className="sg-grp">{head}</div>}
-                  <button type="button" className={`sg-li${x.done ? " done" : ""}`} aria-current={x.id === cur.id ? "step" : undefined} onClick={() => (setNote(null), setActive(x.id))}>
-                    <span className="sg-dot">{x.done ? <Check size={13} aria-hidden /> : null}</span>
-                    <span className="t">
-                      <b>{META[x.id].title}</b>
-                      <small>{META[x.id].sub}</small>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
+        <section className="pc-b">
+          <ol className="sg-seg" aria-label={tr("{0} من {1} جاهزة", String(s.doneCount), String(steps.length))}>
+            {steps.map((x) => (
+              <li key={x.id}>
+                <button type="button" className={x.done ? "done" : undefined} title={META[x.id].title} aria-label={x.done ? tr("{0}، جاهزة", META[x.id].title) : META[x.id].title} aria-current={x.id === cur.id ? "step" : undefined} onClick={() => (setNote(null), setActive(x.id))}><i /></button>
+              </li>
+            ))}
           </ol>
-        </aside>
-
-        <section className="sg-main" key={cur.id}>
-          <div className="sg-art" aria-hidden>
-            <span className="sg-ic">{meta.icon}</span>
-            <PixelWesy key={meta.art} act={meta.art} size={170} />
+          <div className="sg-in" key={cur.id}>
+            <p className="sg-k">{first && idx === 0 ? tr("هلا {0}، نجهّز ويسينك سوا", first) : tr("{0} من {1}", String(idx + 1), String(steps.length))}</p>
+            <h2 id="sg-title">{meta.title}</h2>
+            <p className="sg-body">{meta.body}</p>
+            {body()}
+            {note && (
+              <p className="sg-note" dir="auto">
+                {note}
+              </p>
+            )}
           </div>
-          <span className="sg-kick">
-            {GROUP_LABEL[cur.group]} · {tr("{0} من {1}", String(groupSteps.indexOf(cur) + 1), String(groupSteps.length))}
-          </span>
-          <h3>{meta.title}</h3>
-          <p className="sg-body">{meta.body}</p>
-          {body()}
-          {note && (
-            <p className="sg-note" dir="auto">
-              {note}
-            </p>
-          )}
           <div className="sg-foot">
             {allDone ? (
-              <button type="button" className="sg-btn white" onClick={close}>
+              <button type="button" className="sg-btn white" onClick={leaveCard}>
                 {tr("جاهزين، يلا نبدأ")}
               </button>
             ) : (
               <>
-                <button type="button" className="sg-link" onClick={close}>
+                <button type="button" className="sg-link" onClick={leaveCard}>
                   {tr("أكمّل بعدين")}
                 </button>
                 <button type="button" className="sg-link" onClick={goNext}>

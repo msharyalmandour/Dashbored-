@@ -3,7 +3,7 @@ import WLogo from "./brand/WLogo";
 import "../styles/nav26.css";
 import PixelWesy from "./brand/PixelWesy";
 import { NavLink, useLocation } from "react-router-dom";
-import { Award, ChevronDown, Compass, ScrollText, CreditCard, Flag, House, Lock, LogOut, MoreHorizontal, Search, ShieldCheck, Volume2, VolumeX, X } from "lucide-react";
+import { ChevronDown, House, Lock, MoreHorizontal, Search, ShieldCheck, X } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../context/AuthContext";
 import { useChatUnread } from "../hooks/useTeamChat";
@@ -14,14 +14,9 @@ import DoorUnlock from "./DoorUnlock";
 import ShareAchievement from "./ShareAchievement";
 import { DOOR_SHARE } from "../lib/achievementCard";
 import { useLandedBadges } from "../lib/landed";
-import { morePages } from "../lib/navSections";
-import { isSoundEnabled, isSyncSoundOn, setSoundEnabled, setSyncSoundOn } from "../lib/sound";
 import Avatar from "./ui/Avatar";
-import IdeaButton from "./IdeaButton";
-import InstallAppButton from "./InstallAppButton";
+import MoreSheet from "./nav/MoreSheet";
 import NotificationsBell from "./NotificationsBell";
-import ThemeSwitcher from "./ThemeSwitcher";
-import LangToggle from "./ui/LangToggle";
 import { tr } from "../lib/i18n";
 
 /* القائمة (٢٠٢٦-١٢-٢٢، المالك: «الشريط الجانبي غيّره»): ما عادت سطور طويلة.
@@ -41,7 +36,7 @@ const PIC: Record<string, [string, string]> = {
 const QUICK = ["/tasks", "/chat", "/wesy"];
 
 export default function Sidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
-  const { currentUser, isSuperAdmin, logout, isLeader } = useAuth();
+  const { currentUser, isSuperAdmin, isLeader } = useAuth();
   const { pathname } = useLocation();
   const unread = useChatUnread();
   const landed = useLandedBadges();
@@ -63,8 +58,9 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
     document.body.style.overflow = "hidden";
     side.current?.querySelector<HTMLElement>("[data-first]")?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || side.current?.querySelector(".lx-menu")) return;
+      if (e.key !== "Escape" || document.querySelector(".pc")) return;
       e.preventDefault();
+      if (side.current?.querySelector(".mrs")) return setMenu(false);
       shut.current?.();
     };
     window.addEventListener("keydown", key, true);
@@ -73,27 +69,11 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
       document.body.style.overflow = overflow;
       setQ("");
       setSec(null);
+      setMenu(false);
       back?.focus?.({ preventScroll: true });
     };
   }, [open]);
-  const [soundOn, setSoundOn] = useState(isSoundEnabled);
-  const [syncOn, setSyncOn] = useState(isSyncSoundOn);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!menu) return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
-    const click = (e: MouseEvent) => menuRef.current && !menuRef.current.contains(e.target as Node) && setMenu(false);
-    window.addEventListener("keydown", key);
-    window.addEventListener("mousedown", click);
-    return () => {
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("mousedown", click);
-    };
-  }, [menu]);
-
   const homeActive = pathname === "/";
-  const extra = morePages.filter((p) => !p.hideInNav);
   const current = menuItemFor(pathname);
   // الأبواب: البند يظهر لما ينفتح بابه (أو لو هو المفتوح الحين، عشان ما يختفي اللي فاتحينه)
   const shown = (it: MenuItem) => doors.isOpen(doorOfItem(it)) || current === it;
@@ -211,82 +191,21 @@ export default function Sidebar({ open = false, onClose }: { open?: boolean; onC
         )}
 
         {currentUser && (
-          <div className="lx-me" ref={menuRef}>
+          <div className="lx-me">
             <Avatar initials={currentUser.initials} color={currentUser.color} size="sm" />
             <div className="min-w-0 flex-1 leading-[1.35]">
               <div className="truncate text-sm font-bold text-ws-text">{currentUser.name}</div>
               <div className="truncate text-xs text-ws-muted">{isLeader ? tr("قائد الفريق") : tr("عضو الفريق")}</div>
             </div>
             <div className="lx-tools">
-              <NotificationsBell up />
-              <button type="button" className="lx-tool" aria-label={tr("المزيد")} aria-expanded={menu} aria-haspopup="menu" onClick={() => setMenu((m) => !m)}>
+              <NotificationsBell onOpen={onClose} />
+              <button type="button" className="lx-tool" aria-label={tr("المزيد")} aria-expanded={menu} onClick={() => setMenu(true)}>
                 <MoreHorizontal size={18} />
               </button>
             </div>
-            {menu && (
-              <div className="lx-menu" role="menu" aria-label={tr("المزيد")}>
-                <div className="flex items-center gap-2 px-1 pb-2">
-                  <ThemeSwitcher up />
-                  <LangToggle className="!h-11 !min-w-11" />
-                  <button
-                    type="button"
-                    className="lx-tool !border !border-white/10"
-                    onClick={() => {
-                      const next = !soundOn;
-                      setSoundEnabled(next);
-                      setSoundOn(next);
-                    }}
-                    aria-label={soundOn ? tr("إيقاف أصوات التفاعل") : tr("تشغيل أصوات التفاعل")}
-                    title={soundOn ? tr("إيقاف أصوات التفاعل") : tr("تشغيل أصوات التفاعل")}
-                  >
-                    {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
-                  </button>
-                </div>
-                <button type="button" role="menuitem" className="lx-mi" onClick={() => (setMenu(false), window.dispatchEvent(new Event("nursync:open-command-palette")))}>
-                  <Search size={16} aria-hidden />
-                  <span className="flex-1">{tr("ابحث أو انتقل بسرعة...")}</span>
-                </button>
-                {/* النمو: سفير Wesync + سجل رحلتكم — كانت مدفونة بآخر صفحة الفريق */}
-                <NavLink role="menuitem" to="/ambassador" className="lx-mi" onClick={() => (setMenu(false), onClose?.())}>
-                  <Award size={16} aria-hidden />
-                  <span className="flex-1">{tr("صيروا سفراء Wesync")}</span>
-                  <span className="text-xs text-ws-accent3">{tr("أشهر مجانية")}</span>
-                </NavLink>
-                <NavLink role="menuitem" to="/receipts" className="lx-mi" onClick={() => (setMenu(false), onClose?.())}>
-                  <ScrollText size={16} aria-hidden />
-                  {tr("سجل رحلتكم")}
-                </NavLink>
-                <NavLink role="menuitem" to="/start" className="lx-mi" onClick={() => (setMenu(false), onClose?.())}>
-                  <Flag size={16} aria-hidden />
-                  {tr("بدأتوا قبل؟ جيبوا شغلكم")}
-                </NavLink>
-                <button type="button" role="menuitemcheckbox" aria-checked={syncOn} className="lx-mi" onClick={() => (setSyncSoundOn(!syncOn), setSyncOn(!syncOn))}>
-                  {syncOn ? <Volume2 size={16} aria-hidden /> : <VolumeX size={16} aria-hidden />}
-                  <span className="flex-1">{tr("صوت المزامنة")}</span>
-                  <span className="text-xs text-ws-muted">{syncOn ? tr("شغّال") : tr("مطفي")}</span>
-                </button>
-                <NavLink role="menuitem" to="/guide" className="lx-mi" onClick={() => (setMenu(false), onClose?.())}>
-                  <Compass size={16} aria-hidden />
-                  {tr("دليل الطالب")}
-                </NavLink>
-                {extra.map((p) => (
-                  <NavLink key={p.to} role="menuitem" to={p.to} className="lx-mi" onClick={() => (setMenu(false), onClose?.())}>
-                    {p.to === "/pricing" ? <CreditCard size={16} aria-hidden /> : <p.icon size={16} aria-hidden />}
-                    {p.label}
-                  </NavLink>
-                ))}
-                <div className="lx-mi-wrap">
-                  <IdeaButton />
-                </div>
-                <InstallAppButton variant="light" className="my-1 w-full" />
-                <button type="button" role="menuitem" className="lx-mi" onClick={logout}>
-                  <LogOut size={16} aria-hidden />
-                  {tr("تسجيل الخروج")}
-                </button>
-              </div>
-            )}
           </div>
         )}
+        {menu && open && <MoreSheet onBack={() => setMenu(false)} onGo={() => (setMenu(false), onClose?.())} />}
       </aside>
     </>
   );

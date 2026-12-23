@@ -1,3 +1,4 @@
+import DocEnglishToast from "./components/notify/DocEnglishToast";
 import { StrictMode } from "react";
 import { HashRouter } from "react-router-dom";
 import App from "./App.tsx";
@@ -18,6 +19,7 @@ export default function Root() {
             <ToastProvider>
               <TourProvider>
                 <App />
+                <DocEnglishToast />
                 <BrandSplash />
               </TourProvider>
             </ToastProvider>

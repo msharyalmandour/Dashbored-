@@ -63,32 +63,36 @@ const input = (o: Partial<WordExportInput> = {}): WordExportInput => ({
 
 async function docXml(blob: Blob): Promise<string> {
   const zip = await JSZip.loadAsync(await blob.arrayBuffer());
-  return zip.file("word/document.xml")!.async("string");
+  // اللي يقرأه الشخص: الجملة المختلطة تنقسم لأجزاء باتجاهين داخل الملف
+  const xml = await zip.file("word/document.xml")!.async("string");
+  return xml.replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, "").replace(/[\u200E\u200F]/g, "");
 }
 
 describe("وثيقة Word الكاملة", () => {
-  it("الرسمية تشمل الإقرار والقوائم والأقسام الجديدة وVancouver مرقّمًا بالظهور", async () => {
+  it("تشمل الإقرار والقوائم والأقسام الجديدة وVancouver مرقّمًا بالظهور", async () => {
     const xml = await docXml(await buildProposalWordDoc(input({
       citationStyle: "vancouver",
       citedPaperIds: ["b", "a"],
       writingSections: { results: "جدول 1: خصائص العينة\nأظهرت النتائج كذا.", discussion: "نناقش كذا." },
-    }), "official"));
-    for (const needle of ["إقرار النزاهة الأكاديمية", "قائمة الجداول", "جدول 1: خصائص العينة", "قائمة الأشكال", "لا أشكال معنونة بعد", "النتائج", "المناقشة", "التوصيات", "لم يُكتب بعد — ناقص", "Vancouver"]) {
+    })));
+    for (const needle of ["Academic Integrity Declaration", "List of Tables", "جدول 1: خصائص العينة", "6. Results", "7. Discussion", "10. Recommendations", "Not written yet.", "References (Vancouver)"]) {
       expect(xml).toContain(needle);
     }
     // Vancouver: Abel (b) استُشهد به أولًا فرقمه 1 قبل Zed
     expect(xml.indexOf("1. Abel A")).toBeGreaterThan(-1);
     expect(xml.indexOf("1. Abel A")).toBeLessThan(xml.indexOf("2. Zed Z"));
   });
-  it("الداكنة بنفس الشمول، وAPA الافتراضي أبجدي كما كان", async () => {
-    const xml = await docXml(await buildProposalWordDoc(input(), "dark"));
-    for (const needle of ["إقرار النزاهة الأكاديمية", "قائمة الجداول", "النتائج", "التوصيات", "APA"]) {
+  it("نفس الشمول مع APA الافتراضي أبجدي كما كان", async () => {
+    const xml = await docXml(await buildProposalWordDoc(input()));
+    for (const needle of ["Academic Integrity Declaration", "1. Background", "5. Methods", "Not written yet.", "References (APA)", "Appendix I"]) {
       expect(xml).toContain(needle);
     }
+    // مرحلة المقترح: ما انكتب شي بعد المنهجية، فما تطلع أقسام النتائج فاضية بملف التسليم
+    expect(xml).not.toContain("6. Results");
     expect(xml.indexOf("Abel, A.")).toBeLessThan(xml.indexOf("Zed, Z."));
   });
   it("بيانات فارغة تمامًا تنتج وثيقة ولا تنهار", async () => {
-    const blob = await buildProposalWordDoc(input({ evidenceLibrary: [], teamNames: [], projectTitle: "" }), "official");
+    const blob = await buildProposalWordDoc(input({ evidenceLibrary: [], teamNames: [], projectTitle: "" }));
     expect(blob.size).toBeGreaterThan(0);
   });
 });
@@ -139,20 +143,18 @@ describe("الأبندكس والجدول الزمني", () => {
     expect(timelineRows()).toEqual([]);
     expect(timelineRows({ startDate: "قريبًا" })).toEqual([]);
   });
-  it("Word الرسمي والداكن يشملان الأبندكس والجدول الزمني، والفارغ ناقص", async () => {
+  it("Word يشمل الأبندكس والجدول الزمني، والفارغ ناقص", async () => {
     const filled = input({
       appendix: appendixBlocks([{ title: "أداة", intro: "معلومات", consentText: "موافقة", questions: [{ text: "سؤال؟" }] }]),
       timeline: timelineRows({ targetSubmissionDate: "2026-12-20" }),
     });
-    for (const style of ["official", "dark"] as const) {
-      const xml = await docXml(await buildProposalWordDoc(filled, style));
-      for (const needle of ["الملاحق", "Appendix A: Survey Instrument", "Participant Information", "Consent Form", "الجدول الزمني", "2026-12-20"]) {
-        expect(xml).toContain(needle);
-      }
+    const xml = await docXml(await buildProposalWordDoc(filled));
+    for (const needle of ["Appendix II", "Survey Instrument", "Participant Information", "Consent Form", "Timeframe", "2026-12-20"]) {
+      expect(xml).toContain(needle);
     }
-    const bare = await docXml(await buildProposalWordDoc(input(), "official"));
-    expect(bare).toContain("الملاحق");
-    expect(bare).toContain("لا مواعيد مسجلة بعد — ناقص");
+    const bare = await docXml(await buildProposalWordDoc(input()));
+    expect(bare).toContain("Appendix I");
+    expect(bare).toContain("No dates recorded yet.");
   });
 });
 

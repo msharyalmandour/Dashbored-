@@ -1,3 +1,4 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -25,7 +26,6 @@ import ReceiptProof from "../components/sup/ReceiptProof";
 import { ExtensionSheet, useTeamTime } from "../components/sup/StudentTime";
 import clsx from "clsx";
 import Avatar from "../components/ui/Avatar";
-import Skeleton from "../components/ui/Skeleton";
 import FileAttach, { type AttachedFileMeta } from "../components/FileAttach";
 import ImproveWritingButton from "../components/ImproveWritingButton";
 import TaskComments from "../components/TaskComments";
@@ -650,11 +650,7 @@ export default function Tasks() {
           </label>
         </div>
           {loading ? (
-            <div className="flex flex-col gap-3 px-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-14" />
-              ))}
-            </div>
+            <WesyLoad title={tr("ويسي يجيب مهامكم")} />
           ) : tasks.length === 0 && !query.trim() ? (
             /* الصفحة الفاضية تعلّم: تبيّن شكلها وهي مليانة (صفوف باهتة) وزر واحد بس */
             <div className="relative overflow-hidden px-2 py-6">

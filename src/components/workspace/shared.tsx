@@ -1,5 +1,6 @@
+import WesyLoad from "../brand/WesyLoad";
 import { useState, type ReactNode } from "react";
-import { AlertCircle, BadgeCheck, FileText, Loader2 } from "lucide-react";
+import { AlertCircle, BadgeCheck, FileText } from "lucide-react";
 import type { EvidencePaper } from "../../data/types";
 import { authorCell } from "../../lib/literatureTable";
 import { tr } from "../../lib/i18n";
@@ -49,10 +50,7 @@ export function LocalNotice({ show }: { show: boolean }) {
 
 export function Busy({ label }: { label: string }) {
   return (
-    <p className="pw-note" role="status">
-      <Loader2 size={16} className="mt-0.5 flex-none animate-spin" aria-hidden />
-      <span>{label}</span>
-    </p>
+    <WesyLoad title={label} />
   );
 }
 

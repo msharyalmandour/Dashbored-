@@ -1,5 +1,9 @@
+import { blobFileName } from "./docs/english";
 /* المخرجات (2026-12-09): مواصفة واحدة ← ملف Word أو PDF أو PowerPoint أو Excel حقيقي بالمتصفح.
    المواصفة تنحفظ بجدول project_outputs، والملف ينبني من جديد كل ما تنزّلونه (دايمًا من آخر بيانات محفوظة بالمواصفة). */
+
+import { docToHtml, savePdf } from "./docs/html";
+import { hasArabic, textBlocks, type Block, type Doc } from "./docs/model";
 
 export interface DocBlock {
   heading?: string;
@@ -44,105 +48,37 @@ export function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename;
+  a.download = blobFileName(blob, filename);
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-const hasArabic = (s: string) => /[؀-ۿ]/.test(s);
-
-// ───────── Word ─────────
-export async function buildDocx(spec: DocSpec): Promise<Blob> {
-  const { AlignmentType, BorderStyle, Document, HeadingLevel, Packer, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, WidthType } = await import("docx");
+// ───────── Word وPDF: من محرك المستندات (docs/) ─────────
+export function specDoc(spec: DocSpec): Doc {
   const rtl = spec.rtl ?? hasArabic(spec.title);
-  const FONT = { ascii: "Times New Roman", hAnsi: "Times New Roman", cs: "Arial", eastAsia: "Arial" };
-  const run = (text: string, o: { bold?: boolean; size?: number; color?: string; italics?: boolean } = {}) =>
-    new TextRun({ text, bold: o.bold, italics: o.italics, size: o.size ?? 24, color: o.color, font: FONT, rightToLeft: rtl });
-  const para = (text: string, o: { bold?: boolean; size?: number; after?: number; flag?: boolean } = {}) =>
-    new Paragraph({
-      bidirectional: rtl,
-      alignment: rtl ? AlignmentType.RIGHT : AlignmentType.JUSTIFIED,
-      spacing: { after: o.after ?? 160, line: 360 },
-      children: [run(text, o), ...(o.flag ? [run(` ${NEEDS_SOURCE_MARK}`, { bold: true, color: "B45309", size: 20 })] : [])],
-    });
-  const border = { style: BorderStyle.SINGLE, size: 4, color: "0A0A0A" };
-  const children: (InstanceType<typeof Paragraph> | InstanceType<typeof Table>)[] = [
-    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, bidirectional: rtl, children: [run(spec.title, { bold: true, size: 32 })] }),
-  ];
-  if (spec.subtitle) children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 320 }, bidirectional: rtl, children: [run(spec.subtitle, { size: 22, color: "555555" })] }));
-  for (const b of spec.blocks) {
-    if (b.heading)
-      children.push(
-        new Paragraph({
-          heading: b.level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_1,
-          bidirectional: rtl,
-          alignment: rtl ? AlignmentType.RIGHT : AlignmentType.LEFT,
-          spacing: { before: 240, after: 120 },
-          children: [run(b.heading, { bold: true, size: b.level === 2 ? 24 : 28 })],
-        }),
-      );
-    (b.paragraphs ?? []).forEach((p, i) => children.push(para(p, { flag: b.flags?.includes(i) })));
-    for (const item of b.bullets ?? []) children.push(new Paragraph({ bullet: { level: 0 }, bidirectional: rtl, spacing: { after: 80 }, children: [run(item)] }));
-    if (b.table) {
-      const cell = (text: string, header: boolean) =>
-        new TableCell({
-          borders: { top: border, bottom: border, left: border, right: border },
-          shading: header ? { type: ShadingType.CLEAR, color: "auto", fill: "D9D9D9" } : undefined,
-          margins: { top: 60, bottom: 60, left: 80, right: 80 },
-          children: [new Paragraph({ bidirectional: rtl || hasArabic(text), children: [run(text || "—", { bold: header, size: 18 })] })],
-        });
-      children.push(
-        new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          visuallyRightToLeft: rtl,
-          rows: [new TableRow({ tableHeader: true, children: b.table.columns.map((c) => cell(c, true)) }), ...b.table.rows.map((r) => new TableRow({ cantSplit: true, children: r.map((c) => cell(c, false)) }))],
-        }),
-      );
-      children.push(new Paragraph({ children: [] }));
-    }
-  }
-  if (spec.references?.length) {
-    children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, bidirectional: rtl, spacing: { before: 320, after: 120 }, children: [run(rtl ? "المراجع" : "References", { bold: true, size: 28 })] }));
-    for (const r of spec.references)
-      children.push(new Paragraph({ indent: { hanging: 720, left: 720 }, spacing: { after: 120, line: 360 }, children: [new TextRun({ text: r, size: 24, font: FONT })] }));
-  }
-  const doc = new Document({
-    styles: { default: { document: { run: { font: FONT, size: 24 } } } },
-    sections: [{ properties: { page: { margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } }, children }],
-  });
-  return Packer.toBlob(doc);
+  const blocks: Block[] = spec.blocks.flatMap((b): Block[] => [
+    ...(b.heading ? [{ k: "h", level: b.level === 2 ? 2 : 1, text: b.heading } as Block] : []),
+    ...(b.paragraphs ?? []).flatMap((text, i): Block[] => {
+      const part = textBlocks(text);
+      if (b.flags?.includes(i)) {
+        const last = part[part.length - 1];
+        if (last?.k === "p") last.flag = NEEDS_SOURCE_MARK;
+        else part.push({ k: "p", text: NEEDS_SOURCE_MARK, tone: "muted" });
+      }
+      return part;
+    }),
+    ...(b.bullets ?? []).map((text): Block => ({ k: "li", mark: "•", text })),
+    ...(b.table ? [{ k: "table", cols: b.table.columns, rows: b.table.rows } as Block] : []),
+  ]);
+  if (spec.references?.length) blocks.push({ k: "h", level: 1, text: rtl ? "المراجع" : "References" }, { k: "refs", items: spec.references });
+  // جدول عريض ما ينقرأ بصفحة طولية
+  return { title: spec.title, sub: spec.subtitle, rtl, landscape: spec.blocks.some((b) => (b.table?.columns.length ?? 0) > 5), blocks };
 }
 
-// ───────── PDF (من نافذة طباعة: النص العربي يطلع صح بخطوط المتصفح) ─────────
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-
-export function docHtml(spec: DocSpec): string {
-  const rtl = spec.rtl ?? hasArabic(spec.title);
-  const body = spec.blocks
-    .map((b) => {
-      let h = b.heading ? `<h${b.level === 2 ? 3 : 2}>${esc(b.heading)}</h${b.level === 2 ? 3 : 2}>` : "";
-      h += (b.paragraphs ?? []).map((p, i) => `<p>${esc(p)}${b.flags?.includes(i) ? ` <mark>${NEEDS_SOURCE_MARK}</mark>` : ""}</p>`).join("");
-      if (b.bullets?.length) h += `<ul>${b.bullets.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
-      if (b.table) h += `<table><thead><tr>${b.table.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.table.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c || "—")}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-      return h;
-    })
-    .join("");
-  const refs = spec.references?.length ? `<h2>${rtl ? "المراجع" : "References"}</h2>${spec.references.map((r) => `<p class="ref" dir="ltr">${esc(r)}</p>`).join("")}` : "";
-  return `<!doctype html><html lang="${rtl ? "ar" : "en"}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${esc(spec.title)}</title>
-<style>@page{margin:22mm}body{font-family:"Times New Roman","IBM Plex Sans Arabic",Arial,sans-serif;color:#000;line-height:1.7;font-size:12pt}h1{text-align:center;font-size:18pt;margin:0 0 4px}.sub{text-align:center;color:#555;margin:0 0 24px}h2{font-size:14pt;margin:22px 0 8px}h3{font-size:12.5pt;margin:16px 0 6px}p{margin:0 0 10px;text-align:justify}table{width:100%;border-collapse:collapse;font-size:9.5pt;margin:8px 0 16px}th,td{border:1px solid #000;padding:4px 6px;vertical-align:top}th{background:#d9d9d9}mark{background:#5B9DFF;font-weight:700;font-size:9pt}.ref{padding-inline-start:28px;text-indent:-28px;text-align:left}</style></head>
-<body><h1>${esc(spec.title)}</h1>${spec.subtitle ? `<p class="sub">${esc(spec.subtitle)}</p>` : ""}${body}${refs}</body></html>`;
-}
-
-export function printPdf(spec: DocSpec): boolean {
-  const w = window.open("", "_blank");
-  if (!w) return false;
-  w.document.write(docHtml(spec));
-  w.document.close();
-  setTimeout(() => w.print(), 400);
-  return true;
-}
+export const buildDocx = async (spec: DocSpec): Promise<Blob> => (await import("./docs/word")).docToWord(specDoc(spec));
+export const docHtml = (spec: DocSpec): string => docToHtml(specDoc(spec));
 
 // ───────── PowerPoint ─────────
 export async function buildPptx(spec: DeckSpec): Promise<Blob> {
@@ -203,7 +139,10 @@ export async function buildXlsx(spec: SheetSpec): Promise<Blob> {
 /** ينزّل المخرج بالصيغة المطلوبة. المستند يطلع Word أو PDF، العرض PowerPoint، والجدول Excel */
 export async function exportOutput(spec: OutputSpec, kind: "docx" | "pdf" | "pptx" | "xlsx"): Promise<{ ok: boolean; message?: string }> {
   try {
-    if (spec.type === "document" && kind === "pdf") return { ok: printPdf(spec), message: "popup" };
+    if (spec.type === "document" && kind === "pdf") {
+      const how = await savePdf(specDoc(spec), safeFileName(spec.title, "pdf"));
+      return { ok: how !== "failed", message: "popup" };
+    }
     if (spec.type === "document") return download(await buildDocx(spec), safeFileName(spec.title, "docx")), { ok: true };
     if (spec.type === "deck") return download(await buildPptx(spec), safeFileName(spec.title, "pptx")), { ok: true };
     return download(await buildXlsx(spec), safeFileName(spec.title, "xlsx")), { ok: true };

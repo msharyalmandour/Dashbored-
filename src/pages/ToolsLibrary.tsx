@@ -1,10 +1,10 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { useMemo, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { HNum, HeroActs, HeroData } from "../components/hero/HeroData";
 import { Art } from "../components/kit/Kit";
 import { Segmented } from "../components/ui/page";
-import { WSpin } from "../components/brand/WLogo";
 import { useValidatedTools } from "../hooks/useValidatedTools";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { tr } from "../lib/i18n";
@@ -49,7 +49,7 @@ export default function ToolsLibrary() {
       <Segmented items={[{ id: "all", label: tr("كل الأدوات") }, { id: "ar", label: tr("فيها نسخة عربية") }]} value={arabicOnly ? "ar" : "all"} onChange={(v) => setArabicOnly(v === "ar")} className="justify-self-start" />
 
       {loading ? (
-        <div className="tl-e"><WSpin size={40} /></div>
+        <WesyLoad title={tr("ويسي يفتح المكتبة")} />
       ) : !isSupabaseConfigured ? (
         empty("ruler", tr("متاحة بالوضع الحقيقي فقط"), tr("المكتبة مشتركة بين الفرق وتتطلب حساب فريق."))
       ) : shown.length === 0 ? (

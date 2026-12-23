@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { tr } from "../../lib/i18n";
 import Button from "./Button";
 import PixelWesy from "../brand/PixelWesy";
+import WesyLoad from "../brand/WesyLoad";
 
 /* الحالات: فاضي، هيكل التحميل، والتنبيه (Toast).
    A2.4: ما فيه طريق مسدود — كل حالة فاضية تقول وش هالمكان وتعطي خطوة وحدة. */
@@ -38,11 +39,11 @@ export function EmptyState({
   );
 }
 
-/** هيكل التحميل: يطلع فورًا (خلال ١٠٠ms) بدل الدوّارة للتحميل الصغير */
+/** block: مكان صفحة أو قسم كامل = ويسي على الـW. غيره هيكل التحميل: يطلع فورًا (خلال ١٠٠ms) بدل الدوّارة للتحميل الصغير */
 export function Skeleton({ lines = 3, block }: { lines?: number; block?: boolean }) {
+  if (block) return <WesyLoad />;
   return (
     <div className="ds-skel" role="status" aria-label={tr("جاري التحميل")}>
-      {block && <i className="ds-skel__block" />}
       {Array.from({ length: lines }, (_, i) => (
         <i key={i} className="ds-skel__line" style={{ inlineSize: `${i === lines - 1 ? 60 : 100}%` }} />
       ))}

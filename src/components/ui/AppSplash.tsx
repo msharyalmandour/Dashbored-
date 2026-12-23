@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import PixelWesy from "../brand/PixelWesy";
+import { WesyOnW } from "../brand/WesyLoad";
 import { PageFallback } from "./RouteFallback";
 import { claimFirstLoad } from "../../lib/loadingGate";
 import { tr } from "../../lib/i18n";
@@ -27,10 +27,11 @@ export default function AppSplash() {
   }, []);
   if (!first) return <PageFallback />;
   return (
-    <div className="wsp" role="status" aria-live="polite">
-      <span className="wsp-hz" aria-hidden />
-      <PixelWesy act="walk" className="wsp-wesy" loop />
-      <p className="wsp-line"><span key={i} className="app-splash__line">{LINES[i]}</span></p>
+    <div className="wld-full">
+      <div className="wld page" role="status" aria-live="polite">
+        <WesyOnW />
+        <b key={i}>{LINES[i]}</b>
+      </div>
     </div>
   );
 }

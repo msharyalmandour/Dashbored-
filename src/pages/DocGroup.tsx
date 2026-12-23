@@ -1,3 +1,4 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Award, Check, CircleAlert, CircleCheck, Eye, Lock, Send, Trash2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -79,7 +80,7 @@ export default function DocGroup() {
 
       <section className="gr-panel doc" aria-label={tr("مع الدكتورة")}>
         <div ref={box} className="gr-msgs" role="log" aria-live="polite">
-          {loading && <p className="gr-empty">{tr("نجيب الرسائل…")}</p>}
+          {loading && <WesyLoad title={tr("ويسي يجيب الرسائل")} />}
           {!loading && messages.length === 0 && <p className="gr-empty">{tr("ما فيه رسائل بعد. اسألوا {0} عن أي شي يخص البحث.", docName)}</p>}
           {messages.map((m) => {
             const day = m.createdAt.slice(0, 10);

@@ -1,208 +1,91 @@
-import type { Paragraph, Table } from "docx";
-import type { EthicalApproval, EthicalPrincipleAnswer } from "../data/types";
-import { formatDateLong } from "./date";
-import { loadWesyncKit, type WordStyle } from "./wordTheme";
-import { tr } from "./i18n";
+import type { EthicalApproval, Methodology } from "../data/types";
+import { formatDateLongEn } from "./date";
+import type { Block, Doc } from "./docs/model";
 
 export interface EthicalApprovalExportInput {
   projectTitle: string;
   aim: string;
   design: string;
   setting: string;
+  /** يعبّي خانات العينة والأدوات وطريقة الجمع بالنموذج */
+  methodology?: Methodology;
   ethicalApproval: EthicalApproval;
 }
 
-const answerLabel: Record<Exclude<EthicalPrincipleAnswer, null>, string> = {
-  yes: tr("نعم"),
-  no: tr("لا"),
-  na: tr("لا ينطبق"),
-};
-
-const principleLabels: { key: keyof EthicalApproval["principles"]; text: string }[] = [
-  { key: "writtenExplanation", text: tr("شرح مكتوب عن البحث") },
-  { key: "oralExplanation", text: tr("شرح شفهي عن البحث") },
-  { key: "writtenConsent", text: tr("توقيع نموذج موافقة") },
-  { key: "oralConsent", text: tr("موافقة شفهية") },
-  { key: "voluntaryInformed", text: tr("إبلاغهم أن المشاركة اختيارية") },
-  { key: "withdrawOption", text: tr("فرصة الانسحاب بأي وقت دون سبب") },
-  { key: "harmInformed", text: tr("إبلاغهم بأي ضرر محتمل") },
-  { key: "confidentialityGuaranteed", text: tr("ضمان السرية") },
-  { key: "anonymityGuaranteed", text: tr("ضمان إخفاء الهوية") },
-  { key: "vulnerableGroupsInformed", text: tr("إبلاغ الفئات المستضعفة بإمكانية تجاوز الأسئلة") },
-  { key: "interviewNoExplanationNeeded", text: tr("عدم إلزام المشاركين بتفسير عدم الإجابة بالمقابلات") },
-  { key: "safeDataStorage", text: tr("تأمين تخزين آمن للبيانات") },
-  { key: "willPublish", text: tr("نشر نتائج البحث") },
+/* نصوص نموذج KAU الرسمي بالإنجليزي، بنفس ترتيبه: خانة اللجنة، ثم Section one / two / three والتواقيع */
+const PRINCIPLES: [keyof EthicalApproval["principles"], string][] = [
+  ["writtenExplanation", "Will participants be offered a written explanation of the research?"],
+  ["oralExplanation", "Will participants be offered an oral explanation of the research?"],
+  ["writtenConsent", "Will participants sign a consent form?"],
+  ["oralConsent", "Will oral consent be obtained from participants?"],
+  ["voluntaryInformed", "Will participants be informed that participation is voluntary?"],
+  ["withdrawOption", "Will participants be offered the opportunity to withdraw at any time without giving a reason?"],
+  ["harmInformed", "Will participants be informed about any potential harm to them from taking part?"],
+  ["confidentialityGuaranteed", "Will participants be guaranteed confidentiality?"],
+  ["anonymityGuaranteed", "Will participants be guaranteed anonymity?"],
+  ["vulnerableGroupsInformed", "If the research involves vulnerable groups, will they be informed they may omit items?"],
+  ["interviewNoExplanationNeeded", "If the research involves interviews, will participants be informed that they do not have to answer questions or explain why?"],
+  ["safeDataStorage", "Has safe data storage been secured?"],
+  ["willPublish", "Will the researcher(s) publish or present the findings of the research?"],
 ];
 
-const attachmentLabels: { key: keyof EthicalApproval["attachments"]; text: string }[] = [
-  { key: "protocolOrProposal", text: tr("المقترح البحثي (Protocol)") },
-  { key: "participantInfoSheet", text: tr("ورقة معلومات المشارك") },
-  { key: "consentForm", text: tr("نموذج الموافقة") },
-  { key: "studyTools", text: tr("أداة الدراسة") },
-  { key: "otherSupportiveDocs", text: tr("مستندات داعمة أخرى") },
+const ATTACHMENTS: [keyof EthicalApproval["attachments"], string][] = [
+  ["protocolOrProposal", "Research protocol or proposal"],
+  ["participantInfoSheet", "Participant Information Sheet"],
+  ["consentForm", "Participant consent form"],
+  ["studyTools", "Study tools"],
+  ["otherSupportiveDocs", "Other supportive documents"],
 ];
 
-/** يبني نموذج طلب الموافقة الأخلاقية الحقيقي (.docx) بنفس ترتيب وحقول
-    نموذج KAU الرسمي بالضبط — نفس أسلوب buildProposalWordDoc بـ wordExport.ts،
-    بخط Times New Roman حجم 12 وتباعد سطر 1.5 (يطابق معيار التنسيق بالروبريك) */
-async function buildEthicalOfficial(input: EthicalApprovalExportInput): Promise<Blob> {
-  const { AlignmentType, Document, HeadingLevel, Packer, Paragraph, TextRun } = await import("docx");
-  const { ethicalApproval: ea } = input;
+const TYPES: Record<string, string> = { faculty: "Faculty Member", graduate: "Graduate Student" };
 
-  function ar(text: string, opts: { bold?: boolean; size?: number; color?: string } = {}) {
-    return new Paragraph({
-      alignment: AlignmentType.RIGHT,
-      bidirectional: true,
-      spacing: { after: 120 },
-      children: [
-        new TextRun({ text, bold: opts.bold, size: opts.size, color: opts.color, rightToLeft: true }),
+export function ethicsBlocks(input: EthicalApprovalExportInput): Block[] {
+  const { ethicalApproval: ea, methodology: m } = input;
+  const date = (d: string | null | undefined) => (d ? formatDateLongEn(d) : "");
+  const join = (...v: (string | undefined)[]) => v.filter((x) => x?.trim()).join("\n");
+  const box = (on: boolean, text: string) => `${on ? "✓" : "☐"} ${text}`;
+  return [
+    { k: "p", text: "This section for ethical committee uses only.", tone: "strong" },
+    { k: "kv", rows: [["Ref. Number:", ea.refNumber ?? ""], ["Meeting date:", date(ea.meetingDate)], ["Outcome:", [box(ea.outcome === "granted", "Granted"), box(ea.outcome === "amendments", "Amendments"), box(ea.outcome === "rejected", "Rejected")].join("\u00a0".repeat(6))]] },
+    { k: "h", level: 3, text: "Section one:" },
+    {
+      k: "kv",
+      rows: [
+        ["Application date:", date(ea.applicationDate)],
+        ["Principal investigator:\nName / Affiliation / Email", join(ea.piName, ea.piAffiliation, ea.piEmail)],
+        ["Principal investigator type:", TYPES[ea.piType] ?? "Undergraduate Student"],
+        ["Registration No.:", ea.registrationNo],
+        ["Other researchers:", ea.otherResearchers ?? ""],
+        ["Name of supervisor/s:", ea.supervisorNames],
+        ["Expected start date:", date(ea.expectedStartDate)],
+        ["Expected end date:", date(ea.expectedEndDate)],
+        ["Title of study:", input.projectTitle],
+        ["Aim:", input.aim],
+        ["Design:", input.design],
+        ...(m ? ([["Sample and participants details:", join(m.population, m.sampling.samplingTechnique, m.sampling.sampleSize)]] as [string, string][]) : []),
+        ["Setting:", input.setting],
+        ...(m ? ([["Data collection questionnaires/tools:", join(...m.dataCollectionMethods)], ["Explain data collection procedure:", m.dataCollectionProcedure]] as [string, string][]) : []),
+        ["Persons involved in conducting the study:", ea.personsInvolved],
+        ["Explain how the data will be managed to maintain study protection and confidentiality:", ea.dataManagementConfidentiality],
+        ["Details of any grants/funding/financial support:", ea.fundingDetails],
       ],
-    });
-  }
-
-  function arHeading(text: string) {
-    return new Paragraph({
-      heading: HeadingLevel.HEADING_1,
-      alignment: AlignmentType.RIGHT,
-      bidirectional: true,
-      spacing: { before: 280, after: 140 },
-      children: [new TextRun({ text, rightToLeft: true })],
-    });
-  }
-
-  function field(label: string, value: string) {
-    return ar(`${label}: ${value || "—"}`);
-  }
-
-  const doc = new Document({
-    styles: {
-      default: {
-        document: {
-          run: { font: "Times New Roman", size: 24 },
-          paragraph: { spacing: { line: 360, lineRule: "auto" } },
-        },
-      },
     },
-    sections: [
-      {
-        properties: {},
-        children: [
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            bidirectional: true,
-            spacing: { after: 80 },
-            children: [
-              new TextRun({
-                text: "King Abdulaziz University — Faculty of Nursing",
-                bold: true,
-                size: 22,
-                rightToLeft: true,
-              }),
-            ],
-          }),
-          new Paragraph({
-            heading: HeadingLevel.TITLE,
-            alignment: AlignmentType.CENTER,
-            bidirectional: true,
-            spacing: { after: 240 },
-            children: [
-              new TextRun({ text: tr("طلب الموافقة الأخلاقية — Application for Nursing Research Ethical Approval"), bold: true, rightToLeft: true }),
-            ],
-          }),
-
-          arHeading(tr("Section One — بيانات الطلب")),
-          field(tr("تاريخ الطلب"), ea.applicationDate ? formatDateLong(ea.applicationDate) : ""),
-          field(tr("عنوان الدراسة"), input.projectTitle),
-          field(tr("هدف الدراسة"), input.aim),
-          field(tr("اسم الباحث الرئيسي"), ea.piName),
-          field(tr("جهة الباحث الرئيسي"), ea.piAffiliation),
-          field(tr("بريد الباحث الرئيسي"), ea.piEmail),
-          field(
-            tr("نوع الباحث الرئيسي"),
-            ea.piType === "faculty" ? tr("عضو هيئة تدريس") : ea.piType === "graduate" ? tr("طالب دراسات عليا") : tr("طالب بكالوريوس"),
-          ),
-          ar(tr("باحثون آخرون:"), { bold: true }),
-          ...(ea.otherResearchers ? ea.otherResearchers.split("\n").filter(Boolean).map((l) => ar(l)) : [ar(tr("لا يوجد"), { color: "999999" })]),
-          field(tr("المشرف الأكاديمي"), ea.supervisorNames),
-          field(tr("الرقم الجامعي"), ea.registrationNo),
-          field(tr("تاريخ البدء المتوقع"), ea.expectedStartDate ? formatDateLong(ea.expectedStartDate) : ""),
-          field(tr("تاريخ الانتهاء المتوقع"), ea.expectedEndDate ? formatDateLong(ea.expectedEndDate) : ""),
-          field(tr("التصميم"), input.design),
-          field(tr("مكان الدراسة"), input.setting),
-          field(tr("الأشخاص المشاركون بإجراء الدراسة"), ea.personsInvolved),
-          field(tr("إدارة البيانات وسريتها"), ea.dataManagementConfidentiality),
-          field(tr("تفاصيل التمويل"), ea.fundingDetails),
-
-          arHeading(tr("Section Two — المبادئ الأخلاقية")),
-          ...principleLabels.map((p) => field(p.text, ea.principles[p.key] ? answerLabel[ea.principles[p.key] as Exclude<EthicalPrincipleAnswer, null>] : tr("لم يُحدد"))),
-
-          arHeading(tr("Section Three — المرفقات")),
-          ...attachmentLabels.map((a) => field(a.text, ea.attachments[a.key] ? tr("مرفق") : tr("غير مرفق"))),
-        ],
-      },
-    ],
-  });
-
-  return Packer.toBlob(doc);
-}
-
-/** نسخة Wesync الداكنة: نفس الأقسام والحقول بالضبط، بجداول مقروءة. النموذج الرسمي
-    للتقديم للجنة يبقى بنسخة "official" (أبيض بنسق KAU) */
-async function buildEthicalDark(input: EthicalApprovalExportInput): Promise<Blob> {
-  const { ethicalApproval: ea } = input;
-  const k = await loadWesyncKit({ label: tr("طلب الموافقة الأخلاقية — Ethical Approval"), title: tr("طلب الموافقة الأخلاقية") });
-  const piType =
-    ea.piType === "faculty" ? tr("عضو هيئة تدريس") : ea.piType === "graduate" ? tr("طالب دراسات عليا") : tr("طالب بكالوريوس");
-  const others = ea.otherResearchers ? ea.otherResearchers.split("\n").filter(Boolean).join(tr("، ")) : "";
-  const date = (d: string | null | undefined) => (d ? formatDateLong(d) : "");
-
-  const children: (Paragraph | Table)[] = [
-    ...k.masthead({
-      kicker: tr("ETHICAL APPROVAL — طلب موافقة أخلاقية"),
-      title: tr("طلب الموافقة الأخلاقية"),
-      sub: "Application for Nursing Research Ethical Approval — King Abdulaziz University, Faculty of Nursing",
-    }),
-
-    k.heading(tr("بيانات الطلب — Section One"), tr("1")),
-    k.card([
-      [tr("تاريخ الطلب"), date(ea.applicationDate)],
-      [tr("عنوان الدراسة"), input.projectTitle],
-      [tr("هدف الدراسة"), input.aim],
-      [tr("اسم الباحث الرئيسي"), ea.piName],
-      [tr("جهة الباحث الرئيسي"), ea.piAffiliation],
-      [tr("بريد الباحث الرئيسي"), ea.piEmail],
-      [tr("نوع الباحث الرئيسي"), piType],
-      [tr("باحثون آخرون"), others],
-      [tr("المشرف الأكاديمي"), ea.supervisorNames],
-      [tr("الرقم الجامعي"), ea.registrationNo],
-      [tr("تاريخ البدء المتوقع"), date(ea.expectedStartDate)],
-      [tr("تاريخ الانتهاء المتوقع"), date(ea.expectedEndDate)],
-      [tr("التصميم"), input.design],
-      [tr("مكان الدراسة"), input.setting],
-      [tr("الأشخاص المشاركون بإجراء الدراسة"), ea.personsInvolved],
-      [tr("إدارة البيانات وسريتها"), ea.dataManagementConfidentiality],
-      [tr("تفاصيل التمويل"), ea.fundingDetails],
-    ]),
-
-    k.heading(tr("المبادئ الأخلاقية — Section Two"), tr("2")),
-    k.card(
-      principleLabels.map((p) => [
-        p.text,
-        ea.principles[p.key] ? answerLabel[ea.principles[p.key] as Exclude<EthicalPrincipleAnswer, null>] : tr("لم يُحدد"),
-      ]),
-      { labelWidth: 68 },
-    ),
-
-    k.heading(tr("المرفقات — Section Three"), tr("3")),
-    k.card(
-      attachmentLabels.map((a) => [a.text, ea.attachments[a.key] ? tr("مرفق") : tr("غير مرفق")]),
-      { labelWidth: 68 },
-    ),
+    { k: "h", level: 3, text: "Section two: Principles incorporated into the study" },
+    { k: "table", mid: true, cols: ["Ethical principles", "Yes", "No", "Not Applicable"], w: [58, 12, 12, 18], rows: PRINCIPLES.map(([key, text]) => { const a = ea.principles[key]; return [text, a === "yes" ? "✓" : "", a === "no" ? "✓" : "", a === "na" ? "✓" : ""]; }) },
+    { k: "h", level: 3, text: "Section three: Attachment" },
+    { k: "table", mid: true, cols: ["Attachment", "Yes", "No"], w: [64, 18, 18], rows: ATTACHMENTS.map(([key, text]) => [text, ea.attachments[key] ? "✓" : "", ea.attachments[key] ? "" : "✓"]) },
+    { k: "sign", cols: ["", "Signature", "Date"], rows: [["Applicant", "", ""], ["Supervisor (if the applicant is a student)", "", ""]] },
   ];
-  return k.build(children);
 }
 
-/** style: "dark" (الافتراضي، هوية Wesync) أو "official" (نسق KAU الرسمي للتقديم) */
-export function buildEthicalApprovalDoc(input: EthicalApprovalExportInput, style: WordStyle = "dark"): Promise<Blob> {
-  return style === "official" ? buildEthicalOfficial(input) : buildEthicalDark(input);
+/** طلب الموافقة الأخلاقية بنفس ترتيب وحقول نموذج KAU الرسمي */
+export const ethicsDoc = (input: EthicalApprovalExportInput): Doc => ({
+  title: "Application for Nursing Research Ethical Approval",
+  org: ["Ministry of Education", "King Abdulaziz University", "Faculty of Nursing"],
+  rtl: false,
+  blocks: ethicsBlocks(input),
+});
+
+export async function buildEthicalApprovalDoc(input: EthicalApprovalExportInput): Promise<Blob> {
+  return (await import("./docs/word")).docToWord(ethicsDoc(input));
 }

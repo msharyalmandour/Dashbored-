@@ -1,10 +1,15 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import Pond from "../components/hero/Pond";
 import { HNum, HeroData } from "../components/hero/HeroData";
 import { Art } from "../components/kit/Kit";
 import "../styles/meet26.css";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import PixelWesy from "../components/brand/PixelWesy";
+import PixelPhoto from "../components/brand/PixelPhoto";
+import PixelSky from "../components/wesychat/PixelSky";
+import type { Act } from "../components/brand/pixelFrames";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { CalendarPlus, Check, CheckCircle2, Circle, CloudUpload, Copy, Download, ExternalLink, HardDrive, MessageCircle, NotebookPen, Send, Trash2, Video, X } from "lucide-react";
+import { CalendarPlus, Check, CloudUpload, Copy, Download, ExternalLink, HardDrive, MessageCircle, NotebookPen, Send, Trash2, Video, X } from "lucide-react";
 import { WSpin } from "../components/brand/WLogo";
 import Dialog from "../components/ui/Dialog";
 import AppointmentsTab from "../components/meetings/AppointmentsTab";
@@ -16,7 +21,7 @@ import { useMinutesActions } from "../hooks/useMinutesActions";
 import { useResearchProject } from "../hooks/useResearchProject";
 import { useTasksData } from "../hooks/useTasksData";
 import { driveReturnMessage } from "../lib/driveTeam";
-import { APPROVAL_LABEL, actionProgress, approvalReminderDue, approvalRequestMessage, approvalWaitHours, effectiveApproval, isActionDone, whatsappUrl } from "../lib/meetings";
+import { actionProgress, approvalReminderDue, approvalRequestMessage, approvalWaitHours, effectiveApproval, isActionDone, whatsappUrl } from "../lib/meetings";
 import { dedupeLines } from "../lib/minutesLive";
 import { formatDateFull, formatDateShort, formatHijri, relativeDayLabel } from "../lib/date";
 import { downloadIcs } from "../lib/ics";
@@ -75,6 +80,56 @@ const BOOKING_PILL: Record<MeetingBookingRow["status"], { label: string; cls: st
   cancelled: { label: tr("ملغي"), cls: "" },
 };
 const approvalPill = (s: ReturnType<typeof effectiveApproval>) => (s === "approved" ? "ok" : s === "pending" || s === "auto_approved" ? "wait" : s === "changes_requested" ? "warn" : "");
+
+const SHORT: Record<ReturnType<typeof effectiveApproval>, string> = {
+  none: tr("ما أُرسل"),
+  pending: tr("ينتظر الاعتماد"),
+  approved: tr("معتمد"),
+  auto_approved: tr("ينتظر الاعتماد"),
+  changes_requested: tr("يحتاج تعديل"),
+};
+/** «- كذا» من المحاضر القديمة: القائمة عندها علامتها */
+const bare = (t: string) => t.replace(/^\s*[-•–]\s*/, "");
+const waited = (h: number) => (h < 48 ? tr("من {0} ساعة", String(h)) : tr("من {0} يوم", String(Math.floor(h / 24))));
+
+function Day({ date, big }: { date: string; big?: boolean }) {
+  const d = new Date(`${date.slice(0, 10)}T12:00:00`);
+  return (
+    <time dateTime={date} className={big ? "mb-d big" : "mb-d"}>
+      <b>{d.getDate()}</b><small>{d.toLocaleDateString(isEn ? "en-GB" : "ar-SA-u-ca-gregory-nu-latn", { month: big ? "long" : "short" })}</small>
+    </time>
+  );
+}
+
+function Blank({ photo, focus, act, title, text, children }: { photo: string; focus: string; act: Act; title: string; text: string; children?: ReactNode }) {
+  return (
+    <div className="mb-0">
+      <div><PixelPhoto src={photo} focus={focus} /><PixelWesy act={act} size={124} /></div>
+      <section><h3>{title}</h3><p>{text}</p>{children}</section>
+    </div>
+  );
+}
+
+/** العد التنازلي: ساعات ودقايق وثواني تتحرك لو الموعد خلال يوم، وأبعد من كذا كلمة وحدة */
+function Count({ date, time }: { date: string; time: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const ms = new Date(`${date.slice(0, 10)}T${hhmm(time) || "00:00"}:00`).getTime() - now;
+  if (ms <= 0) return <p className="tkt-n one">{tr("وقته الحين")}</p>;
+  if (ms > 86_400_000) return <p className="tkt-n one">{untilLabel(date, time, new Date(now))}</p>;
+  const s = Math.floor(ms / 1000);
+  const part = [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60];
+  const unit = isEn ? ["hrs", "min", "sec"] : ["ساعة", "دقيقة", "ثانية"];
+  return (
+    <p className="tkt-n" role="timer" aria-label={untilLabel(date, time, new Date(now))}>
+      {part.map((n, i) => <span key={unit[i]} aria-hidden><b key={n}>{String(n).padStart(2, "0")}</b><small>{unit[i]}</small></span>)}
+    </p>
+  );
+}
+const Face = ({ name }: { name: string }) => <i className="rc-f" aria-hidden>{[...name.replace(/^د\.\s*/, "")][0]}</i>;
 
 export default function MeetingMinutes() {
   const { currentUser, isLeader, canWrite, team } = useAuth();
@@ -165,7 +220,6 @@ export default function MeetingMinutes() {
   const [sending, setSending] = useState(false);
   // المعتمد = اعتماد صريح من المشرف/ة بس؛ طول الانتظار ما يحوّله لمعتمد
   const approvedCount = a.minutes.filter((x) => effectiveApproval(meetings.approvals.find((y) => y.minutesId === x.id)) === "approved").length;
-  const pendingCount = a.minutes.filter((x) => effectiveApproval(meetings.approvals.find((y) => y.minutesId === x.id)) === "pending").length;
   const delMinutes = async (row: MeetingMinutesRow) => {
     const ok = await askConfirm({ title: tr("نحذف المحضر؟"), sub: formatDateFull(row.meetingDate), confirmLabel: tr("احذفوه"), cancelLabel: tr("لا"), danger: true });
     if (ok) void a.deleteMinutes(row.id);
@@ -258,264 +312,138 @@ export default function MeetingMinutes() {
         )}
 
         {/* ── ٢) المواعيد الجاية ── */}
-        <WxBlock
-          id="mx-up"
-          title={tr("المواعيد الجاية")}
-          sub={tr("اجتماعاتكم مع الدكتورة")}
-          meta={
-            canWrite ? (
-              <button type="button" className="wx-link" onClick={() => setBooking(true)}>
-                {tr("+ موعد جديد")}
-              </button>
-            ) : undefined
-          }
-        >
-          <div className={`wx-card${upcoming.length ? " mx-split" : ""}`}>
-            {upcoming.length === 0 ? (
-              <div className="mx-empty">
-                <CalendarPlus size={30} color="#5B9DFF" aria-hidden />
-                <p>{tr("ما فيه مواعيد جاية. احجزوا من أوقات الدكتورة المتاحة، أو اقترحوا وقت ويوصلها تأكده.")}</p>
-                {canWrite && (
-                  <button type="button" className="wx-btn white" onClick={() => setBooking(true)}>
-                    {tr("احجزوا موعد")}
-                  </button>
-                )}
-              </div>
-            ) : (
-              <>
-                <ul className="mx-list" aria-label={tr("المواعيد الجاية")}>
-                  {upcoming.map((b, i) => {
-                    const day = relativeDayLabel(b.date);
-                    const showDay = i === 0 || relativeDayLabel(upcoming[i - 1].date) !== day;
-                    return (
-                      <li key={b.id} style={{ display: "contents" }}>
-                        {showDay && <div className="mx-day">{day}</div>}
-                        <button type="button" className="mx-li" aria-current={bk?.id === b.id} onClick={() => setBookingId(b.id)}>
-                          <b>{bookingTitle}</b>
-                          <span>
-                            {formatDateShort(b.date)} · {hhmm(b.time)}
-                          </span>
-                          <span className={`pill ${BOOKING_PILL[b.status].cls}`}>{BOOKING_PILL[b.status].label}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
+        <section id="mx-up" className="mb">
+          <header className="mb-h">
+            <h2>{tr("المواعيد الجاية")}</h2>
+            {canWrite && upcoming.length > 0 && <button type="button" className="mb-b" onClick={() => setBooking(true)}><CalendarPlus size={20} aria-hidden />{tr("موعد جديد")}</button>}
+          </header>
+          {!bk ? (
+            <Blank photo="/ph/o1.webp" focus="50% 20%" act="look" title={tr("ما فيه موعد جاي")} text={tr("احجزوا من أوقات الدكتورة، ويوصلها تأكده.")}>
+              {canWrite && <button type="button" className="mb-b go" onClick={() => setBooking(true)}>{tr("احجزوا موعد")}</button>}
+            </Blank>
+          ) : (
+            <div className="mb-up">
+              {upcoming.length > 1 && (
+                <ul className="mb-days" aria-label={tr("المواعيد الجاية")}>
+                  {upcoming.map((b) => (
+                    <li key={b.id}><button type="button" aria-current={bk.id === b.id} onClick={() => setBookingId(b.id)}><Day date={b.date} /><span><b>{relativeDayLabel(b.date)}</b><small>{hhmm(b.time)}</small></span></button></li>
+                  ))}
                 </ul>
-                {bk && (
-                  <div className="mx-pane">
-                    <h3>{bookingTitle}</h3>
-                    <div className="mx-meta">
-                      <span>{formatDateFull(bk.date)}</span>
-                      <span>
-                        {hhmm(bk.time)} · {tr("{0} دقيقة", String(bk.durationMin || 30))}
-                      </span>
-                      <span className={`pill ${BOOKING_PILL[bk.status].cls}`}>{BOOKING_PILL[bk.status].label}</span>
-                    </div>
-                    {(bk.note || bk.supervisorNote) && (
-                      <div className="mx-sum">
-                        {bk.note && (
-                          <section>
-                            <h4>{tr("موضوعكم")}</h4>
-                            <p dir="auto">{bk.note}</p>
-                          </section>
-                        )}
-                        {bk.supervisorNote && (
-                          <section>
-                            <h4>{tr("ملاحظة الدكتورة")}</h4>
-                            <p dir="auto">{bk.supervisorNote}</p>
-                          </section>
-                        )}
-                      </div>
-                    )}
-                    <div className="mx-acts">
-                      <button type="button" className="wx-btn white" onClick={() => nav("/meet")}>
-                        <Video size={17} aria-hidden />
-                        {tr("ابدأوا الاجتماع")}
-                      </button>
-                      <button type="button" className="wx-btn sm" onClick={() => void copyInvite()}>
-                        <Copy size={15} aria-hidden />
-                        {tr("انسخوا الدعوة")}
-                      </button>
-                      <button type="button" className="wx-btn sm" onClick={() => downloadIcs(bk.date, hhmm(bk.time), bk.durationMin || 30, supName)}>
-                        <CalendarPlus size={15} aria-hidden />
-                        {tr("للتقويم")}
-                      </button>
-                      <span className="grow" />
-                      {canWrite && (
-                        <button type="button" className="wx-btn sm" onClick={() => void cancelBk(bk)}>
-                          {tr("إلغاء")}
-                        </button>
-                      )}
-                    </div>
-                    <div className="mx-invite" dir="auto">
-                      {invite}
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </WxBlock>
+              )}
+              <article className="tkt" key={bk.id}>
+                <div className="tkt-p"><PixelPhoto src="/ph/m1.webp" focus="50% 22%" /></div>
+                <div className="tkt-m">
+                  <p className="tkt-st" data-k={BOOKING_PILL[bk.status].cls}><i aria-hidden />{BOOKING_PILL[bk.status].label}</p>
+                  <h3>{bookingTitle}</h3>
+                  <Count date={bk.date} time={bk.time} />
+                  {bk.note && <p dir="auto" className="tkt-q">{bk.note}</p>}
+                  {bk.supervisorNote && <p dir="auto" className="tkt-q"><b>{tr("ملاحظة الدكتورة")}</b> {bk.supervisorNote}</p>}
+                  <footer className="mb-a">
+                    <button type="button" className="mb-b go" onClick={() => nav("/meet")}><Video size={21} aria-hidden />{tr("ابدأوا الاجتماع")}</button>
+                    <button type="button" className="mb-b ic" title={tr("انسخوا الدعوة")} aria-label={tr("انسخوا الدعوة")} onClick={() => void copyInvite()}><Copy size={21} aria-hidden /></button>
+                    <button type="button" className="mb-b ic" title={tr("للتقويم")} aria-label={tr("للتقويم")} onClick={() => downloadIcs(bk.date, hhmm(bk.time), bk.durationMin || 30, supName)}><CalendarPlus size={21} aria-hidden /></button>
+                    {canWrite && <button type="button" className="mb-b t" onClick={() => void cancelBk(bk)}>{tr("إلغاء")}</button>}
+                  </footer>
+                </div>
+                <div className="tkt-s">
+                  <span>{relativeDayLabel(bk.date)}</span>
+                  <Day date={bk.date} big />
+                  <span dir="ltr">{hhmm(bk.time)}</span>
+                  <small>{tr("{0} دقيقة", String(bk.durationMin || 30))}</small>
+                </div>
+              </article>
+            </div>
+          )}
+        </section>
 
         {/* ── ٣) ملخصات الاجتماعات ── */}
-        <WxBlock
-          id="mx-sum"
-          title={tr("ملخصات الاجتماعات")}
-          sub={tr("المحضر، الخطوات الجاية، والقرارات — ويوصل للدكتورة تعتمده")}
-          meta={
-            a.minutes.length > 0 ? (
-              <>
-                <b className="num">{a.minutes.length}</b> {tr("محضر")} · <b className="num">{approvedCount}</b> {tr("معتمد")}
-                {pendingCount > 0 && <> · <b className="num">{pendingCount}</b> {tr("بانتظار اعتماد المشرف/ة")}</>}
-              </>
-            ) : undefined
-          }
-        >
-          <div className={`wx-card${m ? " mx-split" : ""}`}>
-            {a.loading ? (
-              <div className="mx-empty">
-                <WSpin size={24} />
-              </div>
-            ) : !m ? (
-              <div className="mx-empty">
-                <NotebookPen size={30} color="#5B9DFF" aria-hidden />
-                <p>{tr("أول محضر تحفظونه يطلع هنا: ملخص سريع، والخطوات الجاية بأسمائها، والقرارات — ويوصل للدكتورة وللدرايف.")}</p>
-                {canWrite && (
-                  <Link to={minutesTo} className="wx-btn white">
-                    {tr("اكتبوا أول محضر")}
-                  </Link>
-                )}
-              </div>
-            ) : (
-              <>
-                <ul className="mx-list" aria-label={tr("المحاضر")}>
+        <section id="mx-sum" className="mb">
+          <header className="mb-h"><h2>{tr("ملخصات الاجتماعات")}</h2></header>
+          {a.loading ? (
+            <WesyLoad title={tr("ويسي يجيب المحاضر")} />
+          ) : !m ? (
+            <Blank photo="/ph/m4.webp" focus="50% 40%" act="write" title={tr("أول محضر يطلع هنا")} text={tr("ملخص، وخطوات بأسماء، وقرارات. ويوصل للدكتورة تعتمده.")}>
+              {canWrite && <Link to={minutesTo} className="mb-b go">{tr("اكتبوا أول محضر")}</Link>}
+            </Blank>
+          ) : (
+            <div className="rc-w">
+              {a.minutes.length > 1 && (
+                <ul className="rc-l" aria-label={tr("المحاضر")}>
                   {a.minutes.map((x) => {
                     const st = effectiveApproval(meetings.approvals.find((y) => y.minutesId === x.id));
                     return (
                       <li key={x.id}>
-                        <button type="button" className="mx-li" aria-current={m.id === x.id} onClick={() => setMinutesId(x.id)}>
+                        <button type="button" aria-current={m.id === x.id} onClick={() => setMinutesId(x.id)}>
+                          <Day date={x.meetingDate} />
                           <b dir="auto">{firstLine(x.agenda) || tr("اجتماع الفريق")}</b>
-                          <span>{formatDateShort(x.meetingDate)}</span>
-                          <span className={`pill ${approvalPill(st)}`}>{APPROVAL_LABEL[st].label}</span>
+                          <small data-k={approvalPill(st)}><i aria-hidden />{SHORT[st]}</small>
                         </button>
                       </li>
                     );
                   })}
                 </ul>
+              )}
 
-                <div className="mx-pane">
-                  <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <h3 dir="auto">{firstLine(m.agenda) || tr("اجتماع الفريق")}</h3>
-                      <div className="mx-meta">
-                        <span>{formatDateFull(m.meetingDate)}</span>
-                        {formatHijri(m.meetingDate) && <span>{formatHijri(m.meetingDate)}</span>}
-                        <span className={`pill ${approvalPill(status)}`}>{APPROVAL_LABEL[status].label}</span>
-                      </div>
-                    </div>
-                    {(isLeader || m.createdById === currentUser?.id) && (
-                      <button type="button" className="mx-x" aria-label={tr("حذف المحضر")} title={tr("حذف المحضر")} onClick={() => void delMinutes(m)}>
-                        <Trash2 size={16} aria-hidden />
-                      </button>
-                    )}
+              <article className="rc" key={m.id}>
+                <header className="rc-c">
+                  <PixelSky className="rc-sky" deep full />
+                  <div>
+                    <p>{[formatDateFull(m.meetingDate), formatHijri(m.meetingDate)].filter(Boolean).join(" · ")}</p>
+                    <h3 dir="auto">{firstLine(m.agenda) || tr("اجتماع الفريق")}</h3>
+                    {m.attendees.length > 0 && <p className="rc-who"><span aria-hidden>{m.attendees.slice(0, 5).map((n) => <Face key={n} name={n} />)}</span>{m.attendees.join(tr("، "))}</p>}
                   </div>
+                  <span className="rc-st" data-k={approvalPill(status)}>{SHORT[status]}</span>
+                  <PixelWesy act={status === "approved" ? "cheer" : status === "pending" ? "coffee" : "write"} size={120} className="rc-wz" />
+                </header>
+
+                <div className="rc-p">
+                  {m.discussion.trim() && <p dir="auto" className="rc-lead">{m.discussion}</p>}
 
                   {status === "changes_requested" && approval && (
-                    <div className="mx-alert" role="note">
-                      <b>{tr("{0} طلب تعديل:", approval.supervisorName || tr("المشرف/ة"))}</b>
-                      <span dir="auto">{approval.note}</span>
-                    </div>
+                    <div className="rc-ap" role="note"><p><b>{tr("{0} طلب تعديل", approval.supervisorName || tr("المشرف/ة"))}</b><span dir="auto">{approval.note}</span></p></div>
                   )}
-
                   {status === "pending" && approval && (
-                    <div className="mx-alert" role="note">
-                      <b>{tr("بانتظار اعتماد {0}", supName || tr("المشرف/ة"))}</b>
-                      <span>
-                        {approvalReminderDue(approval)
-                          ? tr("مرّت {0} ساعة بدون رد — المحضر مو معتمد بعد، والصمت ما يُحسب موافقة. ذكّروها بلطف من زر الواتساب تحت.", String(approvalWaitHours(approval)))
-                          : tr("أُرسل للاعتماد وينتظر ردّها الصريح — ما يُعتمد من نفسه مع الوقت.")}
-                      </span>
+                    <div className="rc-ap" role="note">
+                      <p><b>{tr("بانتظار اعتماد {0}", supName || tr("المشرف/ة"))}</b><span>{approvalReminderDue(approval) ? tr("ما وصل رد {0}، وما ينحسب معتمد إلا بردها.", waited(approvalWaitHours(approval))) : tr("وصلها، وننتظر ردها.")}</span></p>
+                      {supervisorUrl && <a href={whatsappUrl(approvalRequestMessage(formatDateFull(m.meetingDate), supervisorUrl))} target="_blank" rel="noreferrer" className="mb-b go"><MessageCircle size={20} aria-hidden />{tr("ذكّروها")}</a>}
                     </div>
                   )}
 
-                  <div className="mx-sum">
-                    {m.discussion.trim() && (
-                      <section>
-                        <h4>{tr("ملخص سريع")}</h4>
-                        <p dir="auto">{m.discussion}</p>
-                      </section>
-                    )}
-
+                  <div className="rc-g">
                     <section>
-                      <h4>
-                        {tr("الخطوات الجاية")}
-                        {prog.total > 0 && <span style={{ color: "#A1A1AA" }}> · {tr("{0} من {1} خلصت", String(prog.done), String(prog.total))}</span>}
-                      </h4>
+                      <h4>{tr("الخطوات الجاية")}{prog.total > 0 && <i>{tr("{0} من {1}", String(prog.done), String(prog.total))}</i>}</h4>
                       {mActions.length > 0 ? (
-                        <ul className="mx-steps">
+                        <ul className="rc-do">
                           {mActions.map((x) => {
-                            const done = isActionDone(x, a.tasks);
+                            const who = a.memberName(x.assigneeId);
                             return (
-                              <li key={x.id} className={done ? "done" : undefined}>
-                                {done ? <CheckCircle2 size={17} aria-hidden /> : <Circle size={17} aria-hidden />}
-                                <span>
-                                  <span className="t" dir="auto">
-                                    {x.text}
-                                  </span>
-                                  <small>
-                                    {a.memberName(x.assigneeId) || tr("بدون مسؤول")}
-                                    {x.dueDate ? ` · ${formatDateShort(x.dueDate)}` : ""}
-                                  </small>
-                                </span>
+                              <li key={x.id} className={isActionDone(x, a.tasks) ? "done" : undefined}>
+                                {isActionDone(x, a.tasks) ? <i className="rc-f"><Check size={20} strokeWidth={3} aria-hidden /></i> : <Face name={who || "؟"} />}
+                                <span><b dir="auto">{x.text}</b><small>{who || tr("بدون مسؤول")}{x.dueDate ? ` · ${formatDateShort(x.dueDate)}` : ""}</small></span>
                               </li>
                             );
                           })}
                         </ul>
                       ) : m.actionItems.trim() ? (
-                        <p dir="auto">{m.actionItems}</p>
+                        <ul className="rc-do">{linesOf(m.actionItems).map((t, i) => <li key={i}><i className="rc-f o" aria-hidden /><span><b dir="auto">{bare(t)}</b></span></li>)}</ul>
                       ) : (
-                        <p style={{ color: "#A1A1AA" }}>{tr("ما فيه خطوات بهالمحضر.")}</p>
+                        <p>{tr("ما فيه خطوات بهالمحضر.")}</p>
                       )}
                     </section>
-
                     {m.decisions.trim() && (
                       <section>
                         <h4>{tr("القرارات")}</h4>
-                        <ul className="mx-dec">
-                          {linesOf(m.decisions).map((d, i) => (
-                            <li key={i} dir="auto">
-                              {d}
-                            </li>
-                          ))}
-                        </ul>
+                        <ol className="rc-dec">{linesOf(m.decisions).map((d, i) => <li key={i} dir="auto"><b aria-hidden>{i + 1}</b><span>{bare(d)}</span></li>)}</ol>
                       </section>
-                    )}
-
-                    {(m.attendees.length > 0 || m.agenda.trim()) && (
-                      <div className="mx-who">
-                        {m.attendees.length > 0 && (
-                          <div>
-                            <b>{tr("الحاضرون:")}</b> {m.attendees.join(tr("، "))}
-                          </div>
-                        )}
-                        {m.agenda.trim() && (
-                          <div dir="auto">
-                            <b>{tr("الأجندة:")}</b> {m.agenda}
-                          </div>
-                        )}
-                      </div>
                     )}
                   </div>
 
-                  <div className="mx-acts">
-                    <Link to={`/meeting-minutes/${m.id}`} className="wx-btn white">
-                      <NotebookPen size={16} aria-hidden />
-                      {tr("افتحوا المحضر")}
-                    </Link>
+                  <footer className="mb-a">
+                    <Link to={`/meeting-minutes/${m.id}`} className="mb-b go"><NotebookPen size={21} aria-hidden />{tr("افتحوا المحضر")}</Link>
                     {(status === "none" || status === "changes_requested") && canWrite && (
                       <button
                         type="button"
-                        className="wx-btn sm"
+                        className="mb-b"
                         disabled={sending}
                         onClick={async () => {
                           setSending(true);
@@ -523,43 +451,30 @@ export default function MeetingMinutes() {
                           setSending(false);
                         }}
                       >
-                        {sending ? <WSpin size={14} /> : <Send size={15} aria-hidden />}
+                        {sending ? <WSpin size={18} /> : <Send size={20} aria-hidden />}
                         {status === "none" ? tr("أرسلوه للاعتماد") : tr("أعيدوا الإرسال")}
                       </button>
                     )}
-                    {status === "pending" && supervisorUrl && (
-                      <a href={whatsappUrl(approvalRequestMessage(formatDateFull(m.meetingDate), supervisorUrl))} target="_blank" rel="noreferrer" className="wx-btn sm">
-                        <MessageCircle size={15} aria-hidden />
-                        {tr("ذكّروها بواتساب")}
-                      </a>
-                    )}
-                    <button type="button" className="wx-btn sm" onClick={() => void a.handleDownload(m, "dark")}>
-                      <Download size={15} aria-hidden />
-                      Word
-                    </button>
-                    <button type="button" className="wx-btn sm" title={tr("نسخة بيضاء بسيطة للطباعة")} onClick={() => void a.handleDownload(m, "official")}>
-                      {tr("نسخة للطباعة")}
-                    </button>
+                    <button type="button" className="mb-b" onClick={() => void a.handleDownload(m, "word")}><Download size={20} aria-hidden />Word</button>
+                    <button type="button" className="mb-b" onClick={() => void a.handleDownload(m, "pdf")}><Download size={20} aria-hidden />PDF</button>
                     {m.driveViewLink ? (
-                      <a href={m.driveViewLink} target="_blank" rel="noreferrer" className="wx-btn sm">
-                        <ExternalLink size={15} aria-hidden />
-                        {tr("فتح بدرايف")}
-                      </a>
+                      <a href={m.driveViewLink} target="_blank" rel="noreferrer" className="mb-b"><ExternalLink size={20} aria-hidden />{tr("درايف")}</a>
                     ) : (
                       a.driveStatus?.connected && (
-                        <button type="button" className="wx-btn sm" disabled={a.uploadingId === m.id} onClick={() => void a.handleUploadDrive(m)}>
-                          {a.uploadingId === m.id ? <WSpin size={14} /> : <CloudUpload size={15} aria-hidden />}
-                          {tr("رفع لدرايف")}
+                        <button type="button" className="mb-b" disabled={a.uploadingId === m.id} onClick={() => void a.handleUploadDrive(m)}>
+                          {a.uploadingId === m.id ? <WSpin size={18} /> : <CloudUpload size={20} aria-hidden />}{tr("درايف")}
                         </button>
                       )
                     )}
-                  </div>
-                  <p className="mx-ai">{tr("المحضر يكتبه الفريق أو ويسي — راجعوه قبل ما ترسلونه للدكتورة.")}</p>
+                    {(isLeader || m.createdById === currentUser?.id) && (
+                      <button type="button" className="mb-b t" aria-label={tr("حذف المحضر")} onClick={() => void delMinutes(m)}><Trash2 size={21} aria-hidden /></button>
+                    )}
+                  </footer>
                 </div>
-              </>
-            )}
-          </div>
-        </WxBlock>
+              </article>
+            </div>
+          )}
+        </section>
       </div>
 
       <Dialog open={booking} onClose={() => setBooking(false)} title={tr("احجزوا مع الدكتورة")}>

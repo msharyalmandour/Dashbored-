@@ -1,3 +1,4 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { Art } from "../components/kit/Kit";
 import { HNum, HeroActs, HeroData } from "../components/hero/HeroData";
 import { useMemo, useRef, useState } from "react";
@@ -338,7 +339,7 @@ export default function Requests() {
       <section className="rq-sec" style={{ marginTop: 0 }}>
         <div className="rq-list">
           {loading ? (
-            <p className="rq-empty">{tr("نحمّل الطلبات…")}</p>
+            <WesyLoad title={tr("ويسي يجيب الطلبات")} />
           ) : shown.length === 0 ? (
             <p className="rq-empty">
               <Art name="inbox" />

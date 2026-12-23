@@ -181,6 +181,10 @@ export function getGreeting(date: Date = new Date()): Greeting {
 
 export { arabicMonths, arabicWeekdays, arabicWeekdaysShort };
 
+/** «Sunday, 20 December 2026» لملفات التصدير (إنجليزي دايمًا) */
+export const formatDateFullEn = (value: string): string =>
+  parseDate(value).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(/^(\w+),? /, "$1, ");
+
 /** «24 October 2026» دايمًا بالإنجليزي — لصفحات البحث وملفاتها */
 export function formatDateLongEn(value: string): string {
   const date = parseDate(value);

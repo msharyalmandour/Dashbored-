@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import MissingIds from "../components/export/MissingIds";
 import { WSpin } from "../components/brand/WLogo";
 import { Link } from "react-router-dom";
 import { ArrowDown } from "lucide-react";
@@ -6,7 +7,10 @@ import Pond from "../components/hero/Pond";
 import { HNum, HRing, HeroData } from "../components/hero/HeroData";
 import { WxPath } from "../components/wx/Wx";
 import "../styles/write.css";
+import { useEthicalApproval } from "../hooks/useEthicalApproval";
 import { useResearchProject } from "../hooks/useResearchProject";
+import { wesyCover } from "../lib/coverInfo";
+import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { useProposal } from "../hooks/useProposal";
 import { useMethodology } from "../hooks/useMethodology";
 import { useTeamRoster } from "../hooks/useTeamRoster";
@@ -59,6 +63,7 @@ export default function FullDocumentExport() {
   const { surveys } = useSurveys();
   const { tasks } = useTasksData();
   const { events } = useCalendarEvents();
+  const { ethicalApproval } = useEthicalApproval();
   // أسلوب التوثيق: APA افتراضيًا كما كان، وVancouver (مرقّم حسب الظهور) للتمريض/الصحي
   const [citationStyle, setCitationStyle] = useState<CitationStyle>("apa");
 
@@ -83,10 +88,10 @@ export default function FullDocumentExport() {
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportError, setExportError] = useState("");
   const [exportNote, setExportNote] = useState("");
-  const [lastStyle, setLastStyle] = useState<"dark" | "official">("official");
   const exporting = exportingWord || exportingPdf;
 
   const exportInput: WordExportInput = {
+    ethicalApproval,
     projectTitle: project?.titleAr || project?.title || "",
     abstract: project?.abstract ?? "",
     titleAr: project?.titleAr,
@@ -110,20 +115,41 @@ export default function FullDocumentExport() {
     appendix,
     timeline,
   };
-  const baseName = project?.title || tre("المقترح البحثي");
+  const baseName = project?.titleEn?.trim() || project?.title || "Research Proposal";
 
-  const exportWord = async (style: "dark" | "official") => {
+  // كرت الانتظار يبدأ قبل الغلاف وينقفل بعد ما ينزل الملف، وبعده كرت الأرقام الناقصة
+  const missingRef = useRef<string[]>([]);
+  const [noIds, setNoIds] = useState<string[]>([]);
+  const wait = (on: boolean) => {
+    if (on) document.documentElement.dataset.docExport = "1";
+    else delete document.documentElement.dataset.docExport;
+    window.dispatchEvent(new CustomEvent("wesync:doc-english", { detail: { state: on ? "cover" : "idle", left: 0 } }));
+    if (on) missingRef.current = [];
+  };
+
+  /** ويسي يجيب بيانات الغلاف، ويحفظ الأسماء اللي ما لقى رقمها */
+  const withCover = async (): Promise<WordExportInput> => {
+    const cover = await wesyCover(project?.supervisorName ?? "");
+    const missing = roster.filter((m) => !cover.ids[m.name]).map((m) => m.name.split(/\s+/)[0]);
+    missingRef.current = isSupabaseConfigured ? missing : [];
+    return { ...exportInput, cover };
+  };
+
+  const exportWord = async () => {
     if (exporting) return;
     setExportingWord(true);
     setExportError("");
     setExportNote("");
+    wait(true);
     try {
-      const blob = await buildProposalWordDoc(exportInput, style);
-      downloadWordDoc(blob, style === "dark" ? `${baseName} — Wesync.docx` : `${baseName}.docx`);
+      const blob = await buildProposalWordDoc(await withCover());
+      downloadWordDoc(blob, `${baseName}.docx`);
+      setNoIds(missingRef.current);
     } catch {
       setExportError(tre("ما نزل ملف Word — صار خطأ أثناء إنشاء الملف. جرّبوا مرة ثانية، وإذا تكرر أبلغونا."));
     } finally {
       setExportingWord(false);
+      wait(false);
     }
   };
 
@@ -132,8 +158,10 @@ export default function FullDocumentExport() {
     setExportingPdf(true);
     setExportError("");
     setExportNote("");
+    wait(true);
     try {
-      const how = await downloadFullPdf(exportInput, `${baseName}.pdf`);
+      const how = await downloadFullPdf(await withCover(), `${baseName}.pdf`);
+      setNoIds(missingRef.current);
       if (how === "print") {
         setExportNote(tre("تعذر إنشاء ملف PDF مباشرة، ففتحنا نافذة طباعة بنفس المحتوى — اختاروا «حفظ كـ PDF» منها."));
       }
@@ -141,6 +169,7 @@ export default function FullDocumentExport() {
       setExportError(tre("ما نزل ملف PDF — تأكدوا أن المتصفح يسمح بالنوافذ المنبثقة ثم جرّبوا مرة ثانية."));
     } finally {
       setExportingPdf(false);
+      wait(false);
     }
   };
 
@@ -175,19 +204,19 @@ export default function FullDocumentExport() {
       ),
     },
     {
-      key: "background", name: tr("الخلفية والأدبيات"), title: "1. Background and Literature Review", ok: has(sectionContent(sections, "background")) && has(sectionContent(sections, "literature-review")),
-      body: <><Narrative text={sectionContent(sections, "background")} /><Narrative text={sectionContent(sections, "literature-review")} /></>,
+      key: "background", name: tr("الخلفية والأدبيات"), title: "1. Background", ok: has(sectionContent(sections, "background")) && has(sectionContent(sections, "literature-review")),
+      body: <><Narrative text={sectionContent(sections, "background")} /><h3 data-own-color="">2. Literature Review</h3><Narrative text={sectionContent(sections, "literature-review")} /></>,
     },
     {
-      key: "problem", name: tr("مشكلة البحث"), title: "2. Research Problem", ok: has(sectionContent(sections, "problem")),
+      key: "aim", name: tr("الهدف والأسئلة"), title: "3. Purpose of the Study", ok: has(aim.statement) && questions.length > 0,
+      body: <><Narrative text={aim.statement} /><h3 data-own-color="">3.1 Research Questions</h3>{questions.length > 0 ? <ol>{questions.map((q) => <li key={q.id} dir="auto">{q.text}</li>)}</ol> : <p className="xp-no">{tre("لم تتم صياغتها بعد.")}</p>}</>,
+    },
+    {
+      key: "problem", name: tr("مشكلة البحث"), title: "4. Problem Statement", ok: has(sectionContent(sections, "problem")),
       body: <><Narrative text={sectionContent(sections, "problem")} />{gap.gapStatement.trim() && <blockquote><h3 data-own-color="">Research Gap</h3><Narrative text={gap.gapStatement} /></blockquote>}</>,
     },
     {
-      key: "aim", name: tr("الهدف والأسئلة"), title: "3. Study Aim", ok: has(aim.statement) && questions.length > 0,
-      body: <><Narrative text={aim.statement} /><h3 data-own-color="">4. Research Questions</h3>{questions.length > 0 ? <ol>{questions.map((q) => <li key={q.id} dir="auto">{q.text}</li>)}</ol> : <p className="xp-no">{tre("لم تتم صياغتها بعد.")}</p>}</>,
-    },
-    {
-      key: "methodology", name: tr("المنهجية"), title: "5. Methodology", ok: has(methodology.studyDesign) && has(methodology.sampling.sampleSize) && methodology.dataCollectionMethods.length > 0,
+      key: "methodology", name: tr("المنهجية"), title: "5. Methods", ok: has(methodology.studyDesign) && has(methodology.sampling.sampleSize) && methodology.dataCollectionMethods.length > 0,
       body: (
         <div className="xp-fs">
           <Field label={tre("أ. تصميم الدراسة — Design")} value={methodology.studyDesign} />
@@ -231,8 +260,7 @@ export default function FullDocumentExport() {
   const missing = pages.filter((x) => !x.ok);
   const files = [
     { k: "pdf", t: "PDF", d: tr("للإرسال والقراءة"), busy: exportingPdf, run: () => void exportPdf(), title: tr("ملف PDF حقيقي ينزل مباشرة بنفس محتوى الوثيقة الكاملة") },
-    { k: "word", t: "Word", d: tr("الرسمي، للتسليم والدرايف"), busy: exportingWord && lastStyle === "official", run: () => { setLastStyle("official"); void exportWord("official"); }, title: tr("أبيض بنسق الروبريك الرسمي — للتسليم والطباعة ولرفعه على Google Drive") },
-    { k: "dark", t: "Word", d: tr("داكن، للعرض بوورد فقط"), busy: exportingWord && lastStyle === "dark", run: () => { setLastStyle("dark"); void exportWord("dark"); }, title: tr("تصميم Wesync الداكن يظهر صح بـ Microsoft Word فقط — Google Drive وGoogle Docs ما يعرضون خلفية الصفحة فيطلع النص باهت") },
+    { k: "word", t: "Word", d: tr("الرسمي، للتسليم والدرايف"), busy: exportingWord, run: () => void exportWord(), title: tr("أبيض بنسق الروبريك الرسمي — للتسليم والطباعة ولرفعه على Google Drive") },
   ];
 
   return (
@@ -259,6 +287,7 @@ export default function FullDocumentExport() {
           </button>
         ))}
       </div>
+      {noIds.length > 0 && <MissingIds names={noIds} onClose={() => setNoIds([])} />}
       {(exportError || exportNote) && <p role={exportError ? "alert" : "status"} className="xp-msg">{exportError || exportNote}</p>}
 
       <WxPath items={pages.map((x) => ({ key: x.key, label: x.name, done: x.ok }))} activeKey={pages[at].key} onPick={setOpen} label={tr("صفحات الملف")} />

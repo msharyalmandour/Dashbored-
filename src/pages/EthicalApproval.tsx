@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, ExternalLink, Eye, FileCheck2, FileText, Wand2 } from "lucide-react";
+import { Check, ExternalLink, FileCheck2, FileDown, FileText, Wand2 } from "lucide-react";
 import { WSpin } from "../components/brand/WLogo";
 import AgentWave from "../components/ui/AgentWave";
 import FileAttach from "../components/FileAttach";
@@ -14,7 +14,8 @@ import { useResearchProject } from "../hooks/useResearchProject";
 import { useProposal } from "../hooks/useProposal";
 import { useMethodology } from "../hooks/useMethodology";
 import { useTeamRoster } from "../hooks/useTeamRoster";
-import { buildEthicalApprovalDoc } from "../lib/ethicalApprovalExport";
+import { buildEthicalApprovalDoc, ethicsDoc } from "../lib/ethicalApprovalExport";
+import { savePdf } from "../lib/docs/html";
 import { downloadWordDoc } from "../lib/wordExport";
 import { PRINCIPLE_KEYS, ethicsStepsDone, principlesAnswered } from "../lib/writeProgress";
 import { dualEthicsGate, siteEthicsOf } from "../lib/ethicsDual";
@@ -130,14 +131,12 @@ export default function EthicalApprovalPage() {
     updateEthicalApproval({ piName: leader?.name ?? "", piEmail: leader?.email ?? "", otherResearchers: others });
   };
 
-  const exportWord = async (style: "dark" | "official") => {
+  const exportFile = async (kind: "word" | "pdf") => {
     setExporting(true);
     try {
-      const blob = await buildEthicalApprovalDoc(
-        { projectTitle: project?.title ?? "", aim: aim.statement, design: methodology.studyDesign, setting: methodology.studySetting, ethicalApproval: ea },
-        style,
-      );
-      downloadWordDoc(blob, style === "dark" ? tr("طلب-الموافقة-الأخلاقية — Wesync.docx") : tr("طلب-الموافقة-الأخلاقية.docx"));
+      const input = { projectTitle: project?.titleEn?.trim() || project?.title || "", aim: aim.statement, design: methodology.studyDesign, setting: methodology.studySetting, methodology, ethicalApproval: ea };
+      if (kind === "word") downloadWordDoc(await buildEthicalApprovalDoc(input), "Ethical Approval Application.docx");
+      else await savePdf(ethicsDoc(input), "Ethical Approval Application.pdf");
     } finally {
       setExporting(false);
     }
@@ -221,7 +220,7 @@ export default function EthicalApprovalPage() {
                     {tr("التالي: {0} ←", stopLabel(STOPS[idx + 1]))}
                   </button>
                 ) : (
-                  <button type="button" className="wx-btn white" onClick={() => void exportWord("official")} disabled={exporting}>
+                  <button type="button" className="wx-btn white" onClick={() => void exportFile("word")} disabled={exporting}>
                     {exporting ? <WSpin size={16} /> : <FileCheck2 size={16} aria-hidden />}
                     {tr("نموذج التقديم الرسمي (Word)")}
                   </button>
@@ -486,16 +485,16 @@ export default function EthicalApprovalPage() {
           <WxBlock id="wx-rail" className="wx-rail-block" title={tr("محطات النموذج")}>
             <WxRail items={items} activeKey={String(idx)} onPick={pick} label={tr("نموذج الموافقة الأخلاقية")} />
           </WxBlock>
-          <WxBlock id="wx-doc" title={tr("النموذج")} sub={tr("الرسمي هو اللي يُقدَّم للجنة")}>
+          <WxBlock id="wx-doc" title={tr("النموذج")} sub={tr("نفس الشكل بالملفين")}>
             <div className="wx-card">
               <div className="wx-btns">
-                <button type="button" className="wx-btn white full" onClick={() => void exportWord("official")} disabled={exporting} title={tr("نسق KAU الرسمي (أبيض) — هذا اللي يُقدَّم للجنة")}>
+                <button type="button" className="wx-btn white full" onClick={() => void exportFile("word")} disabled={exporting} title={tr("الرسمي هو اللي يُقدَّم للجنة")}>
                   {exporting ? <WSpin size={16} /> : <FileCheck2 size={17} aria-hidden />}
                   {tr("Word الرسمي")}
                 </button>
-                <button type="button" className="wx-btn full" onClick={() => void exportWord("dark")} disabled={exporting} title={tr("نسخة بتصميم Wesync الداكن للمراجعة على الشاشة")}>
-                  <Eye size={17} aria-hidden />
-                  {tr("نسخة Wesync للمراجعة")}
+                <button type="button" className="wx-btn full" onClick={() => void exportFile("pdf")} disabled={exporting}>
+                  <FileDown size={17} aria-hidden />
+                  {tr("صدّر PDF")}
                 </button>
               </div>
             </div>

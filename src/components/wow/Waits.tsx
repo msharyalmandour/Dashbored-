@@ -1,7 +1,6 @@
-import PixelWesy from "../brand/PixelWesy";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { FileText, Library } from "lucide-react";
-import { tr } from "../../lib/i18n";
+import { WesyOnW } from "../brand/WesyLoad";
 
 /* انتظارات طويلة فعلًا (20-30 ثانية) — كل وحدة تقول وش يصير الحين */
 
@@ -9,6 +8,7 @@ import { tr } from "../../lib/i18n";
 export function TopoWait({ children, sub }: { children: ReactNode; sub?: string }) {
   return (
     <div className="tw" role="status">
+      <WesyOnW />
       <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden>
         <path fill="#12264A" d="M-40 60C40-60 260-50 430 20S480 240 330 290 60 300-30 230-90 140-40 60z" />
         <path fill="#1B3B73" d="M60 20C170-60 360-20 420 70S360 250 250 230 190 170 120 190 -20 100 60 20z" />
@@ -62,28 +62,11 @@ export function ThumbWait({ done = false, children }: { done?: boolean; children
   );
 }
 
-/** لو الصفحة تأخرت: غيمة صغيرة تنط فوق الاسم */
-export function SlowMascot() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setOn(true), 1200);
-    return () => clearTimeout(t);
-  }, []);
-  if (!on) return null;
-  return (
-    <div className="sm-c">
-      <PixelWesy act="walk" size={120} loop />
-      <b dir="ltr">Wesync</b>
-      <small>{tr("النت بطيء شوي، ثواني وتفتح.")}</small>
-    </div>
-  );
-}
-
-/** كوكب ألوانه تتحرك جواه: بحث طويل، وتقدرون تطلعون وننبّهكم */
+/** ويسي يمشي على الـW: بحث طويل، وتقدرون تطلعون وننبّهكم */
 export function PlanetWait({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="pwt" role="status">
-      <span aria-hidden><i /><i /><i /></span>
+      <WesyOnW />
       <b>{title}</b>
       <small>{sub}</small>
     </div>

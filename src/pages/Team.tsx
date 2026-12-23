@@ -1,3 +1,4 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import GuestPass from "../components/opal/GuestPass";
 import Stone from "../components/opal/Stone";
 import Sheet from "../components/ds/Sheet";
@@ -628,7 +629,7 @@ export default function Team() {
 
       <section aria-label={tr("الأعضاء")} aria-busy={teamLoading || undefined}>
         {teamLoading ? (
-          <div className="crew-g" role="status" aria-label={tr("نحمّل الأعضاء…")}><i className="tm-skel crew-sk" /><i className="tm-skel crew-sk" /></div>
+          <WesyLoad title={tr("ويسي ينادي الفريق")} />
         ) : (
           <div className="crew-g" data-n={Math.min(4, roster.length + 1)}>
             {roster.map((member, i) => {

@@ -1,3 +1,4 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { useState } from "react";
 import { askConfirm } from "../components/modals/ConfirmHost";
 import { Link, useNavigate } from "react-router-dom";
@@ -38,7 +39,7 @@ export default function Surveys() {
       {error && <p className="kt" role="alert">{error}</p>}
 
       {loading ? (
-        <p className="fine">{tr("جاري التحميل…")}</p>
+        <WesyLoad title={tr("ويسي يجيب استبياناتكم")} />
       ) : surveys.length === 0 ? (
         <div className="tl-e"><Art name="ticks" /><h2>{tr("ما عندكم استبيانات بعد")}</h2><p>{tr("ابدؤوا بالهدف، ونمشي معكم خطوة خطوة.")}</p></div>
       ) : (

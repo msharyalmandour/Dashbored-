@@ -130,7 +130,7 @@ export default function TeamContribution() {
   );
 
   if (!tid) return <EmptyState icon={Users} title={tr("لسه ما فيه فريق")} why={tr("ادخلوا بحساب الفريق عشان يسجّل الشغل باسمكم.")} />;
-  if (!pack || ((rosterLoading || tasksLoading) && roster.length === 0)) return <div className="tc" aria-busy="true"><Skeleton lines={5} /></div>;
+  if (!pack || ((rosterLoading || tasksLoading) && roster.length === 0)) return <div className="tc" aria-busy="true"><Skeleton block /></div>;
   if (roster.length === 0) return <EmptyState icon={Users} title={tr("لسه ما فيه أعضاء")} why={tr("ادعوا فريقكم من صفحة الفريق، والسجل هنا يلتقط الشغل.")} action={tr("صفحة الفريق")} onAction={() => navigate("/team")} />;
 
   const saveLog = async () => {

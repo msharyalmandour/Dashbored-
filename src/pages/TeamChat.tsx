@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { WSpin } from "../components/brand/WLogo";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AlarmClock, BarChart3, CalendarPlus, Download, FileUp, Mic, NotebookPen, SendToBack, BellRing, BookOpen, Check, CheckSquare, ChevronLeft, CircleAlert, CircleCheck, Copy, CornerUpLeft, FileText, Link2, MessageCircle, MoreHorizontal, Pencil, Plus, Search, SendHorizontal, Trash2, X } from "lucide-react";
 import Dialog from "../components/ui/Dialog";
 import Avatar from "../components/ui/Avatar";
@@ -169,6 +169,14 @@ export default function TeamChat() {
   const { papers } = useEvidencePapers();
 
   const [text, setText] = useState("");
+  // ?say= : كلام جاهز بخانة الكتابة (مثل «رقمي الجامعي:»)، والمستخدم يكمله ويرسله
+  const [sp, setSp] = useSearchParams();
+  const say = sp.get("say");
+  useEffect(() => {
+    if (!say) return;
+    setText(say);
+    setSp({}, { replace: true });
+  }, [say, setSp]);
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [attach, setAttach] = useState<ChatRef | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);

@@ -1,3 +1,4 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { useState, type CSSProperties } from "react";
 import Dialog from "../components/ui/Dialog";
 import "../styles/team26.css";
@@ -180,7 +181,7 @@ export default function CalendarPage() {
 
       <section className="cal-d" key={selectedDate} aria-live="polite" aria-label={formatDateLong(selectedDate)}>
         <header><h2 data-own-color="">{formatDateLong(selectedDate)}</h2></header>
-        {loading ? <p>{tr("جاري التحميل...")}</p> : dayEvents.length === 0 ? (
+        {loading ? <WesyLoad title={tr("ويسي يجيب مواعيدكم")} /> : dayEvents.length === 0 ? (
           <div className="cal-0"><Art name="cal" /><b>{tr("يومكم فاضي")}</b>{canWrite && <button type="button" className="hbtn" onClick={() => { setForm({ ...form, date: selectedDate }); setShowForm(true); }}>{tr("أضيفوا موعد")}</button>}</div>
         ) : (
           <ul>

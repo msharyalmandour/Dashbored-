@@ -51,12 +51,12 @@ export default function Dialog({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl border border-[rgba(91, 157, 255,.3)] bg-[rgba(24,16,8,.96)] p-6 text-ws-text shadow-[0_40px_120px_rgba(0,0,0,.6)] outline-none backdrop-blur-[18px] sm:rounded-3xl"
+        className="max-h-[90vh] w-full max-w-[560px] overflow-y-auto rounded-t-[36px] bg-[var(--wx-pop)] p-6 text-ws-text shadow-[0_40px_120px_rgba(0,0,0,.6)] outline-none sm:rounded-[36px]"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-kufi text-xl font-extrabold">{title}</h2>
-          <button onClick={onClose} aria-label={tr("إغلاق")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-ws-muted hover:text-ws-text">
-            <X size={16} />
+          <button onClick={onClose} aria-label={tr("إغلاق")} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--wx-pop-3)] text-white">
+            <X size={22} />
           </button>
         </div>
         {children}

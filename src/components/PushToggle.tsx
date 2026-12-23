@@ -1,3 +1,5 @@
+import WesyLoad from "./brand/WesyLoad";
+import { WSpin } from "./brand/WLogo";
 import { GmailLogo } from "./ui/BrandLogos";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -67,40 +69,11 @@ function StatusChip({ kind }: { kind: "on" | "off" | "bad" }) {
   return <span className={`wsa-chip ${kind}`}>{kind === "on" ? tr("● شغّالة") : kind === "bad" ? tr("محظورة") : tr("مطفية")}</span>;
 }
 
-function Spinner({ light = false }: { light?: boolean }) {
-  return <span className={`wsa-spin${light ? " light" : ""}`} aria-hidden="true" />;
-}
+const Spinner = () => <WSpin size={16} />;
 
-/** كرة Wesync تتنفس + 3 نقاط تنط — لما التفعيل ياخذ أكثر من ثانية */
-function Preparing() {
-  return (
-    <div className="mt-2.5 flex items-center gap-2.5 ps-12 text-sm" role="status">
-      <span className="wsa-orb h-5 w-5 shrink-0" aria-hidden="true" />
-      <span>{tr("نجهّز تنبيهاتك")}</span>
-      <span className="wsa-dots inline-flex gap-1" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
-    </div>
-  );
-}
+const Preparing = () => <WesyLoad size="line" title={tr("نجهّز تنبيهاتك")} />;
 
-/** لودينق Wesync الكبير: كرة تتنفس + حلقة ذهبية + نقطة تدور */
-function BigLoader() {
-  return (
-    <div className="flex flex-col items-center gap-3 py-6" role="status" aria-label={tr("نجهّز تنبيهاتك")}>
-      <div className="relative flex h-[72px] w-[72px] items-center justify-center">
-        <div className="wsa-loader-ring" />
-        <div className="wsa-orb h-10 w-10" />
-        <div className="wsa-loader-orbit">
-          <i />
-        </div>
-      </div>
-      <span className="wsa-s">{tr("نجهّز تنبيهاتك")}</span>
-    </div>
-  );
-}
+const BigLoader = () => <WesyLoad title={tr("نجهّز تنبيهاتك")} />;
 
 function SkeletonRows() {
   const row = (w1: string, w2: string, btn: string) => (
@@ -399,7 +372,7 @@ export default function AlertsCard() {
                 {state === "on" && (
                   <div className="ps-12">
                     <button type="button" className="wsa-lnk" onClick={test} disabled={testing}>
-                      {testing && <Spinner light />}
+                      {testing && <Spinner />}
                       {testing ? tr("لحظة") : tr("أرسل إشعار تجريبي")}
                     </button>
                   </div>

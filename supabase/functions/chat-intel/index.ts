@@ -12,6 +12,7 @@ import { storageOwnedByTeam } from "../_shared/guard.ts";
 import { CATCHUP_SCHEMA, CATCHUP_SYSTEM, normalizeCatchup, normalizeSummary, MEETING_SYSTEM, normalizeVoice, riyadhToday, SUMMARY_SCHEMA, SUMMARY_SYSTEM, transcript, VOICE_SCHEMA, VOICE_SYSTEM, type Line } from "./lib.ts";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
 
+// effort مو مدعوم على Haiku 4.5 (يرجّع 400) — ما نبعثه هنا
 const MODEL = "claude-haiku-4-5";
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -37,7 +38,7 @@ async function ask(system: string, schema: unknown, prompt: string, maxTokens = 
     model: MODEL,
     max_tokens: maxTokens,
     system,
-    ...({ thinking: { type: "disabled" }, output_config: { effort: "low", format: { type: "json_schema", schema } } } as Record<string, unknown>),
+    ...({ thinking: { type: "disabled" }, output_config: { format: { type: "json_schema", schema } } } as Record<string, unknown>),
     messages: [{ role: "user", content: prompt }],
   });
   if (res.stop_reason !== "end_turn") return null;

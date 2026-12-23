@@ -27,6 +27,20 @@ def split(src: str):
     return ext, local, body
 
 
+def dedupe_consts(text: str) -> str:
+    """نفس السطر `const X = ...;` في ملفين = نسخة وحدة بس (الدمج بملف واحد يرفض التكرار)."""
+    seen = set()
+    lines = []
+    for line in text.split("\n"):
+        m = re.match(r"^const (\w+) = ", line)
+        if m and line in seen:
+            continue
+        if m:
+            seen.add(line)
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def main():
     name = sys.argv[1]
     entry = ROOT / name / "index.ts"
@@ -62,7 +76,7 @@ def main():
         out.append(body.strip() + "\n")
     out.append(f"// ── {name}/index.ts ──")
     out.append([b for p, b in order if p == entry.resolve()][0].strip() + "\n")
-    text = "\n".join(out)
+    text = dedupe_consts("\n".join(out))
     dest = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     if dest:
         dest.write_text(text)

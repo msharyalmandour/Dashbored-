@@ -313,7 +313,7 @@ export default function FullDocumentExport() {
         <section className="xp-miss has-pond">
           <Pond />
           <div>
-            <h2 data-own-color="">{tr("ناقص {0} صفحات", String(missing.length))}</h2>
+            <h2 data-own-color="">{missing.length >= 3 && missing.length <= 10 ? tr("ناقص {0} صفحات", String(missing.length)) : tr("ناقص {0} صفحة", String(missing.length))}</h2>
             <p>{missing.map((x) => x.name).join("، ")}</p>
           </div>
           <Link to="/proposal" className="hbtn">{tr("كمّلوا الكتابة")}</Link>

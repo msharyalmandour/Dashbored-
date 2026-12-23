@@ -1,28 +1,33 @@
-/* «ويسي الوكيل» — توكنز بس (الشكل النهائي لجلسة التصميم) */
-.wa { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; gap: var(--ds-4); max-inline-size: 820px; margin-inline: auto; padding: var(--ds-4); min-block-size: 70vh; grid-template-rows: auto 1fr auto; }
-.wa__head { display: grid; gap: var(--ds-2); justify-items: start; }
-.wa__head h1 { margin: 0; font-size: var(--ds-fs-xl, 1.5rem); color: var(--ds-text); }
-.wa__head p { margin: 0; color: var(--ds-text-2); font-size: var(--ds-fs-s); }
-.wa__log { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; gap: var(--ds-3); margin: 0; padding: 0; list-style: none; align-content: start; }
-.wa__examples { display: flex; flex-wrap: wrap; gap: var(--ds-2); }
-.wa__examples button { padding: var(--ds-2) var(--ds-3); border-radius: var(--ds-r-m); border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-text); font: inherit; font-size: var(--ds-fs-s); cursor: pointer; text-align: start; }
-.wa__examples button:hover { border-color: var(--wx-blue); }
-.wa__turn { display: grid; min-inline-size: 0; gap: var(--ds-2); padding: var(--ds-3) var(--ds-4); border-radius: var(--ds-r-l); border: 1px solid var(--ds-line); background: var(--ds-surface); }
-.wa__turn--user { justify-self: end; max-inline-size: 85%; background: var(--ds-surface-2); }
-.wa__turn p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ds-text); line-height: 1.7; }
-.wa__turn small { color: var(--ds-text-2); font-size: var(--ds-fs-xs); }
-.wa__steps { display: flex; flex-wrap: wrap; gap: var(--ds-1); margin: 0; padding: 0; list-style: none; }
-.wa__steps li { display: inline-flex; gap: 4px; align-items: center; padding: 2px var(--ds-2); border-radius: 999px; background: var(--ds-surface-2); font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
-.wa__steps li svg { color: var(--ds-accent-text); }
-.wa__steps li.is-bad svg { color: var(--ds-text); }
-.wa__thinking { color: var(--ds-text-2) !important; }
-.wa__error { color: var(--ds-text) !important; font-size: var(--ds-fs-s); }
-.wa__confirm { display: grid; gap: var(--ds-2); padding: var(--ds-3); border-radius: var(--ds-r-m); border: 1px solid color-mix(in srgb, var(--wx-blue) 50%, var(--ds-line)); background: var(--ds-surface-2); }
-.wa__confirm ul { display: grid; gap: var(--ds-1); margin: 0; padding: 0; list-style: none; }
-.wa__confirm label { display: flex; gap: var(--ds-2); align-items: start; font-size: var(--ds-fs-s); color: var(--ds-text); }
-.wa__confirm-actions { display: flex; flex-wrap: wrap; gap: var(--ds-2); }
-.wa__composer { min-inline-size: 0; grid-template-columns: minmax(0, 1fr); display: grid; gap: var(--ds-1); padding-block: var(--ds-2); background: var(--ds-bg, var(--ds-surface)); }
-.wa__row { min-inline-size: 0; display: flex; gap: var(--ds-2); align-items: end; }
-.wa__row textarea { flex: 1; min-inline-size: 0; resize: vertical; padding: var(--ds-2) var(--ds-3); border-radius: var(--ds-r-m); border: 1px solid var(--ds-line); background: var(--ds-surface); color: var(--ds-text); font: inherit; }
-.wa__files, .wa__hint { color: var(--ds-text-2); font-size: var(--ds-fs-xs); }
-.wa__row > button { flex: none; }
+/* «ويسي الوكيل»: الصفحة والمرافق. الألوان من tokens.css بس */
+.wa { --wa-head: var(--ws-font-head, var(--ws-font-head-ar)); display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; max-inline-size: 860px; min-block-size: 74vh; margin-inline: auto; padding: 8px 0; gap: 24px; }
+.wa__head { position: relative; display: flex; align-items: flex-end; gap: 20px; min-inline-size: 0; } .wa__head > div:nth-child(2) { flex: 1; min-inline-size: 0; }
+.wa__face { flex: none; line-height: 0; padding: 14px 14px 0; border-radius: 28px; background: var(--wx-blue); }
+html:root .wa__head :is(h1, h2) { margin: 0; color: var(--ds-text); font: 600 36px/1.4 var(--wa-head); } html:root .wa__head p { margin: 6px 0 0; color: var(--wx-pop-text); font-size: 17px; line-height: 1.7; }
+.wa__tools { display: flex; gap: 6px; align-self: flex-start; } html:root .wa__tools button { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--wx-pop-2); color: var(--ds-text); cursor: pointer; transition: background .2s; } html:root .wa__tools button:hover { background: var(--wx-pop-3); }
+.wa__log { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 14px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+.wa__examples { display: grid; gap: 10px; } html:root .wa__examples button { min-height: 60px; padding: 14px 22px; border: 0; border-radius: 24px; background: var(--wx-pop-2); color: var(--ds-text); font: 500 17px/1.6 var(--ws-font); text-align: start; cursor: pointer; transition: background .2s, transform .3s cubic-bezier(.3, 1.5, .5, 1); } html:root .wa__examples button:hover { background: var(--wx-pop-3); transform: translateX(-6px); } html[dir="ltr"]:root .wa__examples button:hover { transform: translateX(6px); }
+.wa__turn { display: grid; gap: 12px; min-inline-size: 0; animation: wa-up .5s cubic-bezier(.16, 1, .3, 1) both; } @keyframes wa-up { from { opacity: 0; transform: translateY(18px); } }
+.wa__turn p { margin: 0; color: var(--ds-text); font-size: 17px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; } .wa__turn small { color: var(--wx-blue-light); font-size: 14px; }
+.wa__turn--user { justify-self: end; max-inline-size: 86%; padding: 14px 20px; border-radius: 26px 26px 26px 8px; background: var(--wx-blue); } html[dir="ltr"] .wa__turn--user { border-radius: 26px 26px 8px; } .wa__turn--user small { color: var(--ds-text); }
+.wa__steps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; } .wa__steps li { display: flex; align-items: center; gap: 10px; color: var(--wx-pop-text); font-size: 15px; } .wa__steps svg { flex: none; color: var(--wx-blue-text); } .wa__steps .is-bad svg { color: var(--ds-text); }
+html:root .wa__thinking { color: var(--wx-pop-text); } html:root .wa__error { padding: 16px 20px; border-radius: 22px; background: var(--wx-pop-2); }
+
+/* أسويها؟ */
+.wa__confirm { display: grid; gap: 16px; padding: 22px; border-radius: 30px; background: var(--wx-pop-2); } html:root .wa__confirm > b { color: var(--ds-text); font: 600 25px/1.4 var(--wa-head); }
+.wa__confirm ul { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; } .wa__confirm li { display: grid; gap: 10px; min-inline-size: 0; }
+.wa__confirm label { display: flex; align-items: flex-start; gap: 12px; color: var(--ds-text); font-size: 17px; font-weight: 600; line-height: 1.6; cursor: pointer; } .wa__confirm input { flex: none; width: 22px; height: 22px; margin: 3px 0 0; accent-color: var(--wx-blue); }
+html:root .wa__warn { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--ws-c-danger); color: var(--ws-c-on-accent); font-size: 16px; font-weight: 600; line-height: 1.6; } .wa__warn svg { flex: none; margin-top: 4px; }
+.wa__quote { margin: 0; padding: 16px 20px; border-radius: 20px; background: var(--ds-text); } html:root .wa__quote p { color: var(--ws-c-on-accent); font-size: 16px; line-height: 1.8; } .wa__quote .is-cut { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+html:root .wa__quote button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--wx-blue-deep); font: 600 15px var(--ws-font); cursor: pointer; }
+.wa__confirm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.wa__composer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-inline-size: 0; } .wa__row { display: flex; align-items: flex-end; gap: 8px; padding: 8px; border-radius: 30px; background: var(--wx-pop-2); } html:root .wa__row > button { flex: none; width: 50px; min-width: 0; height: 50px; min-height: 0; padding: 0; border-radius: 50%; } html:root .wa__row > button:first-of-type { border: 0; background: var(--wx-pop-3); }
+html:root .wa__row textarea { flex: 1 1 0; width: 0; min-inline-size: 0; min-height: 48px; padding: 11px 8px; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--ds-text); font: 400 17px/1.6 var(--ws-font); resize: none; outline: none; } .wa__row:focus-within { box-shadow: 0 0 0 2px var(--wx-blue); } .wa__row textarea::placeholder { color: var(--wx-pop-text); }
+.wa__files, .wa__hint { padding-inline: 14px; color: var(--wx-pop-text); font-size: 14px; }
+
+/* المرافق */
+.wa.is-docked { min-block-size: 0; height: 100%; padding: 18px; gap: 16px; } .wa.is-docked .wa__head { align-items: center; gap: 14px; } .wa.is-docked .wa__face { padding: 8px 8px 0; border-radius: 20px; } html:root .wa.is-docked .wa__head h2 { font-size: 25px; } .wa.is-docked .wa__tools { align-self: center; }
+.wa.is-docked .wa__log { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--wx-pop-3) transparent; } .wa.is-docked .wa__confirm { padding: 18px; }
+@media (max-width: 767px) { .wa:not(.is-docked) .wa__head { flex-wrap: wrap; } .wa:not(.is-docked) .wa__head > div:nth-child(2) { order: 3; flex-basis: 100%; } .wa__tools { margin-inline-start: auto; } html:root .wa__row textarea { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .wa__turn { animation: none; } }
+[data-reduce-motion="true"] .wa__turn { animation: none; }

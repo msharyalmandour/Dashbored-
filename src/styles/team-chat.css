@@ -11,7 +11,7 @@
 
   /* الرأس */
   .tc-head { display: flex; align-items: center; gap: 12px; }
-  .tc-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; color: #F4F4F5; }
+  .tc-title { margin: 0; font-size: 22px; font-family: var(--ws-font-head); font-weight: 800; line-height: 1.3; color: #F4F4F5; }
   .tc-sub { margin: 2px 0 0; font-size: 14px; color: #A1A1AA; }
   .tc-sub .dot { color: #5B9DFF; }
   .tc-faces { display: flex; align-items: center; margin-inline-start: auto; }
@@ -155,7 +155,7 @@
 
   /* الحالات */
   .tc-empty { margin: auto 0; padding: 28px 8px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; animation: tcIn .5s cubic-bezier(.2,.8,.2,1) both; }
-  .tc-empty h2 { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.4; color: #F4F4F5; }
+  .tc-empty h2 { margin: 0; font-size: 24px; font-family: var(--ws-font-head); font-weight: 800; line-height: 1.4; color: #F4F4F5; }
   .tc-empty p { margin: 0; max-width: 320px; font-size: 16px; line-height: 1.7; color: #A1A1AA; }
   .tc-slot { width: 56px; height: 56px; flex: none; margin-inline-start: -10px; border-radius: 50%; display: grid; place-items: center; color: #5B9DFF; background: #120C09; border: 1.5px dashed rgba(190,214,250,.35); }
   .tc-skel { border-radius: var(--ws-r-m); background: rgba(255, 255, 255,.06); }

@@ -157,7 +157,7 @@
 }
 
 :root[data-theme="black"] .lh-title {
-  font-size: clamp(44px, 5vw, 68px) !important;
+  font-size: clamp(44px, 5vw, 68px) !important; font-family: var(--ws-font-head);
   line-height: 1.05 !important;
   font-weight: 700 !important;
 }
@@ -175,7 +175,7 @@
 }
 
 :root[data-theme="black"] .lh-act .lh-step {
-  font-size: clamp(26px, 3vw, 36px);
+  font-size: clamp(26px, 3vw, 36px); font-family: var(--ws-font-head);
   font-weight: 700;
   color: #fff !important;
   line-height: 1.25;

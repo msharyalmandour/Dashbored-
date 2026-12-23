@@ -6,7 +6,7 @@
 .pw h1, .pw h2, .pw h3 { font-weight: 400; color: #fff; margin: 0; }
 .pw-eyebrow { color: var(--pw-sky); font-size: 13px; letter-spacing: .02em; }
 .pw-head { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: flex-end; justify-content: space-between; }
-.pw-head h1 { font-size: clamp(24px, 3.2vw, 36px); line-height: 1.25; max-width: 760px; }
+.pw-head h1 { font-size: clamp(24px, 3.2vw, 36px); font-family: var(--ws-font-head); line-height: 1.25; max-width: 760px; }
 .pw-meta { display: flex; flex-wrap: wrap; gap: 8px; }
 .pw-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border-radius: 999px; font-size: 13px; color: #fff; background: rgba(47, 107, 255, 0.32); border: 1px solid var(--pw-line); }
 .pw-pill.mut { color: var(--pw-mut); background: transparent; }
@@ -92,7 +92,7 @@ button.pw-chip:hover { border-color: var(--pw-sky); }
 .pw-para.flag { border-color: #fff; }
 .pw-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 28px 12px; color: var(--pw-mut); }
 .pw-empty b { color: #fff; font-weight: 400; font-size: 17px; }
-.pw-k { font-size: 30px; line-height: 1; color: #fff; }
+.pw-k { font-size: 30px; font-family: var(--ws-font-head); line-height: 1; color: #fff; }
 .pw-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 760px) { .pw-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pw-stat { padding: 12px; border-radius: 14px; background: #050608; border: 1px solid var(--pw-line); display: flex; flex-direction: column; gap: 6px; }

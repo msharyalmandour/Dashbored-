@@ -1,12 +1,11 @@
-import PixelWesy from "../brand/PixelWesy";
 import { useMemo, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import type { Task } from "../../data/types";
 import type { NextStep } from "../../lib/nextSteps";
 import type { ReviewIssue } from "../../lib/taskLinks";
 import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
 import { daysUntil, getGreeting } from "../../lib/date";
+import PopCard from "../ui/PopCard";
 import StreakWin from "./StreakWin";
 import HomeDock from "./HomeDock";
 import DaySheet from "./DaySheet";
@@ -14,6 +13,9 @@ import PhoneHome, { type PhoneRow } from "./PhoneHome";
 import { dayItems } from "./dayItems";
 import { num } from "../v3/WriteHeader";
 import { dateAt, useUpcoming } from "./TeamMeetLux";
+import { useAuth } from "../../context/AuthContext";
+import { isFemaleUser } from "../../lib/gender";
+import { lateNightLine } from "../../lib/wesyGreeting";
 import { tr } from "../../lib/i18n";
 import "../../styles/lux-home.css";
 import "../../styles/wesy26.css";
@@ -49,6 +51,7 @@ export default function LuxHome(props: {
   front?: boolean;
 }) {
   const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, canWrite, onSetDeadline, top, more, front = true, collected, target, hasSurvey } = props;
+  const { currentUser } = useAuth();
   const { next, all: meets } = useUpcoming(now);
   const { items: feedback, patch } = useSupervisorFeedback();
   const openNotes = feedback.filter((f) => f.status === "open");
@@ -83,7 +86,7 @@ export default function LuxHome(props: {
 
   return (
     <div className="oh">
-      <PhoneHome {...{ firstName, hello, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }} part={hour === "morning" ? "day" : "eve"} dock={<HomeDock items={items} now={now} />} />
+      <PhoneHome {...{ firstName, hello, calm: lateNightLine(now, isFemaleUser(currentUser)), todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }} part={hour === "morning" ? "day" : "eve"} dock={<HomeDock items={items} now={now} />} />
       <DaySheet items={items} today={todayIso} />
 
       {top ? <div className="oh-rest">{top}</div> : null}
@@ -92,31 +95,22 @@ export default function LuxHome(props: {
 
       {front && (!note || noteLater) && <StreakWin weeks={weeks.weeks} uid={uid} />}
 
-      {front && note && !noteLater && createPortal(
-        <div className="oh-modal" role="dialog" aria-modal="true" aria-label={tr("ملاحظة المشرف/ة")}>
-          <div className="oh-modal-card">
-            <div className="oh-modal-copy">
-              <p className="oh-modal-k">{tr("ملاحظة من الدكتورة")}</p>
-              <h2>«{note.comment}»</h2>
-              <p>{tr("اقرؤوها. إذا خلصتوا، علّموها. إذا لا، سكّروا النافذة وترجع بعدين.")}</p>
-              <div className="oh-modal-acts">
-                <button type="button" className="oh-modal-b" onClick={() => patch(note.id, { status: "done" })}>
-                  {tr("قرأتها، خلصت")}
-                </button>
-                <Link to="/feedback" className="oh-modal-b">
-                  {tr("افتحوا الملاحظة")}
-                </Link>
-              </div>
-            </div>
-            <div className="oh-modal-visual">
-              <button type="button" className="oh-modal-x" onClick={() => setNoteLater(true)} aria-label={tr("بعدين")}>
-                ×
-              </button>
-              <PixelWesy act="write" rounds={3} />
-            </div>
-          </div>
-        </div>,
-        document.body,
+      {front && note && !noteLater && (
+        <PopCard
+          onClose={() => setNoteLater(true)}
+          title={tr("ملاحظة من الدكتورة")}
+          photo="/ph/m1.webp"
+          focus="50% 22%"
+          act="write"
+          actions={
+            <>
+              <button type="button" className="pc-go" onClick={() => patch(note.id, { status: "done" })}>{tr("قرأتها، خلصت")}</button>
+              <Link to="/feedback" className="pc-no">{tr("افتحوا الملاحظة")}</Link>
+            </>
+          }
+        >
+          <blockquote className="pc-say" dir="auto">{note.comment}</blockquote>
+        </PopCard>
       )}
     </div>
   );

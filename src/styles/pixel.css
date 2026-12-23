@@ -32,8 +32,8 @@
 .scr-top .v { stroke: #7AA8FF; animation: scr-arc 1.1s cubic-bezier(.2,.8,.2,1) .15s both; }
 @keyframes scr-arc { from { stroke-dasharray: 0 100; } }
 .scr-top p { position: absolute; inset: auto 0 0; margin: 0; }
-.scr-top b { display: block; font-size: 68px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
-.scr-top small { margin-inline-start: 2px; font-size: 26px; font-weight: 700; color: #A9B4CC; }
+.scr-top b { display: block; font-size: 68px; font-family: var(--ws-font-head); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.scr-top small { margin-inline-start: 2px; font-size: 26px; font-family: var(--ws-font-head); font-weight: 700; color: #A9B4CC; }
 .scr-top span { display: block; margin-top: 4px; font-size: 15px; color: #C3CCDF; }
 .scr-tree { display: block; width: min(100%, 520px); height: 34px; margin: 12px auto 0; }
 .scr-tree path { fill: none; stroke: #33405C; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 400; animation: scr-tree .8s ease-out .5s both; }
@@ -97,7 +97,7 @@
 /* ── جلسة التركيز ── */
 .fcs { position: fixed; inset: 0; z-index: 265; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: auto; padding: calc(64px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); background: radial-gradient(90% 55% at 50% 108%, #3D6FD6, transparent), #0B0E16; color: #fff; text-align: center; animation: wow-in .25s ease-out both; }
 .fcs.on { background: linear-gradient(#0F2148, #2F5CA8 78%); }
-.fcs h2 { margin: 0 0 10px; color: #fff; font-size: 30px; font-weight: 700; }
+.fcs h2 { margin: 0 0 10px; color: #fff; font-size: 30px; font-family: var(--ws-font-head); font-weight: 700; }
 .fcs-x { position: absolute; z-index: 3; top: calc(14px + env(safe-area-inset-top)); inset-inline-end: 16px; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
 .fcs-set, .fcs-run, .fcs-done { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 420px; }
 .fcs-dial { position: relative; width: min(300px, 78vw); aspect-ratio: 1; }
@@ -105,7 +105,7 @@
 .fcs-dial line { stroke: #343E56; stroke-width: 3.5; stroke-linecap: round; transition: stroke .2s; }
 .fcs-dial line.lit { stroke: #7AA8FF; }
 .fcs-dial p { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; pointer-events: none; }
-.fcs-dial b { font-size: 84px; font-weight: 800; line-height: 1; }
+.fcs-dial b { font-size: 84px; font-family: var(--ws-font-head); font-weight: 800; line-height: 1; }
 .fcs-dial p span { margin-top: 6px; font-size: 16px; color: #C3CCDF; }
 .fcs-dial input { position: absolute; inset: auto 27% 17%; width: 46%; height: 30px; accent-color: #7AA8FF; }
 .fcs-step { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
@@ -122,7 +122,7 @@
 .fcs-wz { position: absolute; z-index: 1; bottom: calc(6% + env(safe-area-inset-bottom)); left: 50%; width: 150px; height: 150px; margin-left: -75px; }
 .fcs-run { align-self: center; margin-bottom: auto; padding-top: 6vh; }
 .fcs-task { margin: 0; font-size: 18px; font-weight: 700; }
-.fcs-clock { font-size: min(27vw, 118px); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.fcs-clock { font-size: min(27vw, 118px); font-family: var(--ws-font-head); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .fcs-seg { display: flex; gap: 5px; width: 100%; max-width: 330px; margin: 8px 0 14px; }
 .fcs-seg i { position: relative; flex: 1; height: 12px; overflow: hidden; border-radius: 5px; background: rgba(255,255,255,.2); }
 .fcs-seg i::after { content: ""; position: absolute; inset: 0; background: #fff; transform: scaleX(var(--f)); transform-origin: right; transition: transform 1s linear; }

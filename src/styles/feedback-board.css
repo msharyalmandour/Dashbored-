@@ -14,7 +14,7 @@
 @keyframes fb-drift { to { transform: translate3d(-12%, 12%, 0) scale(1.08); } }
 .fb-eyebrow { display: inline-flex; align-items: center; gap: var(--ds-1); margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); }
 .fb-title { margin: 0; font: 700 var(--ds-fs-xl)/1.2 var(--ds-font-display); color: var(--ds-text); }
-[dir="ltr"] .fb-title { font-weight: 400; }
+[dir="ltr"] .fb-title { font-weight: 600; }
 .fb-sub { margin: 0; max-inline-size: 64ch; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text-2); }
 
 .fb-stats { display: flex; flex-wrap: wrap; gap: var(--ds-2) var(--ds-5); margin: var(--ds-2) 0 0; }

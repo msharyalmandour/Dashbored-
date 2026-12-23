@@ -7,6 +7,8 @@ import { useResearchStages } from "../../hooks/useResearchStages";
 import { useEvidencePapers } from "../../hooks/useEvidencePapers";
 import { useTeamRoster } from "../../hooks/useTeamRoster";
 import { getCurrentStage } from "../../lib/progress";
+import { isFemaleUser } from "../../lib/gender";
+import { lateNightLine } from "../../lib/wesyGreeting";
 import { daysUntil, getGreeting, riyadhNow, submissionCountdown } from "../../lib/date";
 import { stageTitle } from "../../lib/journeyEngine";
 import { openAgent } from "../../lib/agentBus";
@@ -43,8 +45,8 @@ function dueText(due: string): string {
   return d <= 10 ? tr("باقي {0} أيام", d) : tr("باقي {0} يوم", d);
 }
 
-function greeting(): string {
-  return getGreeting(riyadhNow()).text;
+function greeting(female: boolean): string {
+  return lateNightLine(riyadhNow(), female) ?? getGreeting(riyadhNow()).text;
 }
 
 export default function HomeV2() {
@@ -100,7 +102,7 @@ export default function HomeV2() {
         <div className="hm-hero__body">
           {project?.title?.trim() && <p className="hm-hero__project" title={project.title}>{project.title}</p>}
           <h1 className="hm-hero__title" data-own-color="">
-            {greeting()}
+            {greeting(isFemaleUser(currentUser))}
             {firstName ? `، ${firstName}` : ""}
           </h1>
           <p className="hm-hero__stage">

@@ -1,8 +1,8 @@
 import { type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, ChevronLeft, TrendingUp } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronLeft, TrendingUp } from "lucide-react";
 import type { NextStep } from "../../lib/nextSteps";
-import type { ReviewIssue } from "../../lib/taskLinks";
+import { issueParts, type ReviewIssue } from "../../lib/taskLinks";
 import { pageSceneFor } from "../../data/pageScenes";
 import { openAgent } from "../../lib/agentBus";
 import { formatDateShort, formatWeekday } from "../../lib/date";
@@ -25,9 +25,11 @@ function Pic({ to }: { to: string }) {
 }
 
 /** الرئيسية لكل الشاشات: سماء، ثم خطوات اليوم على خط واحد (الحالية أكبرها)، ثم كروت مرسومة كرتين بالصف */
-export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock }: {
+export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock }: {
   firstName: string;
   hello: string;
+  /** بعد ١٢ الليل: سطر يهدّي مكان التاريخ */
+  calm?: string | null;
   part: "day" | "eve";
   todayIso: string;
   pct: number;
@@ -59,7 +61,7 @@ export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysL
         <i className="hph-gr" aria-hidden />
         <h1>
           {trx("{0} يا {1}،", hello, <bdi>{firstName}</bdi>)}
-          <small>{formatWeekday(todayIso)} · {formatDateShort(todayIso)}</small>
+          <small>{calm ?? `${formatWeekday(todayIso)} · ${formatDateShort(todayIso)}`}</small>
         </h1>
       </header>
 
@@ -113,14 +115,24 @@ export default function PhoneHome({ firstName, hello, part, todayIso, pct, daysL
       {blockers.length > 0 && (
         <>
           <h2>{tr("يوقف شغلكم")}</h2>
-          <div className="hph-stop">
-            {blockers.map((b) => b.id === "deadline" && canWrite
-              ? <button key={b.id} type="button" className="hph-row" onClick={onSetDeadline}>{b.text}</button>
-              : <Link key={b.id} to={b.to} className="hph-row">{b.text}</Link>)}
+          <div className="stp">
+            {blockers.map((b) => {
+              const { title, sub } = issueParts(b.text);
+              const inner = (
+                <>
+                  <b className="stp-n">{num(b.count)}</b>
+                  <strong dir="auto">{title}</strong>
+                  {sub && <small dir="auto">{sub}</small>}
+                  <em>{b.fix}<ArrowLeft size={18} className="ltr:rotate-180" aria-hidden /></em>
+                </>
+              );
+              return b.id === "deadline" && canWrite
+                ? <button key={b.id} type="button" onClick={onSetDeadline}>{inner}</button>
+                : <Link key={b.id} to={b.to}>{inner}</Link>;
+            })}
           </div>
         </>
       )}
-      <h2>{tr("أسبوعكم")}</h2>
     </div>
   );
 }

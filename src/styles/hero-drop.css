@@ -92,7 +92,7 @@
 .hd-av { width: 26px; height: 26px; flex: none; border-radius: 50%; color: #050608; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #050608; }
 .hd-day { width: 62px; height: 66px; flex: none; border-radius: var(--ws-r-m); background: #F4F4F5; color: #050608; text-align: center; line-height: 1.1; padding-top: 8px; }
 .hd-day > div { font-size: 12px; font-weight: 800; color: #123A7A; }
-.hd-day > b { font-size: 28px; }
+.hd-day > b { font-size: 28px; font-family: var(--ws-font-head); }
 .hd-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(91, 157, 255,.12); color: #5B9DFF; white-space: nowrap; }
 .hd-pill.warn { background: rgba(91, 157, 255,.12); color: #5B9DFF; }
 .hd-move { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: #A1A1AA; font-family: inherit; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }

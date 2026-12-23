@@ -5,7 +5,7 @@
 .rq h1, .rq h2, .rq h3 { color: #fff; -webkit-text-fill-color: #fff; background: none; font-weight: 400; margin: 0; }
 .rq-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .rq-kick { font-size: 13.5px; color: var(--sky); }
-.rq-head h1 { margin-top: 6px; font-size: clamp(30px, 5vw, 44px); line-height: 1.2; }
+.rq-head h1 { margin-top: 6px; font-size: clamp(30px, 5vw, 44px); font-family: var(--ws-font-head); line-height: 1.2; }
 .rq-head p { margin: 8px 0 0; max-width: 56ch; font-size: 15px; line-height: 1.8; color: var(--mut); }
 
 .rq-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-size: 14.5px; cursor: pointer; transition: background 0.2s, box-shadow 0.2s; white-space: nowrap; }
@@ -18,7 +18,7 @@
 
 .rq-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
 .rq-stat { padding: 16px 18px; border-radius: 20px; background: var(--card); }
-.rq-stat b { display: block; font-size: 30px; font-weight: 400; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rq-stat b { display: block; font-size: 30px; font-family: var(--ws-font-head); font-weight: 400; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .rq-stat span { font-size: 13px; color: var(--mut); }
 .rq-stat.on { background: var(--deep); }
 

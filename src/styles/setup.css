@@ -14,7 +14,7 @@
 
 .su-body { flex: 1; min-block-size: 0; display: flex; flex-direction: column; gap: var(--ds-3); overflow-y: auto; }
 .su-title { margin: 0; font: 700 var(--ds-fs-xl)/1.25 var(--ds-font-display); color: var(--ds-text); }
-[dir="ltr"] .su-title { font-weight: 400; }
+[dir="ltr"] .su-title { font-weight: 600; }
 .su-why { margin: 0; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text-2); }
 .su-err { margin: 0; padding: var(--ds-2) var(--ds-3); border-radius: var(--ds-r-s); background: var(--ds-surface-2); border: 1px solid var(--wx-blue-text); font-size: var(--ds-fs-s); }
 

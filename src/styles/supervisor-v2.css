@@ -55,14 +55,14 @@
   .sv-ring { position: relative; width: 96px; height: 96px; flex: none; }
   .sv-ring svg { width: 96px; height: 96px; transform: rotate(-90deg); }
   .sv-ring .arc { animation: svRing 1.2s cubic-bezier(.2,.8,.2,1) .2s both; }
-  .sv-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: #F4F4F5; direction: ltr; }
+  .sv-ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; font-family: var(--ws-font-head); font-weight: 800; color: #F4F4F5; direction: ltr; }
   .sv-ring b small { font-size: 14px; color: #A1A1AA; margin-inline-start: 1px; }
   .sv-say { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.4; color: #F4F4F5; }
   .sv-why { margin: 4px 0 0; font-size: 14px; line-height: 1.7; color: #A1A1AA; }
   .sv-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 16px; border-top: 1px solid rgba(255,255,255,.07); padding-top: 14px; }
   .sv-stats > div { text-align: center; }
   .sv-stats > div + div { border-inline-start: 1px solid rgba(255,255,255,.07); }
-  .sv-stats .sv-num { font-size: 22px; color: #F4F4F5; }
+  .sv-stats .sv-num { font-size: 22px; font-family: var(--ws-font-head); color: #F4F4F5; }
   .sv-stats .sv-num.red { color: #5B9DFF; }
   .sv-stats p { margin: 2px 0 0; font-size: 12px; color: #A1A1AA; }
   .sv-foot { margin-top: 12px; font-size: 14px; color: #A1A1AA; }
@@ -162,12 +162,12 @@
   .rp-page { max-width: 794px; margin: 0 auto; padding: 40px 44px; border-radius: var(--ws-r-s); background: #FFFCF8; color: #52525B; font-family: var(--ws-font); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
   .rp-head { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 3px solid #2F6BFF; }
   .rp-kicker { margin: 0; font-size: 14px; font-weight: 800; color: #5B9DFF; }
-  .rp-title { margin: 4px 0 0; font-size: 26px; font-weight: 800; line-height: 1.35; }
+  .rp-title { margin: 4px 0 0; font-size: 26px; font-family: var(--ws-font-head); font-weight: 800; line-height: 1.35; }
   .rp-sub { margin: 6px 0 0; font-size: 14px; color: #52525B; }
-  .rp-logo { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 800; color: #050608; background: radial-gradient(circle at 50% 38%, #F4F4F5, #5B9DFF 30%, #2F6BFF 65%, #5B9DFF); }
+  .rp-logo { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-family: var(--ws-font-head); font-weight: 800; color: #050608; background: radial-gradient(circle at 50% 38%, #F4F4F5, #5B9DFF 30%, #2F6BFF 65%, #5B9DFF); }
   .rp-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 20px 0; }
   .rp-stats div { padding: 12px; border-radius: var(--ws-r-s); background: #5B9DFF; border: 1px solid #5B9DFF; }
-  .rp-stats b { display: block; font-size: 22px; font-weight: 800; color: #52525B; }
+  .rp-stats b { display: block; font-size: 22px; font-family: var(--ws-font-head); font-weight: 800; color: #52525B; }
   .rp-stats span { display: block; margin-top: 2px; font-size: 12px; color: #52525B; }
   .rp-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 18px; }
   .rp-cols h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: #5B9DFF; }
@@ -194,7 +194,7 @@
   body:has(.rp-page) * { visibility: hidden !important; }
   body:has(.rp-page) .rp-page, body:has(.rp-page) .rp-page * { visibility: visible !important; }
   body:has(.rp-page) .rp-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .rp-title { font-size: 22px; }
+  .rp-title { font-size: 22px; font-family: var(--ws-font-head); }
   .rp-stats { margin: 14px 0; }
   .rp-stats div { padding: 9px 10px; }
   .rp-stats b { font-size: 18px; }

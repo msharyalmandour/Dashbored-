@@ -22,7 +22,7 @@
 .ml-head__text { display: grid; gap: var(--ds-2); min-inline-size: 0; }
 .ml-eyebrow { display: inline-flex; align-items: center; gap: var(--ds-1); margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); }
 .ml-title { margin: 0; font: 700 var(--ds-fs-xl)/1.2 var(--ds-font-display); color: var(--ds-text); }
-[dir="ltr"] .ml-title { font-weight: 400; }
+[dir="ltr"] .ml-title { font-weight: 600; }
 .ml-sub { margin: 0; max-inline-size: 60ch; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text-2); }
 .ml-counts { margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-text); }
 .ml-head__acts { display: flex; gap: var(--ds-2); }

@@ -14,7 +14,7 @@
 @keyframes tm-drift { to { transform: translate3d(12%, 10%, 0) scale(1.1); } }
 .tmc-eyebrow { display: inline-flex; align-items: center; gap: var(--ds-1); margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-accent-text); }
 .tmc-title { margin: 0; font: 700 var(--ds-fs-xl)/1.2 var(--ds-font-display); color: var(--ds-text); }
-[dir="ltr"] .tmc-title { font-weight: 400; }
+[dir="ltr"] .tmc-title { font-weight: 600; }
 .tmc-sub { margin: 0; max-inline-size: 62ch; font-size: var(--ds-fs-s); line-height: 1.7; color: var(--ds-text-2); }
 
 .tmc-grid { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: var(--ds-4); min-block-size: 0; flex: 1; }

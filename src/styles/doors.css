@@ -37,7 +37,7 @@
 .door-timer.paused { animation-play-state: paused; }
 .door-go { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #F4F4F5; color: #050608; font-size: 14px; font-weight: 800; }
 .door-go:focus-visible, .door-x:focus-visible { outline: 2px solid #5B9DFF; outline-offset: 2px; }
-.door-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #A1A1AA; font-size: 22px; line-height: 1; cursor: pointer; }
+.door-x { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #A1A1AA; font-size: 22px; font-family: var(--ws-font-head); line-height: 1; cursor: pointer; }
 .door-x:hover { color: #F4F4F5; }
 
 /* تقليل الحركة: كل شي يطلع بحالته الأخيرة، والكبسولة بتلاشي بسيط */
@@ -60,8 +60,8 @@ html[data-reduce-motion="true"] .door-pop { animation: svFade .2s both; }
 .nx-kick { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 800; color: #5B9DFF; }
 .nx-of { font-size: 12px; font-weight: 700; color: #A1A1AA; }
 .nx-body { animation: nxIn .4s cubic-bezier(.2,.8,.2,1) both; }
-.nx-title { margin: 8px 0 0; padding-top: .1em; font-size: 26px; line-height: 1.35; font-weight: 800; letter-spacing: 0; color: #F4F4F5; }
-@media (min-width: 1024px) { .nx-title { font-size: 32px; } }
+.nx-title { margin: 8px 0 0; padding-top: .1em; font-size: 26px; font-family: var(--ws-font-head); line-height: 1.35; font-weight: 800; letter-spacing: 0; color: #F4F4F5; }
+@media (min-width: 1024px) { .nx-title { font-size: 32px; font-family: var(--ws-font-head); } }
 .nx-title.nx-done { color: #5B9DFF; }
 .nx-why { margin: 4px 0 0; font-size: 16px; color: #A1A1AA; }
 .nx-go { display: inline-flex; align-items: center; gap: 8px; min-height: 50px; margin-top: 16px; padding: 0 24px; border-radius: 999px; background: linear-gradient(90deg, #2F6BFF, #5B9DFF); color: #050608; font-size: 16px; font-weight: 800; box-shadow: 0 12px 30px rgba(91, 157, 255,.3); transition: transform .15s; }
@@ -189,9 +189,9 @@ html[data-reduce-motion="true"] .nx-sk, html[data-reduce-motion="true"] .nx-body
 .wo-morning button { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #A1A1AA; font-size: 18px; cursor: pointer; }
 .am-code { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 20px; border-radius: var(--ws-r-l); text-align: center; background: radial-gradient(120% 120% at 50% 0%, rgba(91, 157, 255,.18), transparent 60%), linear-gradient(180deg, rgba(224,236,253,.075), rgba(224,236,253,.025)); box-shadow: inset 0 1px 0 rgba(224,236,253,.16), inset 0 0 0 1px rgba(91, 157, 255,.25), 0 30px 70px rgba(0,0,0,.45); }
 .am-k { font-size: 14px; font-weight: 800; color: #5B9DFF; }
-.am-v { font-size: 40px; font-weight: 800; letter-spacing: .04em; color: #F4F4F5; }
+.am-v { font-size: 40px; font-family: var(--ws-font-head); font-weight: 800; letter-spacing: .04em; color: #F4F4F5; }
 .am-stat { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: var(--ws-r-m); background: rgba(0,0,0,.25); color: #5B9DFF; }
-.am-stat b { font-size: 34px; line-height: 1.1; color: #F4F4F5; }
+.am-stat b { font-size: 34px; font-family: var(--ws-font-head); line-height: 1.1; color: #F4F4F5; }
 .am-stat span { font-size: 12px; color: #A1A1AA; }
 .ag-t { width: 100%; border-collapse: collapse; font-size: 14px; } .ag-t th { text-align: start; padding: 8px 10px; font-size: 12px; color: #5B9DFF; white-space: nowrap; } .ag-t td { padding: 8px 10px; border-top: 1px solid rgba(255,255,255,.07); white-space: nowrap; }
 

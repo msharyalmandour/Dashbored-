@@ -10,7 +10,8 @@ export interface PageScene {
   say: string;
 }
 
-const P = "#8E78FF", M = "#4FDCAA", Y = "#FFCB45", K = "#A6C8FF", B = "#5B9BFF", T = "#62DEC6", L = "#A6C8FF";
+// درجات الأزرق بس (AGENTS.md §5)
+const P = "#5B9DFF", M = "#9CC4FF", Y = "#9CC4FF", K = "#9CC4FF", B = "#5B9DFF", T = "#5B9DFF", L = "#9CC4FF";
 
 export const PAGE_SCENES: PageScene[] = [
   { path: "/research-search/studies", c: P, art: "lens", act: "search", say: "أدوّر لكم، وأجيب المصدر" },

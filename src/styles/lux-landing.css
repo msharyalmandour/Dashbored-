@@ -4,7 +4,7 @@
 .ll-wrap { max-width: 1248px; margin-inline: auto; padding-inline: 20px; }
 @media (min-width: 900px) { .ll-wrap { padding-inline: 48px; } }
 .ll-eb { font-size: 14px; font-weight: 700; color: #5B9DFF; letter-spacing: .02em; }
-.ll-h2 { margin: 10px 0 0; font-size: clamp(32px, 5vw, 58px); line-height: 1.2; font-weight: 300; }
+.ll-h2 { margin: 10px 0 0; font-size: clamp(32px, 5vw, 58px); font-family: var(--ws-font-head); line-height: 1.2; font-weight: 300; }
 .ll-h2 b, .ll-h2 span { font-weight: 800; }
 .ll-p { margin: 18px 0 0; max-width: 620px; font-size: 18px; line-height: 1.8; color: #A1A1AA; }
 .ll-sec { padding-block: 96px; }
@@ -26,7 +26,7 @@
 /* الهيرو */
 .ll-hero { position: relative; background: radial-gradient(120% 90% at 20% 30%, #050608 0%, #0B0806 62%); }
 .ll-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
-.ll-logo { display: flex; align-items: baseline; gap: 10px; font-size: 22px; font-weight: 800; }
+.ll-logo { display: flex; align-items: baseline; gap: 10px; font-size: 22px; font-family: var(--ws-font-head); font-weight: 800; }
 .ll-logo small { font-size: 14px; font-weight: 500; color: #A1A1AA; }
 .ll-navlinks { display: none; gap: 30px; font-size: 16px; color: #A1A1AA; }
 .ll-navlinks a:hover { color: #F4F4F5; }
@@ -36,7 +36,7 @@
 @media (min-width: 900px) { .ll-hero-grid { grid-template-columns: 1fr 460px; padding-block: 72px 0; } }
 .ll-kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; color: #5B9DFF; }
 .ll-kicker i { width: 8px; height: 8px; border-radius: 99px; background: #EFEDE6; box-shadow: 0 0 14px #EFEDE6; }
-.ll-h1 { margin: 22px 0 0; font-size: clamp(46px, 8vw, 96px); line-height: 1.05; font-weight: 800; }
+.ll-h1 { margin: 22px 0 0; font-size: clamp(46px, 8vw, 96px); font-family: var(--ws-font-head); line-height: 1.05; font-weight: 800; }
 .ll-h1 span { display: block; font-weight: 300; color: #5B9DFF; }
 .ll-hero-p { margin: 26px 0 0; max-width: 560px; font-size: 20px; line-height: 1.8; color: #A1A1AA; }
 .ll-hero-act { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 30px; margin-top: 36px; }
@@ -64,7 +64,7 @@
 @media (min-width: 900px) { .ll-trio { grid-template-columns: repeat(3, 1fr); } }
 .ll-trio > div { padding: 28px; border-radius: var(--ws-r-l); background: #fff; border: 1px solid rgba(26,18,12,.08); }
 .ll-trio .k { font-size: 14px; font-weight: 800; color: #2F6BFF; }
-.ll-trio .t { margin-top: 10px; font-size: 22px; font-weight: 800; line-height: 1.35; }
+.ll-trio .t { margin-top: 10px; font-size: 22px; font-family: var(--ws-font-head); font-weight: 800; line-height: 1.35; }
 .ll-trio .d { margin-top: 10px; font-size: 16px; line-height: 1.7; color: #52525B; }
 
 /* الرحلة */
@@ -72,7 +72,7 @@
 .ll-steps > div { padding-top: 18px; border-top: 2px solid rgba(255,255,255,.12); }
 .ll-steps > div.on { border-color: #EFEDE6; }
 .ll-steps small { display: block; font-size: 12px; color: #A1A1AA; }
-.ll-steps b { display: block; margin-top: 4px; font-size: clamp(20px, 3vw, 30px); font-weight: 800; }
+.ll-steps b { display: block; margin-top: 4px; font-size: clamp(20px, 3vw, 30px); font-family: var(--ws-font-head); font-weight: 800; }
 .ll-journey { display: grid; gap: 40px; margin-top: 56px; align-items: center; }
 @media (min-width: 900px) { .ll-journey { grid-template-columns: 380px 1fr; } }
 .ll-tools > div { padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,.10); }
@@ -85,7 +85,7 @@
 .ll-tour { display: grid; gap: 40px; align-items: center; margin-top: 56px; }
 @media (min-width: 900px) { .ll-tour { grid-template-columns: 1fr 340px; } }
 .ll-tour-n { font-size: 14px; font-weight: 700; color: #5B9DFF; }
-.ll-tour-t { margin-top: 8px; font-size: clamp(28px, 4vw, 44px); font-weight: 800; }
+.ll-tour-t { margin-top: 8px; font-size: clamp(28px, 4vw, 44px); font-family: var(--ws-font-head); font-weight: 800; }
 .ll-tour-d { margin-top: 14px; max-width: 520px; font-size: 18px; line-height: 1.8; color: #A1A1AA; min-height: 3.6em; }
 .ll-dots { display: flex; gap: 8px; margin-top: 28px; }
 .ll-dots button { width: 44px; height: 44px; display: grid; place-items: center; }
@@ -106,7 +106,7 @@
 .ll-seg button[aria-pressed="true"] { background: rgba(91, 157, 255,.18); border-color: #EFEDE6; color: #5B9DFF; }
 .ll-plancard { position: relative; padding: 28px; border-radius: var(--ws-r-l); }
 .ll-plancard .ll-arch { position: absolute; top: -40px; inset-inline-end: 24px; width: 120px; height: 160px; }
-.ll-plancard h3 { margin: 0; font-size: 22px; font-weight: 800; }
+.ll-plancard h3 { margin: 0; font-size: 22px; font-family: var(--ws-font-head); font-weight: 800; }
 .ll-plancard .sub { margin-top: 4px; font-size: 14px; color: #A1A1AA; }
 .ll-bar { margin-top: 22px; }
 .ll-bar .row { display: flex; justify-content: space-between; font-size: 16px; }
@@ -120,7 +120,7 @@
 @media (min-width: 900px) { .ll-vs { grid-template-columns: 1fr 1fr; } }
 .ll-vs > div { padding: 28px; border-radius: var(--ws-r-l); border: 1px solid rgba(255,255,255,.10); }
 .ll-vs .us { border-color: var(--ws-card-line); background: rgba(91, 157, 255,.06); }
-.ll-vs h3 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; font-size: 22px; font-weight: 800; }
+.ll-vs h3 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; font-size: 22px; font-family: var(--ws-font-head); font-weight: 800; }
 .ll-vs h3 img { width: 52px; height: 52px; border-radius: 99px; object-fit: cover; object-position: top; background: #5B9DFF; }
 .ll-vs li { display: flex; gap: 10px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.07); font-size: 18px; line-height: 1.6; }
 .ll-vs .them li { color: #A1A1AA; text-decoration: line-through; text-decoration-color: rgba(91, 157, 255,.5); }
@@ -140,8 +140,8 @@
 /* السعر */
 .ll-price { text-align: center; }
 .ll-big { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin-top: 18px; }
-.ll-big b { font-size: clamp(88px, 16vw, 168px); line-height: 1; font-weight: 800; }
-.ll-big span { font-size: 26px; font-weight: 700; }
+.ll-big b { font-size: clamp(88px, 16vw, 168px); font-family: var(--ws-font-head); line-height: 1; font-weight: 800; }
+.ll-big span { font-size: 26px; font-family: var(--ws-font-head); font-weight: 700; }
 .ll-price .per { margin-top: 10px; font-size: 20px; color: #52525B; }
 .ll-split { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 32px; font-size: 18px; }
 .ll-split .ll-seg button { color: #050608; border-color: rgba(26,18,12,.18); }
@@ -166,9 +166,9 @@
 .ll-planbox .k em { font-style: normal; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(91, 157, 255,.18); color: #2F6BFF; }
 .ll-planbox.best .k em { color: #5B9DFF; }
 .ll-planbox .ll-big { justify-content: flex-start; margin-top: 10px; }
-.ll-planbox .ll-big b { font-size: clamp(56px, 7vw, 80px); }
+.ll-planbox .ll-big b { font-size: clamp(56px, 7vw, 80px); font-family: var(--ws-font-head); }
 .ll-planbox .ll-big span { font-size: 16px; }
-.ll-planbox .ll-big s { font-size: 24px; font-weight: 500; color: #A1A1AA; }
+.ll-planbox .ll-big s { font-size: 24px; font-family: var(--ws-font-head); font-weight: 500; color: #A1A1AA; }
 .ll-planbox .tot { margin-top: 8px; font-size: 14px; color: #52525B; }
 .ll-planbox.best .tot { color: #A1A1AA; }
 .ll-incl { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 16px; }
@@ -182,7 +182,7 @@
 .ll-faq details { border-bottom: 1px solid rgba(255,255,255,.10); }
 .ll-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; cursor: pointer; list-style: none; font-size: 18px; font-weight: 700; }
 .ll-faq summary::-webkit-details-marker { display: none; }
-.ll-faq summary::after { content: "+"; flex: none; font-size: 24px; font-weight: 300; color: #5B9DFF; }
+.ll-faq summary::after { content: "+"; flex: none; font-size: 24px; font-family: var(--ws-font-head); font-weight: 300; color: #5B9DFF; }
 .ll-faq details[open] summary::after { content: "−"; }
 .ll-faq details p { margin: 0 0 22px; max-width: 640px; font-size: 18px; line-height: 1.8; color: #A1A1AA; }
 
@@ -192,8 +192,8 @@
 .ll-close::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(11,8,6,.15), rgba(11,8,6,.88) 70%); }
 [dir="ltr"] .ll-close::before { background: linear-gradient(270deg, rgba(11,8,6,.15), rgba(11,8,6,.88) 70%); }
 .ll-close .ll-wrap { position: relative; z-index: 2; width: 100%; }
-.ll-close h2 { margin: 0; font-size: clamp(44px, 8vw, 104px); line-height: 1.05; font-weight: 800; }
-.ll-close .s { margin: 14px 0 34px; font-size: clamp(22px, 3vw, 34px); font-weight: 300; color: #5B9DFF; }
+.ll-close h2 { margin: 0; font-size: clamp(44px, 8vw, 104px); font-family: var(--ws-font-head); line-height: 1.05; font-weight: 800; }
+.ll-close .s { margin: 14px 0 34px; font-size: clamp(22px, 3vw, 34px); font-family: var(--ws-font-head); font-weight: 300; color: #5B9DFF; }
 .ll-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 32px; font-size: 14px; color: #A1A1AA; }
 .ll-foot a:hover { color: #F4F4F5; }
 

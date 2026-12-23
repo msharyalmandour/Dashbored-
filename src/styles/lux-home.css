@@ -52,12 +52,12 @@
 .lh-num,
 .lh-arc-n,
 .lh-quote {
-  font-family: var(--ws-font-head-ar);
+  font-family: var(--ws-font-head);
   font-weight: 700;
 }
 .lh-title {
   margin: 4px 0 0;
-  font-size: clamp(38px, 5vw, 58px);
+  font-size: clamp(38px, 5vw, 58px); font-family: var(--ws-font-head);
   line-height: 1.1;
   background: linear-gradient(180deg, #F4F4F5 35%, #5B9DFF 100%);
   -webkit-background-clip: text;
@@ -119,7 +119,7 @@
   position: absolute;
   inset: auto 0 0 0;
   text-align: center;
-  font-size: 54px;
+  font-size: 54px; font-family: var(--ws-font-head);
   line-height: 1;
   color: #F4F4F5;
 }
@@ -165,7 +165,7 @@
 }
 .lh-step {
   margin: 4px 0 2px;
-  font-size: 24px;
+  font-size: 24px; font-family: var(--ws-font-head);
   font-weight: 900;
   color: var(--lh-cream);
   line-height: 1.35;
@@ -337,7 +337,7 @@ a.lh-card:hover {
 }
 .lh-days b {
   display: block;
-  font-family: var(--ws-font-head-ar);
+  font-family: var(--ws-font-head);
   font-size: 28px;
   line-height: 1;
 }
@@ -407,11 +407,11 @@ a.lh-card:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--ws-font-head-ar);
+  font-family: var(--ws-font-head);
   font-size: 24px;
 }
 .lh-num {
-  font-size: 40px;
+  font-size: 40px; font-family: var(--ws-font-head);
   line-height: 1;
   color: #F4F4F5;
 }
@@ -526,7 +526,7 @@ a.lh-card:hover {
 }
 .lh-big {
   margin: 4px 0 0;
-  font-size: 32px;
+  font-size: 32px; font-family: var(--ws-font-head);
   line-height: 1.25;
   background: linear-gradient(180deg, #F4F4F5 35%, #5B9DFF 100%);
   -webkit-background-clip: text;
@@ -670,7 +670,7 @@ a.lh-card:hover {
     max-width: calc(100% - 200px);
   }
   .lh-big {
-    font-size: 28px;
+    font-size: 28px; font-family: var(--ws-font-head);
   }
   .lh-ask {
     inset-inline-start: 26px;
@@ -695,7 +695,7 @@ a.lh-card:hover {
     inset-inline-end: 120px;
   }
   .lh-big {
-    font-size: 24px;
+    font-size: 24px; font-family: var(--ws-font-head);
   }
 }
 
@@ -709,7 +709,7 @@ a.lh-card:hover {
     margin-inline: auto;
   }
   .lh-arc-n {
-    font-size: 44px;
+    font-size: 44px; font-family: var(--ws-font-head);
   }
   .lh-act {
     padding: 18px;

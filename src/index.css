@@ -31,9 +31,9 @@
 @import "./styles/pop26.css";
 
 @theme {
-  --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-kufi: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Wesync Text", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-kufi: "Wesync Display", "IBM Plex Sans Arabic", serif;
+  --font-display: "Wesync Display", "IBM Plex Sans Arabic", serif;
 
   /* Primary — Wesync blue (master prompt palette, 2026-12-12) */
   --color-brand-50: #F4F4F5;
@@ -390,11 +390,11 @@ body {
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
 }
-/* العناوين الإنجليزية بخط Anton (العربي داخلها يرجع لـ Alexandria) */
+/* العناوين الإنجليزية: نفس خط العناوين، وحروفها أقرب لبعض شوي */
 html[dir="ltr"] :is(h1, h2):not([class*="ds-"]) {
-  font-family: var(--ws-font-head-en);
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-family: var(--ws-font-head);
+  font-weight: 600;
+  letter-spacing: -0.012em;
 }
 
 * {
@@ -1210,7 +1210,7 @@ html[dir="rtl"] .v3-en { display: none; }
 .pf-head{padding:14px 0 6px}
 .pf-head__kick{font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
   color:rgba(246,238,230,.55)}
-.pf-head__title{margin-top:14px; font-size:clamp(34px,6vw,68px); font-weight:800;
+.pf-head__title{margin-top:14px; font-size:clamp(34px,6vw,68px); font-family: var(--ws-font-head); font-weight:800;
   letter-spacing:-.025em; line-height:1.08; color:#fff}
 .pf-head__sub{margin-top:14px; max-width:60ch; font-size:clamp(15px,1.9vw,19px);
   line-height:1.7; color:rgba(246,238,230,.76)}
@@ -1260,13 +1260,13 @@ body{ overscroll-behavior-y:none }
 
   /* ٧) عنوان الصفحة ما يطلع ضخم زيادة على شاشة صغيرة */
   .pf-head{ padding:6px 0 2px }
-  .pf-head__title{ font-size:clamp(28px,8.5vw,40px); margin-top:8px }
+  .pf-head__title{ font-size:clamp(28px,8.5vw,40px); font-family: var(--ws-font-head); margin-top:8px }
   .pf-head__sub{ margin-top:10px; font-size:15px }
 }
 
 /* ٨) الشاشات الصغيرة جدًا (iPhone SE ٣٢٠px) */
 @media (max-width:360px){
-  .pf-head__title{ font-size:25px }
+  .pf-head__title{ font-size:25px; font-family: var(--ws-font-head); }
 }
 
 /* شريط الأبواب على الجوال: صف واحد ينزلق، بلا شريط تمرير ظاهر */
@@ -1317,7 +1317,7 @@ body{ overscroll-behavior-y:none }
 .oh-topic {
   margin: 0;
   padding-inline: 6px;
-  font-size: 22px;
+  font-size: 22px; font-family: var(--ws-font-head);
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -1330,7 +1330,7 @@ body{ overscroll-behavior-y:none }
 .oh-hi { margin: 0; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.55); }
 .oh-title {
   margin: 8px 0 0;
-  font-family: var(--ws-font);
+  font-family: var(--ws-font-head);
   font-size: clamp(44px, 5.4vw, 68px);
   font-weight: 400;
   line-height: 1.05;
@@ -1343,7 +1343,7 @@ body{ overscroll-behavior-y:none }
 .oh-k { margin: 0; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.62); }
 .oh-m { margin: 4px 0 0; font-size: 13px; color: rgba(255,255,255,.55); }
 .oh-t { display: block; font-size: 16px; font-weight: 650; line-height: 1.4; }
-.oh h3 { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.35; color: #fff; }
+.oh h3 { margin: 0; font-size: 22px; font-family: var(--ws-font-head); font-weight: 500; line-height: 1.35; color: #fff; }
 .oh-stage {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(240px, .8fr);
@@ -1395,7 +1395,7 @@ body{ overscroll-behavior-y:none }
 }
 .oh-hero h2, .oh-hero h3 {
   margin: 0;
-  font-size: clamp(28px, 3vw, 40px);
+  font-size: clamp(28px, 3vw, 40px); font-family: var(--ws-font-head);
   font-weight: 500;
   line-height: 1.2;
   color: #fff;
@@ -1415,7 +1415,7 @@ body{ overscroll-behavior-y:none }
 .oh-gauge { text-align: center; }
 .oh-gauge-n {
   margin: 8px 0 0;
-  font-size: 64px;
+  font-size: 64px; font-family: var(--ws-font-head);
   font-weight: 500;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -1436,7 +1436,7 @@ body{ overscroll-behavior-y:none }
 }
 .oh-meet-body, .oh-meet-acts { display: flex; align-items: center; gap: 16px; }
 .oh-meet-body { align-items: flex-end; }
-.oh-time { font-size: 56px; line-height: .9; font-weight: 500; }
+.oh-time { font-size: 56px; font-family: var(--ws-font-head); line-height: .9; font-weight: 500; }
 .oh-btn {
   display: inline-flex;
   align-items: center;
@@ -1487,7 +1487,7 @@ body{ overscroll-behavior-y:none }
   font: inherit;
   color: inherit;
 }
-.oh-due-row b { min-width: 48px; font-size: 28px; font-weight: 500; }
+.oh-due-row b { min-width: 48px; font-size: 28px; font-family: var(--ws-font-head); font-weight: 500; }
 .oh-due-row.late b { color: #123A7A; }
 .oh-link { font-size: 14px; color: #b9d0ff; }
 .oh-block { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 24px; background: rgba(8,12,22,.55); }
@@ -1529,7 +1529,7 @@ body{ overscroll-behavior-y:none }
 .oh-modal-visual img { width: 70%; max-height: 360px; object-fit: contain; margin-bottom: 12px; }
 .oh-modal-x {
   position: absolute; top: 14px; inset-inline-end: 14px; width: 36px; height: 36px;
-  border: 0; border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; font-size: 22px; cursor: pointer;
+  border: 0; border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; font-size: 22px; font-family: var(--ws-font-head); cursor: pointer;
 }
 
 .ob {
@@ -1546,7 +1546,7 @@ body{ overscroll-behavior-y:none }
   padding: 36px 32px; text-align: start; animation: opal-rise .35s cubic-bezier(.2,.8,.2,1) both;
 }
 @keyframes opal-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.ob-card h2 { margin: 0; font-size: clamp(28px, 3vw, 36px); font-weight: 400; line-height: 1.25; color: #fff; background: none; -webkit-text-fill-color: #fff; }
+.ob-card h2 { margin: 0; font-size: clamp(28px, 3vw, 36px); font-family: var(--ws-font-head); font-weight: 400; line-height: 1.25; color: #fff; background: none; -webkit-text-fill-color: #fff; }
 .ob-card p { margin: 0; font-size: 15px; line-height: 1.7; color: rgba(255,255,255,.68); }
 .ob-cals { display: flex; gap: 8px; width: 100%; }
 .ob-cals a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px; background: rgba(255,255,255,.06); color: #fff; }
@@ -1734,7 +1734,7 @@ body{ overscroll-behavior-y:none }
 }
 .rs-title {
   margin: 0;
-  font-size: 42px;
+  font-size: 42px; font-family: var(--ws-font-head);
   font-weight: 400;
   letter-spacing: -0.03em;
   color: #fff !important;
@@ -1851,7 +1851,7 @@ body{ overscroll-behavior-y:none }
 }
 .rd-read h3 {
   margin: 10px 0 28px;
-  font-size: clamp(32px, 4vw, 48px);
+  font-size: clamp(32px, 4vw, 48px); font-family: var(--ws-font-head);
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: -0.03em;
@@ -1885,7 +1885,7 @@ body{ overscroll-behavior-y:none }
 .aiq img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
 .aiq h1 {
   margin: 0;
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(32px, 4vw, 44px); font-family: var(--ws-font-head);
   font-weight: 400;
   letter-spacing: -0.03em;
   color: #fff !important;
@@ -1952,7 +1952,7 @@ body{ overscroll-behavior-y:none }
 .rv-k { margin: 0; font-size: 13px; color: rgba(255,255,255,.5); }
 .rv h1 {
   margin: 0;
-  font-size: clamp(36px, 5vw, 56px);
+  font-size: clamp(36px, 5vw, 56px); font-family: var(--ws-font-head);
   font-weight: 400;
   letter-spacing: -0.03em;
   color: #fff !important;
@@ -2048,7 +2048,7 @@ main h2.font-display {
 .mv-card.room { background: linear-gradient(165deg, #2F6BFF 0%, #050608 72%); }
 .mv-card h1, .mv-card h2 {
   margin: 0;
-  font-size: clamp(32px, 4vw, 48px);
+  font-size: clamp(32px, 4vw, 48px); font-family: var(--ws-font-head);
   font-weight: 400;
   letter-spacing: -0.03em;
   color: #fff !important;
@@ -2100,7 +2100,7 @@ main h2.font-display {
   color: #fff;
 }
 .sd-focus p { margin: 0; font-size: 13px; color: rgba(255,255,255,.6); }
-.sd-focus h2 { margin: 6px 0 12px; font-size: 28px; font-weight: 400; }
+.sd-focus h2 { margin: 6px 0 12px; font-size: 28px; font-family: var(--ws-font-head); font-weight: 400; }
 .sd-focus button {
   height: 40px;
   padding: 0 16px;
@@ -2111,7 +2111,7 @@ main h2.font-display {
   font: inherit;
   cursor: pointer;
 }
-.mv-note p:last-child { margin: 8px 0 0; font-size: 26px; line-height: 1.55; font-weight: 400; }
+.mv-note p:last-child { margin: 8px 0 0; font-size: 26px; font-family: var(--ws-font-head); line-height: 1.55; font-weight: 400; }
 .mv-more { margin-top: 8px; }
 .mv-more summary { cursor: pointer; color: rgba(255,255,255,.5); font-size: 14px; }
 .mv-back {
@@ -2121,7 +2121,7 @@ main h2.font-display {
 .mv-quiet a, .mv-quiet button { background: transparent !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
 .mv h1 {
   margin: 0;
-  font-size: clamp(40px, 6vw, 64px);
+  font-size: clamp(40px, 6vw, 64px); font-family: var(--ws-font-head);
   font-weight: 400;
   letter-spacing: -0.03em;
   color: #fff !important;
@@ -2143,6 +2143,6 @@ main h2.font-display {
 }
 .mv-rows b { font-weight: 500; }
 .mv-rows span, .mv-block .rv-sub { color: rgba(255,255,255,.5); font-size: 13px; }
-.mv-block h2 { margin: 18px 0 8px; font-size: 22px; font-weight: 400; color: #fff; }
+.mv-block h2 { margin: 18px 0 8px; font-size: 22px; font-family: var(--ws-font-head); font-weight: 400; color: #fff; }
 .mv-block ol { margin: 0; padding: 0 1.2em 0 0; }
 .mv-block li { padding: 8px 0; line-height: 1.6; }

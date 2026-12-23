@@ -2,7 +2,7 @@
 .skl { --card: #050608; --deep: #2F6BFF; --navy: #123A7A; --sky: #5B9DFF; --blue: #5B9DFF; --ink: #050608; --mut: #A1A1AA; --line: rgba(255, 255, 255, 0.08); color: #fff; }
 .skl h1, .skl h2, .skl h3 { color: #fff; -webkit-text-fill-color: #fff; background: none; font-weight: 400; margin: 0; }
 .skl-kick { font-size: 13.5px; color: var(--sky); }
-.skl-head h1 { margin-top: 6px; font-size: clamp(30px, 5vw, 44px); line-height: 1.2; }
+.skl-head h1 { margin-top: 6px; font-size: clamp(30px, 5vw, 44px); font-family: var(--ws-font-head); line-height: 1.2; }
 .skl-head p { margin: 8px 0 0; max-width: 60ch; font-size: 15px; line-height: 1.8; color: var(--mut); }
 
 .skl-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
@@ -38,7 +38,7 @@
 
 .skl-doc { margin-top: 18px; padding: 24px; border-radius: 20px; background: var(--ws-btn-bg); color: var(--ws-btn-ink); line-height: 1.9; font-size: 15px; }
 .skl-doc h2, .skl-doc h3 { color: var(--ink); -webkit-text-fill-color: var(--ink); }
-.skl-doc h2 { font-size: 22px; margin-bottom: 10px; }
+.skl-doc h2 { font-size: 22px; font-family: var(--ws-font-head); margin-bottom: 10px; }
 .skl-doc h3 { font-size: 17px; margin: 18px 0 6px; font-weight: 600; }
 .skl-doc p { margin: 0 0 10px; }
 .skl-doc ul { margin: 0 0 10px; padding-inline-start: 22px; }

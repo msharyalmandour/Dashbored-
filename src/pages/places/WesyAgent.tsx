@@ -1,7 +1,10 @@
-import { useRef, useState } from "react";
-import { Check, FolderOpen, Paperclip, RotateCcw, Send, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Check, FolderOpen, Minus, Paperclip, RotateCcw, Send, TriangleAlert, X } from "lucide-react";
 import { useResearchProject } from "../../hooks/useResearchProject";
-import { useWesyAgent } from "../../hooks/useWesyAgent";
+import { useAgentTalk } from "../../components/companion/AgentTalk";
+import LiveWesy from "../../components/brand/LiveWesy";
+import { openCompanion } from "../../lib/companion";
 import { tr } from "../../lib/i18n";
 import { TOOL_LABEL } from "../../lib/wesyAgent";
 import { Button, EmptyState } from "../../components/ds";
@@ -17,9 +20,52 @@ const EXAMPLES = [
   "صحّح مرحلة المقترح وقل لي وين نخسر درجات",
 ];
 
-export default function WesyAgent() {
+/** معاينة النص اللي بينحفظ: أربع أسطر، و«اعرض الكل» لو فيه زيادة */
+function Preview({ text }: { text: string }) {
+  const [all, setAll] = useState(false);
+  const [more, setMore] = useState(false);
+  const box = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (el && !all) setMore(el.scrollHeight > el.clientHeight + 2);
+  }, [text, all]);
+  return (
+    <blockquote className="wa__quote">
+      <p ref={box} className={all ? "" : "is-cut"} dir="auto">{text}</p>
+      {more && (
+        <button type="button" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          {all ? tr("اعرض أقل") : tr("اعرض الكل")}
+        </button>
+      )}
+    </blockquote>
+  );
+}
+
+export default function WesyAgent({ docked = false, ask, onMin, onClose }: { docked?: boolean; ask?: { text: string; n: number }; onMin?: () => void; onClose?: () => void } = {}) {
+  const navigate = useNavigate();
   const { project } = useResearchProject();
-  const a = useWesyAgent(project?.id);
+  const a = useAgentTalk(project?.id);
+  // الرسالة الجاهزة تنرسل أول ما يجهز المشروع، ومرة وحدة بس
+  const sent = useRef(0);
+  const { send, busy, waitingForDecision, projectId } = a;
+  useEffect(() => {
+    if (!ask || sent.current === ask.n || !projectId || busy || waitingForDecision) return;
+    sent.current = ask.n;
+    void send(ask.text);
+  }, [ask, projectId, busy, waitingForDecision, send]);
+  const end = useRef<HTMLLIElement>(null);
+  const size = a.turns.reduce((n, t) => n + t.text.length + (t.steps?.length ?? 0) + (t.pending?.length ?? 0), a.turns.length);
+  useEffect(() => {
+    if (!docked || !size) return;
+    // بعد ما تاخذ المعاينة ارتفاعها، عشان الزرين ما ينقصّون
+    const t = setTimeout(() => end.current?.scrollIntoView({ block: "end" }), 80);
+    return () => clearTimeout(t);
+  }, [docked, size]);
+  // من الصفحة الكاملة: نصغّرها للزاوية ونرجع للرئيسية، والمحادثة تبقى
+  const shrink = onMin ?? (() => {
+    openCompanion(undefined, "min");
+    navigate("/");
+  });
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [chosen, setChosen] = useState<Record<string, boolean>>({});
@@ -33,15 +79,18 @@ export default function WesyAgent() {
   };
 
   return (
-    <div className="wa" data-testid="wesy-agent">
+    <div className={docked ? "wa is-docked" : "wa"} data-testid="wesy-agent">
       <header className="wa__head">
-        <h1>{tr("ويسي الوكيل")}</h1>
-        <p>{tr("اطلبوا أي شي أو ارفعوا أي ملف. ويسي يقرأ ويسوي الشغل بنفسه، ويسألكم قبل أي تغيير.")}</p>
-        {a.turns.length > 0 && (
-          <Button variant="secondary" size="s" icon={<RotateCcw size={16} />} onClick={a.reset}>
-            {tr("محادثة جديدة")}
-          </Button>
-        )}
+        <span className="wa__face"><LiveWesy size={docked ? 58 : 104} /></span>
+        <div>
+          {docked ? <h2>{tr("ويسي")}</h2> : <h1>{tr("ويسي الوكيل")}</h1>}
+          {!docked && <p>{tr("اطلبوا أي شي أو ارفعوا أي ملف. ويسي يقرأ ويسوي الشغل بنفسه، ويسألكم قبل أي تغيير.")}</p>}
+        </div>
+        <div className="wa__tools">
+          {a.turns.length > 0 && !busy && <button type="button" onClick={a.reset} aria-label={tr("محادثة جديدة")} title={tr("محادثة جديدة")}><RotateCcw size={20} /></button>}
+          <button type="button" onClick={shrink} aria-label={tr("صغّروه")} title={tr("صغّروه")}><Minus size={22} /></button>
+          {onClose && <button type="button" onClick={onClose} aria-label={tr("أخفوه")} title={tr("أخفوه")}><X size={20} /></button>}
+        </div>
       </header>
 
       {!project?.id ? (
@@ -88,6 +137,12 @@ export default function WesyAgent() {
                               <input type="checkbox" checked={chosen[p.id] ?? p.valid} disabled={!p.valid} onChange={(e) => setChosen((c) => ({ ...c, [p.id]: e.target.checked }))} />
                               <span>{p.summary}</span>
                             </label>
+                            {p.warning === "replace" && (
+                              <p className="wa__warn" role="alert">
+                                <TriangleAlert size={18} aria-hidden="true" /> {tr("بيمسح النص الحالي ويحط هذا مكانه، والقديم ينحفظ بآلة الزمن")}
+                              </p>
+                            )}
+                            {p.preview && <Preview text={p.preview} />}
                           </li>
                         ))}
                       </ul>
@@ -114,6 +169,7 @@ export default function WesyAgent() {
               )}
             </li>
           ))}
+          <li ref={end} className="wa__end" aria-hidden="true" />
         </ol>
       )}
 

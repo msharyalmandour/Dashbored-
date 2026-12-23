@@ -61,7 +61,7 @@ export function evidenceRoute(r: Pick<Recognition, "evidence">): string {
       return "/meeting-minutes";
     case "ethics":
     case "ethics_site":
-      return "/ethics";
+      return "/ethical-approval";
     default:
       return "/pulse";
   }

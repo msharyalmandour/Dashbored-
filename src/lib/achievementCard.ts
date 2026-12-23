@@ -59,7 +59,7 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   try {
-    await Promise.all([document.fonts.load("800 96px 'IBM Plex Sans Arabic'"), document.fonts.load("500 44px 'IBM Plex Sans Arabic'")]);
+    await Promise.all([document.fonts.load("600 96px 'Wesync Display'", "أ1"), document.fonts.load("500 44px 'Wesync Text'", "أa")]);
   } catch {
     /* نكمل بالخط الاحتياطي */
   }
@@ -84,7 +84,7 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
 
   // شارة المؤسسين (رقم حقيقي من القاعدة بس)
   if (founder) {
-    ctx.font = "800 34px 'IBM Plex Sans Arabic', sans-serif";
+    ctx.font = "800 34px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
     const t = tr("فريق مؤسس #{0}", founder);
     const tw = ctx.measureText(t).width + 56;
     ctx.fillStyle = "rgba(91, 157, 255,0.12)";
@@ -126,18 +126,18 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
 
   // الكيكر
   ctx.fillStyle = "#5B9DFF";
-  ctx.font = "800 44px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "800 44px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr("إنجاز جديد"), W / 2, 930);
 
   // العنوان (سطرين بالكثير)
   ctx.fillStyle = "#F4F4F5";
-  ctx.font = "800 96px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "800 96px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
   const lines = wrap(ctx, title, W - 180).slice(0, 2);
   lines.forEach((l, i) => ctx.fillText(l, W / 2, 1060 + i * 120));
   const afterTitle = 1060 + (lines.length - 1) * 120;
 
   ctx.fillStyle = "#5B9DFF";
-  ctx.font = "500 50px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "500 50px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(sub, W / 2, afterTitle + 100);
 
   // رحلة البحث من 10
@@ -155,14 +155,14 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
       ctx.fill();
     }
     ctx.fillStyle = "#A1A1AA";
-    ctx.font = "500 40px 'IBM Plex Sans Arabic', sans-serif";
+    ctx.font = "500 40px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
     ctx.fillText(tr("الخطوة {0} من {1}", step, 10), W / 2, y + 80);
   }
 
   // «معتمد من ويسي · الرئيس التنفيذي» مع راسه بمربع كريمي
   const head = await wesyHead(120);
   const by = H - 330;
-  ctx.font = "700 40px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "700 40px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
   const label = tr("معتمد من ويسي · الرئيس التنفيذي");
   const lw = ctx.measureText(label).width;
   const total = 120 + 24 + lw;
@@ -188,10 +188,10 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   ctx.textAlign = "center";
 
   ctx.fillStyle = "#5B9DFF";
-  ctx.font = "700 42px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "700 42px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
   ctx.fillText(tr(CATCHPHRASE), W / 2, H - 190);
   ctx.fillStyle = "#EFEDE6";
-  ctx.font = "700 40px 'IBM Plex Sans Arabic', sans-serif";
+  ctx.font = "700 40px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
   ctx.direction = "ltr";
   ctx.fillText(shareLink(refCode), W / 2, H - 120);
 

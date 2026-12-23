@@ -14,7 +14,7 @@
   button with black text, neutral greys; `#3D5AFE`/`#6585FF`/`#A9C4FF`/`#2C46EC`/cream are OLD and banned).
   No orange/gold/pink/purple/green. Logo = the owner's vector files in `public/brand/` (never redraw it in code or fake it with a font;
   one solid colour; min 24px tall, below that WE alone; components `WLogo`/`WMark`/`BrandSplash`/`BrandLoader`).
-  Fonts self-hosted via @fontsource: IBM Plex Sans Arabic (body), Alexandria (Arabic headings), Anton (English headings).
+  Fonts self-hosted via @fontsource: Alyamama (all headings and big numbers, Arabic + English), IBM Plex Sans Arabic (Arabic text), Instrument Sans (English text) — owner 2026-12-23; use `var(--ws-font-head)` / `var(--ws-font)`.
   The older notes below (orange, Amiri/gold, W wave logo, home colour cards, the 2026-12-08 and 2026-12-12 colour laws) are history only.
 - **COLOUR LAW (owner, 2026-12-12) — (superseded 2026-12-16 by WE / SYNC above):** the owner chose the master-prompt palette:
   pure black `#000000`, Wesync blue gradient `#0D131B → #192E79 → #3250A9 → #5488BF` (sparingly), accent `#9DB4FF`,

@@ -72,7 +72,7 @@
 
 /* الهيرو */
 .ck-hero { padding: 64px 0 34px; text-align: center; }
-.ck-hero h1 { font-size: clamp(50px, 14vw, 76px); line-height: 1.1; letter-spacing: 0; }
+.ck-hero h1 { font-size: clamp(50px, 14vw, 76px); font-family: var(--ws-font-head); line-height: 1.1; letter-spacing: 0; }
 .ck-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
 .ck-chip {
   display: inline-flex;
@@ -143,7 +143,7 @@
 .ck-card[aria-checked="true"] { border: 2px solid #fff; padding: 17px; }
 .ck-card:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .ck-card .t { font-size: 16px; }
-.ck-card .p { font-size: 24px; font-variant-numeric: tabular-nums; }
+.ck-card .p { font-size: 24px; font-family: var(--ws-font-head); font-variant-numeric: tabular-nums; }
 .ck-card .p small { font-size: 14px; color: var(--mut); }
 .ck-card .badge { position: absolute; top: -12px; inset-inline-end: 12px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: #1a1d26; background: var(--card); color: var(--mut); font-size: 12px; }
 .ck-friend { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--mut); }
@@ -167,7 +167,7 @@
 
 /* الزر الكبير + الملخص */
 .ck-sum { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 4px 12px; font-size: 14.5px; color: var(--mut); }
-.ck-sum b { font-size: 22px; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
+.ck-sum b { font-size: 22px; font-family: var(--ws-font-head); font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
 .ck-cta {
   display: flex;
   align-items: center;
@@ -195,7 +195,7 @@
 .ck-order div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 15px; color: var(--mut); }
 .ck-order div b { font-weight: 500; color: #fff; }
 .ck-order div.total { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); color: #fff; }
-.ck-order div.total b { font-size: 22px; }
+.ck-order div.total b { font-size: 22px; font-family: var(--ws-font-head); }
 .ck-payform { margin-top: 14px; padding: 18px; border-radius: 24px; background: #fff; color: var(--ink); }
 .ck-payform .mysr-form { direction: ltr; }
 
@@ -203,7 +203,7 @@
 .ck-done { padding: 90px 0 40px; text-align: center; }
 .ck-done .ring { display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto 26px; border-radius: 50%; background: var(--ws-btn-bg); color: var(--ws-btn-ink); animation: ck-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 @keyframes ck-pop { from { transform: scale(0.4); opacity: 0; } }
-.ck-done h1 { font-size: 40px; }
+.ck-done h1 { font-size: 40px; font-family: var(--ws-font-head); }
 .ck-done p { margin: 12px auto 30px; max-width: 34ch; font-size: 16px; line-height: 1.8; color: var(--mut); }
 
 @media (max-width: 420px) {

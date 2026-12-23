@@ -58,3 +58,21 @@ describe("loop helpers", () => {
     expect(clipResult("x".repeat(40_000)).length).toBeLessThan(31_000);
   });
 });
+
+import { attachmentWindow, cutOffResults } from "../../supabase/functions/_shared/agentTools.ts";
+describe("review fixes", () => {
+  it("reads long attachments in page windows and says what is left", () => {
+    const pages = Array.from({ length: 10 }, (_, i) => `page ${i + 1} `.repeat(800));
+    const w = attachmentWindow(pages, undefined, undefined, 20_000);
+    expect(w.from_page).toBe(1);
+    expect(w.to_page).toBeLessThan(10);
+    expect(w.more).toContain(`from_page=${w.to_page + 1}`);
+    const tail = attachmentWindow(pages, 9, 99, 20_000);
+    expect(tail).toMatchObject({ from_page: 9, to_page: 10, more: null });
+  });
+  it("answers every cut-off tool call with an error result", () => {
+    const r = cutOffResults([{ id: "a" }, { id: "b" }]);
+    expect(r.map((x) => x.tool_use_id)).toEqual(["a", "b"]);
+    expect(r.every((x) => x.is_error)).toBe(true);
+  });
+});

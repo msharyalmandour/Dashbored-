@@ -38,11 +38,11 @@ export const TOOLS: ToolSpec[] = [
   { name: "list_requirements", kind: "read", description: "Confirmed rubric/course requirements, optionally for one stage key, with weight, deadline, progress and source page.", input_schema: obj({ stage_key: S("Stage key such as proposal, methodology, ethics; empty for all") }, []) },
   { name: "list_tasks", kind: "read", description: "The team's tasks with assignee, due date, status and linked requirement.", input_schema: obj({ status: S("todo | in-progress | done | all", { enum: ["todo", "in-progress", "done", "all"] }) }, []) },
   { name: "list_events", kind: "read", description: "Upcoming calendar events of the team.", input_schema: obj({}) },
-  { name: "read_attachment", kind: "read", description: "Read a file the student attached in this conversation, by its number (F1, F2...). Returns its text by page.", input_schema: obj({ ref: S("F1, F2, ...") }) },
+  { name: "read_attachment", kind: "read", description: "Read a file the student attached in this conversation, by its number (F1, F2...). Returns its text by page. Long files: read in parts with from_page/to_page (the result says how many pages there are).", input_schema: obj({ ref: S("F1, F2, ..."), from_page: { type: "integer", description: "First page, from 1" }, to_page: { type: "integer", description: "Last page" } }, ["ref"]) },
   { name: "search_memory", kind: "read", description: "Search the project's memory (decisions, supervisor instructions, team knowledge) with their status and source. Use it before asking the student something the team may have decided already.", input_schema: obj({ query: S("Words to look for; empty for the latest items") }, []) },
   { name: "latest_grade", kind: "read", description: "The latest rubric grading of a stage (per criterion verdict, evidence, gap, fix).", input_schema: obj({ stage_key: S("Stage key") }) },
   // ───── كتابة (تحتاج موافقة) ─────
-  { name: "write_section", kind: "write", description: "Save text into a proposal section. mode=replace overwrites (previous version is kept in the time machine), mode=append adds at the end. Use the student's own text verbatim when importing their document.", input_schema: obj({ key: S("Section key", { enum: [...SECTION_KEYS] }), mode: S("replace | append", { enum: ["replace", "append"] }), content: S("The text to save") }) },
+  { name: "write_section", kind: "write", description: "Save text into a proposal section. mode=replace overwrites (previous version is kept in the time machine), mode=append adds at the end. Use the student's own text verbatim when importing their document. One section per call; very long sections in several append calls of up to ~2,500 words.", input_schema: obj({ key: S("Section key", { enum: [...SECTION_KEYS] }), mode: S("replace | append", { enum: ["replace", "append"] }), content: S("The text to save") }) },
   { name: "create_task", kind: "write", description: "Create a team task. assignee_id must be a member id from get_project.", input_schema: obj({ title: S("Short task title"), assignee_id: S("Member id"), due_date: S("YYYY-MM-DD or empty"), priority: S("low | medium | high", { enum: [...TASK_PRIORITIES] }), description: S("Optional details"), requirement_id: S("Optional requirement id") }, ["title", "assignee_id"]) },
   { name: "update_task", kind: "write", description: "Change a task's status, due date or assignee.", input_schema: obj({ task_id: S("Task id"), status: S("todo | in-progress | done", { enum: [...TASK_STATUSES] }), due_date: S("YYYY-MM-DD"), assignee_id: S("Member id") }, ["task_id"]) },
   { name: "set_requirement_progress", kind: "write", description: "Update the progress of a requirement (the team's own tracking, never 'approved by reviewer').", input_schema: obj({ requirement_id: S("Requirement id"), progress: S("Progress", { enum: [...PROGRESS] }) }) },
@@ -185,6 +185,27 @@ export const SERVER_TOOLS = [
 /** أسماء أدوات الخادم (ما تمر على splitToolUses لأنها تشتغل عند Anthropic) */
 export const SERVER_TOOL_NAMES = new Set<string>(SERVER_TOOLS.map((t) => t.name));
 export const MAX_TOOL_RESULT_CHARS = 30_000;
+
+/** صفحات ملف مرفق بنطاق، بحد أعلى للطول: يقول كم صفحة باقي بدل ما يقص بصمت */
+export function attachmentWindow(pages: string[], from?: unknown, to?: unknown, maxChars = MAX_TOOL_RESULT_CHARS - 2_000) {
+  const total = pages.length;
+  const start = Math.min(Math.max(1, Number.isInteger(from) ? (from as number) : 1), Math.max(1, total));
+  const end = Math.min(total, Math.max(start, Number.isInteger(to) ? (to as number) : total));
+  let text = "";
+  let last = start - 1;
+  for (let p = start; p <= end; p++) {
+    const piece = `[[PAGE ${p}]]\n${pages[p - 1] ?? ""}\n\n`;
+    if (text.length + piece.length > maxChars && p > start) break;
+    text += piece.slice(0, maxChars);
+    last = p;
+  }
+  return { total_pages: total, from_page: start, to_page: last, more: last < total ? `Pages ${last + 1}-${total} not shown yet: call read_attachment again with from_page=${last + 1}.` : null, text };
+}
+
+/** لو انقطع رد النموذج (max_tokens) وسط استدعاء أداة: نرجّع نتيجة خطأ لكل استدعاء بدل ما نترك tool_use بدون رد (يرفضه الـ API) */
+export function cutOffResults(uses: { id: string }[]) {
+  return uses.map((u) => ({ type: "tool_result" as const, tool_use_id: u.id, content: "Your output was cut off before this call was complete. Send smaller pieces: one section per call, long text in several append calls.", is_error: true }));
+}
 
 /** نتيجة أداة طويلة تنقص بدل ما تنفجر السياق */
 export function clipResult(v: unknown): string {

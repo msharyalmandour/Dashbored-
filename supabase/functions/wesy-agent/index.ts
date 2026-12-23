@@ -7,7 +7,7 @@
 import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
-import { AGENT_SYSTEM, anthropicTools, checkInput, clipResult, describeAction, MAX_STEPS, SECTION_AR, SERVER_TOOLS, splitToolUses, TURN_BUDGET_MS, type SectionKey, type ToolUse } from "../_shared/agentTools.ts";
+import { AGENT_SYSTEM, anthropicTools, attachmentWindow, cutOffResults, checkInput, clipResult, describeAction, MAX_STEPS, SECTION_AR, SERVER_TOOLS, splitToolUses, TURN_BUDGET_MS, type SectionKey, type ToolUse } from "../_shared/agentTools.ts";
 
 // نفس أقوى نموذج Opus الحالي، بتفكير تكيّفي، ومع بديل تلقائي من الخادم لو رفض النموذج طلب
 const MODEL = "claude-opus-5-6";
@@ -29,7 +29,7 @@ interface Ctx {
 }
 
 /** حد الرسائل باليوم لكل مشروع حسب الباقة */
-const dailyLimit = (plan: string | null, trial: boolean | null) => (plan === "ai" ? 300 : trial ? 60 : 30);
+const dailyLimit = (plan: string | null, trial: boolean | null) => (plan === "ai" ? 600 : trial ? 120 : 60);
 
 async function loadMembers(ctx: Ctx) {
   const { data } = await ctx.db.from("profiles").select("id, name").eq("team_id", ctx.teamId).limit(30);
@@ -82,7 +82,7 @@ async function runTool(ctx: Ctx, name: string, input: Record<string, unknown>): 
     case "read_attachment": {
       const a = ctx.attachments.find((x) => x.ref === String(input.ref));
       if (!a) return { error: "no attachment with that ref", available: ctx.attachments.map((x) => `${x.ref}: ${x.name}`) };
-      return { name: a.name, pages: a.pages.map((t, i) => `[[PAGE ${i + 1}]]\n${t}`).join("\n\n") };
+      return { name: a.name, ...attachmentWindow(a.pages, input.from_page, input.to_page) };
     }
     case "search_memory": {
       let q = db.from("project_memory").select("note, kind, status, source_type, source_quote, created_at").eq("research_project_id", projectId).in("status", ["confirmed", "suggested"]).order("created_at", { ascending: false }).limit(30);
@@ -166,7 +166,7 @@ async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessa
     try {
       const stream = anthropic.beta.messages.stream({
         model: MODEL,
-        max_tokens: 32000,
+        max_tokens: 64000,
         system,
         tools: [...anthropicTools(), ...SERVER_TOOLS] as unknown as Anthropic.Beta.BetaToolUnion[],
         messages,
@@ -186,6 +186,12 @@ async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessa
     }
     if (res.stop_reason === "refusal") return emit("done", { messages, refused: true });
     if (res.stop_reason === "pause_turn") continue;
+    if (res.stop_reason === "max_tokens") {
+      const cut = res.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+      if (!cut.length) return emit("done", { messages, truncated: true });
+      messages.push({ role: "user", content: cutOffResults(cut) });
+      continue;
+    }
     const uses = res.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use").map((b) => ({ id: b.id, name: b.name, input: b.input }));
     if (res.stop_reason !== "tool_use" || !uses.length) return emit("done", { messages });
 
@@ -225,7 +231,8 @@ Deno.serve((req) => bindRequest(req, async () => {
   // حد يومي — fail-closed: ما نقرأ الباقة = ما نشغّل AI. الاستكمال (موافقة أو «كمل») ما ينحسب طلب جديد
   const { data: team, error: teamErr } = await admin.from("teams").select("plan, on_trial").eq("id", project.team_id).maybeSingle();
   if (teamErr || !team) return json({ status: "failed", error_code: "ai_limit" });
-  if (!body?.decisions && !body?.continue) {
+  // كل طلب ينحسب (حتى الموافقة و«كمل»): كل واحد يشغّل النموذج، وما نعتمد على شي يرسله المتصفح
+  {
     const dayStart = new Date();
     dayStart.setUTCHours(0, 0, 0, 0);
     const { count } = await admin.from("activity_log").select("id", { count: "exact", head: true }).eq("research_project_id", projectId).eq("action", "wesy.agent").gte("created_at", dayStart.toISOString());

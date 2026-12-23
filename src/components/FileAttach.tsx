@@ -1,5 +1,6 @@
+import { WSpin } from "./brand/WLogo";
 import { useRef, useState, type DragEvent } from "react";
-import { AlertTriangle, Check, Paperclip, UploadCloud } from "lucide-react";
+import { AlertTriangle, Check, Paperclip } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../context/AuthContext";
 import type { FileItem } from "../data/types";
@@ -135,7 +136,7 @@ export default function FileAttach({
           )}
         >
           {state === "uploading" ? (
-            <UploadCloud size={14} className="animate-pulse" />
+            <WSpin size={14} />
           ) : state === "done" ? (
             <Check size={14} />
           ) : state === "error" ? (

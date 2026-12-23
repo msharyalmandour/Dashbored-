@@ -1,3 +1,4 @@
+import WesyLoad from "../../components/brand/WesyLoad";
 import { useEffect, useState } from "react";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { loadJourney, type JourneyData } from "../../lib/journeyData";
@@ -149,7 +150,7 @@ export function JourneyPage() {
         </button>
       )}
       {journeyLoading ? (
-        <p className="pl-skel" role="status" aria-label={tr("نحمّل رحلتكم…")}><i /><i /></p>
+        <WesyLoad title={tr("ويسي يفتح رحلتكم")} />
       ) : (
       <>
       <p className="pl-note" data-testid="journey-pulse">

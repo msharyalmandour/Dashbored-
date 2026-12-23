@@ -1,3 +1,4 @@
+import WesyLoad from "../brand/WesyLoad";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowUp, MessagesSquare } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -150,7 +151,7 @@ export function WesyTab() {
       <section className="pw-card s5">
         <h2>{tr("محادثات الفريق")}</h2>
         {threads === null ? (
-          <p className="pw-sub">{tr("نجيب المحادثات…")}</p>
+          <WesyLoad size="line" title={tr("ويسي يجيب المحادثات")} />
         ) : threads.length === 0 ? (
           <Empty title={tr("ما فيه محادثات بعد")} sub={tr("أول رسالة تبدأ محادثة تنحفظ هنا.")} />
         ) : (

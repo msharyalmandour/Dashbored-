@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { Award, Bell, CalendarDays, Check, Clock, MessageSquare, X } from "lucide-react";
+import { Award, Bell, CalendarDays, Check, CheckCheck, Clock, MessageSquare, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useTasksData } from "../hooks/useTasksData";
 import { useSupervisorMessages } from "../hooks/useSupervisorMessages";
@@ -10,6 +10,8 @@ import { docDisplayName } from "../lib/docThread";
 import { dayBucket, studNotifs, type NotifKind } from "../lib/studNotifs";
 import { DocAv } from "./chat/Groups";
 import { relTime } from "./supervisor/SvParts";
+import { useModal } from "../hooks/useModal";
+import PixelWesy from "./brand/PixelWesy";
 import { tr } from "../lib/i18n";
 import {
   DEFAULT_PREFS,
@@ -31,9 +33,8 @@ import {
 type Filter = "all" | "doc" | "meet" | "task";
 const KIND_IC: Record<NotifKind, typeof Bell> = { meeting: CalendarDays, message: MessageSquare, request: Check, approval: Award };
 
-/** up: موجود للتوافق مع مكان الجرس القديم بالقائمة الجانبية */
-export default function NotificationsBell({ up: _up = false }: { up?: boolean } = {}) {
-  void _up;
+/** onOpen: القائمة الجانبية تنقفل لما تنفتح التنبيهات، عشان ما تصير طبقة فوق طبقة */
+export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = {}) {
   const [open, setOpen] = useState(false);
   const [savedRaw, setSaved] = useState<SavedNotification[]>([]);
   const saved = dedupeSaved(savedRaw);
@@ -67,63 +68,57 @@ export default function NotificationsBell({ up: _up = false }: { up?: boolean } 
     [tr("قبل"), shown.filter((n) => dayBucket(n.at) === "older")],
   ];
   const close = () => setOpen(false);
+  const fresh = unread + unreadCount(saved);
+  const empty = shown.length === 0 && saved.length === 0 && (filter !== "all" || urgent.length === 0);
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label={badge ? tr("التنبيهات: {0} جديدة", badge) : tr("التنبيهات")} className="sn-bell">
+      <button type="button" onClick={() => (onOpen?.(), setOpen(true))} aria-label={badge ? tr("التنبيهات: {0} جديدة", badge) : tr("التنبيهات")} className="sn-bell">
         <Bell size={18} aria-hidden />
         {badge > 0 && <i className="sn-bell-b">{badge}</i>}
       </button>
       {open &&
         createPortal(
-          <div className="sn-scrim" onClick={(e) => e.target === e.currentTarget && close()}>
-            <aside className="sn-sheet" role="dialog" aria-modal="true" aria-labelledby="sn-h">
-              <header className="sn-head">
-                <h2 id="sn-h">{tr("التنبيهات")}</h2>
-                {unread + unreadCount(saved) > 0 && (
-                  <button
-                    type="button"
-                    className="sn-mark"
-                    onClick={() => {
-                      void markRead();
-                      void markSavedRead().then(() => loadSavedNotifications().then(setSaved));
-                    }}
-                  >
-                    {tr("علّموها مقروءة")}
-                  </button>
-                )}
-                <button type="button" className="sn-x" onClick={close} aria-label={tr("إغلاق")} autoFocus>
-                  <X size={18} aria-hidden />
+          <div className="nb" onClick={(e) => e.target === e.currentTarget && close()}>
+            <Sheet onClose={close}>
+              <header className="nb-h">
+                <div>
+                  <h2 id="nb-h">{tr("التنبيهات")}</h2>
+                  <p>{fresh ? tr("{0} جديدة لكم", fresh) : tr("كل شي مقروء")}</p>
+                </div>
+                <PixelWesy act={fresh ? "wave" : "coffee"} size={92} className="nb-w" />
+                <button type="button" className="pc-x" data-first onClick={close} aria-label={tr("إغلاق")}>
+                  <X size={22} aria-hidden />
                 </button>
               </header>
-              <div className="sn-filters" role="tablist" aria-label={tr("فلتر التنبيهات")}>
+              <div className="nb-f" role="tablist" aria-label={tr("فلتر التنبيهات")}>
                 {(
                   [
                     ["all", tr("الكل")],
-                    ["doc", items.length ? tr("من الدكتورة {0}", items.length) : tr("من الدكتورة")],
+                    ["doc", tr("الدكتورة")],
                     ["meet", tr("المواعيد")],
-                    ["task", tr("المهام والمواعيد النهائية")],
+                    ["task", tr("المهام")],
                   ] as const
                 ).map(([k, l]) => (
-                  <button key={k} type="button" role="tab" aria-selected={filter === k} className="sn-f" onClick={() => setFilter(k)}>
+                  <button key={k} type="button" role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>
                     {l}
                   </button>
                 ))}
               </div>
-              <div className="sn-list">
+              <div className="nb-l">
                 {(filter === "all" || filter === "task" || filter === "meet") &&
                   saved.filter((n) => filter === "all" || (filter === "task" ? n.kind === "task" || n.kind === "deadline" : n.kind === "meeting")).map((n) => {
                     const row = (
                       <>
-                        <span className="sn-task-ic" aria-hidden>
-                          <Bell size={16} />
+                        <span className="nb-i" aria-hidden>
+                          <Bell size={22} />
                         </span>
-                        <span className="sn-m">
+                        <span className="nb-c">
                           <b dir="auto">{n.title}</b>
                           {n.body && <span dir="auto">{n.body}</span>}
                         </span>
-                        <span className="sn-t">
-                          {!n.readAt && <i className="sn-dot" aria-label={tr("جديد")} />}
+                        <span className="nb-t">
+                          {!n.readAt && <i className="nb-d" aria-label={tr("جديد")} />}
                           {relTime(n.createdAt)}
                         </span>
                       </>
@@ -136,66 +131,66 @@ export default function NotificationsBell({ up: _up = false }: { up?: boolean } 
                           if (!n.readAt) void markSavedRead([n.id]).then(() => loadSavedNotifications().then(setSaved));
                           close();
                         }}
-                        className={n.readAt ? "sn-row" : "sn-row unread"}
+                        className={n.readAt ? "nb-r" : "nb-r unread"}
                       >
                         {row}
                       </Link>
                     ) : (
-                      <div key={n.id} className={n.readAt ? "sn-row" : "sn-row unread"}>
+                      <div key={n.id} className={n.readAt ? "nb-r" : "nb-r unread"}>
                         {row}
                       </div>
                     );
                   })}
                 {(filter === "all" || filter === "task") &&
                   urgent.map(({ t, days }) => (
-                    <Link key={t.id} to={`/tasks?task=${t.id}`} onClick={close} className="sn-row">
-                      <span className="sn-task-ic" aria-hidden>
-                        <Clock size={16} />
+                    <Link key={t.id} to={`/tasks?task=${t.id}`} onClick={close} className="nb-r">
+                      <span className="nb-i" aria-hidden>
+                        <Clock size={22} />
                       </span>
-                      <span className="sn-m">
+                      <span className="nb-c">
                         <b>{t.title}</b>
-                        <span style={{ color: days < 0 ? "#5B9DFF" : undefined }}>{days < 0 ? tr("متأخرة") : days === 0 ? tr("مستحقة اليوم") : days === 1 ? tr("مستحقة بكرة") : tr("مستحقة بعد يومين")}</span>
+                        <span className={days < 0 ? "late" : undefined}>{days < 0 ? tr("متأخرة") : days === 0 ? tr("مستحقة اليوم") : days === 1 ? tr("مستحقة بكرة") : tr("مستحقة بعد يومين")}</span>
                       </span>
                     </Link>
                   ))}
                 {groups.map(([label, list]) =>
                   list.length ? (
                     <section key={label}>
-                      <h3 className="sn-day">{label}</h3>
+                      <h3 className="nb-g">{label}</h3>
                       {list.map((n) => {
                         const Ic = KIND_IC[n.kind];
                         const going = rsvps[n.id] === "yes";
                         return (
-                          <div key={n.id} className={n.unread ? "sn-row unread" : "sn-row"}>
-                            <span className="sn-av">
-                              <DocAv name={docName} size={42} />
-                              <i className="sn-kind" aria-hidden>
-                                <Ic size={11} />
+                          <div key={n.id} className={n.unread ? "nb-r unread" : "nb-r"}>
+                            <span className="nb-v">
+                              <DocAv name={docName} size={52} />
+                              <i className="nb-k" aria-hidden>
+                                <Ic size={14} />
                               </i>
                             </span>
-                            <span className="sn-m">
+                            <span className="nb-c">
                               <b>{n.title}</b>
                               <span dir="auto">{n.sub}</span>
                               {n.kind === "meeting" && (
-                                <span className="sn-acts">
-                                  <button type="button" className={going ? "gr-rsvp on" : "gr-rsvp go"} aria-pressed={going} onClick={() => void rsvp(n.id, "yes")}>
+                                <span className="nb-as">
+                                  <button type="button" className={going ? "nb-a on" : "nb-a go"} aria-pressed={going} onClick={() => void rsvp(n.id, "yes")}>
                                     {going ? tr("بنحضر ✓") : tr("نحضر ✓")}
                                   </button>
-                                  <button type="button" className="gr-rsvp" onClick={() => (close(), nav("/chat?g=doc"))}>
-                                    {tr("ما نقدر · اقترحوا وقت")}
+                                  <button type="button" className="nb-a" onClick={() => (close(), nav("/chat?g=doc"))}>
+                                    {tr("اقترحوا وقت")}
                                   </button>
                                 </span>
                               )}
                               {n.kind === "message" && (
-                                <span className="sn-acts">
-                                  <button type="button" className="gr-rsvp cream" onClick={() => (close(), nav("/chat?g=doc"))}>
-                                    {tr("ردّوا عليها")}
+                                <span className="nb-as">
+                                  <button type="button" className="nb-a go" onClick={() => (close(), nav("/chat?g=doc"))}>
+                                    {tr("ردّوا")}
                                   </button>
                                 </span>
                               )}
                             </span>
-                            <span className="sn-t">
-                              {n.unread && <i className="sn-dot" aria-label={tr("جديد")} />}
+                            <span className="nb-t">
+                              {n.unread && <i className="nb-d" aria-label={tr("جديد")} />}
                               {relTime(n.at)}
                             </span>
                           </div>
@@ -204,19 +199,33 @@ export default function NotificationsBell({ up: _up = false }: { up?: boolean } 
                     </section>
                   ) : null,
                 )}
-                {shown.length === 0 && saved.length === 0 && (filter !== "all" || urgent.length === 0) && <p className="sn-empty">{tr("ما فيه تنبيهات جديدة")}</p>}
+                {empty && (
+                  <div className="nb-0"><PixelWesy act="coffee" size={150} rounds={3} /><b>{tr("ما فيه تنبيهات جديدة")}</b></div>
+                )}
               </div>
-              <p className="sn-foot">
-                {!prefs.inApp
-                  ? tr("إشعارات داخل التطبيق مطفية من تفضيلاتكم — القائمة هنا للمراجعة بس.")
-                  : quiet
-                    ? tr("ساعات الهدوء شغالة الحين — العدّاد مكتوم والقائمة متاحة.")
-                    : tr("رسائل الدكتورة توصلكم تنبيه على الجوال حتى لو الموقع مسكّر")}
-              </p>
-            </aside>
+              {fresh > 0 ? (
+                <button
+                  type="button"
+                  className="nb-m"
+                  onClick={() => {
+                    void markRead();
+                    void markSavedRead().then(() => loadSavedNotifications().then(setSaved));
+                  }}
+                >
+                  <CheckCheck size={20} aria-hidden />{tr("علّموها مقروءة")}
+                </button>
+              ) : (!prefs.inApp || quiet) && (
+                <p className="nb-n">{!prefs.inApp ? tr("التنبيهات مطفية من تفضيلاتكم") : tr("ساعات الهدوء شغالة الحين")}</p>
+              )}
+            </Sheet>
           </div>,
           document.body,
         )}
     </>
   );
+}
+
+function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const ref = useModal<HTMLElement>(onClose);
+  return <aside ref={ref} className="nb-s" role="dialog" aria-modal="true" aria-labelledby="nb-h">{children}</aside>;
 }

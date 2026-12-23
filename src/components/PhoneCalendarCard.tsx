@@ -1,3 +1,4 @@
+import { WSpin } from "./brand/WLogo";
 import { useEffect, useState } from "react";
 import { askConfirm } from "./modals/ConfirmHost";
 import { Check, Copy, RefreshCw } from "lucide-react";
@@ -126,7 +127,7 @@ export default function PhoneCalendarCard() {
                 {copied ? tr("تم النسخ") : tr("نسخ الرابط (لتطبيق ثاني)")}
               </button>
               <button onClick={rotate} disabled={busy} className="inline-flex items-center gap-1.5 font-semibold text-amber-accent-400 hover:underline disabled:opacity-50">
-                <RefreshCw size={11} className={busy ? "animate-spin" : ""} />{tr("غيّروا الرابط (لو وصل لأحد)")}</button>
+                {busy ? <WSpin size={12} /> : <RefreshCw size={11} />}{tr("غيّروا الرابط (لو وصل لأحد)")}</button>
             </div>
             <p className="mt-2">{tr("الرابط سرّي وخاص بحسابكم — أي أحد عنده الرابط يقدر يشوف مواعيدكم ومهامكم.")}</p>
           </details>

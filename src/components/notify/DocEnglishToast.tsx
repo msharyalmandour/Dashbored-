@@ -1,29 +1,55 @@
-import { useEffect } from "react";
-import { Check, CircleAlert, Languages } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Check, CircleAlert } from "lucide-react";
 import { useToast } from "../../context/ToastContext";
 import type { EnglishNotice } from "../../lib/docs/english";
+import { WesyOnW } from "../brand/WesyLoad";
 import { tr } from "../../lib/i18n";
 
-/** يقول للفريق وش صار بترجمة ملف Word أو PDF، من أي صفحة صدّروا */
+/** ملف Word أو PDF يتجهّز، من أي صفحة صدّروا: كرت فيه ويسي يمشي على الـW، ويقول وين وصل */
 export default function DocEnglishToast() {
   const { showToast } = useToast();
+  const [step, setStep] = useState<"cover" | "working" | "build" | null>(null);
+  const [hide, setHide] = useState(false);
   useEffect(() => {
     let asked = false;
     const on = (e: Event) => {
       const { state, left } = (e as CustomEvent<EnglishNotice>).detail;
+      if (state === "cover") {
+        setHide(false);
+        return setStep("cover");
+      }
+      if (state === "idle") return setStep(null);
       if (state === "working") {
         asked = true;
-        showToast({ title: tr("نترجم الملف للإنجليزي"), desc: tr("ثواني وينزل."), icon: Languages });
-      } else if (state === "partial") {
-        showToast({ title: tr("الملف فيه نص باقي بالعربي"), desc: tr("{0} ما انترجم. صدّروا مرة ثانية.", left), icon: CircleAlert, tone: "rose" });
-        asked = false;
-      } else if (asked) {
-        showToast({ title: tr("الملف صار إنجليزي"), desc: tr("راجعوا الترجمة قبل التسليم."), icon: Check });
-        asked = false;
+        return setStep((s) => (s ? "working" : (setHide(false), "working")));
       }
+      // من صفحة التصدير يبقى الكرت لين ينزل الملف (idle)، ومن غيرها ينقفل هنا
+      setStep((s) => (s && document.documentElement.dataset.docExport ? "build" : null));
+      if (state === "partial") showToast({ title: tr("الملف فيه نص باقي بالعربي"), desc: tr("{0} ما انترجم. صدّروا مرة ثانية.", left), icon: CircleAlert, tone: "rose" });
+      else if (asked) showToast({ title: tr("الملف صار إنجليزي"), desc: tr("راجعوا الترجمة قبل التسليم."), icon: Check });
+      asked = false;
     };
     window.addEventListener("wesync:doc-english", on);
     return () => window.removeEventListener("wesync:doc-english", on);
   }, [showToast]);
-  return null;
+
+  if (!step || hide) return null;
+  const at = { cover: 0, working: 1, build: 2 }[step];
+  const steps = [tr("يجمع بيانات الغلاف"), tr("يترجم للإنجليزي"), tr("يرتّب الصفحات")];
+  return createPortal(
+    <div className="pc">
+      <div className="pc-c pc-wait" role="status" aria-live="polite">
+        <WesyOnW />
+        <h2>{tr("ويسي يجهّز ملفكم")}</h2>
+        <ol>
+          {steps.map((s, i) => (
+            <li key={s} className={i < at ? "done" : i === at ? "on" : ""}><i aria-hidden>{i < at && <Check size={14} strokeWidth={3} />}</i>{s}</li>
+          ))}
+        </ol>
+        <button type="button" className="pc-no" onClick={() => setHide(true)}>{tr("كمّلوا شغلكم، والملف ينزل لحاله")}</button>
+      </div>
+    </div>,
+    document.body,
+  );
 }

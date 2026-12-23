@@ -1,3 +1,4 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useSearchParams } from "react-router-dom";
 import { WSpin } from "../components/brand/WLogo";
@@ -338,7 +339,7 @@ export default function ResearchSearch() {
       {aiOk && st.tab === "papers" && (st.searchesLoading || st.searches.length > 0) && (
         <section className="fs-past">
           <h2>{tr("بحوثكم السابقة")}</h2>
-          {st.searchesLoading ? <p className="fs-q">{tr("جاري التحميل...")}</p> : (
+          {st.searchesLoading ? <WesyLoad size="line" title={tr("ويسي يجيب بحوثكم")} /> : (
             <ul>
               {st.searches.map((s) => (
                 <li key={s.id}>

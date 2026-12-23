@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
+import MissingIds from "../components/export/MissingIds";
 import { WSpin } from "../components/brand/WLogo";
 import { Link } from "react-router-dom";
 import { ArrowDown } from "lucide-react";
@@ -116,11 +117,21 @@ export default function FullDocumentExport() {
   };
   const baseName = project?.titleEn?.trim() || project?.title || "Research Proposal";
 
-  /** ويسي يجيب بيانات الغلاف، ويقول وش الرقم اللي ما لقاه */
+  // كرت الانتظار يبدأ قبل الغلاف وينقفل بعد ما ينزل الملف، وبعده كرت الأرقام الناقصة
+  const missingRef = useRef<string[]>([]);
+  const [noIds, setNoIds] = useState<string[]>([]);
+  const wait = (on: boolean) => {
+    if (on) document.documentElement.dataset.docExport = "1";
+    else delete document.documentElement.dataset.docExport;
+    window.dispatchEvent(new CustomEvent("wesync:doc-english", { detail: { state: on ? "cover" : "idle", left: 0 } }));
+    if (on) missingRef.current = [];
+  };
+
+  /** ويسي يجيب بيانات الغلاف، ويحفظ الأسماء اللي ما لقى رقمها */
   const withCover = async (): Promise<WordExportInput> => {
     const cover = await wesyCover(project?.supervisorName ?? "");
     const missing = roster.filter((m) => !cover.ids[m.name]).map((m) => m.name.split(/\s+/)[0]);
-    if (missing.length && isSupabaseConfigured) setExportNote(tr("ويسي ما لقى الرقم الجامعي لـ {0}. اكتبوه بمحادثة الفريق، وهو ينقله للملف.", missing.join(tr("، "))));
+    missingRef.current = isSupabaseConfigured ? missing : [];
     return { ...exportInput, cover };
   };
 
@@ -129,13 +140,16 @@ export default function FullDocumentExport() {
     setExportingWord(true);
     setExportError("");
     setExportNote("");
+    wait(true);
     try {
       const blob = await buildProposalWordDoc(await withCover());
       downloadWordDoc(blob, `${baseName}.docx`);
+      setNoIds(missingRef.current);
     } catch {
       setExportError(tre("ما نزل ملف Word — صار خطأ أثناء إنشاء الملف. جرّبوا مرة ثانية، وإذا تكرر أبلغونا."));
     } finally {
       setExportingWord(false);
+      wait(false);
     }
   };
 
@@ -144,8 +158,10 @@ export default function FullDocumentExport() {
     setExportingPdf(true);
     setExportError("");
     setExportNote("");
+    wait(true);
     try {
       const how = await downloadFullPdf(await withCover(), `${baseName}.pdf`);
+      setNoIds(missingRef.current);
       if (how === "print") {
         setExportNote(tre("تعذر إنشاء ملف PDF مباشرة، ففتحنا نافذة طباعة بنفس المحتوى — اختاروا «حفظ كـ PDF» منها."));
       }
@@ -153,6 +169,7 @@ export default function FullDocumentExport() {
       setExportError(tre("ما نزل ملف PDF — تأكدوا أن المتصفح يسمح بالنوافذ المنبثقة ثم جرّبوا مرة ثانية."));
     } finally {
       setExportingPdf(false);
+      wait(false);
     }
   };
 
@@ -270,6 +287,7 @@ export default function FullDocumentExport() {
           </button>
         ))}
       </div>
+      {noIds.length > 0 && <MissingIds names={noIds} onClose={() => setNoIds([])} />}
       {(exportError || exportNote) && <p role={exportError ? "alert" : "status"} className="xp-msg">{exportError || exportNote}</p>}
 
       <WxPath items={pages.map((x) => ({ key: x.key, label: x.name, done: x.ok }))} activeKey={pages[at].key} onPick={setOpen} label={tr("صفحات الملف")} />

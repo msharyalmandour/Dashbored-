@@ -1,5 +1,5 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { useEffect, useState } from "react";
-import { WSpin } from "../components/brand/WLogo";
 import { useParams } from "react-router-dom";
 import { Lock } from "lucide-react";
 import SurveyRunner, { type AnswerMap } from "../components/survey/SurveyRunner";
@@ -64,7 +64,7 @@ export default function SurveyPublic() {
         </header>
         {state === "loading" && (
           <div className="flex justify-center py-24">
-            <WSpin className="text-amber-300" />
+            <WesyLoad title={tr("ويسي يفتح الاستبيان")} />
           </div>
         )}
         {state === "closed" && (

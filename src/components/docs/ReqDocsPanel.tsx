@@ -1,5 +1,7 @@
+import WesyLoad from "../brand/WesyLoad";
+import { WSpin } from "../brand/WLogo";
 import { useRef, useState, type DragEvent } from "react";
-import { AlertCircle, Check, FileText, Image as ImageIcon, ListChecks, Loader2, RefreshCw, Trash2, Upload, X } from "lucide-react";
+import { AlertCircle, Check, FileText, Image as ImageIcon, ListChecks, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import { tr } from "../../lib/i18n";
 import { ACCEPT_DOCS, analysisLine, DOC_TYPE_HINT, DOC_TYPE_LABEL, DOC_TYPES, errorText, viewOf, type DocType, type ReqDoc } from "../../lib/reqDocs";
 import { Button, Toast } from "../ds";
@@ -110,7 +112,7 @@ function DocRow({ doc, api }: { doc: ReqDoc; api: Api }) {
           {meta && <span className="rdoc-row__meta">{meta}</span>}
         </div>
         <span className={`rdoc-status rdoc-status--${view}`} role="status">
-          {(view === "reading" || view === "analyzing") && <Loader2 size={14} className="rdoc-spin" aria-hidden="true" />}
+          {(view === "reading" || view === "analyzing") && <WSpin size={14} />}
           {view === "analyzed" && <Check size={14} aria-hidden="true" />}
           {view === "failed" && <AlertCircle size={14} aria-hidden="true" />}
           {view === "failed" ? errorText(doc.error_code) : view === "analyzed" ? analysisLine(api.analyses[doc.id]) : STATUS_TEXT[view]}
@@ -158,7 +160,7 @@ function DocRow({ doc, api }: { doc: ReqDoc; api: Api }) {
 
 export function DocList({ api }: { api: Api }) {
   const { docs, pending, loading } = api;
-  if (loading) return <p className="rdoc-empty">{tr("جاري التحميل")}</p>;
+  if (loading) return <WesyLoad size="line" title={tr("ويسي يجيب ملفاتكم")} />;
   if (!docs.length && !pending.length) {
     return (
       <div className="rdoc-empty">

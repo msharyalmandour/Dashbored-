@@ -1,3 +1,4 @@
+import PopCard from "../ui/PopCard";
 import Pond from "../hero/Pond";
 import "../../styles/meet26.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -232,27 +233,28 @@ function MeetRoomInner({
   if (!demo && room.state === "ended") {
     return (
       <div className="mt-page">
-        <div className="mt-pre">
-          <div className="sd-glass" style={{ maxWidth: 440, width: "100%", textAlign: "center", padding: 24 }}>
-            <div className="sd-ttl" style={{ fontSize: 26 }}>
-              {tr("انتهى الاجتماع")}
-            </div>
-            <p className="mt-hint">{room.startedAt ? tr("مدة الاجتماع {0}", fmtClock((endedAt ?? Date.now()) - room.startedAt)) : ""}</p>
-            {lines.length > 0 && <p className="mt-hint">{tr("انكتب من الاجتماع {0} سطر", lines.length)}</p>}
-            <div style={{ display: "grid", gap: 8, marginTop: 16 }}>
-              {typeof afterEnd === "function" ? afterEnd({ lines: lines, startedAt: room.startedAt, endedAt: endedAt ?? Date.now(), people: room.people() }) : afterEnd}
+        <PopCard
+          onClose={onExit}
+          photo="/ph/m2.webp"
+          focus="50% 70%"
+          act="cheer"
+          title={tr("انتهى الاجتماع")}
+          actions={
+            <>
+              {typeof afterEnd === "function" ? afterEnd({ lines, startedAt: room.startedAt, endedAt: endedAt ?? Date.now(), people: room.people() }) : afterEnd}
               {lines.length > 0 && (
-                <button type="button" className="sup-btn-ghost" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }} onClick={() => downloadTranscript(lines, title, room.startedAt)}>
-                  <Download size={18} aria-hidden />
-                  {tr("نزّلوا نص الاجتماع")}
-                </button>
+                <button type="button" className="pc-no" onClick={() => downloadTranscript(lines, title, room.startedAt)}>{tr("نزّلوا نص الاجتماع")}</button>
               )}
-              <button type="button" className="sup-btn-ghost" style={{ width: "100%" }} onClick={onExit}>
-                {tr("رجوع")}
-              </button>
-            </div>
-          </div>
-        </div>
+              <button type="button" className="pc-no" onClick={onExit}>{tr("رجوع")}</button>
+            </>
+          }
+        >
+          <ul className="pc-nums">
+            {room.startedAt && <li><b dir="ltr">{fmtClock((endedAt ?? Date.now()) - room.startedAt)}</b><span>{tr("المدة")}</span></li>}
+            <li><b>{Math.max(1, room.people().length)}</b><span>{tr("حضروا")}</span></li>
+            {lines.length > 0 && <li><b>{lines.length}</b><span>{tr("سطر انكتب")}</span></li>}
+          </ul>
+        </PopCard>
       </div>
     );
   }

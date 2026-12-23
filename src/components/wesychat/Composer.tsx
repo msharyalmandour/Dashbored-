@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { WSpin } from "../brand/WLogo";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import clsx from "clsx";
-import { ArrowUp, Check, ChevronDown, FileText, Image as ImageIcon, Loader2, Mic, Paperclip, Pin, PinOff, Plus, Search, Square, X } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, FileText, Image as ImageIcon, Mic, Plus, Square, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { DOC_ACCEPT, MAX_DOC_BYTES, docKind } from "../../lib/docPages";
 import { VoiceRecorder, transcribeServer, uploadVoice } from "../../lib/voice";
-import { GROUPS, MODES, SKILLS, skillById, type Mode } from "../../lib/wesyChat/skills";
+import { MODES, skillById, type Mode } from "../../lib/wesyChat/skills";
 import { tr } from "../../lib/i18n";
+import SkillSheet from "./SkillSheet";
 
 /* خانة ويسي (مستوحاة من بساطة Grok + ترتيب Claude): نص طويل يكبر لحاله، مرفقات (PDF/Word/Excel/PowerPoint/صور)،
    زر «+» يفتح الإرفاق والمهارات بمجموعاتها (مع تثبيت الأكثر استخدامًا)، اختيار وضع العمل، المايك، والإرسال. */
@@ -34,7 +36,6 @@ export default function Composer({ busy, disabled, mode, onMode, skill, onSkill,
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [menu, setMenu] = useState<"plus" | "mode" | null>(null);
-  const [q, setQ] = useState("");
   const [rec, setRec] = useState<"off" | "on" | "busy">("off");
   const [drag, setDrag] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -64,7 +65,7 @@ export default function Composer({ busy, disabled, mode, onMode, skill, onSkill,
 
   // قفل القوائم بالضغط برّا أو Esc
   useEffect(() => {
-    if (!menu) return;
+    if (menu !== "mode") return;
     const down = (e: MouseEvent) => {
       if (wrap.current && !wrap.current.contains(e.target as Node)) setMenu(null);
     };
@@ -146,10 +147,6 @@ export default function Composer({ busy, disabled, mode, onMode, skill, onSkill,
   const active = skillById(skill);
   const modeInfo = MODES.find((m) => m.id === mode)!;
   const shownPins = pins.map(skillById).filter((s): s is NonNullable<typeof s> => !!s && s.id !== skill);
-  const filtered = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    return n ? SKILLS.filter((s) => `${s.label} ${s.desc}`.toLowerCase().includes(n)) : SKILLS;
-  }, [q]);
   const pick = (id: string) => {
     const s = skillById(id);
     onSkill(id);
@@ -197,12 +194,11 @@ export default function Composer({ busy, disabled, mode, onMode, skill, onSkill,
         <label htmlFor="wc-input" className="sr-only">
           {tr("اكتبوا طلبكم لويسي")}
         </label>
-        <p className="wc-limits" role="note">{tr("ويسي ذكاء اصطناعي: يجهّز مسودات، والمراجعة عليكم.")}</p>
         <textarea
           id="wc-input"
           ref={ta}
-          rows={big ? 3 : 1}
-          dir="auto"
+          rows={big ? 2 : 1}
+          dir={text ? "auto" : undefined}
           className="outline-none"
           value={text}
           disabled={disabled}
@@ -220,8 +216,8 @@ export default function Composer({ busy, disabled, mode, onMode, skill, onSkill,
         <div className="wc-comp-row">
           <input ref={fileIn} type="file" multiple hidden accept={DOC_ACCEPT} onChange={(e) => (addFiles(e.target.files), (e.target.value = ""))} />
           <input ref={imgIn} type="file" multiple hidden accept="image/*" onChange={(e) => (addFiles(e.target.files), (e.target.value = ""))} />
-          <button type="button" className={clsx("wc-round", menu === "plus" && "on")} onClick={() => setMenu((m) => (m === "plus" ? null : "plus"))} aria-label={tr("إرفاق ومهارات")} aria-expanded={menu === "plus"} aria-haspopup="menu">
-            <Plus size={18} />
+          <button type="button" className={clsx("wc-round", menu === "plus" && "on")} onClick={() => setMenu("plus")} aria-label={tr("إرفاق ومهارات")} aria-haspopup="dialog">
+            <Plus size={24} />
           </button>
           <button type="button" className={clsx("wc-pill", mode !== "normal" && "lit")} onClick={() => setMenu((m) => (m === "mode" ? null : "mode"))} aria-expanded={menu === "mode"} aria-haspopup="listbox">
             <modeInfo.icon size={15} aria-hidden />
@@ -247,57 +243,24 @@ export default function Composer({ busy, disabled, mode, onMode, skill, onSkill,
           </span>
           <span className="flex-1" />
           <button type="button" className={clsx("wc-round", rec === "on" && "rec")} onClick={() => void toggleRec()} disabled={rec === "busy" || disabled} aria-label={rec === "on" ? tr("وقّف التسجيل") : tr("تكلّموا")}>
-            {rec === "busy" ? <Loader2 size={17} className="animate-spin" /> : rec === "on" ? <Square size={14} /> : <Mic size={17} />}
+            {rec === "busy" ? <WSpin size={16} /> : rec === "on" ? <Square size={14} /> : <Mic size={21} />}
           </button>
           <button type="button" className={clsx("wc-send", can && "on")} disabled={!can} onClick={submit} aria-label={tr("أرسلوا")}>
-            {busy ? <Loader2 size={18} className="animate-spin" /> : <ArrowUp size={19} />}
+            {busy ? <WSpin size={17} /> : <ArrowUp size={23} strokeWidth={2.6} />}
           </button>
         </div>
 
-        {menu === "plus" && (
-          <div className="wc-menu wc-plus" role="menu">
-            <div className="wc-menu-row">
-              <button type="button" role="menuitem" onClick={() => fileIn.current?.click()}>
-                <Paperclip size={16} /> {tr("إرفاق ملفات")}
-                <small>PDF · Word · Excel · PowerPoint · CSV</small>
-              </button>
-              <button type="button" role="menuitem" onClick={() => imgIn.current?.click()}>
-                <ImageIcon size={16} /> {tr("إرفاق صور")}
-                <small>{tr("صور التعليمات أو الجداول")}</small>
-              </button>
-            </div>
-            <div className="wc-menu-search">
-              <Search size={15} aria-hidden />
-              <input className="outline-none" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("ابحثوا بالمهارات…")} aria-label={tr("ابحثوا بالمهارات")} />
-            </div>
-            <div className="wc-skill-list">
-              {GROUPS.map((g) => {
-                const list = filtered.filter((s) => s.group === g.id);
-                if (!list.length) return null;
-                return (
-                  <section key={g.id}>
-                    <h5>{g.label}</h5>
-                    {list.map((s) => (
-                      <div key={s.id} className={clsx("wc-skill", skill === s.id && "on")}>
-                        <button type="button" role="menuitem" className="wc-skill-main" onClick={() => pick(s.id)}>
-                          <s.icon size={16} aria-hidden />
-                          <span className="min-w-0 flex-1">
-                            <b>{s.label}</b>
-                            <small>{s.desc}</small>
-                          </span>
-                          {skill === s.id && <Check size={15} aria-hidden />}
-                        </button>
-                        <button type="button" className={clsx("wc-pin", pins.includes(s.id) && "on")} onClick={() => togglePin(s.id)} aria-label={pins.includes(s.id) ? tr("شيل التثبيت") : tr("ثبّت جنب الخانة")} title={pins.includes(s.id) ? tr("شيل التثبيت") : tr("ثبّت جنب الخانة")}>
-                          {pins.includes(s.id) ? <PinOff size={14} /> : <Pin size={14} />}
-                        </button>
-                      </div>
-                    ))}
-                  </section>
-                );
-              })}
-            </div>
-            <p className="wc-menu-foot">{tr("ويسي ذكاء اصطناعي: يصيغ بنية الأبندكس وبنود الاستبيان من سياق بحثكم كمسودة تراجعونها وتملكونها، ولا يكتب البحث عنكم ولا يخترع بيانات أو مراجع أو موافقات. راجعوا كل رد قبل الاعتماد.")}</p>
-          </div>
+        {menu === "plus" && wrap.current && (
+          <SkillSheet
+            host={wrap.current.closest<HTMLElement>(".wc") ?? document.body}
+            active={skill}
+            pins={pins}
+            onPin={togglePin}
+            onPick={pick}
+            onFiles={() => fileIn.current?.click()}
+            onImages={() => imgIn.current?.click()}
+            onClose={() => setMenu(null)}
+          />
         )}
 
         {menu === "mode" && (

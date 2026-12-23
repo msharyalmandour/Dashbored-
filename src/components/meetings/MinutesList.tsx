@@ -1,3 +1,4 @@
+import WesyLoad from "../brand/WesyLoad";
 import { useState } from "react";
 import { WSpin } from "../brand/WLogo";
 import clsx from "clsx";
@@ -42,7 +43,7 @@ export default function MinutesList(props: MinutesListProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [sending, setSending] = useState<string | null>(null);
 
-  if (loading) return <p className="text-sm text-ws-muted">{tr("جاري التحميل...")}</p>;
+  if (loading) return <WesyLoad title={tr("ويسي يجيب المحاضر")} />;
   if (minutes.length === 0) {
     return (
       <div className={clsx(glassCard, "p-2")}>

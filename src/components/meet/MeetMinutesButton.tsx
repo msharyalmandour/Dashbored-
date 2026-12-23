@@ -6,6 +6,7 @@ import { isSupabaseConfigured, supabase } from "../../lib/supabaseClient";
 import { loadDraft, saveDraft } from "../../lib/minutesLive";
 import { draftFromMeeting, transcriptForAi, wordCount, type AiMinutes } from "../../lib/meetTranscript";
 import { track } from "../../lib/analytics";
+import { WSpin } from "../brand/WLogo";
 import { tr } from "../../lib/i18n";
 import type { MeetEndInfo } from "./MeetRoom";
 
@@ -21,7 +22,7 @@ export default function MeetMinutesButton({ info, title, apologies = [] }: { inf
   const enough = wordCount(info.lines) >= 12;
 
   const manual = (
-    <Link to="/meeting-minutes/live" className={enough ? "sup-btn-ghost" : "sup-btn-cream"} style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
+    <Link to="/meeting-minutes/live" className={enough ? "pc-no" : "pc-go"}>
       {tr("اكتبوا المحضر بأنفسكم")}
     </Link>
   );
@@ -75,11 +76,11 @@ export default function MeetMinutesButton({ info, title, apologies = [] }: { inf
 
   return (
     <>
-      <button type="button" className="sup-btn-cream" style={{ width: "100%", minHeight: 48 }} disabled={busy} onClick={() => void write()}>
-        {busy ? tr("ويسي يكتب المحضر…") : tr("ويسي يكتب المحضر من النص")}
+      <button type="button" className="pc-go" disabled={busy} onClick={() => void write()}>
+        {busy && <WSpin size={20} />}{busy ? tr("ويسي يكتب المحضر…") : tr("ويسي يكتب المحضر من النص")}
       </button>
       {note && (
-        <p className="mt-hint" role="status" style={{ color: "#5B9DFF" }}>
+        <p className="pc-note" role="status">
           {note}
         </p>
       )}

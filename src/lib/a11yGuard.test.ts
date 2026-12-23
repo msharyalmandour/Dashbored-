@@ -39,12 +39,13 @@ describe("a11y guard", () => {
   });
 
   it("idea/install modals keep dialog semantics and Escape", () => {
-    for (const f of ["src/components/IdeaButton.tsx", "src/components/InstallAppButton.tsx"]) {
-      const s = readFileSync(f, "utf8");
-      expect(s, f).toContain('role="dialog"');
-      expect(s, f).toContain('aria-modal="true"');
-      expect(s, f).toContain('"Escape"');
-    }
+    // النافذتين صارت على PopCard: الدلالات فيه، وEsc وحبس التركيز في useModal
+    for (const f of ["src/components/IdeaButton.tsx", "src/components/InstallAppButton.tsx"]) expect(readFileSync(f, "utf8"), f).toContain("<PopCard");
+    const card = readFileSync("src/components/ui/PopCard.tsx", "utf8");
+    expect(card).toContain('role="dialog"');
+    expect(card).toContain('aria-modal="true"');
+    expect(card).toContain("useModal");
+    expect(readFileSync("src/hooks/useModal.ts", "utf8")).toContain('"Escape"');
   });
 
   it("layout keeps skip link and main landmark id", () => {

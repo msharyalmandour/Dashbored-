@@ -1,3 +1,4 @@
+import { WSpin } from "../brand/WLogo";
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import clsx from "clsx";
 import { tr } from "../../lib/i18n";
@@ -77,7 +78,7 @@ export default function LoadingButton({
     >
       {state === "loading" ? (
         <>
-          <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
+          <WSpin size={16} />
           {loadingText}
         </>
       ) : state === "saved" ? (

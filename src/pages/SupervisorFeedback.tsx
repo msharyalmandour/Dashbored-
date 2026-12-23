@@ -1,3 +1,4 @@
+import WesyLoad from "../components/brand/WesyLoad";
 import { TeamTimeCard } from "../components/sup/StudentTime";
 import { WSpin } from "../components/brand/WLogo";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
@@ -277,7 +278,7 @@ export default function SupervisorFeedback() {
 
           <Segmented label={tr("حالة الملاحظات")} value={filter} onChange={setFilter} items={[{ id: "open", label: tr("مفتوحة"), count: open.length }, { id: "done", label: tr("نُفّذت"), count: done.length }, { id: "all", label: tr("الكل"), count: items.length }]} />
           <div className="sfn">
-            {loading ? <p>{tr("جاري التحميل...")}</p> : shown.length === 0 ? (
+            {loading ? <WesyLoad title={tr("ويسي يجيب الملاحظات")} /> : shown.length === 0 ? (
               <div className="cal-0"><Art name="talk" /><b>{items.length === 0 ? tr("ما فيه ملاحظات بعد") : tr("ما فيه ملاحظات بهذا التصنيف")}</b></div>
             ) : shown.map((i, n) => (
               <article key={i.id} className={i.status === "done" ? "done" : undefined} style={{ "--i": Math.min(n, 9) } as CSSProperties}>

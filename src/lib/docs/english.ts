@@ -106,7 +106,8 @@ function mapText<T>(v: T, f: (s: string) => string): T {
 }
 
 export interface EnglishNotice {
-  state: "working" | "done" | "partial";
+  /** cover وidle من صفحة التصدير: بدأ يجهّز، وخلّص */
+  state: "cover" | "working" | "done" | "partial" | "idle";
   left: number;
 }
 const notify = (detail: EnglishNotice) => {

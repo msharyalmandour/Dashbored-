@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AlertCircle, BarChart3, BookOpen, Clock, History, Lightbulb, Mic, Plus, Send, SlidersHorizontal, SquarePen, Undo2, Users, X } from "lucide-react";
+import { AlertCircle, ArrowUp, AtSign, BarChart3, BookOpen, Clock, History, Lightbulb, Mic, Plus, SlidersHorizontal, SquarePen, Undo2, Users, X } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -19,11 +19,11 @@ import ThinkingLine from "../ui/ThinkingLine";
 import AiLockedCard from "../AiLockedCard";
 import PaperReaderCard from "../research/PaperReaderCard";
 import ReadAloud from "./ReadAloud";
-import Skeleton from "../ui/Skeleton";
 import SuggestRings from "./SuggestRings";
 import StylePicker from "../wesy/StylePicker";
 import { getWesyStyle, withStyle } from "../../lib/wesyTone";
-import AgentStreak from "./AgentStreak";
+import WesyLoad from "../brand/WesyLoad";
+import { WSpin } from "../brand/WLogo";
 import { Initial, ListenView, NeedsList, NextList, PlanCard, ReceiptCard, type Person } from "./AgentParts";
 import { useAgentRun } from "./useAgentRun";
 import { buildNeeds, canUndo, daysBetween, isWrite, lightestMember, nextSuggestions, planRows, withEdits, type NeedCard, type PlanRow, type Receipt, type ReceiptItem } from "../../lib/agentPlan";
@@ -406,10 +406,10 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
         ) : (
           <div className="relative flex min-h-0 flex-1 flex-col gap-4">
             <header className="ag-head">
-              <AgentOrb size={44} state={busy ? "thinking" : "idle"} />
+              <PixelWesy head act={busy ? "think" : "wave"} loop={busy} size={52} className="ag-face" />
               <div className="min-w-0 flex-1 leading-[1.35]">
                 <b className="block text-lg">{tr("ويسي")}</b>
-                <span className="ag-head-sub block text-xs leading-snug">{tr("يعرف بحثكم · ما يسوي شي بدون موافقتكم")}</span>
+                <span className="ag-head-sub block text-xs leading-snug">{busy ? tr("يشتغل عليها…") : tr("ما يسوي شي بدون موافقتكم")}</span>
               </div>
               {aiOk && (
                 <button type="button" className="ag-x" onClick={() => setStyling(true)} aria-label={tr("أسلوب ويسي")} title={tr("أسلوب ويسي")}>
@@ -435,7 +435,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
               </div>
             ) : (
               <>
-                <div className={clsx("ag-chips", !started && "ag-d-only")}>
+                <div className={"ag-chips"}>
                   {chips.map((c) => (
                     <span key={c.label} className="ag-pill">
                       <c.icon size={12} aria-hidden /> {c.label}
@@ -453,7 +453,7 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                         </button>
                       </div>
                       {threads === null ? (
-                        <p className="m-0 text-sm text-ws-text-accent">{tr("نجيب المحادثات…")}</p>
+                        <WesyLoad title={tr("ويسي يجيب المحادثات")} />
                       ) : threads.length === 0 ? (
                         <p className="m-0 text-sm text-ws-text-accent">{tr("ما فيه محادثات محفوظة بعد. أي شي تكتبونه لويسي ينحفظ هنا للفريق كامل.")}</p>
                       ) : (
@@ -473,16 +473,18 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                     <PaperReaderCard key={study.key} compact initialFiles={study.files} onClose={() => setStudy(null)} onSave={(p) => insertEvidencePaper({ ...p, addedById: currentUser.id })} />
                   ) : !started ? (
                     <>
-                      <PixelWesy className="ag-px" act={pageSceneFor(pathname)?.act ?? "wave"} size={104} rounds={2} />
-                      <div className="ag-m-only ag-hello">
-                        <span className="text-base font-bold">{tr("هلا {0}", hello)}</span>
-                        <h2 className="ag-h1">{tr("وش نخلّص اليوم؟")}</h2>
+                      <div className="ag-hi">
+                        <h2><span>{tr("هلا {0}", hello)}</span>{tr("وش نخلّص اليوم؟")}</h2>
+                        <PixelWesy act={pageSceneFor(pathname)?.act ?? "wave"} size={116} rounds={2} />
                       </div>
                       {needs.length > 0 ? (
                         <NeedsList needs={needs} onGo={goNeed} busy={busy} />
                       ) : (
                         <p className="m-0 text-sm text-ws-text-accent">{tr("ما فيه شي يحتاجكم الحين. اطلبوا أي شي تحت.")}</p>
                       )}
+                      <div className="ag-try">
+                        {hints.slice(0, 3).map((q) => <button key={q} type="button" onClick={() => void send(q)}>{q}</button>)}
+                      </div>
                       {lastUndoable && (
                         <div className="ag-last">
                           <span className="min-w-0 flex-1 truncate text-sm text-ws-text-accent">{tr("آخر شي سوّيته: {0}", lastUndoable.summary)}</span>
@@ -548,7 +550,6 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                           <AgentOrb size={26} state="thinking" />
                           <div className="min-w-0 flex-1">
                             <ThinkingLine steps={THINKING_STEPS} />
-                            <Skeleton className="ag-ghost" />
                           </div>
                         </li>
                       )}
@@ -565,7 +566,6 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                     void send();
                   }}
                 >
-                  <span aria-hidden className="ag-comp-glow" />
                   <textarea
                     ref={inputRef}
                     value={text}
@@ -582,59 +582,33 @@ function AgentBody({ onClose, prefill, boot }: { onClose: () => void; prefill: {
                     aria-label={tr("رسالتكم لويسي")}
                     className="ag-input"
                   />
-                  {!started && (
-                    <div className="ag-ctx">
-                      <input ref={fileRef} type="file" accept="application/pdf,.pdf,image/*" multiple hidden onChange={(e) => (e.target.files?.length && setStudy({ key: Date.now(), files: Array.from(e.target.files) }), (e.target.value = ""))} />
-                      <button type="button" className="ag-sq" onClick={() => fileRef.current?.click()} aria-label={tr("أرفقوا دراسة (PDF أو صور)")} title={tr("أرفقوا دراسة: يقرأها ويحطها بجدول الأدبيات بعد موافقتكم")}>
-                        <Plus size={17} />
-                      </button>
-                      <i aria-hidden className="ag-vr" />
-                      <button type="button" className="ag-chip" onClick={() => mention(here)}>
-                        <span aria-hidden className="ag-chip-orb" />
-                        {here}
-                      </button>
-                      {others[0] && (
-                        <button type="button" className="ag-chip" onClick={() => mention(others[0].name.split(" ")[0])}>
-                          <Initial p={others[0]} size={24} />
-                          {others[0].name.split(" ")[0]}
-                        </button>
-                      )}
-                      {mentionTargets.length > 1 && (
-                        <span className="relative">
-                          <button type="button" className="ag-more" aria-expanded={more} aria-label={tr("أشخاص وأقسام ثانية")} onClick={() => setMore((m) => !m)} dir="ltr">
-                            +{mentionTargets.length - 1}
-                          </button>
-                          {more && (
-                            <span className="ag-pop" role="menu">
-                              {mentionTargets.slice(1).map((m) => (
-                                <button key={m.key} type="button" role="menuitem" className="ag-pop-i" onClick={() => mention(m.label)}>
-                                  {m.person ? <Initial p={m.person} size={22} /> : <span aria-hidden className="ag-chip-orb !h-[22px] !w-[22px]" />}
-                                  {m.label}
-                                </button>
-                              ))}
-                            </span>
-                          )}
+                  <div className="ag-bar">
+                    <input ref={fileRef} type="file" accept="application/pdf,.pdf,image/*" multiple hidden onChange={(e) => (e.target.files?.length && setStudy({ key: Date.now(), files: Array.from(e.target.files) }), (e.target.value = ""))} />
+                    <button type="button" className="ag-ib" onClick={() => fileRef.current?.click()} aria-label={tr("أرفقوا دراسة (PDF أو صور)")} title={tr("أرفقوا دراسة: يقرأها ويحطها بجدول الأدبيات بعد موافقتكم")}>
+                      <Plus size={22} />
+                    </button>
+                    <span className="relative">
+                      <button type="button" className="ag-ib" aria-expanded={more} aria-label={tr("أشخاص وأقسام")} onClick={() => setMore((m) => !m)}><AtSign size={20} /></button>
+                      {more && (
+                        <span className="ag-pop" role="menu">
+                          {[{ key: "here", label: here, person: null as Person | null }, ...mentionTargets].map((m) => (
+                            <button key={m.key} type="button" role="menuitem" className="ag-pop-i" onClick={() => mention(m.label)}>
+                              {m.person ? <Initial p={m.person} size={26} /> : <i aria-hidden><AtSign size={16} /></i>}
+                              {m.label}
+                            </button>
+                          ))}
                         </span>
                       )}
-                    </div>
-                  )}
-                  <div className="ag-row">
-                    <button type="button" className="ag-sq lg" onClick={() => setListen(true)} aria-label={tr("تكلّموا")} disabled={!live}>
-                      <Mic size={18} />
-                    </button>
-                    <div className="min-w-0 flex-1">
-                      <AgentStreak />
-                    </div>
-                    <button type="button" className="ag-hint" aria-expanded={suggest} disabled={busy} onClick={() => setSuggest(true)}>
-                      <Lightbulb size={16} aria-hidden />
-                      {tr("اقترح")}
-                    </button>
-                    <button type="submit" className={clsx("ag-sq lg ag-send", hasText && "on")} disabled={busy || !hasText} aria-label={tr("أرسلوا")}>
-                      <Send size={18} className="rtl:-scale-x-100" />
+                    </span>
+                    <button type="button" className="ag-ib" aria-expanded={suggest} disabled={busy} onClick={() => setSuggest(true)} aria-label={tr("اقترح")} title={tr("اقترح")}><Lightbulb size={20} /></button>
+                    <span className="flex-1" />
+                    <button type="button" className="ag-ib" onClick={() => setListen(true)} aria-label={tr("تكلّموا")} disabled={!live}><Mic size={20} /></button>
+                    <button type="submit" className={clsx("ag-ib ag-go", hasText && "on")} disabled={busy || !hasText} aria-label={tr("أرسلوا")}>
+                      {busy ? <WSpin size={18} /> : <ArrowUp size={22} strokeWidth={2.6} />}
                     </button>
                   </div>
-                <p className="ag-limits" role="note" style={{ fontSize: 12, lineHeight: 1.6, color: "#D4D4D8", margin: "6px 2px 0" }}>{tr("ويسي ذكاء اصطناعي: يصيغ بنية الأبندكس وبنود الاستبيان من سياق بحثكم كمسودة تراجعونها وتملكونها، ولا يكتب البحث عنكم ولا يخترع بيانات أو مراجع أو موافقات. راجعوا كل رد قبل الاعتماد.")}</p>
                 </form>
+                <p className="ag-lim" role="note">{tr("ويسي يخطئ أحيانًا، ومسوداته تراجعونها أنتم.")}</p>
               </>
             )}
           </div>

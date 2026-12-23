@@ -36,9 +36,9 @@ describe("P2-A مقاسات الشاشات الرئيسية", () => {
   });
   it("هياكل تحميل بدل صفر/فراغ وميضي", () => {
     expect(homeDash).toContain("ox-skel");
-    expect(team).toContain("tm-skel");
+    expect(team).toContain("<WesyLoad");
     expect(team).toContain("teamLoading");
-    expect(journey).toContain("pl-skel");
+    expect(journey).toContain("<WesyLoad");
     expect(journey).toContain("journeyLoading");
   });
 });

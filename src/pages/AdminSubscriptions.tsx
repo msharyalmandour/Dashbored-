@@ -1,3 +1,4 @@
+import { WSpin } from "../components/brand/WLogo";
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import {
@@ -6,7 +7,6 @@ import {
   ChevronDown,
   Gift,
   GraduationCap,
-  RefreshCw,
   ShieldCheck,
   Trophy,
   Users,
@@ -213,7 +213,7 @@ export default function AdminSubscriptions() {
                   disabled={isExtending}
                   className="flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-bold text-white hover:bg-brand-600 disabled:opacity-60"
                 >{trx("{0}تمديد الاشتراك", isExtending ? (
-                    <RefreshCw size={14} className="animate-spin" />
+                    <WSpin size={14} />
                   ) : (
                     <CheckCircle2 size={14} />
                   ))}</button>
@@ -270,7 +270,7 @@ export default function AdminSubscriptions() {
                             disabled={!moveTarget[member.id] || movingMemberId === member.id}
                             className="flex items-center gap-1 rounded-xl bg-brand-100 px-2.5 py-1.5 text-xs font-bold text-brand-700 hover:bg-brand-200 disabled:opacity-50"
                           >{trx("{0}نقل", movingMemberId === member.id ? (
-                              <RefreshCw size={12} className="animate-spin" />
+                              <WSpin size={12} />
                             ) : (
                               <ArrowLeftRight size={12} />
                             ))}</button>

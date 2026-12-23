@@ -1,3 +1,4 @@
+import WesyLoad from "../brand/WesyLoad";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -250,7 +251,7 @@ export default function HomeDash(props: {
           <h2 id="ox-prog">{tr("تقدّم البحث")}</h2>
           <div className="ox-card ox-prog" aria-busy={props.stagesLoading || undefined}>
             {props.stagesLoading ? (
-              <span className="ox-skel" role="status" aria-label={tr("نحمّل تقدّم بحثكم…")}><i /><i /><i /></span>
+              <WesyLoad size="line" title={tr("ويسي يجيب تقدّم بحثكم")} />
             ) : (
             <>
             <div className="ox-ring" role="img" aria-label={tr("{0}٪ من البحث", String(pctShown))} style={{ ["--v" as string]: pctShown }}>
@@ -384,7 +385,7 @@ export default function HomeDash(props: {
               )}
             </div>
             {props.tasksLoading ? (
-              <span className="ox-skel" role="status" aria-label={tr("نحمّل أسبوعكم…")}><i /><i /><i /></span>
+              <WesyLoad size="line" title={tr("ويسي يجيب أسبوعكم")} />
             ) : dayList.length === 0 ? (
               <p className="ox-empty">{picked === todayIso ? tr("ما عليكم شي اليوم. يوم حلو تتقدمون فيه بهدوء.") : tr("ما فيه شي بهاليوم.")}</p>
             ) : (
@@ -425,7 +426,7 @@ export default function HomeDash(props: {
             </div>
             <div className="ox-card ox-due" aria-busy={props.tasksLoading || undefined}>
               {props.tasksLoading ? (
-                <span className="ox-skel" role="status" aria-label={tr("نحمّل تسليماتكم…")}><i /><i /></span>
+                <WesyLoad size="line" title={tr("ويسي يجيب تسليماتكم")} />
               ) : due.length === 0 ? (
                 <p className="ox-empty">{tr("ما عليكم تسليم قريب")}</p>
               ) : (
@@ -528,7 +529,7 @@ export default function HomeDash(props: {
             </div>
             <div className="ox-card ox-team" aria-busy={props.rosterLoading || undefined}>
               {props.rosterLoading ? (
-                <span className="ox-skel" role="status" aria-label={tr("نحمّل فريقكم…")}><i /><i /></span>
+                <WesyLoad size="line" title={tr("ويسي يجيب فريقكم")} />
               ) : (
               <>
               <div className="ox-faces">

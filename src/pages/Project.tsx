@@ -1,6 +1,6 @@
 import Pond from "../components/hero/Pond";
 import { HNum, HeroData } from "../components/hero/HeroData";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { BookA, CalendarCheck, FileStack, FileUp, LayoutGrid, ListChecks, MessagesSquare, PenLine, Tags, Users } from "lucide-react";
 import { useResearchProject } from "../hooks/useResearchProject";
@@ -34,11 +34,14 @@ const TABS: { key: TabKey; label: string; icon: typeof LayoutGrid }[] = [
 
 /** مساحة المشروع (2026-12-09): كل أجزاء البحث مربوطة ببعض بمكان واحد — تبويبات فوق بيانات المشروع نفسها
     (المهام والتقويم والمكتبة والمقترح الموجودة)، مو نسخة جديدة منها. */
-export default function Project() {
-  const { tab } = useParams();
+/** inside: داخل محادثة ويسي، بدون راس الصفحة، والتبويب ما يغيّر الرابط */
+export default function Project({ inside = false }: { inside?: boolean }) {
+  const { tab: urlTab } = useParams();
+  const [local, setLocal] = useState<string | undefined>();
+  const tab = inside ? local : urlTab;
   const navigate = useNavigate();
   const active: TabKey = TABS.some((t) => t.key === tab) ? (tab as TabKey) : "overview";
-  const go = (t: TabKey) => navigate(t === "overview" ? "/project" : `/project/${t}`);
+  const go = (t: TabKey) => inside ? setLocal(t) : navigate(t === "overview" ? "/project" : `/project/${t}`);
   const { project } = useResearchProject();
   const { papers } = useEvidencePapers();
   const { roster } = useTeamRoster();
@@ -52,11 +55,11 @@ export default function Project() {
 
   return (
     <div className="pw">
-      <HeroData>
+      {!inside && <HeroData>
         <HNum n={papers.length} label={tr("دراسة")} />
         <HNum n={counts.files ?? 0} of={requirements.length || undefined} label={tr("متطلب معتمد")} />
         {daysLeft !== null && daysLeft >= 0 ? <HNum n={daysLeft} unit={tr("يوم")} label={tr("للتسليم")} /> : <HNum n={roster.length} label={tr("أعضاء")} />}
-      </HeroData>
+      </HeroData>}
       <header className="pw-now has-pond">
         <Pond />
         <h2 dir="auto">{project?.title || tr("مشروعكم البحثي")}</h2>

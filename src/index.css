@@ -28,6 +28,7 @@
 @import "./styles/wow-motion.css";
 @import "./styles/pixel.css";
 @import "./styles/fine.css";
+@import "./styles/pop26.css";
 
 @theme {
   --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
@@ -961,8 +962,8 @@ a:hover > .logo-tile, button:hover > .logo-tile { transform: scale(1.12); }
 [dir="ltr"] .lucide-chevron-right,
 [dir="ltr"] .lucide-chevrons-left,
 [dir="ltr"] .lucide-chevrons-right,
-[dir="ltr"] .lucide-arrow-left,
-[dir="ltr"] .lucide-arrow-right {
+[dir="ltr"] .lucide-arrow-left:not(.ltr\:rotate-180),
+[dir="ltr"] .lucide-arrow-right:not(.ltr\:rotate-180) {
   transform: scaleX(-1);
 }
 /* صورة الهيرو والتعتيم فوقها مصممة للنص على اليمين؛ بالإنجليزي النص يسار فنعكسها */

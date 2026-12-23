@@ -2,7 +2,7 @@ import PixelWesy from "../brand/PixelWesy";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Bell, CalendarDays, Check, ClipboardList, Compass, Copy, FolderOpen, MessageCircle, MessagesSquare, Share, Smartphone, UserPlus, Users, Video, X } from "lucide-react";
+import { Bell, Check, Compass, Copy, FolderOpen, MessageCircle, MessagesSquare, Share, Smartphone, X } from "lucide-react";
 import WLogo, { WSpin } from "../brand/WLogo";
 import { AppleLogo, GoogleCalendarLogo } from "../ui/BrandLogos";
 import { useAuth } from "../../context/AuthContext";
@@ -22,21 +22,22 @@ interface Meta {
   title: string;
   sub: string;
   body: string;
-  icon: ReactNode;
+  /** صورة الخطوة، ووين المهم فيها */
+  photo: [string, string];
   art: "think" | "look" | "wave" | "coffee" | "write";
 }
 
 const META: Record<SetupId, Meta> = {
-  cal: { title: tr("مواعيدكم بجوالكم"), sub: tr("قوقل أو آبل"), body: tr("كل موعد ومهمة وتسليم يطلع بتقويم جوالكم لحاله، ويتحدّث لحاله. ما تحتاجون تفتحون الموقع عشان تعرفون وش عليكم بكرة."), icon: <CalendarDays size={30} />, art: "think" },
-  push: { title: tr("التنبيهات"), sub: tr("ولا تعليق يفوتكم"), body: tr("يوصلكم إشعار لما الدكتورة تعلّق، أو أحد يسند لكم مهمة، أو يقرب موعد تسليم."), icon: <Bell size={30} />, art: "look" },
-  app: { title: tr("ويسينك على شاشتكم"), sub: tr("مثل أي تطبيق"), body: tr("يفتح بملء الشاشة من أيقونة بين تطبيقاتكم، بدون ما تنزّلون شي من المتجر."), icon: <Smartphone size={30} />, art: "wave" },
-  team: { title: tr("ادعوا فريقكم"), sub: tr("رابط واحد"), body: tr("ترسلون الرابط بقروب الواتساب، وكل من يفتحه يدخل فريقكم على طول."), icon: <UserPlus size={30} />, art: "coffee" },
-  sup: { title: tr("ادعوا الدكتورة"), sub: tr("بدون حساب"), body: tr("تدخل من رابط بدون حساب: تشوف تقدّمكم، تعتمد المحاضر، وتحجز معكم مواعيد. ما تقدر تعدّل على شغلكم."), icon: <Users size={30} />, art: "write" },
-  drive: { title: tr("اربطوا الدرايف"), sub: tr("مجلد واحد للكل"), body: tr("مجلد Wesync واحد بدرايف الفريق، ينشارك مع الأعضاء والدكتورة، والمحاضر والملفات تنحفظ فيه لحالها."), icon: <FolderOpen size={30} />, art: "look" },
-  wesy: { title: tr("اسألوا ويسي"), sub: tr("بكل صفحة"), body: tr("زر ويسي موجود بكل صفحة: اسألوه عن بحثكم، يلخّص دراسة، يرتّب دراساتكم ثيمات، أو يعطيكم مسودة تراجعونها."), icon: <MessagesSquare size={30} />, art: "wave" },
-  requests: { title: tr("طلبات الدكتورة"), sub: tr("ولا طلب يضيع"), body: tr("أي طلب منها له مكان وموعد ومكان تسليم. الصقوا رسالتها من الواتساب، وويسي يطلّع الطلبات بمواعيدها."), icon: <ClipboardList size={30} />, art: "write" },
-  meetings: { title: tr("الاجتماعات"), sub: tr("الغرفة والمحضر"), body: tr("غرفة الفيديو، والمحضر اللي تصير بنوده مهام، والحجز مع الدكتورة — كلها بمكان واحد."), icon: <Video size={30} />, art: "look" },
-  tour: { title: tr("جولة بدقيقة"), sub: tr("وين كل شي"), body: tr("ويسي يمشي معكم على الموقع ويوريكم وين كل شي، بدقيقة وحدة."), icon: <Compass size={30} />, art: "wave" },
+  cal: { title: tr("مواعيدكم بجوالكم"), sub: tr("قوقل أو آبل"), body: tr("كل موعد ومهمة وتسليم يطلع بتقويم جوالكم لحاله، ويتحدّث لحاله. ما تحتاجون تفتحون الموقع عشان تعرفون وش عليكم بكرة."), photo: ["/ph/o1.webp", "50% 20%"], art: "think" },
+  push: { title: tr("التنبيهات"), sub: tr("ولا تعليق يفوتكم"), body: tr("يوصلكم إشعار لما الدكتورة تعلّق، أو أحد يسند لكم مهمة، أو يقرب موعد تسليم."), photo: ["/ph/t4.webp", "50% 22%"], art: "look" },
+  app: { title: tr("ويسينك على شاشتكم"), sub: tr("مثل أي تطبيق"), body: tr("يفتح بملء الشاشة من أيقونة بين تطبيقاتكم، بدون ما تنزّلون شي من المتجر."), photo: ["/ph/o4.webp", "30% 55%"], art: "wave" },
+  team: { title: tr("ادعوا فريقكم"), sub: tr("رابط واحد"), body: tr("ترسلون الرابط بقروب الواتساب، وكل من يفتحه يدخل فريقكم على طول."), photo: ["/ph/t2.webp", "50% 24%"], art: "coffee" },
+  sup: { title: tr("ادعوا الدكتورة"), sub: tr("بدون حساب"), body: tr("تدخل من رابط بدون حساب: تشوف تقدّمكم، تعتمد المحاضر، وتحجز معكم مواعيد. ما تقدر تعدّل على شغلكم."), photo: ["/ph/m1.webp", "50% 28%"], art: "write" },
+  drive: { title: tr("اربطوا الدرايف"), sub: tr("مجلد واحد للكل"), body: tr("مجلد Wesync واحد بدرايف الفريق، ينشارك مع الأعضاء والدكتورة، والمحاضر والملفات تنحفظ فيه لحالها."), photo: ["/ph/o2.webp", "50% 45%"], art: "look" },
+  wesy: { title: tr("اسألوا ويسي"), sub: tr("بكل صفحة"), body: tr("زر ويسي موجود بكل صفحة: اسألوه عن بحثكم، يلخّص دراسة، يرتّب دراساتكم ثيمات، أو يعطيكم مسودة تراجعونها."), photo: ["/ph/s3.webp", "50% 22%"], art: "wave" },
+  requests: { title: tr("طلبات الدكتورة"), sub: tr("ولا طلب يضيع"), body: tr("أي طلب منها له مكان وموعد ومكان تسليم. الصقوا رسالتها من الواتساب، وويسي يطلّع الطلبات بمواعيدها."), photo: ["/ph/m3.webp", "50% 60%"], art: "write" },
+  meetings: { title: tr("الاجتماعات"), sub: tr("الغرفة والمحضر"), body: tr("غرفة الفيديو، والمحضر اللي تصير بنوده مهام، والحجز مع الدكتورة — كلها بمكان واحد."), photo: ["/ph/m4.webp", "50% 40%"], art: "look" },
+  tour: { title: tr("جولة بدقيقة"), sub: tr("وين كل شي"), body: tr("ويسي يمشي معكم على الموقع ويوريكم وين كل شي، بدقيقة وحدة."), photo: ["/ph/m2.webp", "50% 55%"], art: "wave" },
 };
 
 const GROUP_LABEL = { ready: tr("جهّزوا"), know: tr("اعرفوا") };
@@ -323,8 +324,8 @@ export default function SetupGuide() {
   return createPortal(
     <div className="sg" role="dialog" aria-modal="true" aria-labelledby="sg-title" onClick={close}>
       <div className="sg-card" ref={card} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="sg-x" aria-label={tr("إغلاق")} onClick={close}>
-          <X size={18} aria-hidden />
+        <button type="button" className="pc-x" aria-label={tr("إغلاق")} onClick={close}>
+          <X size={22} aria-hidden />
         </button>
 
         <aside className="sg-side">
@@ -364,8 +365,8 @@ export default function SetupGuide() {
 
         <section className="sg-main" key={cur.id}>
           <div className="sg-art" aria-hidden>
-            <span className="sg-ic">{meta.icon}</span>
-            <PixelWesy key={meta.art} act={meta.art} size={170} />
+            <img src={meta.photo[0]} alt="" style={{ objectPosition: meta.photo[1] }} />
+            <span className="pc-s"><PixelWesy act={meta.art} size={124} /></span>
           </div>
           <span className="sg-kick">
             {GROUP_LABEL[cur.group]} · {tr("{0} من {1}", String(groupSteps.indexOf(cur) + 1), String(groupSteps.length))}

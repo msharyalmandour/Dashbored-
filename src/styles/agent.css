@@ -170,7 +170,7 @@ html[data-reduce-motion="true"] .ag-streak { transition: none; }
 .ag-interim { color: rgba(221,233,254,.55); font-weight: 700; transition: opacity .2s; }
 @keyframes ag-word-in { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .ag-pill.listen { gap: 8px; }
-.ag-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #F4F4F5; box-shadow: 0 0 10px rgba(255,226,176,.9); }
+.ag-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #F4F4F5; box-shadow: 0 0 10px color-mix(in srgb, var(--wx-blue-light) 90%, transparent); }
 .ag-mic-big { transition: box-shadow .12s linear, background .25s, transform .2s; }
 .ag-mic-big:active { transform: scale(.96); }
 .ag-round { transition: background .25s, color .25s, transform .2s; }

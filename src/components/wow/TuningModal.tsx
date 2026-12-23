@@ -3,9 +3,9 @@ import { CalendarDays, ListChecks, PenLine } from "lucide-react";
 import { tr } from "../../lib/i18n";
 
 const CARDS = [
-  { icon: PenLine, label: tr("المقترح"), c: "#3ED6A0" },
+  { icon: PenLine, label: tr("المقترح"), c: "var(--wx-blue-text)" },
   { icon: ListChecks, label: tr("المهام"), c: "#8FBAFF" },
-  { icon: CalendarDays, label: tr("المواعيد"), c: "#FFC93C" },
+  { icon: CalendarDays, label: tr("المواعيد"), c: "var(--wx-blue-light)" },
 ];
 
 /** «نجهّز بحثكم»: شريط تقدم حقيقي (كم خطوة انحفظت من كم)، وثلاث كروت تتبدّل قدام بعض */

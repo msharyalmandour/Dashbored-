@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import { useModal } from "../../hooks/useModal";
 import { tr } from "../../lib/i18n";
 
-const COLORS = ["#4C8DF6", "#3ED6A0", "#FFC93C", "#FF7AA8", "#7B61FF"];
+const COLORS = ["#4C8DF6", "var(--wx-blue-text)", "var(--wx-blue-light)", "var(--wx-blue-text)", "var(--wx-blue)"];
 const BITS = Array.from({ length: 44 }, (_, i) => ({ x: (i * 37) % 100, d: (i % 11) * 0.09, t: 2 + (i % 5) * 0.35, r: (i * 71) % 360, w: 7 + (i % 4) * 3, c: COLORS[i % 5] }));
 
 /** خلّصوا آخر مهمة عليهم: كرت أبيض وقصاصات تنزل مرة وحدة */
@@ -15,13 +15,13 @@ export default function AllDone({ onClose }: { onClose: () => void }) {
           <rect x="44" y="8" width="72" height="114" rx="14" fill="#fff" />
           {[34, 60, 86].map((y, i) => (
             <g key={y}>
-              <circle cx="62" cy={y} r="8" fill={["#3ED6A0", "#FFC93C", "#8FBAFF"][i]} />
+              <circle cx="62" cy={y} r="8" fill={["var(--wx-blue-text)", "var(--wx-blue-light)", "#8FBAFF"][i]} />
               <path d={`m58 ${y} 3 3 5-6M78 ${y}h24`} />
             </g>
           ))}
           <path d="M70 110h20" />
-          <path d="m124 26 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#FF7AA8" />
-          <path d="M20 58l14-6 6 14-14 6zM22 96h12" fill="#7B61FF" />
+          <path d="m124 26 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="var(--wx-blue-text)" />
+          <path d="M20 58l14-6 6 14-14 6zM22 96h12" fill="var(--wx-blue)" />
         </svg>
         <h2 id="ad-t">{tr("خلّصتوا كل مهامكم")}</h2>
         <p>{tr("ما باقي عليكم شي الحين.")}</p>

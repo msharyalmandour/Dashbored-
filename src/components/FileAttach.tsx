@@ -172,7 +172,7 @@ export default function FileAttach({
       {/* ورق وصور تنزل للمجلد: تطلع مرة، وتتحرك وقت السحب والرفع */}
       <div className="upz-s" aria-hidden>
         <i className="a"><s /><s /><s /></i>
-        <i className="b"><svg viewBox="0 0 60 60"><circle cx="42" cy="17" r="7" fill="#FFD25A" /><path d="M4 54 22 26l12 16 7-8 15 20z" fill="#2F6BFF" /></svg></i>
+        <i className="b"><svg viewBox="0 0 60 60"><circle cx="42" cy="17" r="7" fill="var(--wx-blue-light)" /><path d="M4 54 22 26l12 16 7-8 15 20z" fill="#2F6BFF" /></svg></i>
         <i className="c"><s /><s /><s /><s /></i>
         <i className="d"><u /><u /><u /></i>
         <svg className="f" viewBox="0 0 220 130"><path d="M6 26q0-14 14-14h56l18 18h108q12 0 12 12v76H6z" fill="#8FB4F5" /><path className="lid" d="M2 58q-1-12 11-12h194q12 0 11 12l-8 60q-1 10-12 10H22q-11 0-12-10z" fill="#fff" /></svg>

@@ -13,7 +13,22 @@ const html = (node: React.ReactElement) => renderToStaticMarkup(<MemoryRouter>{n
 describe("public landing", () => {
   it("shows the promise, the demo, and the free-trial call to action", () => {
     const out = html(<GrokLanding />);
-    expect(out).toContain("بحث التخرج، بفريق متزامن");
+    expect(out).toContain("بحث تخرّجكم كامل، داخل مكان واحد");
+    expect(out).toContain("دون أن يكتب البحث عنكم");
+    expect(out).toContain("مو البحث صعب. التشتّت هو الصعب.");
+    expect(out).toContain('id="gk-how"');
+    expect(out).toContain('id="gk-stages"');
+    expect(out).toContain('id="gk-faq"');
+    expect(out).toContain('id="gk-pricing"');
+    expect(out).toContain("عشر مراحل، من البداية إلى المناقشة والنشر");
+    for (const stage of ["البداية", "الفكرة والمشكلة والأهداف", "مراجعة الأدبيات", "الموافقة الأخلاقية", "جمع البيانات", "التحليل والنتائج", "المراجعة والتسليم", "المناقشة والنشر"]) {
+      expect(out).toContain(stage);
+    }
+    expect(out).toContain("نساعدكم تنجزون بحثكم. ما ننجزه عنكم.");
+    expect(out).toContain('href="/login?signup=1"');
+    expect(out).toContain('href="/login"');
+    // لا شهادات ولا تقييمات مخترعة
+    expect(out).not.toMatch(/شهادة طالب|قالوا عنا|5 نجوم|⭐/);
     expect(out).toContain("سويناه لك");
     expect(out).toContain(`ابدأ مجاناً — ${TRIAL_DAYS} يوم`);
     expect(out).toContain("جرّب الديمو");

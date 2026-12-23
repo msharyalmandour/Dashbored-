@@ -88,7 +88,7 @@ async function classify(model: string, content: Block[], ctx: Ctx, usage: { in: 
       system: SYSTEM,
       ...({
         ...(model === MODEL_FAST ? { thinking: { type: "disabled" } } : {}),
-        output_config: { effort: "low", format: { type: "json_schema", schema: RESULT_SCHEMA } },
+        output_config: { ...(model === MODEL_FAST ? {} : { effort: "low" }), format: { type: "json_schema", schema: RESULT_SCHEMA } },
       } as Record<string, unknown>),
       messages: [{ role: "user", content }],
     });

@@ -45,7 +45,7 @@
 
 /* ── نصوص مشتركة ── */
 .ds-display { margin: 0; font: 700 var(--ds-fs-xl)/1.25 var(--ds-font-display); color: var(--ds-text); }
-[dir="ltr"] .ds-display { font-weight: 400; letter-spacing: 0.01em; text-transform: none; }
+[dir="ltr"] .ds-display { font-weight: 600; letter-spacing: 0.01em; text-transform: none; }
 .ds-eyebrow { margin: 0; font-size: var(--ds-fs-xs); font-weight: 600; color: var(--ds-text-2); }
 .ds-eyebrow--on-grad { color: var(--wx-white); opacity: 0.8; }
 .ds-badge {

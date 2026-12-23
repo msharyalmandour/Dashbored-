@@ -1,14 +1,14 @@
 /* راس الصفحة: الصورة تاخذ جهة، والعنوان والأرقام الجهة الثانية */
 .psh { position: relative; isolation: isolate; display: grid; align-content: end; gap: 18px; min-height: 356px; margin-bottom: 16px; padding: 24px 18px 18px; overflow: hidden; border-radius: 34px; background: #0C1120; color: #fff; }
 .psh-pic { position: absolute; z-index: -1; inset: 0; overflow: hidden; animation: psh-open 1s cubic-bezier(.2,.8,.2,1) both; }
-.psh-pic img { width: 100%; height: 76%; object-fit: cover; animation: psh-in 1.6s cubic-bezier(.16,1,.3,1) both, psh-drift 16s ease-in-out 1.6s 1 forwards; }
+.psh-pic img { width: 100%; height: 76%; object-fit: cover; animation: psh-in 1.6s cubic-bezier(.16,1,.3,1) both, psh-drift 14s ease-in-out 1.6s infinite alternate; }
 .psh-pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,17,32,.1) 18%, rgba(12,17,32,.86) 56%, #0C1120 76%); }
 @keyframes psh-open { from { clip-path: inset(14% 10% round 34px); } to { clip-path: inset(0 round 34px); } }
 @keyframes psh-in { from { transform: scale(1.22); } to { transform: scale(1.04); } }
 @keyframes psh-drift { from { transform: scale(1.04); } to { transform: scale(1.1) translateY(-1.5%); } }
 .psh-copy { animation: psh-up .7s cubic-bezier(.16,1,.3,1) .12s both; }
 @keyframes psh-up { from { opacity: 0; transform: translateY(22px); } }
-.psh .psh-copy h1 { margin: 0; font-family: Alexandria, var(--ws-font); font-size: 31px !important; font-weight: 600 !important; line-height: 1.3; color: #fff; -webkit-text-fill-color: #fff; text-wrap: balance; }
+.psh .psh-copy h1 { margin: 0; font-family: var(--ws-font-head); font-size: 31px !important; font-weight: 600 !important; line-height: 1.3; color: #fff; -webkit-text-fill-color: #fff; text-wrap: balance; }
 .psh .psh-copy h1::after { display: none; }
 .psh-copy > p { margin: 4px 0 0; max-width: 34ch; font-size: 16px; line-height: 1.6; color: #D5DCEC; }
 .psh-do { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
@@ -30,7 +30,7 @@
 @keyframes hw-in { from { opacity: 0; transform: translateY(34px) scale(.94); } }
 .hw p { display: flex; align-items: baseline; gap: 3px; margin: 0; direction: ltr; justify-content: flex-end; }
 html[dir="ltr"] .hw p { justify-content: flex-start; }
-.hw b { font: 600 38px/1 var(--ws-font); color: inherit; } .hw p i { font-size: 16px; font-weight: 600; font-style: normal; color: inherit; }
+.hw b { font: 600 38px/1 var(--ws-font-head); color: inherit; } .hw p i { font-size: 16px; font-weight: 600; font-style: normal; color: inherit; }
 .hw:nth-child(1) { background: #fff; color: #0B1019; } .hw:nth-child(2) { background: #1D4ECB; }
 .hw > span, .hw-ring span { font-size: 15px; font-weight: 600; line-height: 1.4; color: inherit; }
 .hw u { order: -1; position: relative; flex: none; height: 9px; overflow: hidden; border-radius: 9px; background: color-mix(in srgb, currentColor 18%, transparent); } .hw u::after { content: ""; position: absolute; inset: 0; border-radius: 9px; background: var(--hw-on, #7FB2FF); transform: scaleX(var(--p)); transform-origin: right; animation: hw-fill 1.1s cubic-bezier(.2,.8,.2,1) .7s backwards; }
@@ -51,11 +51,11 @@ html[dir="ltr"] .hw u::after { transform-origin: left; }
   .psh-pic::after { background: linear-gradient(270deg, #0C1120 40%, rgba(12,17,32,.72) 58%, rgba(12,17,32,0) 82%), linear-gradient(0deg, rgba(12,17,32,.72), rgba(12,17,32,0) 46%); }
   html[dir="ltr"] .psh-pic::after { background: linear-gradient(90deg, #0C1120 40%, rgba(12,17,32,.72) 58%, rgba(12,17,32,0) 82%), linear-gradient(0deg, rgba(12,17,32,.72), rgba(12,17,32,0) 46%); }
   .psh-copy { max-width: 58%; }
-  .psh .psh-copy h1 { font-size: 46px !important; line-height: 1.25; } .psh-copy > p { font-size: 18px; }
+  .psh .psh-copy h1 { font-size: 46px !important; font-family: var(--ws-font-head); line-height: 1.25; } .psh-copy > p { font-size: 18px; }
   .psh-do { margin-top: 20px; }
-  .psh-data { gap: 12px; } .hw { min-height: 148px; padding: 22px 24px; border-radius: 34px; } .hw b { font-size: 58px; } .hw p i { font-size: 22px; } .hw > span, .hw-ring span { font-size: 18px; } .hw-ring svg { width: 74px; } .hw-bars > div { height: 56px; } .hw-bars s { max-width: 20px; border-radius: 7px; } .hw-dots s { width: 20px; height: 20px; border-radius: 8px; }
+  .psh-data { gap: 12px; } .hw { min-height: 148px; padding: 22px 24px; border-radius: 34px; } .hw b { font-size: 58px; font-family: var(--ws-font-head); } .hw p i { font-size: 22px; font-family: var(--ws-font-head); } .hw > span, .hw-ring span { font-size: 18px; } .hw-ring svg { width: 74px; } .hw-bars > div { height: 56px; } .hw-bars s { max-width: 20px; border-radius: 7px; } .hw-dots s { width: 20px; height: 20px; border-radius: 8px; }
 }
-@media (max-width: 359px) { .hw { padding: 10px; } .hw b { font-size: 25px; } .hw-ring svg { display: none; } }
+@media (max-width: 359px) { .hw { padding: 10px; } .hw b { font-size: 25px; font-family: var(--ws-font-head); } .hw-ring svg { display: none; } }
 @media print { .psh { display: none; } }
 
 /* العنوان صار بالراس، فما يتكرر تحته */
@@ -71,7 +71,7 @@ html[dir="ltr"] .hw u::after { transform-origin: left; }
 :root[data-reduce-motion] :is(.psh *, .hw, .hw *) { animation: none !important; }
 @media (max-width: 759px) {
   .psh { min-height: 500px; } .psh-pic img { height: 68%; } .psh-pic::after { background: linear-gradient(180deg, rgba(12,17,32,0) 26%, rgba(12,17,32,.8) 54%, #0C1120 67%); }
-  .hw { min-height: 124px; } .hw-ring { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; } .hw-ring svg { width: 40px; } .hw-ring > div { width: 100%; } .hw-ring b { font-size: 32px; }
+  .hw { min-height: 124px; } .hw-ring { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; } .hw-ring svg { width: 40px; } .hw-ring > div { width: 100%; } .hw-ring b { font-size: 32px; font-family: var(--ws-font-head); }
 }
 
 /* الآيباد: الصورة فوق كاملة، والكروت تحتها (ما تغطي الوجوه) */

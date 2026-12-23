@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "r
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Bell,
-  ArrowLeft,
   Check,
   Flag,
   MapPin,
@@ -21,7 +20,6 @@ import {
   Hourglass,
   Timer,
 } from "lucide-react";
-import AgentWave from "../components/ui/AgentWave";
 import ReceiptProof from "../components/sup/ReceiptProof";
 import { ExtensionSheet, useTeamTime } from "../components/sup/StudentTime";
 import clsx from "clsx";
@@ -43,7 +41,7 @@ import Pond from "../components/hero/Pond";
 import { HNum, HRing, HeroActs, HeroData } from "../components/hero/HeroData";
 import { Art } from "../components/kit/Kit";
 import "../styles/team26.css";
-import LoadTicks from "../components/opal/LoadTicks";
+import LoadColumn from "../components/opal/LoadTicks";
 import { openFocus } from "../lib/focus";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -109,6 +107,16 @@ function lateLabel(dueDate: string) {
   if (n === 1) return tr("متأخرة يوم");
   if (n === 2) return tr("متأخرة يومين");
   return n <= 10 ? tr("متأخرة {0} أيام", num(n)) : tr("متأخرة {0} يوم", num(n));
+}
+
+/** المهام اللي لها نفس العنوان مع بعض، بترتيب أول ظهور */
+function sameTitle(list: Task[]): [string, Task[]][] {
+  const by = new Map<string, Task[]>();
+  for (const t of list) {
+    const k = t.title.trim().replace(/\s+/g, " ");
+    by.set(k, [...(by.get(k) ?? []), t]);
+  }
+  return [...by];
 }
 
 function taskCount(n: number) {
@@ -414,43 +422,47 @@ export default function Tasks() {
         key={task.id}
         id={`task-${task.id}`}
         role="listitem"
-        className={clsx("tk-r scroll-mt-24", task.status === "in-progress" && "go", late && "late", task.status === "done" && "done", isExpanded && "open")}
+        className={clsx("wk-r scroll-mt-24", task.status === "in-progress" && "go", late && "late", task.status === "done" && "done", isExpanded && "open")}
         style={{ "--i": Math.min(n, 9) } as CSSProperties}
       >
-        <div className="tk-m">
-          <button
-            type="button"
-            onClick={() => toggleDone(task)}
-            disabled={!canToggle}
-            data-learn="task-done"
-            aria-label={task.status === "done" ? tr("إلغاء الإكمال") : tr("تعليم كمكتملة")}
-            aria-pressed={task.status === "done"}
-            className="tk-k"
-          >
-            <span className={task.status === "in-progress" ? "go" : undefined}>{task.status === "done" && <Check size={22} strokeWidth={3} />}</span>
+        <div className="wk-m">
+          {task.status === "done" ? (
+            <button type="button" onClick={() => toggleDone(task)} disabled={!canToggle} data-learn="task-done" aria-label={tr("إلغاء الإكمال")} aria-pressed className="wk-k">
+              <Check size={20} strokeWidth={3} aria-hidden />
+            </button>
+          ) : (
+            <span className="wk-day">
+              <b>{num(late ? Math.max(1, -daysUntil(task.dueDate)) : Number(task.dueDate.slice(8, 10)))}</b>
+              <small>{late ? tr("يوم تأخير") : task.dueDate === today ? tr("اليوم") : task.dueDate === tomorrow ? tr("بكرة") : formatDateShort(task.dueDate).replace(/^\s*\d+\s*/, "")}</small>
+            </span>
+          )}
+
+          <button type="button" className="wk-o" onClick={() => setExpandedTaskId(isExpanded ? null : task.id)} aria-expanded={isExpanded} aria-label={task.title}>
+            {task.status !== "done" && (
+              <strong dir="auto">
+                {task.title}
+                {task.priority === "high" && <Flag size={18} fill="currentColor" aria-label={tr("أولوية عالية")} />}
+              </strong>
+            )}
+            <span className="wk-p">
+              <Avatar initials={assignee.initials} color={assignee.color} name={assignee.name} px={36} />
+              <b dir="auto">{firstName(task.assigneeId)}</b>
+              {task.status === "done" ? dueText(task) : task.status === "in-progress" ? <span>{tr("شغّالين عليها")}</span> : null}
+              {taskComments.length > 0 && <span className="wk-c"><MessageCircle size={17} aria-hidden />{num(taskComments.length)}</span>}
+            </span>
           </button>
 
-          <button type="button" className="tk-o" onClick={() => setExpandedTaskId(isExpanded ? null : task.id)} aria-expanded={isExpanded}>
-            <span className="tk-t" dir="auto">{task.title}</span>
-            {task.priority === "high" && task.status !== "done" && <Flag size={18} fill="currentColor" className="tk-hi" aria-label={tr("أولوية عالية")} />}
-          </button>
-
-          <ThreeDotsMenu
-            items={menu}
-            buttonClassName="v3-tap grid h-11 w-11 place-items-center rounded-full text-[var(--ws-c-muted)] transition-colors hover:bg-white/[0.07] hover:text-[var(--ws-c-text)]"
-          />
+          <div className="wk-a">
+            {task.status === "done" && proof && !proof.met && <span className="wk-no" title={tr("خلصت بدون دليل · {0}", proof.label)}>{proof.label}</span>}
+            {place && <Link to={place.route} className="wk-go" aria-label={tr("افتحوا مكان الشغل: {0}", place.label)}>{task.status === "done" ? tr("شوفوه") : tr("اشتغلوا")}</Link>}
+            {task.status !== "done" && canToggle && (
+              <button type="button" onClick={() => toggleDone(task)} data-learn="task-done" aria-label={tr("تعليم كمكتملة")} aria-pressed={false} className="wk-k">
+                <Check size={20} strokeWidth={3} aria-hidden />
+              </button>
+            )}
+            <ThreeDotsMenu items={menu} buttonClassName="wk-dots" />
+          </div>
         </div>
-
-        <div className="tk-w">
-          <Avatar initials={assignee.initials} color={assignee.color} size="sm" />
-          <span className="tk-who">
-            <b>{firstName(task.assigneeId)}</b>
-            {dueText(task)}
-          </span>
-          {taskComments.length > 0 && <span className="tk-c"><MessageCircle size={17} aria-hidden />{num(taskComments.length)}</span>}
-          {place && <Link to={place.route} className="tk-go" aria-label={tr("افتحوا مكان الشغل: {0}", place.label)}>{task.status === "done" ? tr("شوفوه") : tr("اشتغلوا")}<ArrowLeft size={18} className="ltr:rotate-180" aria-hidden /></Link>}
-        </div>
-        {task.status === "done" && proof && !proof.met && <p className="tk-warn">{tr("خلصت بدون دليل · {0}", proof.label)}</p>}
         {task.status !== "done" && <TaskWaitBadge edges={deps.edges} tasks={depTasks} taskId={task.id} />}
 
         {isExpanded && (
@@ -693,57 +705,52 @@ export default function Tasks() {
               {groups.map((g) => (
                 <section key={g.key} className="tk-g">
                   <h3>{g.label}<b className="num">{num(g.items.length)}</b></h3>
-                  <div role="list">{g.items.map((t, n) => renderRow(t, g.key === "overdue", n))}</div>
+                  {g.key === "done" ? (
+                    <div className="wk-done">
+                      {/* نفس المهمة لأكثر من عضو = كرت واحد بأسمائهم، مو كروت متكررة */}
+                      {sameTitle(g.items).map(([title, list]) => (
+                        <article key={list[0].id} className="wk-pp">
+                          <h4 dir="auto">{title}</h4>
+                          <div role="list">{list.map((t, n) => renderRow(t, false, n))}</div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div role="list" className="wk-l">{g.items.map((t, n) => renderRow(t, g.key === "overdue", n))}</div>
+                  )}
                 </section>
               ))}
             </>
           )}
       </section>
 
-      {/* ── تحت: حمل الفريق + قبل لا تشوفها الدكتورة ── */}
-      <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        {!loading && <ReviewCard items={review} className="lg:order-1" />}
-        <div className="lg:order-2">
-          {/* حمل الفريق */}
-          <section className="lx-card lx-in flex flex-col gap-3 p-[18px]" aria-labelledby="load-title">
-            <div>
-              <h2 id="load-title" className="v3-k m-0 text-base">
-                {tr("حمل الفريق")}
-              </h2>
-            </div>
-            {load.length === 0 ? (
-              <p className="v3-mut m-0 text-sm">{tr("أول ما ينضم أعضاء، يطلع حمل كل واحد هنا.")}</p>
-            ) : (
-              load.map(({ member, open: mine }) => (
-                <div key={member.id} className="flex items-center gap-2.5">
-                  <Avatar initials={member.initials} color={member.color} size="sm" />
-                  <span className="w-[56px] shrink-0 truncate text-sm">{member.name.split(" ")[0]}</span>
-                  <LoadTicks open={mine.length} late={mine.filter(isLate).length} avg={open.length / load.length} />
-                  <span className="v3-mut w-[60px] shrink-0 text-end text-xs">{taskCount(mine.length)}</span>
-                </div>
-              ))
-            )}
-            {imbalanced && handOff ? (
-              <div className="v3-g2 flex gap-2 !rounded-2xl px-3 py-2.5 text-sm leading-relaxed">
-                <span className="v3-orb mt-0.5 h-4 w-4" aria-hidden />
-                <span>
-                  {most.member.id === currentUser?.id
-                    ? tr("عليك {0}، و{1}: {2} بس. نعطي «{3}» لـ{1}؟", taskCount(most.open.length), least.member.name.split(" ")[0], taskCount(least.open.length), handOff.title)
-                    : tr("{0}: {1}، و{2}: {3} بس. نعطي «{4}» لـ{2}؟", most.member.name.split(" ")[0], taskCount(most.open.length), least.member.name.split(" ")[0], taskCount(least.open.length), handOff.title)}
-                </span>
-              </div>
-            ) : (
-              load.length > 1 && <p className="v3-mut m-0 text-sm">{tr("الحمل متقارب بينكم ✓")}</p>
-            )}
-            {isLeader && canWrite && load.length > 1 && (
-              <button type="button" className="v3-bd !text-sm" onClick={() => setBalanceOpen(true)}>
-                <AgentWave size={15} />
-                {tr("وزّعها بالتساوي")}
-              </button>
-            )}
-          </section>
-
-        </div>
+      {/* ── تحت: قبل لا تشوفها الدكتورة + حمل الفريق ── */}
+      <div className="wk-two">
+        {!loading && <ReviewCard items={review} />}
+        <section className="ldw" aria-labelledby="load-title">
+          <h2 id="load-title">{tr("حمل الفريق")}</h2>
+          {load.length === 0 ? (
+            <p>{tr("أول ما ينضم أعضاء، يطلع حمل كل واحد هنا.")}</p>
+          ) : (
+            <ul>
+              {load.map(({ member, open: mine }, n) => (
+                <LoadColumn key={member.id} n={n} member={member} open={mine.length} late={mine.filter(isLate).length} avg={open.length / load.length} max={most.open.length} text={taskCount(mine.length)} />
+              ))}
+            </ul>
+          )}
+          {imbalanced && handOff ? (
+            <p>
+              {most.member.id === currentUser?.id
+                ? tr("عليك {0}، و{1}: {2} بس. نعطي «{3}» لـ{1}؟", taskCount(most.open.length), least.member.name.split(" ")[0], taskCount(least.open.length), handOff.title)
+                : tr("{0}: {1}، و{2}: {3} بس. نعطي «{4}» لـ{2}؟", most.member.name.split(" ")[0], taskCount(most.open.length), least.member.name.split(" ")[0], taskCount(least.open.length), handOff.title)}
+            </p>
+          ) : (
+            load.length > 1 && <p>{tr("الحمل متقارب بينكم ✓")}</p>
+          )}
+          {isLeader && canWrite && load.length > 1 && (
+            <button type="button" className="hbtn" onClick={() => setBalanceOpen(true)}>{tr("وزّعها بالتساوي")}</button>
+          )}
+        </section>
       </div>
 
       {allDone && <AllDone onClose={() => setAllDone(false)} />}

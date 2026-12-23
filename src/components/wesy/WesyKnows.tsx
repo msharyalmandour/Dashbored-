@@ -9,7 +9,9 @@ import { useWesyProfile, useTeamStrengths } from "../../hooks/useWesyProfile";
 import { openAgent } from "../../lib/agentBus";
 import { HOUR_FOR, MOODS, STRENGTHS, STRENGTH_WORDS, STRESSORS, WORK_TIME, type ReminderStyle, type Strength, type Stressor, type WesyProfile, type WorkTime } from "../../lib/wesyStyle";
 import { tr } from "../../lib/i18n";
+import PixelSky from "../wesychat/PixelSky";
 import "../../styles/wy.css";
+import "../../styles/work27.css";
 
 /* «ويسي يفهمك» (2026-12-09): بطاقة الأسلوب، كرت ويسي بالرئيسية (كيف حالك)، كاسر التأجيل، واقتراح التوزيع للقائد.
    ويسي مو معالج نفسي: ما يشخّص، ولو الضغط تكرر يصغّر الخطوات ويدل على الدعم الرسمي. */
@@ -230,20 +232,20 @@ export function WesyHomeCard() {
 
   // ٤) الوضع العادي: سطر من ويسي حسب الأسبوع
   return (
-    <section className="wy-home" aria-labelledby="wy-h">
-      <h2 id="wy-h">{tr("ويسي معك")}</h2>
-      <Link to="/wesy/me" className="wy-hc link">
-        <PixelWesy className="wy-face" head size={54} />
-        <p>
+    <Link to="/wesy/me" className="wys" aria-label={tr("ويسي معك")}>
+      <PixelSky className="wys-sky" full />
+      <span>
+        <b>
           {w.moodNow.mood === 1
             ? tr("أسبوع ثقيل. خذ خطوة وحدة صغيرة اليوم، والباقي بكرة.")
             : w.moodNow.mood === 3
               ? tr("حلو! استغل الأسبوع وتقدّم خطوة زيادة.")
               : tr("أسبوع عادي. خطوة كل يوم تكفي.")}
-        </p>
+        </b>
         <small>{tr("وش يعرف ويسي عنك ←")}</small>
-      </Link>
-    </section>
+      </span>
+      <PixelWesy act="wave" rounds={2} size={132} />
+    </Link>
   );
 }
 
@@ -294,22 +296,17 @@ export function BreakerRow({ tasks, meId, todayIso }: { tasks: Task[]; meId: str
   }, [tasks, meId, todayIso]);
   if (!t || hidden === t.id) return null;
   return (
-    <div className="wy-breaker">
-      <Timer size={18} aria-hidden />
-      <p>
-        <b>{tr("«{0}» ما بدأت بعد.", t.title)}</b> {tr("نبدأها بـ 15 دقيقة بس؟")}
-      </p>
-      <button
-        type="button"
-        className="wy-btn sm"
-        onClick={() => openAgent(tr("مهمتي «{0}» ما بدأتها وموعدها {1}. قسّمها لي خطوات صغيرة، وأعطني أول خطوة أقدر أخلصها بـ 15 دقيقة الحين. لا تنفّذ شي.", t.title, t.dueDate))}
-      >
-        {tr("أول خطوة")}
-      </button>
-      <button type="button" className="wy-x sm" aria-label={tr("مو الحين")} onClick={() => setHidden(t.id)}>
-        <X size={14} aria-hidden />
-      </button>
-    </div>
+    <section className="brk" aria-label={tr("كاسر التأجيل")}>
+      <p className="brk-n"><b>15</b>{tr("دقيقة بس")}</p>
+      <div>
+        <h3 dir="auto">{t.title}</h3>
+        <p>{tr("ما بدأت بعد. نبدأها بأول خطوة بس؟")}</p>
+        <div className="brk-a">
+          <button type="button" className="hbtn" onClick={() => openAgent(tr("مهمتي «{0}» ما بدأتها وموعدها {1}. قسّمها لي خطوات صغيرة، وأعطني أول خطوة أقدر أخلصها بـ 15 دقيقة الحين. لا تنفّذ شي.", t.title, t.dueDate))}>{tr("أول خطوة")}</button>
+          <button type="button" className="brk-x" onClick={() => setHidden(t.id)}>{tr("مو الحين")}</button>
+        </div>
+      </div>
+    </section>
   );
 }
 

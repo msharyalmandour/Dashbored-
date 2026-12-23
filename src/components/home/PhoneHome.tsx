@@ -1,8 +1,8 @@
 import { type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, ChevronLeft, TrendingUp } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronLeft, TrendingUp } from "lucide-react";
 import type { NextStep } from "../../lib/nextSteps";
-import type { ReviewIssue } from "../../lib/taskLinks";
+import { issueParts, type ReviewIssue } from "../../lib/taskLinks";
 import { pageSceneFor } from "../../data/pageScenes";
 import { openAgent } from "../../lib/agentBus";
 import { formatDateShort, formatWeekday } from "../../lib/date";
@@ -115,14 +115,24 @@ export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct,
       {blockers.length > 0 && (
         <>
           <h2>{tr("يوقف شغلكم")}</h2>
-          <div className="hph-stop">
-            {blockers.map((b) => b.id === "deadline" && canWrite
-              ? <button key={b.id} type="button" className="hph-row" onClick={onSetDeadline}>{b.text}</button>
-              : <Link key={b.id} to={b.to} className="hph-row">{b.text}</Link>)}
+          <div className="stp">
+            {blockers.map((b) => {
+              const { title, sub } = issueParts(b.text);
+              const inner = (
+                <>
+                  <b className="stp-n">{num(b.count)}</b>
+                  <strong dir="auto">{title}</strong>
+                  {sub && <small dir="auto">{sub}</small>}
+                  <em>{b.fix}<ArrowLeft size={18} className="ltr:rotate-180" aria-hidden /></em>
+                </>
+              );
+              return b.id === "deadline" && canWrite
+                ? <button key={b.id} type="button" onClick={onSetDeadline}>{inner}</button>
+                : <Link key={b.id} to={b.to}>{inner}</Link>;
+            })}
           </div>
         </>
       )}
-      <h2>{tr("أسبوعكم")}</h2>
     </div>
   );
 }

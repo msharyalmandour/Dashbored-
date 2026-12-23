@@ -4,7 +4,7 @@
    يبني على طقم wx (الألوان، الأزرار، العنوان فوق الكرت). قانون اللون: AGENTS.md §5. */
 
 .mx-head { padding: 6px 2px 0; }
-.mx-head h1 { margin-top: 10px; font-size: clamp(30px, 4.4vw, 48px); line-height: 1.2; }
+.mx-head h1 { margin-top: 10px; font-size: clamp(30px, 4.4vw, 48px); font-family: var(--ws-font-head); line-height: 1.2; }
 .mx-head p { margin: 8px 0 0; max-width: 60ch; font-size: 15px; line-height: 1.8; color: var(--mut); }
 
 /* ── الصف الأول: الساعة + الأزرار ── */
@@ -12,7 +12,7 @@
 .mx-clock { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 320px; padding: 28px; border-radius: 30px; background: radial-gradient(120% 90% at 100% 0%, #2F6BFF 0%, #123A7A 55%, #050608 100%); }
 .mx-clock::after { content: ""; position: absolute; inset: auto -80px -120px auto; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(91, 157, 255, 0.22), transparent 65%); pointer-events: none; }
 .mx-time { display: flex; align-items: baseline; gap: 12px; font-variant-numeric: tabular-nums; }
-.mx-time b { font-weight: 400; font-size: clamp(56px, 8vw, 92px); line-height: 1; letter-spacing: -0.02em; }
+.mx-time b { font-weight: 400; font-size: clamp(56px, 8vw, 92px); font-family: var(--ws-font-head); line-height: 1; letter-spacing: -0.02em; }
 .mx-time span { font-size: 20px; color: rgba(255, 255, 255, 0.72); }
 .mx-date { margin-top: 10px; font-size: 15px; color: rgba(255, 255, 255, 0.78); }
 .mx-next { position: relative; z-index: 1; margin-top: auto; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.14); display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
@@ -51,7 +51,7 @@
 .mx-li .pill { display: inline-block; margin-top: 8px; }
 
 .mx-pane { min-width: 0; padding: 28px; }
-.mx-pane h3 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.3; }
+.mx-pane h3 { font-size: clamp(22px, 2.6vw, 28px); font-family: var(--ws-font-head); line-height: 1.3; }
 .mx-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 13.5px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .mx-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .mx-acts .grow { flex: 1; }
@@ -109,11 +109,11 @@
    فوق: الساعة + أربع أزرار ملونة (كروت معبّاة بنص داكن مثل الرئيسية). تحت: المواعيد والمحاضر جنب بعض، وكل قائمة تنزل من داخل. */
 .mx.fit { height: var(--fit-h); display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
 .mx.fit .mx-head { flex: none; padding: 0 2px; }
-.mx.fit .mx-head h1 { margin-top: 2px; font-size: 26px; }
+.mx.fit .mx-head h1 { margin-top: 2px; font-size: 26px; font-family: var(--ws-font-head); }
 .mx.fit .mx-head p { display: none; }
 .mx.fit .mx-home { flex: none; margin: 0; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 14px; }
 .mx.fit .mx-clock { min-height: 0; padding: 18px 22px; border-radius: 24px; }
-.mx.fit .mx-time b { font-size: 54px; }
+.mx.fit .mx-time b { font-size: 54px; font-family: var(--ws-font-head); }
 .mx.fit .mx-date { margin-top: 4px; font-size: 13.5px; }
 .mx.fit .mx-next { padding-top: 12px; margin-top: 12px; }
 .mx.fit .mx-next b { font-size: 15px; }

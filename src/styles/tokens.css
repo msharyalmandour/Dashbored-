@@ -39,10 +39,12 @@
   --wx-blue-3: var(--wx-blue-text);
   --wx-accent: var(--wx-blue-text);
 
-  /* الخط: Alexandria للعناوين العربية، Anton للعناوين الإنجليزية والشعار، IBM Plex Sans Arabic للنص (يغطي اللاتيني) */
-  --ws-font: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --ws-font-head-ar: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
-  --ws-font-head-en: "Anton", "Alexandria", sans-serif;
+  /* الخط (fonts.css): Wesync Display = اليمامة للعناوين والأرقام الكبيرة بالعربي والإنجليزي.
+     Wesync Text = IBM Plex Sans Arabic للنص العربي، وInstrument Sans للإنجليزي والأرقام. */
+  --ws-font: "Wesync Text", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --ws-font-head: "Wesync Display", "IBM Plex Sans Arabic", serif;
+  --ws-font-head-ar: var(--ws-font-head);
+  --ws-font-head-en: var(--ws-font-head);
 
   /* الزر الأساسي */
   --ws-btn-bg: var(--wx-cream);
@@ -149,14 +151,12 @@
   --ds-fs-xl: 28px;
   --ds-fs-2xl: 40px;
   --ds-font: var(--ws-font);
-  /* العناوين الكبيرة: Alexandria بالعربي، Anton بالإنجليزي. العناوين الصغيرة (كروت): Alexandria بالعربي، Plex بالإنجليزي */
+  /* كل العناوين بخط واحد للغتين */
   --ds-font-display: var(--ws-font-head-ar);
   --ds-font-title: var(--ws-font-head-ar);
   /* أصغر هدف لمس */
   --ds-hit: 44px;
 }
-[dir="rtl"] { --ds-font-display: var(--ws-font-head-ar); --ds-font-title: var(--ws-font-head-ar); }
-[dir="ltr"] { --ds-font-display: var(--ws-font-head-en); --ds-font-title: var(--ws-font); }
 
 /* نفس القيم كـ Tailwind theme: bg-ws-bg، text-ws-muted، border-ws-line … */
 @theme {

@@ -57,7 +57,7 @@
 - بالكود: `WLogo` (الشعار + loading وsync)، `WMark` (W الصغيرة مكان أيقونات البريق)، `BrandSplash`، `BrandLoader`. كلها من مسار واحد (`WAVE`).
 - **ويسي البكسل** (`PixelWesy` / `LiveWesy`) هو الشخصية الحية وقلب الموقع: الشريط العلوي، التحميل الأول، رؤوس الصفحات، والحالات الفاضية. هو مو الشعار، ولا ينشال.
 
-**الخطوط** (مستضافة معنا بـ `@fontsource`، بدون Google Fonts): IBM Plex Sans Arabic للنص بالعربي والإنجليزي، Alexandria للعناوين العربية، Anton للعناوين الإنجليزية.
+**الخطوط** (مستضافة معنا بـ `@fontsource`، بدون Google Fonts): (قرار المالك 2026-12-23: خط فخم للعربي والإنجليزي) **اليمامة Alyamama** لكل العناوين والأرقام الكبيرة باللغتين، IBM Plex Sans Arabic للنص العربي، Instrument Sans للنص الإنجليزي. التعريف بـ `src/styles/fonts.css`، وتستخدمونها بـ `var(--ws-font-head)` و`var(--ws-font)` بس. أي نص ٢٢px وفوق يكون بخط العناوين.
 
 **نظام التصميم** (المرحلة ٥): أي شاشة جديدة تنبني من `src/components/ds` (Button، Card، Sheet، StageHeader، NextStepCard، RequirementCard،
 Checklist، EmptyState، Skeleton، Toast، Tabs بالكثير ٤، AvatarStack، WesyPanel، Loader، Splash) وتوكنز `--ds-*` في `tokens.css`:

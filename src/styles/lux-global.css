@@ -9,7 +9,7 @@
 .mt-hero .lx-h1,
 h1.v3-k,
 main h1.font-display {
-  font-family: var(--ws-font-head-ar) !important;
+  font-family: var(--ws-font-head) !important;
   font-weight: 700 !important;
   background: linear-gradient(180deg, #eff5fe 35%, #C4DAFB 100%);
   -webkit-background-clip: text;
@@ -63,7 +63,7 @@ main h1.font-display {
   font-size: 12px;
 }
 .mt-date b {
-  font-family: var(--ws-font-head-ar);
+  font-family: var(--ws-font-head);
   font-size: 54px;
   line-height: 1.05;
   color: #F4F4F5;
@@ -83,12 +83,12 @@ main h1.font-display {
   color: #F4F4F5;
 }
 .mt-agenda li::marker {
-  font-family: var(--ws-font-head-ar);
+  font-family: var(--ws-font-head);
   color: #5B9DFF;
   font-weight: 700;
 }
 .mt-count b {
-  font-family: var(--ws-font-head-ar);
+  font-family: var(--ws-font-head);
 }
 
 /* ── المحضر: ويسي الكرتوني بدل الصورة ── */

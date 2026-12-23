@@ -46,7 +46,9 @@ describe("WE / SYNC identity", () => {
     expect(html).not.toMatch(/fonts\.googleapis\.com/);
     expect(html).not.toMatch(/Tajawal/);
     const main = readFileSync("src/main.tsx", "utf8");
-    for (const f of ["@fontsource/ibm-plex-sans-arabic", "@fontsource/alexandria", "@fontsource/anton"]) expect(main).toContain(f);
+    expect(main).toContain("./styles/fonts.css");
+    const fonts = readFileSync("src/styles/fonts.css", "utf8");
+    for (const f of ["@fontsource/ibm-plex-sans-arabic", "@fontsource/alyamama", "@fontsource/instrument-sans"]) expect(fonts).toContain(f);
   });
 
   it("ships the owner's logo files the code reads", () => {

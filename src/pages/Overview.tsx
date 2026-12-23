@@ -205,7 +205,7 @@ export default function Overview() {
         }
         top={
           <>
-            <DoctorNote note={team?.supervisorNote} name={project?.supervisorName} />
+            <DoctorNote note={team?.supervisorNote} name={project?.supervisorName} at={team?.supervisorNoteAt} />
             {onHome && <WesyTourOffer firstName={firstName} inline />}
             <QuestResume uid={currentUser?.id ?? ""} />
             {mode === "supabase" ? (

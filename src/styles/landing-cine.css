@@ -133,15 +133,15 @@
 .lc-eyebrow { font-size: 13px; color: var(--sky); margin-bottom: 22px; }
 :lang(en) .lc-eyebrow { letter-spacing: 0.22em; font-size: 12px; }
 .lc-h1 {
-  font-size: clamp(52px, 9.4vw, 132px);
+  font-size: clamp(52px, 9.4vw, 132px); font-family: var(--ws-font-head);
   line-height: 1.02;
   max-width: 14ch;
   text-wrap: balance;
 }
 :lang(ar) .lc-h1 { line-height: 1.18; }
 :lang(en) .lc-h1 { letter-spacing: -0.035em; }
-.lc-h1.sm { font-size: clamp(44px, 7vw, 96px); max-width: 16ch; margin-inline: auto; }
-.lc-lead { margin: 26px 0 0; max-width: 34ch; font-size: clamp(18px, 2vw, 23px); line-height: 1.55; color: var(--mut); text-wrap: balance; }
+.lc-h1.sm { font-size: clamp(44px, 7vw, 96px); font-family: var(--ws-font-head); max-width: 16ch; margin-inline: auto; }
+.lc-lead { margin: 26px 0 0; max-width: 34ch; font-size: clamp(18px, 2vw, 23px); font-family: var(--ws-font-head); line-height: 1.55; color: var(--mut); text-wrap: balance; }
 .lc-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 38px; }
 .lc-note { margin: 18px 0 0; font-size: 13px; color: var(--mut); opacity: 0.8; }
 
@@ -194,7 +194,7 @@
 
 /* ── الأقسام ── */
 .lc-sec { position: relative; padding: 160px 0 0; }
-.lc-h2 { font-size: clamp(38px, 5.6vw, 76px); line-height: 1.08; text-wrap: balance; }
+.lc-h2 { font-size: clamp(38px, 5.6vw, 76px); font-family: var(--ws-font-head); line-height: 1.08; text-wrap: balance; }
 :lang(ar) .lc-h2 { line-height: 1.22; }
 :lang(en) .lc-h2 { letter-spacing: -0.025em; }
 .lc-h2 .dim { color: var(--mut); -webkit-text-fill-color: var(--mut); }
@@ -216,7 +216,7 @@
   text-align: center;
   padding: 80px 0 40px;
 }
-.lc-pin .lc-h2 { max-width: 24ch; font-size: clamp(32px, 4.2vw, 60px); }
+.lc-pin .lc-h2 { max-width: 24ch; font-size: clamp(32px, 4.2vw, 60px); font-family: var(--ws-font-head); }
 .lc-pin .lc-sub { text-align: center; max-width: 62ch; font-size: clamp(15px, 1.35vw, 18px); }
 /* حلقة التطبيقات: كل المسافات بوحدات الحاوية (cqw/cqh) عشان ما تطلع برا ولا تركب على العنوان */
 .lc-frags {
@@ -275,7 +275,7 @@
 .lc-step { min-height: 64vh; display: flex; flex-direction: column; justify-content: center; opacity: 0.32; transition: opacity 0.5s; }
 .lc-step.on { opacity: 1; }
 .lc-step .k { font-size: 13px; color: var(--sky); margin-bottom: 12px; }
-.lc-step h3 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.2; }
+.lc-step h3 { font-size: clamp(28px, 2.8vw, 40px); font-family: var(--ws-font-head); line-height: 1.2; }
 .lc-step p { margin: 14px 0 0; font-size: 17px; line-height: 1.75; color: var(--mut); max-width: 36ch; }
 .lc-step-img { display: none !important; }
 .lc-stage { position: sticky; top: calc(50vh - min(26vw, 330px)); align-self: start; height: fit-content; margin-top: 18vh; }
@@ -314,7 +314,7 @@
 .lc-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 64px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .lc-col { padding: 30px 0 0; padding-inline-end: 36px; }
 .lc-col + .lc-col { padding-inline-start: 36px; border-inline-start: 1px solid rgba(255, 255, 255, 0.14); }
-.lc-col h3 { font-size: 26px; }
+.lc-col h3 { font-size: 26px; font-family: var(--ws-font-head); }
 .lc-col p { margin: 12px 0 0; font-size: 16.5px; line-height: 1.75; color: rgba(255, 255, 255, 0.72); }
 .lc-wide {
   --t: calc(1 - var(--p, 1));
@@ -396,7 +396,7 @@
 .lc-pr.on { border-color: rgba(91, 157, 255, 0.45); background: linear-gradient(180deg, rgba(47, 107, 255, 0.5), var(--card) 70%); }
 .lc-pr .nm { font-size: 15px; color: var(--mut); }
 .lc-pr .row { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; }
-.lc-pr b { font-weight: 400; font-size: 58px; line-height: 1; font-variant-numeric: tabular-nums; }
+.lc-pr b { font-weight: 400; font-size: 58px; font-family: var(--ws-font-head); line-height: 1; font-variant-numeric: tabular-nums; }
 .lc-pr s { color: var(--mut); font-size: 18px; opacity: 0.7; }
 .lc-pr .u { font-size: 14px; color: var(--mut); }
 .lc-pr .more { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--mut); }
@@ -418,7 +418,7 @@
   list-style: none;
 }
 .lc-qs summary::-webkit-details-marker { display: none; }
-.lc-qs summary::after { content: "+"; font-size: 24px; font-weight: 300; color: var(--sky); transition: transform 0.3s; flex: none; }
+.lc-qs summary::after { content: "+"; font-size: 24px; font-family: var(--ws-font-head); font-weight: 300; color: var(--sky); transition: transform 0.3s; flex: none; }
 .lc-qs details[open] summary::after { transform: rotate(45deg); }
 .lc-qs p { margin: 0 0 26px; font-size: 16px; line-height: 1.8; color: var(--mut); max-width: 64ch; }
 
@@ -484,7 +484,7 @@
   .lc-nav .hide-sm { display: none; }
   .lc-hero { padding-top: 112px; }
   .lc-offer { margin-bottom: 26px; font-size: 12.5px; }
-  .lc-h1 { font-size: clamp(46px, 13.5vw, 64px); }
+  .lc-h1 { font-size: clamp(46px, 13.5vw, 64px); font-family: var(--ws-font-head); }
   .lc-lead { font-size: 18px; }
   .lc-cta { flex-direction: column; align-self: stretch; }
   .lc-cta .lc-btn { width: 100%; }
@@ -511,7 +511,7 @@
   .lc-path .n { margin: 0; width: 38px; height: 38px; }
   .lc-path b { flex: 1; }
   .lc-path small { flex-basis: 100%; padding-inline-start: 54px; }
-  .lc-pr b { font-size: 50px; }
+  .lc-pr b { font-size: 50px; font-family: var(--ws-font-head); }
   .lc-qs summary { font-size: 16.5px; padding: 20px 0; }
   .lc-final { margin-top: 120px; padding: 120px 0 110px; }
 }
@@ -530,7 +530,7 @@
 /* شاشات قصيرة (لابتوب بمتصفح فيه أشرطة كثيرة): نصغّر قسم المشكلة المثبّت عشان ما يتراكب شي */
 @media (max-height: 760px) {
   .lc-pin { padding: 64px 0 16px; }
-  .lc-pin .lc-h2 { font-size: clamp(26px, 6.4vh, 46px); }
+  .lc-pin .lc-h2 { font-size: clamp(26px, 6.4vh, 46px); font-family: var(--ws-font-head); }
   .lc-frags { height: clamp(200px, 42vh, 320px); margin-top: 8px; }
   .lc-app i { width: 50px; height: 50px; border-radius: 15px; }
   .lc-app svg { width: 23px; height: 23px; }

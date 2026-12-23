@@ -46,6 +46,7 @@ import { tr, trx } from "../lib/i18n";
 import StudToast from "./notify/StudToast";
 import Celebrate from "./motion/Celebrate";
 import { useSectionMotion } from "./motion/SectionMotion";
+import { useAlive } from "./motion/useAlive";
 import "../styles/motion.css";
 import InviteSeats from "./growth/InviteSeats";
 import GiftNotice from "./growth/GiftNotice";
@@ -104,6 +105,7 @@ export default function Layout() {
   const outlet = useOutlet();
   const { layers, current } = useLayerCache(outlet, location);
   useSectionMotion(motionRoot, "/");
+  useAlive();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const uiV2 = useUiV2();

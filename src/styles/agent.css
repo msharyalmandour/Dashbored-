@@ -104,7 +104,7 @@
 .ag-listen { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 4px; text-align: center; }
 .ag-close-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 700; color: #F4F4F5; background: rgba(40,10,2,.4); }
 .ag-listen-orb { margin-top: 18px; filter: drop-shadow(0 30px 60px rgba(91, 157, 255,.35)); }
-.ag-transcript { margin: 4px 0 0; max-width: 92%; font-size: 24px; line-height: 1.55; }
+.ag-transcript { margin: 4px 0 0; max-width: 92%; font-size: 24px; font-family: var(--ws-font-head); line-height: 1.55; }
 .ag-transcript b { color: #F4F4F5; font-weight: 800; }
 .ag-transcript span { color: rgba(255,236,220,.55); font-weight: 700; }
 .ag-listen-ctl { display: flex; align-items: center; justify-content: center; gap: 28px; padding-bottom: 6px; }
@@ -117,7 +117,7 @@
 /* الجوال: أول شاشة (AgentNowM) برتقالية فوق، نص غامق، «وش نخلّص اليوم؟» كبير، وكروت تنسحب بالعرض */
 .ag-m-only { display: none; }
 .ag-hello { color: #050608; }
-.ag-h1 { margin: 2px 0 0; font-size: 44px; font-weight: 800; line-height: 1.15; letter-spacing: 0; color: #050608; padding-top: .1em; }
+.ag-h1 { margin: 2px 0 0; font-size: 44px; font-family: var(--ws-font-head); font-weight: 800; line-height: 1.15; letter-spacing: 0; color: #050608; padding-top: .1em; }
 @media (max-width: 767px) {
   .ag-m-only { display: inline-flex; }
   .ag-hello.ag-m-only { display: block; margin-top: 18px; }

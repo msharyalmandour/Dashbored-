@@ -21,13 +21,13 @@
 .cw :focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
 .cw-head { padding: 0 2px; }
 .cw-kick { font-size: 13px; color: var(--mint); }
-.cw-head h1 { margin-top: 2px; font-size: 26px; }
+.cw-head h1 { margin-top: 2px; font-size: 26px; font-family: var(--ws-font-head); }
 
 .cw-top { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 14px; }
 .cw-hero { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; min-height: 190px; padding: 20px 22px; border-radius: 24px; background: var(--mint); color: var(--ink); }
 .cw-hero .k { font-size: 13px; color: rgba(4, 16, 31, 0.68); }
 .cw-hero .n { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
-.cw-hero .n b { font-weight: 500; font-size: 56px; line-height: 1; }
+.cw-hero .n b { font-weight: 500; font-size: 56px; font-family: var(--ws-font-head); line-height: 1; }
 .cw-hero .n span { font-size: 20px; color: rgba(4, 16, 31, 0.6); }
 .cw-hero .bar { position: relative; height: 10px; margin-top: 8px; border-radius: 5px; background: rgba(255, 255, 255, 0.45); overflow: hidden; }
 .cw-hero .bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: inherit; background: repeating-linear-gradient(-55deg, var(--ink) 0 3px, transparent 3px 6px); }
@@ -91,7 +91,7 @@
 @media (max-width: 640px) {
   .cw-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cw-hero { min-height: 0; }
-  .cw-hero .n b { font-size: 46px; }
+  .cw-hero .n b { font-size: 46px; font-family: var(--ws-font-head); }
   .cw-row { grid-template-columns: 32px minmax(0, 1fr) auto; }
   .cw-row .st,
   .cw-row .who { display: none; }

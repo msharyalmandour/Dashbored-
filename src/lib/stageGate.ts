@@ -19,22 +19,9 @@ export const STAGE_DEPENDS: Record<string, string[]> = {
   "journal-submission": ["publication"],
 };
 
-/** أقسام الملاحظات اللي تخص كل مرحلة (مفاتيح sectionLabels). "*" = كل الأقسام */
-export const STAGE_SECTIONS: Record<string, string[]> = {
-  topic: ["background", "problem"],
-  "research-questions": ["problem", "aim", "questions"],
-  proposal: ["background", "problem", "aim", "questions", "gap", "methodology"],
-  "literature-review": ["literature-review", "background"],
-  "research-gap": ["gap"],
-  framework: ["literature-review"],
-  methodology: ["methodology"],
-  ethics: ["ethics"],
-  "data-collection": ["methodology", "ethics"],
-  analysis: ["methodology"],
-  writing: ["*"],
-  "supervisor-review": ["*"],
-  "final-submission": ["*"],
-};
+/** أقسام كل مرحلة — صارت مشتركة مع دالة rubric-grade (supabase/functions/_shared/rubricGrade.ts) */
+export { STAGE_SECTIONS } from "../../supabase/functions/_shared/rubricGrade.ts";
+import { STAGE_SECTIONS } from "../../supabase/functions/_shared/rubricGrade.ts";
 
 export type GateLevel = "ok" | "block" | "warn";
 export interface GateCondition {

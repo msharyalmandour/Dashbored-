@@ -1,0 +1,27 @@
+/* «الروبريك والنتيجة» — توكنز بس (الشكل النهائي لجلسة التصميم) */
+.rg { display: grid; gap: var(--ds-3); padding: var(--ds-4) var(--ds-5); border-radius: var(--ds-r-l); border: 1px solid var(--ds-line); background: var(--ds-surface); }
+.rg .sp-h svg { align-self: center; color: var(--ds-accent-text); }
+.rg__note { margin: 0; font-size: var(--ds-fs-s); color: var(--ds-text-2); }
+.rg__score { display: flex; align-items: center; gap: var(--ds-3); }
+.rg__score > b { font-size: 2.25rem; line-height: 1; font-weight: 700; color: var(--ds-text); font-variant-numeric: tabular-nums; }
+.rg__score > span { display: grid; gap: 2px; font-size: var(--ds-fs-s); color: var(--ds-text); }
+.rg__score small, .rg__small { font-size: var(--ds-fs-xs); color: var(--ds-text-2); }
+.rg__up { color: var(--ds-accent-text) !important; }
+.rg__down { color: var(--ds-text) !important; }
+.rg__gaps { display: flex; gap: var(--ds-2); align-items: start; margin: 0; padding: var(--ds-2) var(--ds-3); border-radius: var(--ds-r-m); background: var(--ds-surface-2); font-size: var(--ds-fs-s); color: var(--ds-text); }
+.rg__gaps svg { flex: none; margin-block-start: 3px; color: var(--ds-accent-text); }
+.rg__list { display: grid; gap: var(--ds-2); margin: 0; padding: 0; list-style: none; }
+.rg__c { display: grid; gap: var(--ds-1); padding: var(--ds-3); border-radius: var(--ds-r-m); background: var(--ds-surface-2); }
+.rg__c--missing { box-shadow: inset 3px 0 0 var(--ds-text); }
+[dir="rtl"] .rg__c--missing { box-shadow: inset -3px 0 0 var(--ds-text); }
+.rg__c--met { box-shadow: inset 3px 0 0 var(--wx-blue); }
+[dir="rtl"] .rg__c--met { box-shadow: inset -3px 0 0 var(--wx-blue); }
+.rg__top { display: flex; justify-content: space-between; gap: var(--ds-2); align-items: baseline; }
+.rg__top b { font-weight: 600; color: var(--ds-text); overflow-wrap: anywhere; }
+.rg__top em { flex: none; font-style: normal; font-size: var(--ds-fs-xs); color: var(--ds-text-2); font-variant-numeric: tabular-nums; }
+.rg__ev { display: flex; gap: var(--ds-1); margin: 0; font-size: var(--ds-fs-s); color: var(--ds-text-2); }
+.rg__ev svg { flex: none; margin-block-start: 3px; }
+.rg__gap { margin: 0; font-size: var(--ds-fs-s); color: var(--ds-text); }
+.rg__fix { display: flex; flex-wrap: wrap; gap: var(--ds-2); align-items: center; justify-content: space-between; font-size: var(--ds-fs-s); color: var(--ds-text-2); }
+.rg__error { margin: 0; font-size: var(--ds-fs-s); color: var(--ds-text); }
+.rg__actions { display: flex; flex-wrap: wrap; gap: var(--ds-3); align-items: center; }

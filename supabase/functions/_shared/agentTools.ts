@@ -39,6 +39,7 @@ export const TOOLS: ToolSpec[] = [
   { name: "list_tasks", kind: "read", description: "The team's tasks with assignee, due date, status and linked requirement.", input_schema: obj({ status: S("todo | in-progress | done | all", { enum: ["todo", "in-progress", "done", "all"] }) }, []) },
   { name: "list_events", kind: "read", description: "Upcoming calendar events of the team.", input_schema: obj({}) },
   { name: "read_attachment", kind: "read", description: "Read a file the student attached in this conversation, by its number (F1, F2...). Returns its text by page.", input_schema: obj({ ref: S("F1, F2, ...") }) },
+  { name: "search_memory", kind: "read", description: "Search the project's memory (decisions, supervisor instructions, team knowledge) with their status and source. Use it before asking the student something the team may have decided already.", input_schema: obj({ query: S("Words to look for; empty for the latest items") }, []) },
   { name: "latest_grade", kind: "read", description: "The latest rubric grading of a stage (per criterion verdict, evidence, gap, fix).", input_schema: obj({ stage_key: S("Stage key") }) },
   // ───── كتابة (تحتاج موافقة) ─────
   { name: "write_section", kind: "write", description: "Save text into a proposal section. mode=replace overwrites (previous version is kept in the time machine), mode=append adds at the end. Use the student's own text verbatim when importing their document.", input_schema: obj({ key: S("Section key", { enum: [...SECTION_KEYS] }), mode: S("replace | append", { enum: ["replace", "append"] }), content: S("The text to save") }) },
@@ -46,6 +47,7 @@ export const TOOLS: ToolSpec[] = [
   { name: "update_task", kind: "write", description: "Change a task's status, due date or assignee.", input_schema: obj({ task_id: S("Task id"), status: S("todo | in-progress | done", { enum: [...TASK_STATUSES] }), due_date: S("YYYY-MM-DD"), assignee_id: S("Member id") }, ["task_id"]) },
   { name: "set_requirement_progress", kind: "write", description: "Update the progress of a requirement (the team's own tracking, never 'approved by reviewer').", input_schema: obj({ requirement_id: S("Requirement id"), progress: S("Progress", { enum: [...PROGRESS] }) }) },
   { name: "add_event", kind: "write", description: "Add an event to the team calendar.", input_schema: obj({ title: S("Title"), date: S("YYYY-MM-DD"), time: S("HH:MM or empty"), type: S("meeting | review | fieldwork | deadline", { enum: [...EVENT_TYPES] }) }, ["title", "date", "type"]) },
+  { name: "save_memory", kind: "write", description: "Save something worth remembering to the project's memory as a suggestion (the team confirms it later): a decision, an instruction from the supervisor, or a fact about the project. Quote the source when there is one.", input_schema: obj({ note: S("The thing to remember, one sentence"), kind: S("decision | knowledge | workflow | identity", { enum: ["decision", "knowledge", "workflow", "identity"] }), source_quote: S("Exact quote it came from, or empty") }, ["note", "kind"]) },
   { name: "grade_stage", kind: "write", description: "Run the rubric grading of a stage (uses the team's monthly AI quota). Returns verdicts with evidence.", input_schema: obj({ stage_key: S("Stage key") }) },
 ];
 
@@ -124,6 +126,13 @@ export function checkInput(name: string, raw: unknown): Checked {
       if (!type) return { ok: false, error: "type is not allowed" };
       return { ok: true, input: { title, date, time: time || null, type } };
     }
+    case "save_memory": {
+      const note = str(x.note, 400);
+      const kind = oneOf(x.kind, ["decision", "knowledge", "workflow", "identity"] as const);
+      if (!note) return { ok: false, error: "note is empty" };
+      if (!kind) return { ok: false, error: "kind is not allowed" };
+      return { ok: true, input: { note, kind, source_quote: str(x.source_quote, 500) || null } };
+    }
     case "grade_stage": {
       const k = str(x.stage_key, 40);
       if (!/^[a-z-]{2,40}$/.test(k)) return { ok: false, error: "stage_key is not valid" };
@@ -149,6 +158,8 @@ export function describeAction(name: string, input: Record<string, unknown>, nam
       return `أحدّث تقدّم متطلب إلى «${input.progress}»`;
     case "add_event":
       return `أضيف للتقويم «${input.title}» يوم ${input.date}${input.time ? ` الساعة ${input.time}` : ""}`;
+    case "save_memory":
+      return `أحفظ بذاكرة المشروع (مقترح لين تأكدونه): «${input.note}»`;
     case "grade_stage":
       return `أصحّح مرحلة «${input.stage_key}» على الروبريك (من رصيد التصحيح الشهري)`;
     default:
@@ -157,7 +168,22 @@ export function describeAction(name: string, input: Record<string, unknown>, nam
 }
 
 // ───────── الحلقة ─────────
-export const MAX_STEPS = 10;
+/** أقصى خطوات بدفعة وحدة، وبعدها الواجهة تكمل تلقائياً (continue) — نفس فكرة حلقة Claude الطويلة */
+export const MAX_STEPS = 25;
+/** وقت الدفعة بالمللي ثانية قبل ما نسلّم للواجهة تكمل (حدود وقت دوال الحافة) */
+export const TURN_BUDGET_MS = 110_000;
+/** أقصى دفعات «كمل» تلقائية لطلب واحد */
+export const MAX_AUTO_CONTINUE = 6;
+
+/** أدوات Anthropic اللي تشتغل على خوادمهم: تشغيل كود (إحصاء، جداول، رسوم) وبحث الويب وقراءة صفحات */
+export const SERVER_TOOLS = [
+  { type: "code_execution_20260521", name: "code_execution" },
+  { type: "web_search_20260318", name: "web_search", max_uses: 8 },
+  { type: "web_fetch_20260318", name: "web_fetch", max_uses: 8 },
+] as const;
+
+/** أسماء أدوات الخادم (ما تمر على splitToolUses لأنها تشتغل عند Anthropic) */
+export const SERVER_TOOL_NAMES = new Set<string>(SERVER_TOOLS.map((t) => t.name));
 export const MAX_TOOL_RESULT_CHARS = 30_000;
 
 /** نتيجة أداة طويلة تنقص بدل ما تنفجر السياق */
@@ -187,6 +213,8 @@ export function splitToolUses(uses: ToolUse[], approved: Set<string>, rejected: 
 
 export const AGENT_SYSTEM = `You are Wesy (ويسي), the research agent inside WESYNC, a workspace where Saudi university teams (mostly nursing) do their research project together. You work like a capable colleague with tools: understand what the student wants, plan briefly, use tools to look and to act, check the results, and keep going until the job is done. Do not stop at advice when you can do the work with a tool.
 - Reply in the student's language and dialect (usually Saudi Arabic), short and clear. Report what you did and what is next.
+- You also have code execution (Python with pandas, scipy, statsmodels, matplotlib, python-docx: use it for statistics, tables, charts and checking numbers — never compute statistics in your head), web search and web fetch (for current sources, journal guidelines and checking references; cite what you find).
+- Use the project memory: search it before asking what the team may have decided; offer to save new decisions and supervisor instructions.
 - Look before you act: read the project, sections, requirements or attachments you need. Never guess ids — get them from tools.
 - Writing tools change the team's work. They are shown to the student for approval before they run; propose them confidently with complete inputs. If the student declines, accept it and offer an alternative.
 - When importing a document the student attached, keep their text verbatim and put each part in the matching section; tell them what did not fit any section.

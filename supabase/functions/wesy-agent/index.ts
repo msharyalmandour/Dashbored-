@@ -7,9 +7,10 @@
 import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
-import { AGENT_SYSTEM, anthropicTools, checkInput, clipResult, describeAction, MAX_STEPS, SECTION_AR, splitToolUses, type SectionKey, type ToolUse } from "../_shared/agentTools.ts";
+import { AGENT_SYSTEM, anthropicTools, checkInput, clipResult, describeAction, MAX_STEPS, SECTION_AR, SERVER_TOOLS, splitToolUses, TURN_BUDGET_MS, type SectionKey, type ToolUse } from "../_shared/agentTools.ts";
 
-const MODEL = "claude-sonnet-5";
+// نفس أقوى نموذج Opus الحالي، بتفكير تكيّفي، ومع بديل تلقائي من الخادم لو رفض النموذج طلب
+const MODEL = "claude-opus-5-6";
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const cors = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "POST, OPTIONS" });
@@ -83,6 +84,12 @@ async function runTool(ctx: Ctx, name: string, input: Record<string, unknown>): 
       if (!a) return { error: "no attachment with that ref", available: ctx.attachments.map((x) => `${x.ref}: ${x.name}`) };
       return { name: a.name, pages: a.pages.map((t, i) => `[[PAGE ${i + 1}]]\n${t}`).join("\n\n") };
     }
+    case "search_memory": {
+      let q = db.from("project_memory").select("note, kind, status, source_type, source_quote, created_at").eq("research_project_id", projectId).in("status", ["confirmed", "suggested"]).order("created_at", { ascending: false }).limit(30);
+      const words = String(input.query ?? "").trim();
+      if (words) q = q.ilike("note", `%${words.replace(/[%_]/g, "").slice(0, 60)}%`);
+      return (await q).data ?? [];
+    }
     case "latest_grade": {
       const { data: run, error } = await db.from("rubric_grade_runs").select("id, pct, total, max_total, created_at").eq("research_project_id", projectId).eq("stage_key", String(input.stage_key)).eq("status", "done").order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (error) return { error: "grading not enabled yet" };
@@ -117,6 +124,10 @@ async function runTool(ctx: Ctx, name: string, input: Record<string, unknown>): 
       const { error } = await db.from("calendar_events").insert({ team_id: teamId, title: input.title, event_date: input.date, event_time: input.time, event_type: input.type, created_by: ctx.userId });
       return error ? { error: error.message } : { added: true };
     }
+    case "save_memory": {
+      const { error } = await db.from("project_memory").insert({ research_project_id: projectId, note: input.note, kind: input.kind, status: "suggested", source_type: "wesy_chat", source_quote: input.source_quote, created_by: ctx.userId });
+      return error ? { error: error.message } : { saved: true, status: "suggested" };
+    }
     case "grade_stage": {
       const { data: reqs } = await db.from("project_requirements").select("id").eq("research_project_id", projectId).eq("status", "approved").eq("stage_key", String(input.stage_key)).in("kind", GRADABLE).order("order_index").limit(40);
       const ids = ((reqs ?? []) as { id: string }[]).map((r) => r.id);
@@ -145,6 +156,58 @@ async function execute(ctx: Ctx, u: ToolUse) {
   }
 }
 
+type Emit = (event: string, data: unknown) => void;
+
+/** حلقة الشغل: تكمل لين يخلص، أو يحتاج موافقة، أو يخلص وقت الدفعة (والواجهة تكمل تلقائياً) */
+async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessageParam[], emit: Emit, started: number) {
+  for (let i = 0; i < MAX_STEPS; i++) {
+    if (Date.now() - started > TURN_BUDGET_MS) return emit("continue", { messages });
+    let res: Anthropic.Beta.BetaMessage;
+    try {
+      const stream = anthropic.beta.messages.stream({
+        model: MODEL,
+        max_tokens: 32000,
+        system,
+        tools: [...anthropicTools(), ...SERVER_TOOLS] as unknown as Anthropic.Beta.BetaToolUnion[],
+        messages,
+        thinking: { type: "adaptive" },
+        betas: ["server-side-fallback-2026-07-01"],
+        ...({ output_config: { effort: "high" }, fallbacks: "default" } as Record<string, unknown>),
+      } as Anthropic.Beta.MessageCreateParamsStreaming);
+      stream.on("text", (delta: string) => emit("text", { delta }));
+      res = await stream.finalMessage();
+    } catch (err) {
+      console.error("wesy-agent model", err instanceof Error ? err.message : err);
+      return emit("failed", { error: "failed", messages });
+    }
+    messages.push({ role: "assistant", content: res.content as Anthropic.Beta.BetaContentBlockParam[] });
+    for (const b of res.content) {
+      if (b.type === "server_tool_use") emit("step", { tool: b.name, summary: b.name, ok: true });
+    }
+    if (res.stop_reason === "refusal") return emit("done", { messages, refused: true });
+    if (res.stop_reason === "pause_turn") continue;
+    const uses = res.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use").map((b) => ({ id: b.id, name: b.name, input: b.input }));
+    if (res.stop_reason !== "tool_use" || !uses.length) return emit("done", { messages });
+
+    const { run, ask } = splitToolUses(uses, new Set(), new Set());
+    const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
+    for (const u of run) {
+      const r = (await execute(ctx, u)) as Anthropic.Beta.BetaToolResultBlockParam;
+      results.push(r);
+      emit("step", { tool: u.name, summary: u.name, ok: !r.is_error });
+    }
+    if (ask.length) {
+      const pending = ask.map((u) => {
+        const c = checkInput(u.name, u.input);
+        return { id: u.id, name: u.name, summary: c.ok ? describeAction(u.name, c.input, ctx.members) : `${u.name}: ${c.error}`, valid: c.ok };
+      });
+      return emit("confirm", { pending, partial: results, messages });
+    }
+    messages.push({ role: "user", content: results });
+  }
+  emit("continue", { messages });
+}
+
 Deno.serve((req) => bindRequest(req, async () => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -159,19 +222,19 @@ Deno.serve((req) => bindRequest(req, async () => {
   const { data: project } = await db.from("research_projects").select("id, team_id").eq("id", projectId).maybeSingle();
   if (!project?.team_id) return json({ error: "not_found" }, 404);
 
-  // حد يومي — fail-closed: ما نقرأ الباقة = ما نشغّل AI
+  // حد يومي — fail-closed: ما نقرأ الباقة = ما نشغّل AI. الاستكمال (موافقة أو «كمل») ما ينحسب طلب جديد
   const { data: team, error: teamErr } = await admin.from("teams").select("plan, on_trial").eq("id", project.team_id).maybeSingle();
   if (teamErr || !team) return json({ status: "failed", error_code: "ai_limit" });
-  const dayStart = new Date();
-  dayStart.setUTCHours(0, 0, 0, 0);
-  const isNewTurn = !body?.decisions;
-  if (isNewTurn) {
+  if (!body?.decisions && !body?.continue) {
+    const dayStart = new Date();
+    dayStart.setUTCHours(0, 0, 0, 0);
     const { count } = await admin.from("activity_log").select("id", { count: "exact", head: true }).eq("research_project_id", projectId).eq("action", "wesy.agent").gte("created_at", dayStart.toISOString());
     if ((count ?? 0) >= dailyLimit(team.plan, team.on_trial)) return json({ status: "failed", error_code: "ai_limit" });
     await admin.from("activity_log").insert({ research_project_id: projectId, actor_id: user.id, action: "wesy.agent", entity_type: "research_project", entity_id: projectId, details: {} });
   }
 
-  const messages = (Array.isArray(body?.messages) ? body.messages : []).slice(-40) as Anthropic.MessageParam[];
+  // ما نقص من أول المحادثة أبداً: التفكير المحفوظ يرفض أي تعديل على التاريخ
+  const messages = (Array.isArray(body?.messages) ? body.messages : []) as Anthropic.Beta.BetaMessageParam[];
   if (!messages.length) return json({ error: "bad_request" }, 400);
   const attachments = (Array.isArray(body?.attachments) ? body.attachments : []).slice(0, 6).map((a: Record<string, unknown>, i: number) => ({
     ref: `F${i + 1}`,
@@ -180,61 +243,45 @@ Deno.serve((req) => bindRequest(req, async () => {
   }));
   const ctx: Ctx = { db, userId: user.id, projectId, teamId: project.team_id, auth, attachments, members: {} };
   await loadMembers(ctx);
-
-  const steps: { tool: string; summary: string; ok: boolean }[] = [];
   const system = `${AGENT_SYSTEM}\n\nAttached files in this conversation (read with read_attachment): ${attachments.length ? attachments.map((a: { ref: string; name: string; pages: string[] }) => `${a.ref} = ${a.name} (${a.pages.length} pages)`).join("; ") : "none"}.`;
 
-  // ── استكمال بعد قرار الطالب ──
-  if (body?.decisions) {
-    const last = messages[messages.length - 1];
-    if (last?.role !== "assistant" || !Array.isArray(last.content)) return json({ error: "bad_request" }, 400);
-    const uses = (last.content as Anthropic.ContentBlockParam[]).filter((b): b is Anthropic.ToolUseBlockParam => b.type === "tool_use").map((b) => ({ id: b.id, name: b.name, input: b.input }));
-    const approve = new Set<string>((body.decisions.approve ?? []).map(String));
-    const reject = new Set<string>((body.decisions.reject ?? []).map(String));
-    const partial = (Array.isArray(body.partial) ? body.partial : []) as Anthropic.ToolResultBlockParam[];
-    const done = new Set(partial.map((p) => p.tool_use_id));
-    const results: Anthropic.ToolResultBlockParam[] = [...partial];
-    for (const u of uses) {
-      if (done.has(u.id)) continue;
-      if (approve.has(u.id)) {
-        const r = (await execute(ctx, u)) as Anthropic.ToolResultBlockParam;
-        steps.push({ tool: u.name, summary: describeAction(u.name, (checkInput(u.name, u.input) as { input?: Record<string, unknown> }).input ?? {}, ctx.members), ok: !r.is_error });
-        results.push(r);
-      } else {
-        results.push({ type: "tool_result", tool_use_id: u.id, content: reject.has(u.id) ? "The student declined this action. Do not retry it; ask what they prefer." : "Not approved." });
+  // رد متدفق (SSE): الطالب يشوف ويسي يشتغل لحظة بلحظة
+  const enc = new TextEncoder();
+  const streamBody = new ReadableStream({
+    async start(controller) {
+      const emit: Emit = (event, data) => controller.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+      const started = Date.now();
+      try {
+        // استكمال بعد قرار الطالب
+        if (body?.decisions) {
+          const last = messages[messages.length - 1];
+          if (last?.role !== "assistant" || !Array.isArray(last.content)) throw new Error("bad continuation");
+          const uses = (last.content as Anthropic.Beta.BetaContentBlockParam[]).filter((b): b is Anthropic.Beta.BetaToolUseBlockParam => b.type === "tool_use").map((b) => ({ id: b.id, name: b.name, input: b.input }));
+          const approve = new Set<string>((body.decisions.approve ?? []).map(String));
+          const reject = new Set<string>((body.decisions.reject ?? []).map(String));
+          const partial = (Array.isArray(body.partial) ? body.partial : []) as Anthropic.Beta.BetaToolResultBlockParam[];
+          const done = new Set(partial.map((p) => p.tool_use_id));
+          const results: Anthropic.Beta.BetaToolResultBlockParam[] = [...partial];
+          for (const u of uses) {
+            if (done.has(u.id)) continue;
+            if (approve.has(u.id)) {
+              const r = (await execute(ctx, u)) as Anthropic.Beta.BetaToolResultBlockParam;
+              const c = checkInput(u.name, u.input);
+              emit("step", { tool: u.name, summary: c.ok ? describeAction(u.name, c.input, ctx.members) : u.name, ok: !r.is_error });
+              results.push(r);
+            } else {
+              results.push({ type: "tool_result", tool_use_id: u.id, content: reject.has(u.id) ? "The student declined this action. Do not retry it; ask what they prefer." : "Not approved." });
+            }
+          }
+          messages.push({ role: "user", content: results });
+        }
+        await loop(ctx, system, messages, emit, started);
+      } catch (err) {
+        console.error("wesy-agent", err instanceof Error ? err.message : err);
+        emit("failed", { error: "failed", messages });
       }
-    }
-    messages.push({ role: "user", content: results });
-  }
-
-  // ── الحلقة ──
-  for (let i = 0; i < MAX_STEPS; i++) {
-    let res: Anthropic.Message;
-    try {
-      res = await anthropic.messages.create({ model: MODEL, max_tokens: 6000, system, tools: anthropicTools() as Anthropic.Tool[], messages });
-    } catch (err) {
-      console.error("wesy-agent model", err instanceof Error ? err.message : err);
-      return json({ status: "failed", error_code: "failed", messages, steps });
-    }
-    messages.push({ role: "assistant", content: res.content as Anthropic.ContentBlockParam[] });
-    const uses = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use").map((b) => ({ id: b.id, name: b.name, input: b.input }));
-    const text = res.content.filter((b): b is Anthropic.TextBlock => b.type === "text").map((b) => b.text).join("\n").trim();
-    if (res.stop_reason !== "tool_use" || !uses.length) return json({ status: "done", text, messages, steps });
-
-    const { run, ask } = splitToolUses(uses, new Set(), new Set());
-    const results: Anthropic.ToolResultBlockParam[] = [];
-    for (const u of run) {
-      results.push((await execute(ctx, u)) as Anthropic.ToolResultBlockParam);
-      steps.push({ tool: u.name, summary: u.name, ok: !results[results.length - 1].is_error });
-    }
-    if (ask.length) {
-      const pending = ask.map((u) => {
-        const c = checkInput(u.name, u.input);
-        return { id: u.id, name: u.name, summary: c.ok ? describeAction(u.name, c.input, ctx.members) : `${u.name}: ${c.error}`, valid: c.ok };
-      });
-      return json({ status: "confirm", text, pending, partial: results, messages, steps });
-    }
-    messages.push({ role: "user", content: results });
-  }
-  return json({ status: "done", text: "وصلت حد الخطوات بهالدورة. قولوا «كمل» وأكمل من وين وقفت.", messages, steps });
+      controller.close();
+    },
+  });
+  return new Response(streamBody, { headers: { ...cors, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache" } });
 }));

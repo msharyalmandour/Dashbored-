@@ -34,5 +34,11 @@
   "عدّلت مهمة": "Updated a task",
   "حدّثت متطلب": "Updated a requirement",
   "أضفت للتقويم": "Added to the calendar",
-  "صحّحت المرحلة": "Graded the stage"
+  "صحّحت المرحلة": "Graded the stage",
+  "ويسي ما يقدر يساعد بهالطلب. جرّبوا صياغة ثانية.": "Wesy can't help with this request. Try rephrasing it.",
+  "شفت ذاكرة المشروع": "Checked the project memory",
+  "حفظت بالذاكرة": "Saved to memory",
+  "شغّلت كود وحسبت": "Ran code and calculated",
+  "بحثت بالنت": "Searched the web",
+  "قريت صفحة من النت": "Read a web page"
 }

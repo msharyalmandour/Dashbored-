@@ -6,6 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalize, riyadhToday, SCHEMA, SYSTEM, type Member } from "./lib.ts";
 
 // نفس معرف النموذج السريع المستخدم بباقي محركات AI (project-agent/research-agent/study-tools)
+// effort مو مدعوم على Haiku 4.5 (يرجّع 400) — ما نبعثه هنا
 const MODEL = "claude-haiku-4-5";
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -40,7 +41,7 @@ Deno.serve(async (req: Request) => {
       model: MODEL,
       max_tokens: 1500,
       system: SYSTEM,
-      ...({ thinking: { type: "disabled" }, output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } } } as Record<string, unknown>),
+      ...({ thinking: { type: "disabled" }, output_config: { format: { type: "json_schema", schema: SCHEMA } } } as Record<string, unknown>),
       messages: [{ role: "user", content: prompt }],
     });
     usage = { input_tokens: res.usage?.input_tokens ?? 0, output_tokens: res.usage?.output_tokens ?? 0 };

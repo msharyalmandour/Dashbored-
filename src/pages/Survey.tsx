@@ -62,16 +62,16 @@ type Step =
 
 /** سؤال واحد بكل شاشة، وصورته معه */
 const STEPS: Step[] = [
-  { k: "major", q: tr("تخصصكم؟"), img: "/ph/s1.webp", options: majors },
+  { k: "major", q: tr("تخصصكم؟"), img: "/pic/s1.webp", options: majors },
   { k: "stage", q: tr("مرحلتكم الدراسية؟"), img: "/auth/walk.webp", options: stages },
-  { k: "experience", q: tr("هل عملتم على بحث تخرج أو رسالة؟"), img: "/ph/w1.webp", options: experience },
-  { k: "teamSize", q: tr("كم عدد فريقكم؟"), img: "/ph/t1.webp", options: teamSize },
-  { k: "coordination", q: tr("كيف تنسّقون شغل البحث؟"), img: "/ph/m3.webp", options: coordination },
-  { k: "pains", q: tr("أكثر شي يتعبكم؟"), img: "/ph/w4.webp", options: pains, max: 3 },
-  { k: "hours", q: tr("كم ساعة بالأسبوع تروح على التنسيق؟"), img: "/ph/o3.webp", options: hours },
-  { k: "features", q: tr("وش أهم شي تبونه بالمنصة؟"), img: "/ph/t3.webp", options: features, max: 3 },
-  { k: "price", q: tr("كم ممكن تدفعون شهريًا للفرد؟"), img: "/ph/m4.webp", options: prices },
-  { k: "notes", q: tr("تبون تقولون لنا شي ثاني؟"), img: "/ph/c1.webp" },
+  { k: "experience", q: tr("هل عملتم على بحث تخرج أو رسالة؟"), img: "/pic/w1.webp", options: experience },
+  { k: "teamSize", q: tr("كم عدد فريقكم؟"), img: "/pic/t1.webp", options: teamSize },
+  { k: "coordination", q: tr("كيف تنسّقون شغل البحث؟"), img: "/pic/m3.webp", options: coordination },
+  { k: "pains", q: tr("أكثر شي يتعبكم؟"), img: "/pic/w4.webp", options: pains, max: 3 },
+  { k: "hours", q: tr("كم ساعة بالأسبوع تروح على التنسيق؟"), img: "/pic/o3.webp", options: hours },
+  { k: "features", q: tr("وش أهم شي تبونه بالمنصة؟"), img: "/pic/t3.webp", options: features, max: 3 },
+  { k: "price", q: tr("كم ممكن تدفعون شهريًا للفرد؟"), img: "/pic/m4.webp", options: prices },
+  { k: "notes", q: tr("تبون تقولون لنا شي ثاني؟"), img: "/pic/c1.webp" },
 ];
 
 /** استبيان عام قصير (بدون تسجيل دخول) — يفهمنا وش يعاني منه الطلبة ببحوثهم بكل التخصصات. */
@@ -143,7 +143,7 @@ export default function Survey() {
   );
 
   if (done)
-    return frame("/ph/t2.webp", "done", (
+    return frame("/pic/t2.webp", "done", (
       <div className="vs-end">
         <PixelWesy act="cheer" size={150} />
         <h1>{tr("شكرًا لكم")}</h1>
@@ -153,7 +153,7 @@ export default function Survey() {
     ));
 
   if (!step)
-    return frame("/ph/t3.webp", "start", (
+    return frame("/pic/t3.webp", "start", (
       <div className="vs-end">
         <PixelWesy act="wave" size={120} />
         <h1>{tr("وش يتعبكم ببحث التخرج؟")}</h1>

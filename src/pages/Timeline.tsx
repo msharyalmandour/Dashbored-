@@ -67,7 +67,7 @@ export default function Timeline() {
         })}
       </ol>
 
-      <Link to="/celebration" className="tr-end"><img src="/ph/t2.webp" alt="" loading="lazy" /><span><b>{tr("تسليم البحث النهائي")}</b><small>{tr("آخر محطة. سجّلوا اللحظة.")}</small></span></Link>
+      <Link to="/celebration" className="tr-end"><img src="/pic/t2.webp" alt="" loading="lazy" /><span><b>{tr("تسليم البحث النهائي")}</b><small>{tr("آخر محطة. سجّلوا اللحظة.")}</small></span></Link>
       <PlannerSheet open={plan} onClose={closePlan} />
     </div>
   );

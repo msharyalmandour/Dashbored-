@@ -25,7 +25,7 @@ export default function StageCelebration() {
             ? tr("الجاي: «{0}». خطوة خطوة وبحثكم يخلص بوقته.", c.nextTitle)
             : tr("بحثكم قطع شوط كبير. عاشت أيديكم.")
       }
-      photo="/ph/t2.webp"
+      photo="/pic/t2.webp"
       focus="50% 15%"
       act="cheer"
       actions={

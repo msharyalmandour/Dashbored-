@@ -1221,7 +1221,6 @@
   "خلّصتوا {0}!": "You finished: {0}!",
   "صاحبكم خلّص {0}. دوركم!": "Your friend finished: {0}. Your turn!",
   "ارموا ملفات بحثكم هنا": "Drop your research files here",
-  "الروبريك وملفات Word والدراسات وملاحظات المشرف، كلها دفعة وحدة. ويسي يرتّبها بأقسامها، ويطلّع من الروبريك المتطلبات والمواعيد.": "The rubric, Word files, studies and supervisor notes, all at once. Wesy sorts them into their sections and pulls the requirements and dates out of the rubric.",
   "الروبريك": "Rubric",
   "ملفات Word": "Word files",
   "دراسات PDF": "PDF studies",
@@ -1245,5 +1244,17 @@
   "تحتاج تأكيدكم: {0}": "Need your confirmation: {0}",
   "مهام جديدة: {0}": "New tasks: {0}",
   "مواعيد لقيناها: {0}": "Dates found: {0}",
-  "ملفات مرتّبة: {0}": "Files sorted: {0}"
+  "ملفات مرتّبة: {0}": "Files sorted: {0}",
+  "روبريك، دراسات، ملاحظات، كلها دفعة وحدة. اطلبوا وويسي يحقق لكم: يرتّب كل ملف بقسمه، ويطلّع من الروبريك المتطلبات والمواعيد.": "Rubric, studies, notes, all at once. Make a wish and Wesy grants it: every file goes to its section, and the rubric gives you its requirements and dates.",
+  "طلعت متطلباته ومواعيده": "Requirements and dates, ready",
+  "ترتّبت بمكتبتكم": "Sorted in your library",
+  "صارت مهام واضحة": "Turned into clear tasks",
+  "راح كل واحد لقسمه": "Each in its section",
+  "فيه أحد تذكّركم اليوم…": "Someone thought of you today…",
+  "وأرسل لكم شي مع ويسي": "And sent you something with Wesy",
+  "هذي لكم أنتم": "This one is for you",
+  "صاحبكم خلّص {0}، وما حب يفرح لحاله.": "Your friend finished {0}, and didn't want to celebrate alone.",
+  "صاحبكم ما حب يمشي طريق البحث بدونكم.": "Your friend didn't want to walk the research road without you.",
+  "أسبوعين هدية، ومعكم رفيق": "Two weeks free, and a companion",
+  "ويسي معكم من أول صفحة. الهدية تنضاف لكم ولصاحبكم لما فريقكم يبدأ بحثه فعليًا.": "Wesy is with you from page one. The gift is added for you and your friend once your team really starts its research."
 }

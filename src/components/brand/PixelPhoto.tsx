@@ -3,6 +3,8 @@ import { calm, ramp } from "./pixels";
 
 /* صورة تتجمّع من بكسلات، وطرفها اللي جهة الكلام يذوب بكسلات بلون الكرت (نفس لغة ويسي).
    --edge بالـCSS يحدد الطرف: b = تحت، s = جهة الكلام بالعرض، n = بدون. */
+/** صور لها مقطع حي بنفس الاسم في public/clip (مقاطع المالك): ضوء يتحرك، مطر، ظل ورق */
+const CLIPS = new Set(["s2", "s4", "o1", "o3", "o4", "w2", "c4"]);
 const CELL = 14;
 const TOKENS = ["--wx-blue-deep", "--wx-blue", "--wx-blue-text", "--wx-blue-light"];
 
@@ -88,9 +90,12 @@ export default function PixelPhoto({ src, focus = "50% 30%", className = "" }: {
       ro.disconnect();
     };
   }, [src]);
+  const name = /\/pic\/(\w+)\.webp$/.exec(src)?.[1] ?? "";
+  const clip = CLIPS.has(name) && !calm() ? name : null;
   return (
     <span className={`pxp ${className}`} aria-hidden>
       <img ref={pic} src={src} alt="" style={{ objectPosition: focus }} />
+      {clip && <video src={`/clip/${clip}.mp4`} style={{ objectPosition: focus }} ref={(v) => void (v && ((v.muted = true), v.play().catch(() => undefined)))} autoPlay muted loop playsInline preload="auto" />}
       <canvas ref={ref} />
     </span>
   );

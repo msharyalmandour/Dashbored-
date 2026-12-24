@@ -58,7 +58,7 @@ export default function PhoneCalendarCard() {
       details: tr("الربط مع تقويم الجوال"),
       confirmLabel: tr("غيّروه"),
       cancelLabel: tr("لا، خلّوه"),
-      img: "/ph/o1.webp",
+      img: "/pic/o1.webp",
     });
     if (!ok) return;
     setBusy(true);

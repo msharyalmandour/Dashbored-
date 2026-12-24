@@ -64,7 +64,7 @@ export default function MoreSheet({ onBack, onGo }: { onBack: () => void; onGo: 
           <span><b dir="auto">{currentUser.name}</b><small>{tr("غيّروا شكلكم اللي يشوفه الفريق")}</small></span>
         </button>
         <NavLink to="/ambassador" onClick={onGo} className="mrs-amb">
-          <img src="/ph/t2.webp" alt="" loading="lazy" decoding="async" />
+          <img src="/pic/t2.webp" alt="" loading="lazy" decoding="async" />
           <span><b>{tr("صيروا سفراء Wesync")}</b><small>{tr("أشهر مجانية")}</small></span>
         </NavLink>
         <div className="nv-g">

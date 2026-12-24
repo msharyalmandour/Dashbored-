@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import PopCard from "../ui/PopCard";
-import PixelWesy from "../brand/PixelWesy";
+import WishScene from "./WishScene";
 import { useAuth } from "../../context/AuthContext";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { supabase } from "../../lib/supabaseClient";
@@ -16,22 +16,6 @@ import { num } from "../v3/WriteHeader";
 import { tr } from "../../lib/i18n";
 import { heroDemo } from "../drop/heroDemo";
 import "../../styles/home-drop.css";
-
-const PAPERS = [tr("الروبريك"), tr("ملفات Word"), tr("دراسات PDF"), tr("ملاحظات المشرف")];
-
-/** أوراق مايلة عليها أسماؤها واقفة بالمجلد، ومربعات تنزل له: هنا ينحط كل شي */
-function Folder() {
-  return (
-    <div className="hdp-art" aria-hidden>
-      {Array.from({ length: 14 }, (_, i) => <i key={i} className="hdp-bit" style={{ "--i": i, "--x": `${Math.round(Math.sin(i * 2.3) * 46)}%` } as CSSProperties} />)}
-      {PAPERS.map((p, i) => (
-        <span key={p} className="hdp-paper" style={{ "--i": i } as CSSProperties}><b>{p}</b><i /><i /><i /></span>
-      ))}
-      <span className="hdp-folder" />
-      <PixelWesy act="carry" size={92} className="hdp-wz" />
-    </div>
-  );
-}
 
 interface Req { name: string; type: DocType; state: "reading" | "done" | "failed"; found: number; confirm: number; dates: number; error?: string }
 interface Batch { req: Req[]; waiting: boolean; filed: FiledInfo | null }
@@ -136,10 +120,10 @@ export default function HomeDrop({ papers, written, ready, front }: { papers: nu
     <>
       {show && (
         <section className="hdp" aria-labelledby="hdp-t">
-          <Folder />
+          <WishScene />
           <div className="hdp-say">
             <h2 id="hdp-t">{tr("ارموا ملفات بحثكم هنا")}</h2>
-            <p>{tr("الروبريك وملفات Word والدراسات وملاحظات المشرف، كلها دفعة وحدة. ويسي يرتّبها بأقسامها، ويطلّع من الروبريك المتطلبات والمواعيد.")}</p>
+            <p>{tr("روبريك، دراسات، ملاحظات، كلها دفعة وحدة. اطلبوا وويسي يحقق لكم: يرتّب كل ملف بقسمه، ويطلّع من الروبريك المتطلبات والمواعيد.")}</p>
             <input ref={pick} type="file" multiple hidden accept={ACCEPT} onChange={(e) => (take(Array.from(e.target.files ?? [])), (e.target.value = ""))} data-testid="home-drop-input" />
             <button type="button" className="hdp-go" onClick={() => pick.current?.click()}>{tr("اختاروا الملفات")}</button>
             <button type="button" className="hdp-no" onClick={later}>{tr("مو الحين")}</button>
@@ -170,7 +154,7 @@ function Result({ batch, onClose }: { batch: Batch; onClose: () => void }) {
 
   if (reading)
     return (
-      <PopCard onClose={onClose} title={tr("ويسي يقرأ ملفاتكم")} text={tr("يطلّع المتطلبات والدرجات والمواعيد، وكل وحدة معها صفحتها.")} photo="/ph/s2.webp" act="search" actions={<button type="button" className="pc-no" onClick={onClose}>{tr("كمّلوا شغلكم، وويسي يكمّل القراءة")}</button>}>
+      <PopCard onClose={onClose} title={tr("ويسي يقرأ ملفاتكم")} text={tr("يطلّع المتطلبات والدرجات والمواعيد، وكل وحدة معها صفحتها.")} photo="/pic/s2.webp" act="search" actions={<button type="button" className="pc-no" onClick={onClose}>{tr("كمّلوا شغلكم، وويسي يكمّل القراءة")}</button>}>
         <ul className="hdp-read" aria-live="polite">{req.map((r, i) => <li key={i} className={r.state}><span dir="auto">{r.name}</span><i aria-hidden /></li>)}</ul>
       </PopCard>
     );
@@ -187,7 +171,7 @@ function Result({ batch, onClose }: { batch: Batch; onClose: () => void }) {
       onClose={onClose}
       title={ok ? tr("كل ملف راح لمكانه") : tr("ما قدرنا نقرأ الملف")}
       art={ok ? <Rings n={[rubric, tasks, files]} first={first} /> : undefined}
-      photo={ok ? undefined : "/ph/s2.webp"}
+      photo={ok ? undefined : "/pic/s2.webp"}
       act={ok ? "cheer" : "think"}
       className="hdp-pop"
       actions={

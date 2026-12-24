@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import PixelSky from "../wesychat/PixelSky";
 import PixelWesy from "../brand/PixelWesy";
-import { Melt } from "../brand/PixelGift";
+import { Melt } from "../brand/Melt";
 import PopCard from "../ui/PopCard";
 import { JOKES, deck } from "../../lib/wesyPal";
 import { tr } from "../../lib/i18n";

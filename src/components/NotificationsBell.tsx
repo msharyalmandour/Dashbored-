@@ -131,7 +131,7 @@ export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = 
                   saved.filter((n) => filter === "all" || (filter === "task" ? n.kind === "task" || n.kind === "deadline" : n.kind === "meeting")).map((n) => {
                     const row = (
                       <>
-                        <img className="nb-ph" src={`/ph/${PHOTO[n.kind] ?? "s4"}.webp`} alt="" loading="lazy" />
+                        <img className="nb-ph" src={`/pic/${PHOTO[n.kind] ?? "s4"}.webp`} alt="" loading="lazy" />
                         <span className="nb-c">
                           <small>{!n.readAt && <i className="nb-d" aria-label={tr("جديد")} />}{relTime(n.createdAt)}</small>
                           <b dir="auto">{n.title}</b>
@@ -165,7 +165,7 @@ export default function NotificationsBell({ onOpen }: { onOpen?: () => void } = 
                         const going = rsvps[n.id] === "yes";
                         return (
                           <article key={n.id} className={n.unread ? "nb-r unread" : "nb-r"}>
-                            {n.kind === "message" ? <DocAv name={docName} size={84} /> : <img className="nb-ph" src={`/ph/${PHOTO[n.kind]}.webp`} alt="" loading="lazy" />}
+                            {n.kind === "message" ? <DocAv name={docName} size={84} /> : <img className="nb-ph" src={`/pic/${PHOTO[n.kind]}.webp`} alt="" loading="lazy" />}
                             <span className="nb-c">
                               <small>{n.unread && <i className="nb-d" aria-label={tr("جديد")} />}{relTime(n.at)}</small>
                               <b>{n.title}</b>

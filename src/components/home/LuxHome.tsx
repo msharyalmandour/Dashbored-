@@ -10,6 +10,7 @@ import PopCard from "../ui/PopCard";
 import StreakWin from "./StreakWin";
 import HomeDock from "./HomeDock";
 import DaySheet from "./DaySheet";
+import { skyMood } from "../../lib/skyMood";
 import PhoneHome, { type PhoneRow } from "./PhoneHome";
 import { dayItems } from "./dayItems";
 import { num } from "../v3/WriteHeader";
@@ -90,7 +91,7 @@ export default function LuxHome(props: {
 
   return (
     <div className="oh">
-      <PhoneHome {...{ firstName, hello, calm: lateNightLine(now, isFemaleUser(currentUser)), todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }} part={hour === "morning" ? "day" : "eve"} dock={<HomeDock items={items} now={now} />} start={start} />
+      <PhoneHome {...{ firstName, hello, calm: lateNightLine(now, isFemaleUser(currentUser)), todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }} mood={skyMood(now.getHours())} dock={<HomeDock items={items} now={now} />} start={start} />
       <DaySheet items={items} today={todayIso} />
 
       {top ? <div className="oh-rest">{top}</div> : null}
@@ -103,7 +104,7 @@ export default function LuxHome(props: {
         <PopCard
           onClose={() => setNoteLater(true)}
           title={tr("ملاحظة من الدكتورة")}
-          photo="/ph/m1.webp"
+          photo="/pic/m1.webp"
           focus="50% 22%"
           act="write"
           actions={

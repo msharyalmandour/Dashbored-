@@ -43,7 +43,7 @@ export default function MotionAsk() {
       onClose={() => (put(() => sessionStorage, LATER), setAsk(false))}
       title={tr("الحركة واقفة عندكم")}
       text={tr("«تقليل الحركة» شغّال بجهازكم أو بحسابكم، فويسي والبكسلات ما تتحرك. نشغّلها بالموقع؟")}
-      photo="/ph/s3.webp"
+      photo="/pic/s3.webp"
       focus="50% 22%"
       act="wave"
       actions={

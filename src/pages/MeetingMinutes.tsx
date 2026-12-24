@@ -318,7 +318,7 @@ export default function MeetingMinutes() {
             {canWrite && upcoming.length > 0 && <button type="button" className="mb-b" onClick={() => setBooking(true)}><CalendarPlus size={20} aria-hidden />{tr("موعد جديد")}</button>}
           </header>
           {!bk ? (
-            <Blank photo="/ph/o1.webp" focus="50% 20%" act="look" title={tr("ما فيه موعد جاي")} text={tr("احجزوا من أوقات الدكتورة، ويوصلها تأكده.")}>
+            <Blank photo="/pic/o1.webp" focus="50% 20%" act="look" title={tr("ما فيه موعد جاي")} text={tr("احجزوا من أوقات الدكتورة، ويوصلها تأكده.")}>
               {canWrite && <button type="button" className="mb-b go" onClick={() => setBooking(true)}>{tr("احجزوا موعد")}</button>}
             </Blank>
           ) : (
@@ -331,7 +331,7 @@ export default function MeetingMinutes() {
                 </ul>
               )}
               <article className="tkt" key={bk.id}>
-                <div className="tkt-p"><PixelPhoto src="/ph/m1.webp" focus="50% 22%" /></div>
+                <div className="tkt-p"><PixelPhoto src="/pic/m1.webp" focus="50% 22%" /></div>
                 <div className="tkt-m">
                   <p className="tkt-st" data-k={BOOKING_PILL[bk.status].cls}><i aria-hidden />{BOOKING_PILL[bk.status].label}</p>
                   <h3>{bookingTitle}</h3>
@@ -362,7 +362,7 @@ export default function MeetingMinutes() {
           {a.loading ? (
             <WesyLoad title={tr("ويسي يجيب المحاضر")} />
           ) : !m ? (
-            <Blank photo="/ph/m4.webp" focus="50% 40%" act="write" title={tr("أول محضر يطلع هنا")} text={tr("ملخص، وخطوات بأسماء، وقرارات. ويوصل للدكتورة تعتمده.")}>
+            <Blank photo="/pic/m4.webp" focus="50% 40%" act="write" title={tr("أول محضر يطلع هنا")} text={tr("ملخص، وخطوات بأسماء، وقرارات. ويوصل للدكتورة تعتمده.")}>
               {canWrite && <Link to={minutesTo} className="mb-b go">{tr("اكتبوا أول محضر")}</Link>}
             </Blank>
           ) : (

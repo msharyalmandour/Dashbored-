@@ -12,7 +12,7 @@ import { TEAM_TONE, TONE_RANK, teamStatus, type TeamData, type WaitItem, type Wa
 /* بوابة الدكتورة — الرئيسية (2026-12-23): ترحيب وويسي ← شي واحد ينتظر ردها بكرت أبيض ← مواعيد اليوم ← فرقها بكروت لها صور.
    فعل واحد واضح بكل كرت، والتفاصيل داخل صفحة الفريق. */
 
-const SHOTS: [string, string][] = [["/ph/t1.webp", "50% 22%"], ["/ph/t3.webp", "50% 25%"], ["/ph/s3.webp", "50% 20%"], ["/ph/t2.webp", "50% 15%"], ["/ph/w4.webp", "50% 20%"], ["/ph/s1.webp", "50% 15%"]];
+const SHOTS: [string, string][] = [["/pic/t1.webp", "50% 22%"], ["/pic/t3.webp", "50% 25%"], ["/pic/s3.webp", "50% 20%"], ["/pic/t2.webp", "50% 15%"], ["/pic/w4.webp", "50% 20%"], ["/pic/s1.webp", "50% 15%"]];
 /** لكل فريق صورة ثابتة حسب ترتيبه عند الدكتورة */
 export const teamShot = (token: string) => SHOTS[Math.max(0, loadTeams().findIndex((t) => t.token === token)) % SHOTS.length];
 

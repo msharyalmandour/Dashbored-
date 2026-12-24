@@ -560,7 +560,7 @@ export default function SupervisorDash() {
       </div>
 
       {sheet === "more" && (
-        <PopForm title={tr("المزيد")} onClose={() => setSheet(null)} photo="/ph/m1.webp" focus="50% 22%" act="wave">
+        <PopForm title={tr("المزيد")} onClose={() => setSheet(null)} photo="/pic/m1.webp" focus="50% 22%" act="wave">
           <ul className="dx-more">
             {[NAV[4], ...NAV2].map((n) => (
               <li key={n.v}><button type="button" onClick={() => (setSheet(null), go(n.v))}><i>{n.icon}</i>{n.label}{!!("badge" in n && n.badge) && <b>{String(n.badge)}</b>}</button></li>

@@ -269,7 +269,7 @@ export default function TodayCard({ stages, autoData, projectTitle, isLeader, is
                     details: tr("المرحلة الجاية"),
                     confirmLabel: tr("خلصنا، ننتقل"),
                     cancelLabel: tr("لسه، نكمل هنا"),
-                    img: "/ph/t3.webp",
+                    img: "/pic/t3.webp",
                   });
                   if (ok) advance();
                 }}

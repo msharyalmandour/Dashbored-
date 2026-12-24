@@ -7,9 +7,8 @@ import { pageSceneFor } from "../../data/pageScenes";
 import { openAgent } from "../../lib/agentBus";
 import { formatDateShort, formatWeekday } from "../../lib/date";
 import { ART } from "../scene/art";
-import { callWesy } from "../../lib/wesyPal";
-import PixelSky from "../wesychat/PixelSky";
-import PixelWesy from "../brand/PixelWesy";
+import Sky, { type Mood } from "../sky/Sky";
+import HeroWesy from "./HeroWesy";
 import { num } from "../v3/WriteHeader";
 import { tr, trx } from "../../lib/i18n";
 
@@ -27,12 +26,12 @@ function Pic({ to }: { to: string }) {
 }
 
 /** الرئيسية لكل الشاشات: سماء، ثم خطوات اليوم على خط واحد (الحالية أكبرها)، ثم كروت مرسومة كرتين بالصف */
-export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock, start }: {
+export default function PhoneHome({ firstName, hello, calm, mood, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock, start }: {
   firstName: string;
   hello: string;
   /** بعد ١٢ الليل: سطر يهدّي مكان التاريخ */
   calm?: string | null;
-  part: "day" | "eve";
+  mood: Mood;
   todayIso: string;
   pct: number;
   daysLeft: number | null;
@@ -57,13 +56,10 @@ export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct,
   const ask = [tr("وش أسوي اليوم؟"), tr("وش الناقص ببحثنا؟")];
   return (
     <div className="hph">
-      <header className={`hph-sky ${part}`}>
-        <PixelSky full deep={part === "eve"} className="hph-px" />
-        <i className="hph-orb" aria-hidden />
-        <i className="hph-cl" aria-hidden />
-        <i className="hph-cl b" aria-hidden />
-        <button type="button" className="hph-wz hph-wb" onClick={callWesy} aria-label={tr("سولفوا مع ويسي")}><PixelWesy act="wave" rounds={2} /></button>
+      <header className={`hph-sky lux ${mood}`}>
+        <Sky mood={mood} horizon={0.17} sun={0.74} />
         <i className="hph-gr" aria-hidden />
+        <HeroWesy mood={mood} />
         <h1>
           {trx("{0} يا {1}،", hello, <bdi>{firstName}</bdi>)}
           <small>{calm ?? `${formatWeekday(todayIso)} · ${formatDateShort(todayIso)}`}</small>

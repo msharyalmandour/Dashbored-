@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import PixelPhoto from "../brand/PixelPhoto";
 import PixelWesy from "../brand/PixelWesy";
 import PixelSky from "../wesychat/PixelSky";
+import Sky from "../sky/Sky";
 import WLogo from "../brand/WLogo";
 import type { Act } from "../brand/pixelFrames";
 import { useModal } from "../../hooks/useModal";
@@ -21,6 +22,8 @@ interface ShellProps {
   art?: ReactNode;
   /** شعار خدمة ثانية (درايف، جيميل) بدائرة بيضاء على الصورة */
   badge?: ReactNode;
+  /** خلفية نور هادي بدل سما البكسل */
+  glow?: boolean;
   /** false = لازم يختارون زر */
   dismissible?: boolean;
   className?: string;
@@ -53,12 +56,12 @@ export function useLeave(onClose: () => void) {
 }
 
 /** القالب المشترك لكل كرت بالموقع: ألوان حية تطلع وراه، والصورة تتجمّع من بكسلات وتذوب بالكلام، وويسي ينط عليها */
-export function PopShell({ onClose, title, photo = "/ph/s4.webp", focus = "50% 30%", act = "wave", art, badge, dismissible = true, className = "", children }: ShellProps & { children: ReactNode }) {
+export function PopShell({ onClose, title, photo = "/pic/s4.webp", focus = "50% 30%", act = "wave", art, badge, glow, dismissible = true, className = "", children }: ShellProps & { children: ReactNode }) {
   const [out, leave] = useLeave(onClose);
   const box = useModal<HTMLDivElement>(() => dismissible && leave());
   return createPortal(
     <div className={`pc ${className}${out ? " out" : ""}`} onMouseDown={(e) => dismissible && e.target === e.currentTarget && leave()}>
-      <PixelSky className="pc-sky" />
+      {glow ? <Sky mood="night" horizon={-0.2} className="pc-glow" /> : <PixelSky className="pc-sky" />}
       <div ref={box} className="pc-c" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1}>
         <div className="pc-p">
           {art ?? <PixelPhoto src={photo} focus={focus} />}

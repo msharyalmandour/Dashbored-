@@ -86,7 +86,7 @@ export default function ReferralPopup({ daysToDeadline }: { daysToDeadline: numb
       onClose={() => close("dismiss")}
       title={tr("أرسل لأصحابك واكسب")}
       text={tr("فريق من دفعتكم يبدأ فعليًا من رابطكم (عضوين + أول قسم بالمقترح) = أسبوعان هدية لكم ولهم، ولما يشترك شهر كامل. تنحسب تلقائيًا.")}
-      photo="/ph/s1.webp"
+      photo="/pic/s1.webp"
       act="cheer"
       foot={stats && stats.bonusDaysEarned > 0 ? tr("ربحتوا للحين {0} يوم مجاني.", stats.bonusDaysEarned) : undefined}
       actions={

@@ -9,7 +9,7 @@ export default function MissingIds({ names, onClose }: { names: string[]; onClos
   return (
     <PopCard
       onClose={onClose}
-      photo="/ph/w4.webp"
+      photo="/pic/w4.webp"
       focus="50% 26%"
       act="search"
       title={names.length === 1 ? tr("باقي رقم {0} الجامعي", names[0]) : tr("ناقصنا أرقامكم الجامعية")}

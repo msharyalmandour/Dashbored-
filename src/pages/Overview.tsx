@@ -58,7 +58,7 @@ export default function Overview() {
   const { tasks: allTasks } = useTasksData();
   const { roster, loading: rosterLoading } = useTeamRoster();
   const rosterReady = !rosterLoading && roster.length > 0;
-  const { project, updateProject } = useResearchProject();
+  const { project, loading: projectLoading, updateProject } = useResearchProject();
   const { surveys } = useSurveys();
   const surveyCounts = useSurveyResponseCounts(surveys);
   const collection = summarizeCollection(surveys, surveyCounts, methodology.sampling.sampleSize);
@@ -115,9 +115,10 @@ export default function Overview() {
     else navigate("/start", { replace: true });
   }, [onHome, mode, team, currentUser, stageLoaded, papersLoading, teamStage, papers.length, sections, navigate]);
   // «قبل لا تشوفها الدكتورة» — نفس المراجعة الصارمة بصفحة المهام
+  // لين يوصل المشروع ما نقول «ما فيه موعد تسليم» (كان يومض ثواني والموعد محفوظ — U13 حي)
   const review = useMemo(
-    () => strictReview({ tasks, papers, sections, deadline: deadline ?? undefined, today: todayIso, nameOf: (id) => roster.find((m) => m.id === id)?.name.split(" ")[0] ?? "" }),
-    [tasks, papers, sections, deadline, roster],
+    () => projectLoading ? [] : strictReview({ tasks, papers, sections, deadline: deadline ?? undefined, today: todayIso, nameOf: (id) => roster.find((m) => m.id === id)?.name.split(" ")[0] ?? "" }),
+    [tasks, papers, sections, deadline, roster, projectLoading],
   );
   const daysLeft = deadline ? daysUntil(deadline, now) : null;
 
@@ -144,7 +145,7 @@ export default function Overview() {
     tasks,
     stages,
     sections,
-    hasDeadline: !!deadline,
+    hasDeadline: !!deadline || projectLoading,
     evidenceCount: papers.length,
     hasTitle: !!project?.title?.trim(),
     memberCount: rosterReady ? roster.length : undefined,
@@ -177,6 +178,7 @@ export default function Overview() {
       </ErrorBoundary>
 
       <LuxHome
+        deadlineLoading={projectLoading}
         front={onHome}
         firstName={firstName}
         uid={currentUser?.id ?? ""}

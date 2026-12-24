@@ -27,7 +27,7 @@ function Pic({ to }: { to: string }) {
 }
 
 /** الرئيسية لكل الشاشات: سماء، ثم خطوات اليوم على خط واحد (الحالية أكبرها)، ثم كروت مرسومة كرتين بالصف */
-export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock }: {
+export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock, deadlineLoading = false }: {
   firstName: string;
   hello: string;
   /** بعد ١٢ الليل: سطر يهدّي مكان التاريخ */
@@ -44,6 +44,7 @@ export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct,
   hasSurvey: boolean;
   canWrite: boolean;
   onSetDeadline: () => void;
+  deadlineLoading?: boolean;
   dock: ReactNode;
 }) {
   const go = [
@@ -72,7 +73,7 @@ export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct,
         <Link to="/timeline"><TrendingUp size={17} aria-hidden /> {tr("أنجزتوا {0}٪", num(Math.round(pct)))}</Link>
         {daysLeft !== null ? (
           <Link to="/calendar"><CalendarDays size={17} aria-hidden /> {daysLeft < 0 ? tr("فات موعد التسليم") : tr("باقي {0} يوم", num(daysLeft))}</Link>
-        ) : canWrite ? (
+        ) : canWrite && !deadlineLoading ? (
           <button type="button" onClick={onSetDeadline}><CalendarDays size={17} aria-hidden /> {tr("حدّدوا موعد التسليم")}</button>
         ) : null}
       </div>

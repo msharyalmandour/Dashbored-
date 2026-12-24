@@ -208,7 +208,7 @@ function SupervisorContactSection() {
       details: tr("لوحة المشرفة"),
       confirmLabel: tr("غيّروه"),
       cancelLabel: tr("لا، خلّوه"),
-      img: "/ph/m1.webp",
+      img: "/pic/m1.webp",
     });
     if (!ok) return;
     setRotating(true);
@@ -244,7 +244,7 @@ function SupervisorContactSection() {
       details: tr("لوحة المشرفة"),
       confirmLabel: tr("ألغوه"),
       cancelLabel: tr("لا، خلّوه"),
-      img: "/ph/m1.webp",
+      img: "/pic/m1.webp",
     });
     if (!ok) return;
     setLinkBusy(true);

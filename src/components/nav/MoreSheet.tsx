@@ -8,7 +8,8 @@ import Avatar from "../ui/Avatar";
 import { useAuth } from "../../context/AuthContext";
 import { themes, useTheme } from "../../context/ThemeContext";
 import { isEn, setLang, tr } from "../../lib/i18n";
-import { getReduceMotion, setReduceMotion } from "../../lib/motionPref";
+import { motionReduced } from "../../lib/motionPref";
+import { answerMotion } from "../../lib/motionOn";
 import { morePages } from "../../lib/navSections";
 import { isSoundEnabled, isSyncSoundOn, setSoundEnabled, setSyncSoundOn } from "../../lib/sound";
 
@@ -39,7 +40,7 @@ export default function MoreSheet({ onBack, onGo }: { onBack: () => void; onGo: 
   const { theme, setTheme } = useTheme();
   const [sound, setSound] = useState(isSoundEnabled);
   const [sync, setSync] = useState(isSyncSoundOn);
-  const [calm, setCalm] = useState(() => getReduceMotion(currentUser?.id));
+  const [calm, setCalm] = useState(motionReduced);
   const [picker, setPicker] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function MoreSheet({ onBack, onGo }: { onBack: () => void; onGo: 
           <span><b dir="auto">{currentUser.name}</b><small>{tr("غيّروا شكلكم اللي يشوفه الفريق")}</small></span>
         </button>
         <NavLink to="/ambassador" onClick={onGo} className="mrs-amb">
-          <img src="/ph/t2.webp" alt="" loading="lazy" decoding="async" />
+          <img src="/pic/t2.webp" alt="" loading="lazy" decoding="async" />
           <span><b>{tr("صيروا سفراء Wesync")}</b><small>{tr("أشهر مجانية")}</small></span>
         </NavLink>
         <div className="nv-g">
@@ -82,8 +83,8 @@ export default function MoreSheet({ onBack, onGo }: { onBack: () => void; onGo: 
           <Pick label={tr("المظهر")} value={theme} items={themes.map((t) => ({ id: t.id, label: t.label }))} onChange={setTheme} />
           <Pick label={tr("اللغة")} value={isEn ? "en" : "ar"} items={[{ id: "ar", label: "عربي" }, { id: "en", label: "English" }]} onChange={setLang} />
           <Switch icon={Volume2} label={tr("أصوات التفاعل")} on={sound} onChange={(v) => (setSoundEnabled(v), setSound(v))} />
-          <Switch icon={RefreshCw} label={tr("صوت المزامنة")} on={sync} onChange={(v) => (setSyncSoundOn(v), setSync(v))} />
-          <Switch icon={PersonStanding} label={tr("قلّل الحركة")} on={calm} onChange={(v) => (setReduceMotion(currentUser.id, v), setCalm(v))} />
+          <Switch icon={RefreshCw} label={tr("أصوات اللحظات الكبيرة")} on={sync} onChange={(v) => (setSyncSoundOn(v), setSync(v))} />
+          <Switch icon={PersonStanding} label={tr("قلّل الحركة")} on={calm} onChange={(v) => (setCalm(v), void answerMotion(currentUser.id, !v))} />
         </section>
         <button type="button" className="mrs-out" onClick={logout}><LogOut size={20} aria-hidden />{tr("تسجيل الخروج")}</button>
       </div>

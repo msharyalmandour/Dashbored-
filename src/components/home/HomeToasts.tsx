@@ -208,7 +208,7 @@ export default function HomeToasts() {
       <PopCard
         onClose={dismiss}
         title={tr("رسالة من {0}", supName)}
-        photo="/ph/m1.webp"
+        photo="/pic/m1.webp"
         focus="50% 22%"
         act="write"
         actions={
@@ -239,7 +239,7 @@ export default function HomeToasts() {
         onClose={dismiss}
         title={done ? tr("انربط Google Drive") : busy ? tr("نربط Google Drive") : tr("ملفاتكم بمكان واحد")}
         text={done ? tr("كل ملف جديد ينحفظ بمجلد الفريق.") : driveMsg ?? (busy ? tr("كمّلوا بنافذة قوقل، وإحنا ننتظركم هنا.") : tr("اربطوا Google Drive: مجلد واحد للفريق، وينشارك مع المشرف/ة."))}
-        photo="/ph/o2.webp"
+        photo="/pic/o2.webp"
         focus="50% 40%"
         badge={<GoogleDriveLogo size={34} />}
         act={done ? "cheer" : "carry"}
@@ -265,7 +265,7 @@ export default function HomeToasts() {
       onClose={dismiss}
       title={on ? tr("التذكيرات شغّالة") : tr("نذكّركم بالإيميل؟")}
       text={emailState === "error" ? tr("ما انحفظ. جرّبوا مرة ثانية.") : on ? tr("يوصلكم المتأخر، وتقرير الفريق كل أسبوع.") : tr("المتأخر أول بأول، وتقرير الفريق كل أسبوع.")}
-      photo="/ph/w2.webp"
+      photo="/pic/w2.webp"
       focus="50% 40%"
       badge={<GmailLogo size={32} />}
       act={on ? "cheer" : "carry"}

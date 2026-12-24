@@ -41,7 +41,7 @@ export default function StudToast() {
     <PopCard
       onClose={finish}
       title={tr("{0} حطت موعد اجتماع", docName)}
-      photo="/ph/m2.webp"
+      photo="/pic/m2.webp"
       focus="50% 60%"
       act="wave"
       actions={

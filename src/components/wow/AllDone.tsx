@@ -8,7 +8,7 @@ export default function AllDone({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       title={tr("خلّصتوا كل مهامكم")}
       text={tr("ما باقي عليكم شي الحين.")}
-      photo="/ph/t2.webp"
+      photo="/pic/t2.webp"
       focus="50% 15%"
       act="cheer"
       actions={<button type="button" className="pc-go" onClick={onClose}>{tr("تمام")}</button>}

@@ -13,7 +13,7 @@ import { usePopTurn } from "../../hooks/usePopTurn";
 /** صار كرت كبير، فواحد بالجلسة والباقي بالزيارة الجاية */
 const MAX = 1;
 
-const SHOT: Record<RecognitionKind, [string, string]> = { team: ["/ph/t1.webp", "50% 20%"], milestone: ["/ph/t2.webp", "50% 15%"], small_win: ["/ph/s1.webp", "50% 15%"], growth: ["/ph/w1.webp", "50% 30%"] };
+const SHOT: Record<RecognitionKind, [string, string]> = { team: ["/pic/t1.webp", "50% 20%"], milestone: ["/pic/t2.webp", "50% 15%"], small_win: ["/pic/s1.webp", "50% 15%"], growth: ["/pic/w1.webp", "50% 30%"] };
 
 export function RecognizedCard({ r, onClose, onOff }: { r: Recognition; onClose: () => void; onOff: () => void }) {
   const [photo, focus] = SHOT[r.kind] ?? SHOT.small_win;

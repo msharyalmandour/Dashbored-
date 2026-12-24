@@ -235,7 +235,7 @@ function MeetRoomInner({
       <div className="mt-page">
         <PopCard
           onClose={onExit}
-          photo="/ph/m2.webp"
+          photo="/pic/m2.webp"
           focus="50% 70%"
           act="cheer"
           title={tr("انتهى الاجتماع")}

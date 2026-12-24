@@ -41,7 +41,7 @@ export function SvAvatar({ name, initials, i, active, sm }: { name: string; init
 
 /** نافذة الدكتورة: نفس الكرت المنبثق بكل الموقع */
 export function SvSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return <PopForm title={title} onClose={onClose} photo="/ph/m1.webp" focus="50% 22%" act="write">{children}</PopForm>;
+  return <PopForm title={title} onClose={onClose} photo="/pic/m1.webp" focus="50% 22%" act="write">{children}</PopForm>;
 }
 
 // ───────────────────────────── «تنتظركم» ─────────────────────────────

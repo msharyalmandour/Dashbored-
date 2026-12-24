@@ -30,7 +30,7 @@ export default function WelcomeBack() {
       onClose={close}
       title={g(female, tr("هلا {0}، أهم شي إنك رجعتي", name), tr("هلا {0}، أهم شي إنك رجعت", name))}
       text={tr("نبدأ بأصغر خطوة اليوم؟")}
-      photo="/ph/w1.webp"
+      photo="/pic/w1.webp"
       focus="50% 30%"
       act="wave"
       actions={

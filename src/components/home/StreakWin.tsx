@@ -40,7 +40,7 @@ function Win({ mark, onClose }: { mark: number; onClose: () => void }) {
       onClose={onClose}
       title={tr("{0} أسابيع ورا بعض!", num(mark))}
       text={tr("كل أسبوع خلّصتوا فيه شي. كمّلوا كذا.")}
-      photo="/ph/t1.webp"
+      photo="/pic/t1.webp"
       focus="50% 20%"
       act="cheer"
       actions={<button type="button" className="pc-go" onClick={onClose}>{tr("نكمّل")}</button>}

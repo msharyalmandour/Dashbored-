@@ -29,7 +29,7 @@ export function Hourglass({ px = 110 }: { px?: number }) {
 
 /** نافذة المواعيد: نفس الكرت المنبثق بكل الموقع */
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
-  return <PopForm title={label} onClose={onClose} photo="/ph/o1.webp" focus="50% 30%" act="coffee">{children}</PopForm>;
+  return <PopForm title={label} onClose={onClose} photo="/pic/o1.webp" focus="50% 30%" act="coffee">{children}</PopForm>;
 }
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {

@@ -24,7 +24,7 @@ const Arrow = isEn ? ArrowRight : ArrowLeft;
 const Chev = isEn ? ChevronRight : ChevronLeft;
 /** صورة لكل أداة: من بطاقات الأماكن لو موجودة، وإلا من معرض الموقع بالتناوب */
 const TOOL_PHOTOS = new Map([...TEAM_TOOLS, ...FILES_TOOLS].filter((t) => t.photo).map((t) => [t.to, t.photo!]));
-const FALLBACK = ["/ph/s4.webp", "/ph/o4.webp", "/ph/w1.webp", "/ph/w3.webp", "/ph/s2.webp", "/ph/o2.webp"];
+const FALLBACK = ["/pic/s4.webp", "/pic/o4.webp", "/pic/w1.webp", "/pic/w3.webp", "/pic/s2.webp", "/pic/o2.webp"];
 const toolPhoto = (to: string, i: number) => TOOL_PHOTOS.get(to) ?? FALLBACK[i % FALLBACK.length];
 const introKey = (uid: string, key: string) => `wesync.stageIntro.${uid}.${key}`;
 const seen = (k: string) => {

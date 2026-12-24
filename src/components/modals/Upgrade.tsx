@@ -1,6 +1,6 @@
 import { useState } from "react";
 import CheckoutModal from "../CheckoutModal";
-import PixelGift from "../brand/PixelGift";
+import GiftArt from "../sky/GiftArt";
 import PopCard from "../ui/PopCard";
 import { useAuth } from "../../context/AuthContext";
 import { useTeamRoster } from "../../hooks/useTeamRoster";
@@ -20,7 +20,8 @@ export function GiftCard({ daysLeft, onClose, onPlans }: { daysLeft: number; onC
     <PopCard
       onClose={onClose}
       className="pc-gift"
-      art={<PixelGift n={String(TRIAL_DAYS)} />}
+      glow
+      art={<GiftArt n={String(TRIAL_DAYS)} />}
       act="cheer"
       title={tr("عندكم هدية {0} يوم", TRIAL_DAYS)}
       text={tr("Wesync كامل لكم ولفريقكم، بدون بطاقة. باقي لكم {0}.", leftText(daysLeft))}
@@ -58,7 +59,7 @@ export function UpgradeCard({ why, daysLeft, onClose, onPick }: { why: UpgradeWh
     <PopCard
       onClose={onClose}
       className="pc-up"
-      photo={why === "trial" ? "/ph/o1.webp" : why === "stopped" ? "/ph/s3.webp" : "/ph/t2.webp"}
+      photo={why === "trial" ? "/pic/o1.webp" : why === "stopped" ? "/pic/s3.webp" : "/pic/t2.webp"}
       focus={why === "trial" ? "50% 40%" : "50% 15%"}
       act={why === "trial" ? "coffee" : why === "stopped" ? "think" : "cheer"}
       title={title}

@@ -50,7 +50,7 @@ function ProjectDialog({ initial, onSave, onClose }: { initial?: WesyProject | n
   return (
     <PopCard
       onClose={onClose}
-      photo="/ph/s1.webp"
+      photo="/pic/s1.webp"
       focus="50% 25%"
       act="carry"
       title={initial ? tr("تعديل المشروع") : tr("مشروع جديد")}

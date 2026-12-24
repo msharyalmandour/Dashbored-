@@ -11,6 +11,7 @@ import { useDrop } from "../../hooks/useDrop";
 import { supabase } from "../../lib/supabaseClient";
 import { CONFIDENT_AT, countOf, DEST_LABEL, DEST_PLACE, deepLink, fileDrop, fileTag, flushOfflineQueue, readDrop, retarget, startDrop, undoDrop, undoMessage, updateResult, type Destination, type DropError, type DropResult, type DropSource } from "../../lib/drops";
 import { hasPending, PENDING_EVENT, queueDrop, takePending } from "../../lib/dropQueue";
+import { DROP_CLOSED, homeTake } from "../../lib/homeDrop";
 import { announceFiled, announceLanded, sectionOf } from "../../lib/landed";
 import { track } from "../../lib/analytics";
 import { tr } from "../../lib/i18n";
@@ -85,7 +86,7 @@ export default function GlobalDrop() {
   const [tick, setTick] = useState(0);
   const real = useDrop(dropId);
   // للتطوير بس: #/?hero=drag|absorb|reveal|landed يعرض الحالات ببيانات التصميم
-  const demo = useMemo(() => heroDemo(), []);
+  const demo = useMemo(() => (heroDemo() === "home" ? null : heroDemo()), []);
   const [demoResults, setDemoResults] = useState(DEMO_RESULTS);
   const { drop, items, results, reload } = demo ? { drop: demo === "absorb" ? { ...DEMO_DROP, status: "reading" as const } : DEMO_DROP, items: DEMO_ITEMS, results: demo === "absorb" ? [] : demoResults, reload: async () => {} } : real;
   const patchLocal = demo ? (id: string, patch: Partial<DropResult>) => setDemoResults((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r))) : real.patchLocal;
@@ -117,6 +118,7 @@ export default function GlobalDrop() {
     setLocalErr(null);
     setEditQueue([]);
     setMoveFor(null);
+    window.dispatchEvent(new Event(DROP_CLOSED));
   }, []);
 
   const begin = useCallback(
@@ -192,7 +194,7 @@ export default function GlobalDrop() {
       const files = Array.from(e.dataTransfer?.files ?? []);
       if (!files.length) return;
       if (onDropPage) queueDrop(files, "page");
-      else void begin(files, "", pathname === "/chat" ? "chat" : "global");
+      else if (pathname !== "/" || !homeTake(files)) void begin(files, "", pathname === "/chat" ? "chat" : "global");
     };
     window.addEventListener("dragstart", start);
     window.addEventListener("dragend", end);

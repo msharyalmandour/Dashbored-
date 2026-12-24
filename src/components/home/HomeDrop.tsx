@@ -11,6 +11,8 @@ import { queueDrop } from "../../lib/dropQueue";
 import { FILED_EVENT, type FiledInfo } from "../../lib/landed";
 import { analyzeDoc, errorText, listDocs, processDoc, uploadDoc, type DocType } from "../../lib/reqDocs";
 import { DROP_CLOSED, hasBasics, isDone, isLater, putDone, putLater, setHomeTaker, splitFiles } from "../../lib/homeDrop";
+import { throwMoment } from "../../lib/throwMoment";
+import { grantSound } from "../../lib/epicSound";
 import { track } from "../../lib/analytics";
 import { num } from "../v3/WriteHeader";
 import { tr } from "../../lib/i18n";
@@ -80,6 +82,7 @@ export default function HomeDrop({ papers, written, ready, front }: { papers: nu
       if (!all.length) return;
       if (!live || !teamId || !uid) return setNote(tr("هذي الميزة تشتغل بحساب فريقكم الحقيقي."));
       setNote(null);
+      throwMoment(all.map((f) => f.name));
       const { req, rest } = projectId ? splitFiles(all) : { req: [], rest: all };
       track("home_drop", { req: req.length, rest: rest.length });
       setBatch({ req: req.map((r) => ({ name: r.file.name, type: r.type, state: "reading", found: 0, confirm: 0, dates: 0 })), waiting: rest.length > 0, filed: null });
@@ -150,6 +153,10 @@ function Result({ batch, onClose }: { batch: Batch; onClose: () => void }) {
   useEffect(() => {
     if (nothing) onClose();
   }, [nothing, onClose]);
+  const granted = !reading && (done.length > 0 || !!filed);
+  useEffect(() => {
+    if (granted) grantSound();
+  }, [granted]);
   if (nothing) return null;
 
   if (reading)

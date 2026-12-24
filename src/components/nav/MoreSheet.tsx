@@ -83,7 +83,7 @@ export default function MoreSheet({ onBack, onGo }: { onBack: () => void; onGo: 
           <Pick label={tr("المظهر")} value={theme} items={themes.map((t) => ({ id: t.id, label: t.label }))} onChange={setTheme} />
           <Pick label={tr("اللغة")} value={isEn ? "en" : "ar"} items={[{ id: "ar", label: "عربي" }, { id: "en", label: "English" }]} onChange={setLang} />
           <Switch icon={Volume2} label={tr("أصوات التفاعل")} on={sound} onChange={(v) => (setSoundEnabled(v), setSound(v))} />
-          <Switch icon={RefreshCw} label={tr("صوت المزامنة")} on={sync} onChange={(v) => (setSyncSoundOn(v), setSync(v))} />
+          <Switch icon={RefreshCw} label={tr("أصوات اللحظات الكبيرة")} on={sync} onChange={(v) => (setSyncSoundOn(v), setSync(v))} />
           <Switch icon={PersonStanding} label={tr("قلّل الحركة")} on={calm} onChange={(v) => (setCalm(v), void answerMotion(currentUser.id, !v))} />
         </section>
         <button type="button" className="mrs-out" onClick={logout}><LogOut size={20} aria-hidden />{tr("تسجيل الخروج")}</button>

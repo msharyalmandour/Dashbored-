@@ -27,7 +27,7 @@ function Pic({ to }: { to: string }) {
 }
 
 /** الرئيسية لكل الشاشات: سماء، ثم خطوات اليوم على خط واحد (الحالية أكبرها)، ثم كروت مرسومة كرتين بالصف */
-export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock }: {
+export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, dock, start }: {
   firstName: string;
   hello: string;
   /** بعد ١٢ الليل: سطر يهدّي مكان التاريخ */
@@ -45,6 +45,8 @@ export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct,
   canWrite: boolean;
   onSetDeadline: () => void;
   dock: ReactNode;
+  /** ارموا ملفات بحثكم: للفرق اللي ما رفعت شي */
+  start?: ReactNode;
 }) {
   const go = [
     { to: "/proposal", title: tr("المقترح"), meta: tr("اكتبوا قسم قسم") },
@@ -69,13 +71,15 @@ export default function PhoneHome({ firstName, hello, calm, part, todayIso, pct,
       </header>
 
       <div className="hph-pills">
-        <Link to="/timeline"><TrendingUp size={17} aria-hidden /> {tr("أنجزتوا {0}٪", num(Math.round(pct)))}</Link>
+        <Link to="/timeline"><TrendingUp size={17} aria-hidden /> {tr("تقدّم البحث {0}٪", num(Math.round(pct)))}</Link>
         {daysLeft !== null ? (
           <Link to="/calendar"><CalendarDays size={17} aria-hidden /> {daysLeft < 0 ? tr("فات موعد التسليم") : tr("باقي {0} يوم", num(daysLeft))}</Link>
         ) : canWrite ? (
           <button type="button" onClick={onSetDeadline}><CalendarDays size={17} aria-hidden /> {tr("حدّدوا موعد التسليم")}</button>
         ) : null}
       </div>
+
+      {start}
 
       {dock}
 

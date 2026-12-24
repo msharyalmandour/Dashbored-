@@ -19,7 +19,7 @@ import "../../styles/setup-guide.css";
 
 /* «خلّوا ويسينك جاهز» — نافذة تجهيز بأسلوب Setup guide (مرجع Mobbin: Front / Navan):
    يمين قائمة الخطوات وشريط التقدّم، يسار الخطوة المفتوحة بصورة ويسي وشرح وزر واحد.
-   تنفتح أول دخول مرة وحدة، وبعدها من زر «جاهزيتكم %» بالشريط العلوي. */
+   تنفتح أول دخول مرة وحدة، وبعدها من زر الإعداد بالشريط العلوي. */
 
 interface Meta {
   title: string;
@@ -57,7 +57,7 @@ export default function SetupGuide() {
   const card = useRef<HTMLDivElement>(null);
   const uid = s.uid;
 
-  // زر «جاهزيتكم» بالشريط العلوي
+  // زر الإعداد بالشريط العلوي
   useEffect(() => {
     const on = () => setOpen(true);
     window.addEventListener(OPEN_SETUP, on);
@@ -376,19 +376,23 @@ export default function SetupGuide() {
   );
 }
 
-/** زر «جاهزيتكم %» بالشريط العلوي — يختفي لما يكتمل */
+/** كم خطوة باقية بإعداد ويسي (عدد مو نسبة: النسبة الوحيدة بالرئيسية هي تقدّم البحث) */
+const leftText = (n: number) => (n === 1 ? tr("باقي خطوة بالإعداد") : n === 2 ? tr("باقي خطوتين بالإعداد") : tr("باقي {0} خطوات بالإعداد", String(n)));
+
+/** زر الإعداد بالشريط العلوي — يختفي لما يكتمل */
 export function SetupChip() {
   const s = useSetup();
   if (!s.uid || s.pct >= 100) return null;
   const r = 13;
   const c = 2 * Math.PI * r;
+  const left = leftText(s.steps.length - s.doneCount);
   return (
-    <button type="button" className="sg-chip" onClick={() => window.dispatchEvent(new Event(OPEN_SETUP))} aria-label={tr("جاهزيتكم {0}%", String(s.pct))} title={tr("خلّوا ويسينك جاهز")}>
+    <button type="button" className="sg-chip" onClick={() => window.dispatchEvent(new Event(OPEN_SETUP))} aria-label={left} title={tr("خلّوا ويسينك جاهز")}>
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden>
         <circle cx="16" cy="16" r={r} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="3" />
         <circle cx="16" cy="16" r={r} fill="none" stroke="#5B9DFF" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(s.pct / 100) * c} ${c}`} transform="rotate(-90 16 16)" />
       </svg>
-      <span>{tr("جاهزيتكم {0}%", String(s.pct))}</span>
+      <span>{left}</span>
     </button>
   );
 }

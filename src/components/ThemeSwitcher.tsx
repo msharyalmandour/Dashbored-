@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { getReduceMotion, setReduceMotion } from "../lib/motionPref";
+import { motionReduced } from "../lib/motionPref";
+import { answerMotion } from "../lib/motionOn";
 import { Check, Palette } from "lucide-react";
 import clsx from "clsx";
 import { themes, useTheme } from "../context/ThemeContext";
@@ -14,11 +15,11 @@ export default function ThemeSwitcher({ up = false }: { up?: boolean } = {}) {
   const { currentUser } = useAuth();
   const [open, setOpen] = useState(false);
   const [picker, setPicker] = useState(false);
-  const [calm, setCalm] = useState(() => getReduceMotion(currentUser?.id));
+  const [calm, setCalm] = useState(motionReduced);
   const toggleCalm = () => {
     const next = !calm;
     setCalm(next);
-    setReduceMotion(currentUser?.id, next);
+    void answerMotion(currentUser?.id, !next);
   };
   const basicSwatch = isFemaleUser(currentUser) ? "#2F6BFF" : "#7f8c36";
 

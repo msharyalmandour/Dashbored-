@@ -1,5 +1,7 @@
 /* الحركة شغّالة حتى لو الجوال مفعّل «تقليل الحركة» — بس لو الشخص نفسه وافق (كرت MotionAsk)، أو من مفتاح الإعدادات.
    بدون موافقته نحترم إعداد جهازه. الأنماط فيها ١٢٣ قاعدة تسمع لإعداد الجهاز، فنعطّلها من مكان واحد بدل ما نعدّل كل ملف. */
+import { setReduceMotion } from "./motionPref";
+
 const KEY = "wesync.motionOn";
 const REDUCE = /prefers-reduced-motion:\s*reduce/;
 const NORMAL = /\(prefers-reduced-motion:\s*no-preference\)/;
@@ -58,11 +60,16 @@ function start() {
 export function bootMotion() {
   if (deviceReduced() && motionAnswer() === "on") start();
 }
-export function answerMotion(on: boolean) {
+/** تشغيل الحركة أو إيقافها، من الكرت أو من الإعدادات: الجهاز والحساب سوا.
+    التشغيل يعيد فتح الصفحة، وننتظر الحساب ينحفظ قبلها (بحد أقصى ثانية ونص) وإلا يرجّع القيمة القديمة. */
+export async function answerMotion(userId: string | null | undefined, on: boolean) {
   try {
     localStorage.setItem(KEY, on ? "on" : "off");
   } catch {
     // بدون تخزين: يشتغل لهالجلسة بس
   }
-  if (on) window.location.reload();
+  const saved = setReduceMotion(userId, !on);
+  if (!on) return;
+  await Promise.race([saved, new Promise((r) => setTimeout(r, 1500))]).catch(() => undefined);
+  window.location.reload();
 }

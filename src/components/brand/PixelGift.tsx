@@ -2,9 +2,9 @@ import PixelSky from "../wesychat/PixelSky";
 
 /* هدية بالبكسل، بنفس لغة ويسي: الغطا يطير، والرقم يطلع من الصندوق، ومربعات تتناثر. الألوان من tokens.css */
 const INK: Record<string, string> = { W: "var(--wx-white)", L: "var(--wx-blue-light)", T: "var(--wx-blue-text)", B: "var(--wx-blue)", D: "var(--wx-blue-deep)" };
-const BOW = ["..BBB....BBB..", ".BLLBB..BBLLB.", ".BB.BBBBBB.BB.", "..BBBTTTTBBB..", "....BBTTBB...."];
-const LID = ["WWWWWWWWBBBBWWWWWWWW", "WWWWWWWWBTTBWWWWWWWL", "WWWWWWWWBTTBWWWWWWLL", "LLLLLLLLDBBDLLLLLLLL"];
-const BOX = [...Array<string>(9).fill("WWWWWWWBTTBWWWWWLL"), "LLLLLLLDBBDLLLLLLL"];
+export const BOW = ["..BBB....BBB..", ".BLLBB..BBLLB.", ".BB.BBBBBB.BB.", "..BBBTTTTBBB..", "....BBTTBB...."];
+export const LID = ["WWWWWWWWBBBBWWWWWWWW", "WWWWWWWWBTTBWWWWWWWL", "WWWWWWWWBTTBWWWWWWLL", "LLLLLLLLDBBDLLLLLLLL"];
+export const BOX = [...Array<string>(9).fill("WWWWWWWBTTBWWWWWLL"), "LLLLLLLDBBDLLLLLLL"];
 
 export function Px({ rows, className }: { rows: string[]; className?: string }) {
   const w = rows[0].length;

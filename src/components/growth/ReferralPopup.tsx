@@ -60,7 +60,7 @@ export default function ReferralPopup({ daysToDeadline }: { daysToDeadline: numb
   }, [visible, uid]);
 
   if (!visible || !team?.referralCode) return null;
-  const link = `${publicBase()}#/login?ref=${team.referralCode}`;
+  const link = `${publicBase()}?r=${team.referralCode}`;
   const msg = tr(
     "جربوا Wesync — بحث التخرج كامل بمكان واحد: الفريق والمشرفة والمحاضر والمهام. سجّلوا من رابطنا، ولما تبدأون فعليًا ناخذ أسبوعين هدية أنا وأنتم، ولما تشتركون شهر 🎁\n{0}",
     link,

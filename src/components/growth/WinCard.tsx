@@ -45,10 +45,9 @@ function Card({ win }: { win: Win }) {
   }, [title, code, kind]);
 
   const hide = () => winShare.hide();
-  const link = winLink(kind, code);
   const alone = !loading && !!team && roster.length <= 1;
   const send = (to: WinTo, icon: React.ReactNode, label: string) => (
-    <a href={whatsappUrl(winMessage(kind, to, link))} target="_blank" rel="noreferrer" onClick={() => track("win_share", { via: to, kind })}>{icon}{label}</a>
+    <a href={whatsappUrl(winMessage(kind, to, winLink(kind, code, to)))} target="_blank" rel="noreferrer" onClick={() => track("win_share", { via: to, kind })}>{icon}{label}</a>
   );
   const story = async () => {
     if (!blob) return;
@@ -60,7 +59,7 @@ function Card({ win }: { win: Win }) {
   return (
     <PopCard
       onClose={hide}
-      title={tr("خلّصتوا {0}!", what)}
+      title={tr("خلّصتوا {0}", what)}
       text={tr("فرّحوا أحد معكم. الرسالة جاهزة، وما فيها عنوان بحثكم ولا أسماءكم.")}
       art={<span className="ach-art win-art">{url ? <img src={url} alt={title} /> : <span className="sup-skel" />}</span>}
       act="cheer"

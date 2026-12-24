@@ -24,7 +24,12 @@ export interface AgentAttachment {
 export type AgentReply =
   | { status: "done"; text: string; messages: unknown[]; steps: AgentStep[] }
   | { status: "confirm"; text: string; pending: AgentPending[]; partial: unknown[]; messages: unknown[]; steps: AgentStep[] }
-  | { status: "failed"; error: "ai_limit" | "failed"; messages?: unknown[]; steps?: AgentStep[] };
+  | { status: "failed"; error: AgentError; messages?: unknown[]; steps?: AgentStep[] };
+
+/** ai_limit: حد اليوم · ai_budget: خلص رصيد الفريق (التجربة/الشهر) · ai_unavailable: خدمة الذكاء متوقفة عندنا */
+export type AgentError = "ai_limit" | "ai_budget" | "ai_unavailable" | "failed";
+const AGENT_ERRORS: AgentError[] = ["ai_limit", "ai_budget", "ai_unavailable"];
+export const agentError = (code: unknown): AgentError => (AGENT_ERRORS.includes(code as AgentError) ? (code as AgentError) : "failed");
 
 export type AgentEvent =
   | { event: "text"; delta: string }
@@ -32,7 +37,7 @@ export type AgentEvent =
   | { event: "confirm"; pending: AgentPending[]; partial: unknown[]; messages: unknown[] }
   | { event: "continue"; messages: unknown[] }
   | { event: "done"; messages: unknown[]; refused?: boolean }
-  | { event: "failed"; error: "ai_limit" | "failed"; messages?: unknown[] };
+  | { event: "failed"; error: AgentError; messages?: unknown[] };
 
 export interface AgentRequest {
   projectId: string;
@@ -72,7 +77,7 @@ export async function streamAgent(body: AgentRequest, onEvent: (e: AgentEvent) =
   const type = res.headers.get("content-type") ?? "";
   if (!res.ok || !res.body || !type.includes("event-stream")) {
     const j = await res.json().catch(() => ({}));
-    return onEvent({ event: "failed", error: j?.error_code === "ai_limit" ? "ai_limit" : "failed" });
+    return onEvent({ event: "failed", error: agentError(j?.error_code) });
   }
   const reader = res.body.getReader();
   const dec = new TextDecoder();

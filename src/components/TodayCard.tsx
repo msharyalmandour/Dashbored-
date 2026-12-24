@@ -113,6 +113,7 @@ export default function TodayCard({ stages, autoData, projectTitle, isLeader, is
         setIndex(0);
         stageCelebration.show({
           order: current.order,
+          stageKey: current.stageKey,
           title: current.titleAr,
           nextTitle: next?.titleAr,
           nextTo: (next && STAGE_ACTION[next.stageKey]?.to) || "/",

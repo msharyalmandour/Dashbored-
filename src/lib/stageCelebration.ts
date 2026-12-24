@@ -5,6 +5,7 @@ export interface StageCelebration {
   /** paid = رجعوا من صفحة الدفع والعملية ناجحة */
   kind?: "stage" | "paid";
   order: number;
+  stageKey?: string;
   title: string;
   nextTitle?: string;
   nextTo: string;
@@ -33,7 +34,7 @@ export function useStageCelebration(): StageCelebration | null {
   return useSyncExternalStore(subscribe, () => current);
 }
 
-type StageLike = { titleAr: string; order: number; status: string };
+type StageLike = { titleAr: string; stageKey?: string; order: number; status: string };
 /** آخر مرحلة شافها الجهاز ← وش خلصوا من بعدها؟ (null = ما فيه تقدم: أول مرة، أو رجعوا لورا) */
 export function finishedSince(stages: StageLike[], lastSeen: string | null, current: StageLike | undefined): StageLike | null {
   if (!lastSeen || lastSeen === current?.titleAr) return null;

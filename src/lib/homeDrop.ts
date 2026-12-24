@@ -17,12 +17,12 @@ export function splitFiles(files: File[]): { req: { file: File; type: DocType }[
   return { req, rest };
 }
 
-/** الفريق رفع أساسياته؟ أي واحد من هذي يكفي عشان الرئيسية تبقى هادية */
-export const hasBasics = (x: { reqDocs: number; papers: number; written: boolean; filedDrops: number }) => x.reqDocs > 0 || x.papers > 0 || x.written || x.filedDrops > 0;
+/** الكرت موجود دايم. يصير شريط صغير بعد أول رمية منه، أو أسبوع لو قالوا «مو الحين» */
+export const isSmall = (uid: string, teamId: string, now = Date.now()) => isDone(teamId) || isLater(uid, teamId, now);
 
 const WEEK = 7 * 864e5;
-const laterKey = (uid: string, teamId: string) => `wesync.homeDrop.later.${uid}.${teamId}`;
-const doneKey = (teamId: string) => `wesync.homeDrop.done.${teamId}`;
+const laterKey = (uid: string, teamId: string) => `wesync.homeCard.later.${uid}.${teamId}`;
+const doneKey = (teamId: string) => `wesync.homeCard.done.${teamId}`;
 const get = (k: string) => {
   try {
     return localStorage.getItem(k);

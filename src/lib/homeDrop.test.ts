@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { hasBasics, homeTake, isDone, isLater, putDone, putLater, setHomeTaker, splitFiles } from "./homeDrop";
+import { homeTake, isDone, isLater, isSmall, putDone, putLater, setHomeTaker, splitFiles } from "./homeDrop";
 
 const mem = new Map<string, string>();
 globalThis.localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k), clear: () => mem.clear(), key: () => null, length: 0 } as Storage;
@@ -17,10 +17,14 @@ describe("splitFiles", () => {
 });
 describe("متى يطلع الكرت", () => {
   beforeEach(() => mem.clear());
-  it("أي ملف أساسي يكفي عشان يختفي", () => {
-    expect(hasBasics({ reqDocs: 0, papers: 0, written: false, filedDrops: 0 })).toBe(false);
-    expect(hasBasics({ reqDocs: 1, papers: 0, written: false, filedDrops: 0 })).toBe(true);
-    expect(hasBasics({ reqDocs: 0, papers: 0, written: true, filedDrops: 0 })).toBe(true);
+  it("كامل أول مرة، ويصغر بعد أول رمية أو «مو الحين»، وما يختفي", () => {
+    expect(isSmall("u", "t")).toBe(false);
+    putLater("u", "t", 1000);
+    expect(isSmall("u", "t", 2000)).toBe(true);
+    expect(isSmall("u", "t", 1000 + 8 * 864e5)).toBe(false);
+    putDone("t");
+    expect(isSmall("u", "t", 1000 + 8 * 864e5)).toBe(true);
+    expect(isSmall("u", "z")).toBe(false);
   });
   it("«مو الحين» أسبوع بس، ولكل فريق وشخص لحاله", () => {
     putLater("u", "t", 1000);

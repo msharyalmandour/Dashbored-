@@ -3,14 +3,15 @@ import { Link } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import PopCard from "../ui/PopCard";
 import WishScene from "./WishScene";
+import WishOrb from "../sky/WishOrb";
 import { useAuth } from "../../context/AuthContext";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { supabase } from "../../lib/supabaseClient";
 import { ACCEPT } from "../../lib/drops";
 import { queueDrop } from "../../lib/dropQueue";
 import { FILED_EVENT, type FiledInfo } from "../../lib/landed";
-import { analyzeDoc, errorText, listDocs, processDoc, uploadDoc, type DocType } from "../../lib/reqDocs";
-import { DROP_CLOSED, hasBasics, isDone, isLater, putDone, putLater, setHomeTaker, splitFiles } from "../../lib/homeDrop";
+import { analyzeDoc, errorText, processDoc, uploadDoc, type DocType } from "../../lib/reqDocs";
+import { DROP_CLOSED, isSmall, putDone, putLater, setHomeTaker, splitFiles } from "../../lib/homeDrop";
 import { throwMoment } from "../../lib/throwMoment";
 import { grantSound } from "../../lib/epicSound";
 import { track } from "../../lib/analytics";
@@ -33,12 +34,12 @@ function Rings({ n, first }: { n: (number | null)[]; first: string }) {
   );
 }
 
-/** كرت الرئيسية: يرمون كل ملفات البحث مرة وحدة، وبعدها ملخص واحد. يختفي بعد أول رفع أو «مو الحين» (أسبوع) */
-export default function HomeDrop({ papers, written, ready, front }: { papers: number; written: boolean; /** بيانات الفريق وصلت */ ready: boolean; front: boolean }) {
+/** كرت الرئيسية: يرمون كل ملفات البحث مرة وحدة، وبعدها ملخص واحد. يصغر بعد أول رفع أو «مو الحين» (أسبوع)، وما يختفي */
+export default function HomeDrop({ front }: { front: boolean }) {
   const { team, currentUser, mode, canWrite } = useAuth();
   const { project } = useResearchProject();
   const demo = heroDemo() === "home";
-  const [need, setNeed] = useState(demo);
+  const [small, setSmall] = useState(false);
   const [batch, setBatch] = useState<Batch | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const pick = useRef<HTMLInputElement>(null);
@@ -46,26 +47,16 @@ export default function HomeDrop({ papers, written, ready, front }: { papers: nu
   const teamId = team?.id ?? "";
   const projectId = project?.id ?? "";
   const live = mode === "supabase" && !!supabase;
-  const basics = papers > 0 || written;
 
-  useEffect(() => {
-    if (demo || basics || !live || !teamId || !uid || !projectId || !ready || !canWrite || isDone(teamId) || isLater(uid, teamId)) return;
-    let alive = true;
-    void Promise.all([listDocs(projectId), supabase!.from("drops").select("id").eq("team_id", teamId).eq("status", "filed").limit(1)]).then(([docs, d]) => {
-      if (!alive || d.error) return;
-      setNeed(!hasBasics({ reqDocs: docs.length, papers, written, filedDrops: d.data.length }));
-    });
-    return () => {
-      alive = false;
-    };
-  }, [demo, live, teamId, uid, projectId, ready, canWrite, basics, papers, written]);
+  // الفريق يوصل بعد أول رسمة
+  useEffect(() => setSmall(!demo && !!teamId && isSmall(uid, teamId)), [demo, uid, teamId]);
 
-  // انحطت ملفات من أي مكان بالموقع = ما عاد يحتاجون الكرت
+  // انحطت ملفات من أي مكان بالموقع = الكرت يصغر
   useEffect(() => {
     const filed = (e: Event) => {
       const info = (e as CustomEvent<FiledInfo>).detail;
       if (teamId) putDone(teamId);
-      setNeed(false);
+      setSmall(true);
       setBatch((b) => b && { ...b, filed: info });
     };
     const closed = () => setBatch((b) => b && { ...b, waiting: false });
@@ -92,7 +83,7 @@ export default function HomeDrop({ papers, written, ready, front }: { papers: nu
           const up = await uploadDoc(file, { teamId, projectId, uid, docType: type });
           if (!up.doc) return put(i, { state: "failed", error: up.error });
           putDone(teamId);
-          setNeed(false);
+          setSmall(true);
           const read = await processDoc(up.doc.id);
           if (read.status !== "read") return put(i, { state: "failed", error: errorText(read.error_code) });
           const a = await analyzeDoc(up.doc.id);
@@ -106,22 +97,29 @@ export default function HomeDrop({ papers, written, ready, front }: { papers: nu
     },
     [live, teamId, uid, projectId],
   );
-  const show = need && !batch && (demo || !basics);
+  const show = canWrite || demo;
   useEffect(() => {
-    if (!show || !front || !live) return;
+    if (!show || !front || !live || batch) return;
     setHomeTaker(take);
     return () => setHomeTaker(null);
-  }, [show, front, live, take]);
+  }, [show, front, live, batch, take]);
 
   const later = () => {
     if (teamId) putLater(uid, teamId);
-    setNeed(false);
+    setSmall(true);
     track("home_drop", { later: 1 });
   };
 
   return (
     <>
-      {show && (
+      {show && small && (
+        <button type="button" className="hdp-bar" onClick={() => setSmall(false)} data-testid="home-drop-bar">
+          <WishOrb pulse={0} at={[0.5, 0.5]} size={0.36} />
+          <span><b>{tr("ارموا ملفات جديدة")}</b><small>{tr("اطلبوا، وويسي يرتّبها لكم")}</small></span>
+          <ChevronLeft size={24} aria-hidden />
+        </button>
+      )}
+      {show && !small && (
         <section className="hdp" aria-labelledby="hdp-t">
           <WishScene />
           <div className="hdp-say">

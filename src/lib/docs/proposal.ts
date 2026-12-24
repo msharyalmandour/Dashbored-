@@ -1,7 +1,7 @@
 import type { WordExportInput } from "../wordExport";
 import { buildReferenceList } from "../citation";
 import { ethicsBlocks } from "../ethicalApprovalExport";
-import { appendixBlocks, collectCaptions, fullExportSections, timelineRows, type TimelineRow } from "../fullExport";
+import { appendixBlocks, collectCaptions, fullExportSections, stripWesyMarks, timelineRows, type TimelineRow } from "../fullExport";
 import { hasArabic, textBlocks, type Block, type Doc } from "./model";
 
 /* البحث الكامل بترتيب ملف KAU اللي اختاره المالك (٢٠٢٦-١٢-٢٣): غلاف، صفحة العنوان، Abstract، Background،
@@ -82,7 +82,13 @@ function instrument(lines: string[]): Block[] {
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
-export function proposalDoc(input: WordExportInput): Doc {
+export function proposalDoc(raw: WordExportInput): Doc {
+  // علامات ويسي («مسودة ويسي»/«هيكل مقترح») ما تطلع بالملف المسلَّم — الصفحة تنبّه عليها قبل التنزيل
+  const input: WordExportInput = {
+    ...raw,
+    sections: raw.sections.map((x) => ({ ...x, content: stripWesyMarks(x.content) })),
+    writingSections: raw.writingSections ? Object.fromEntries(Object.entries(raw.writingSections).map(([k, v]) => [k, stripWesyMarks(v as string)])) : raw.writingSections,
+  };
   const h1 = (text: string, page?: boolean): Block => ({ k: "h", level: 1, text, page });
   const h3 = (text: string): Block => ({ k: "h", level: 3, text });
   const section = (key: string) => input.sections.find((s) => s.key === key)?.content;

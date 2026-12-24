@@ -1194,5 +1194,6 @@
   "بلا وزن": "No weight",
   "مجموع درجات بنودكم {0} من ١٠٠ — مكتمل.": "Your items total {0} of 100 marks — complete.",
   "الروبرك فيه درجات مجموعها {0} — تنحسب لما تعتمدون البنود.": "The rubric has marks totalling {0} — counted once you approve the items.",
-  "بنودكم بلا أوزان بعد — هيّئوا وزن كل بند ومجموعها لازم ١٠٠.": "Your items have no weights yet — set each item's weight; they must add up to 100."
+  "بنودكم بلا أوزان بعد — هيّئوا وزن كل بند ومجموعها لازم ١٠٠.": "Your items have no weights yet — set each item's weight; they must add up to 100.",
+  "انتبهوا: {0} لسا مسودة ويسي ما راجعتوها. راجعوها وعدّلوها بأسلوبكم قبل ما تسلّمون.": "Heads up: {0} still a Wesy draft you haven't reviewed. Review it and rewrite it in your own style before you submit."
 }

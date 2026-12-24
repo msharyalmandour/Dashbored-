@@ -7,6 +7,7 @@
   `docs/execution/IMPLEMENTATION_BACKLOG.md`. Design quality bar = the owner's references (60fps.design, scrolltide,
   metaball loader). Owner 2026-12-22: the background must NOT be fully blue and the colour may change — read colours
   from tokens/variables only, never hard-code a palette in a page.
+- **WESY WRITES (owner, 2026-12-24):** students finish the whole research inside Wesync, never needing another AI. When asked, Wesy writes a full draft (`write_section` origin=draft) built only from the team's library, data and rubric, with APA citations, labelled «مسودة ويسي» for the team to review and rewrite; exports strip the label and warn about unreviewed drafts. Never invented sources, data or results. This replaces the old «outline only» integrity rule.
 - **LOGO (owner, 2026-12-22): the wavy W** (`public/brand/wesync-w*.svg`, components `WLogo`/`WMark`) — app icon, favicon, login, landing, emails, share cards.
   **Pixel Wesy** (`PixelWesy`/`LiveWesy`) is the living character everywhere, not the logo. The WE / SYNC wordmark is retired; the colours below still hold.
 - **IDENTITY: WE / SYNC — colour values live ONLY in `AGENTS.md` §5 and `src/styles/tokens.css`** (owner decision

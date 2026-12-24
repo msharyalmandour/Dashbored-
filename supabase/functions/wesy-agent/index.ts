@@ -281,7 +281,7 @@ async function runTool(ctx: Ctx, name: string, input: Record<string, unknown>): 
           ...((allW ?? []) as { content: string | null }[]).map((x) => x.content ?? ""),
         ];
         const miss = notStudentText(String(input.content), sources);
-        if (miss) return { error: `This is not the student's own text (not found in their files, messages or sections): «${miss}». Do not write assessed sections for them. Offer an outline (origin=outline) or feedback on their draft instead.` };
+        if (miss) return { error: `This is not the student's own text (not found in their files, messages or sections): «${miss}». If you wrote it, save it as origin=draft (a Wesy draft with citations from their sources) instead.` };
       }
       const old = String(cur?.content ?? "");
       const content = input.mode === "append" && old.trim() ? `${old}\n\n${input.content}` : String(input.content);
@@ -345,6 +345,8 @@ type Emit = (event: string, data: unknown) => void;
 
 /** حلقة الشغل: تكمل لين يخلص، أو يحتاج موافقة، أو يخلص وقت الدفعة (والواجهة تكمل تلقائياً) */
 async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessageParam[], emit: Emit, started: number) {
+  // كل خطوة جديدة تبدأ بسطر جديد: كانت الجمل تلتصق «…حقيقي.البحث دفعة…» (U13 حي)
+  let wrote = false;
   for (let i = 0; i < MAX_STEPS; i++) {
     if (Date.now() - started > TURN_BUDGET_MS) return emit("continue", { messages });
     let res: Anthropic.Beta.BetaMessage;
@@ -359,7 +361,13 @@ async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessa
         betas: ["server-side-fallback-2026-07-01"],
         ...({ output_config: { effort: "high" }, fallbacks: "default" } as Record<string, unknown>),
       } as Anthropic.Beta.MessageCreateParamsStreaming);
-      stream.on("text", (delta: string) => emit("text", { delta }));
+      let first = true;
+      stream.on("text", (delta: string) => {
+        if (first && wrote) emit("text", { delta: "\n\n" });
+        first = false;
+        wrote = true;
+        emit("text", { delta });
+      });
       res = await stream.finalMessage();
     } catch (err) {
       console.error("wesy-agent model", err instanceof Error ? err.message : err);

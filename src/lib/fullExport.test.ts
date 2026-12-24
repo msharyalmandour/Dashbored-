@@ -188,3 +188,14 @@ describe("تنزيل الملفات", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("علامات ويسي بالتصدير (قرار المالك ٢٠٢٦-١٢-٢٤)", () => {
+  it("العلامة نفسها حق أدوات الوكيل، وتنشال من الملف، والمسودة غير المراجعة تنعرف", async () => {
+    const { DRAFT_MARK, OUTLINE_MARK } = await import("../../supabase/functions/_shared/agentTools.ts");
+    const { WESY_DRAFT_MARK, WESY_OUTLINE_MARK, stripWesyMarks, wesyDraftTitles } = await import("./fullExport");
+    expect(WESY_DRAFT_MARK).toBe(DRAFT_MARK);
+    expect(WESY_OUTLINE_MARK).toBe(OUTLINE_MARK);
+    expect(stripWesyMarks(`${DRAFT_MARK}\nHand hygiene matters.`)).toBe("Hand hygiene matters.");
+    expect(wesyDraftTitles([{ title: "الخلفية", content: `${DRAFT_MARK}\nx` }, { title: "المشكلة", content: "own text" }])).toEqual(["الخلفية"]);
+  });
+});

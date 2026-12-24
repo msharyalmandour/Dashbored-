@@ -90,6 +90,8 @@ import {
   notStudentText,
   OUTLINE_MARK,
   outlineProblem,
+  draftProblem,
+  DRAFT_MARK,
   SECTION_KEYS,
   stageFromRoute,
   AGENT_SYSTEM,
@@ -108,14 +110,25 @@ describe("production review fixes (2026-12-23)", () => {
     expect(r).toMatchObject({ ok: true, input: { time: DEFAULT_EVENT_TIME } });
     expect(DEFAULT_EVENT_TIME).toBe("09:00");
   });
-  it("the system prompt forbids writing assessed sections for the student", () => {
-    expect(AGENT_SYSTEM).not.toContain("help them write and improve");
-    expect(AGENT_SYSTEM).toContain("You do not write an assessed section for the student");
+  it("the system prompt allows a cited, labelled Wesy draft and never invented sources (owner decision 2026-12-24)", () => {
+    expect(AGENT_SYSTEM).toContain("origin=draft");
+    expect(AGENT_SYSTEM).toContain("Never invent sources, data, quotes or results");
+    expect(AGENT_SYSTEM).not.toContain("You do not write an assessed section for the student");
   });
   it("only the student's own text passes origin=student_text", () => {
     const file = "خلفية البحث: التمريض في المناطق الريفية يواجه تحديات كبيرة في التوظيف.\nوهذا يؤثر على جودة الرعاية.";
     expect(notStudentText("التمريض في المناطق الريفية يواجه تحديات كبيرة في التوظيف.", [file])).toBeNull();
     expect(notStudentText("هذه فقرة كتبها ويسي من عنده عن أهمية البحث العلمي في التمريض.", [file])).toContain("فقرة كتبها");
+  });
+  it("a Wesy draft is real prose, cited where the literature is needed, and marked (owner decision 2026-12-24)", () => {
+    const para = "Hand hygiene is the single most effective way to prevent healthcare-associated infections in hospitals, yet nurses' compliance in Saudi hospitals remains only moderate according to several recent studies conducted in intensive care units across different regions of the Kingdom";
+    expect(draftProblem("background", "short")).toMatch(/full paragraph/);
+    expect(draftProblem("background", para)).toMatch(/cite/);
+    expect(draftProblem("background", `${para} (Alrimali et al., 2023).`)).toBeNull();
+    expect(draftProblem("methodology", para)).toBeNull();
+    const r = checkInput("write_section", { key: "literature-review", mode: "replace", origin: "draft", content: `${para} (Alrimali et al., 2023).` });
+    expect(r.ok && String(r.input.content).startsWith(DRAFT_MARK)).toBe(true);
+    expect(checkInput("write_section", { key: "literature-review", mode: "replace", origin: "draft", content: para }).ok).toBe(false);
   });
   it("an outline is headings and short prompts, never paragraphs, and is marked", () => {
     expect(outlineProblem("- المشكلة: وش اللي لاحظتوه؟\n- ليش مهم؟")).toBeNull();

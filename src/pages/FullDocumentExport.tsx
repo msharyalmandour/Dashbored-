@@ -16,7 +16,7 @@ import { useMethodology } from "../hooks/useMethodology";
 import { useTeamRoster } from "../hooks/useTeamRoster";
 import { useEvidencePapers } from "../hooks/useEvidencePapers";
 import { buildReferenceList, type CitationStyle } from "../lib/citation";
-import { appendixBlocks, collectCaptions, declarationLines, fullExportSections, timelineRows, type WritingSectionsInput } from "../lib/fullExport";
+import { appendixBlocks, collectCaptions, declarationLines, FULL_EXPORT_SECTIONS, fullExportSections, timelineRows, wesyDraftTitles, type WritingSectionsInput } from "../lib/fullExport";
 import { useWriting } from "../hooks/useWorkspaceData";
 import { useSurveys } from "../hooks/useSurveys";
 import { useTasksData } from "../hooks/useTasksData";
@@ -135,11 +135,20 @@ export default function FullDocumentExport() {
     return { ...exportInput, cover };
   };
 
+  // أقسام لسا عليها «مسودة ويسي» (ما انراجعت): ننبّه قبل التسليم، والملف نفسه ينزل بدون العلامة
+  const draftNote = () => {
+    const left = wesyDraftTitles([
+      ...sections.map((x) => ({ title: tr(x.labelAr), content: x.content })),
+      ...FULL_EXPORT_SECTIONS.map((x) => ({ title: tr(x.titleAr), content: writingSections[x.key] })),
+    ]);
+    return left.length ? tr("انتبهوا: {0} لسا مسودة ويسي ما راجعتوها. راجعوها وعدّلوها بأسلوبكم قبل ما تسلّمون.", left.join("، ")) : "";
+  };
+
   const exportWord = async () => {
     if (exporting) return;
     setExportingWord(true);
     setExportError("");
-    setExportNote("");
+    setExportNote(draftNote());
     wait(true);
     try {
       const blob = await buildProposalWordDoc(await withCover());
@@ -157,13 +166,13 @@ export default function FullDocumentExport() {
     if (exporting) return;
     setExportingPdf(true);
     setExportError("");
-    setExportNote("");
+    setExportNote(draftNote());
     wait(true);
     try {
       const how = await downloadFullPdf(await withCover(), `${baseName}.pdf`);
       setNoIds(missingRef.current);
       if (how === "print") {
-        setExportNote(tre("تعذر إنشاء ملف PDF مباشرة، ففتحنا نافذة طباعة بنفس المحتوى — اختاروا «حفظ كـ PDF» منها."));
+        setExportNote((n) => [n, tre("تعذر إنشاء ملف PDF مباشرة، ففتحنا نافذة طباعة بنفس المحتوى — اختاروا «حفظ كـ PDF» منها.")].filter(Boolean).join(" "));
       }
     } catch {
       setExportError(tre("ما نزل ملف PDF — تأكدوا أن المتصفح يسمح بالنوافذ المنبثقة ثم جرّبوا مرة ثانية."));

@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Clock, RefreshCw } from "lucide-react";
 import { useResearchProject } from "../../hooks/useResearchProject";
 import { isEn, tr } from "../../lib/i18n";
-import { backwardPlan, behind, detectStages, STAGE_BY_KEY, STAGE_CATALOG, stageForText, type DueKind, type PlanStage, type PlanWarning } from "../../lib/journeyEngine";
-import { loadJourney, mergeStages, rubricTexts, savePlan, setDeadline, type JourneyData, type StageRow } from "../../lib/journeyData";
+import { backwardPlan, behind, detectStages, STAGE_BY_KEY, STAGE_CATALOG, stageForRequirement, type DueKind, type PlanStage, type PlanWarning } from "../../lib/journeyEngine";
+import { isOfficialDue, loadJourney, mergeStages, rubricTexts, savePlan, setDeadline, type JourneyData, type StageRow } from "../../lib/journeyData";
 import { Button, Pool, Sheet, Toast } from "../../components/ds";
 import "../../styles/journey-plan.css";
 
@@ -62,8 +62,10 @@ export default function JourneyPlan() {
     for (const s of d.stages) if (s.due && (s.kind === "official" || s.kind === "confirmed") && s.key !== "final-submission") p[s.key] = { date: s.due, kind: s.kind };
     const chapterTitle = new Map(d.chapters.map((c) => [c.id, c.title]));
     for (const r of d.reqs) {
-      if (!r.due_date || r.due_kind !== "official") continue;
-      const k = r.stage_key ?? stageForText(r.chapter_id ? chapterTitle.get(r.chapter_id) : "", r.category, r.title);
+      if (!isOfficialDue(r) || !r.due_date) continue;
+      // الموعد عنوانه أدق من فصله: «Data collection completion deadline» تحت فصل Methodology كان يثبّت المنهجية (U13 حي)
+      const chapter = r.chapter_id ? chapterTitle.get(r.chapter_id) : "";
+      const k = r.stage_key ?? stageForRequirement(r, chapter);
       if (k === "final-submission") continue;
       if (!p[k] || p[k].date < r.due_date) p[k] = { date: r.due_date, kind: "official" };
     }

@@ -280,18 +280,25 @@ export default function RequirementsReview() {
   const missing = missingItems(data?.reqs ?? [], facts);
   const board = (
     <div className="rqv-board" aria-label={tr("لوحة الروبريك الموزون")}>
-      <p className="rqv-board__official">
-        <b>{tr("أوزان NURM 410 الرسمية المعروفة من المنهج:")}</b>{" "}
-        {NURM410_KNOWN.map((c) => `${tr(c.labelAr)} ${c.weight}٪`).join(" · ")}
-        {" · "}
-        {tr("الباقي {0}٪ غير مذكور بالمصدر المتاح — ما نخترع توزيعه، أضيفوه من روبريككم الرسمي.", NURM410_UNSPECIFIED)}
-      </p>
+      {/* أوزان NURM 410 المعروفة تطلع بس لو روبركهم ما فيه أوزان — كانت تطلع فوق روبرك كامل الدرجات (U13 حي) */}
+      {wc.total === 0 && wc.pendingTotal === 0 && (
+        <p className="rqv-board__official">
+          <b>{tr("أوزان NURM 410 الرسمية المعروفة من المنهج:")}</b>{" "}
+          {NURM410_KNOWN.map((c) => `${tr(c.labelAr)} ${c.weight}٪`).join(" · ")}
+          {" · "}
+          {tr("الباقي {0}٪ غير مذكور بالمصدر المتاح — ما نخترع توزيعه، أضيفوه من روبريككم الرسمي.", NURM410_UNSPECIFIED)}
+        </p>
+      )}
       <p className="rqv-board__weights" role="status">
         {wc.total > 0
           ? wc.balanced
-            ? tr("مجموع أوزان بنودكم {0}٪ — مكتمل.", wc.total)
+            ? wc.unit === "marks"
+              ? tr("مجموع درجات بنودكم {0} من ١٠٠ — مكتمل.", wc.total)
+              : tr("مجموع أوزان بنودكم {0}٪ — مكتمل.", wc.total)
             : tr("مجموع أوزان بنودكم {0}٪ من ١٠٠٪{1} — الاعتماد النهائي ما يمشي إلا بمجموع ١٠٠٪.", wc.total, wc.remaining > 0 ? tr("، باقي {0}٪", wc.remaining) : tr("، زايد {0}٪", -wc.remaining))
-          : tr("بنودكم بلا أوزان مئوية بعد — هيّئوا وزن كل بند ٪ ومجموعها لازم ١٠٠٪.")}
+          : wc.pendingTotal > 0
+            ? tr("الروبرك فيه درجات مجموعها {0} — تنحسب لما تعتمدون البنود.", wc.pendingTotal)
+            : tr("بنودكم بلا أوزان بعد — هيّئوا وزن كل بند ومجموعها لازم ١٠٠.")}
         {wc.unweighted > 0 && tr(" {0} بند معتمد بلا وزن.", wc.unweighted)}
       </p>
       {missing.length > 0 && (

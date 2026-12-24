@@ -21,31 +21,47 @@ export const NURM410_UNSPECIFIED = 100 - NURM410_KNOWN_TOTAL; // 70 — غير �
 
 export interface WeightedItem {
   status?: string;
+  kind?: string;
   weight_value?: number | null;
   weight_type?: string | null;
 }
 export interface WeightCheck {
-  /** مجموع الأوزان المئوية للبنود المعتمدة */
+  /** مجموع أوزان بنود التقييم المعتمدة (نسبة أو درجات) */
   total: number;
-  /** بنود معتمدة بلا وزن مئوي */
+  /** بنود تقييم معتمدة بلا وزن */
   unweighted: number;
-  /** المجموع ١٠٠٪ بهامش تقريب نص نقطة، وفيه بند موزون واحد على الأقل */
+  /** المجموع ١٠٠ بهامش تقريب نص نقطة، وفيه بند موزون واحد على الأقل */
   balanced: boolean;
   /** كم باقي/زايد عن ١٠٠ (موجب = ناقص) */
   remaining: number;
+  /** «marks» لو كل الأوزان درجات، وإلا «percent» */
+  unit: "percent" | "marks";
+  /** مجموع أوزان البنود اللي لسا ما انعتمدت (للعرض قبل الاعتماد) */
+  pendingTotal: number;
 }
 
-/** تحقق أوزان البنود القابلة للتهيئة: الاعتماد النهائي ما يمشي إلا بمجموع ١٠٠٪.
-    بند بلا وزن = ناقص صريح، مو صفر صامت. */
+/** وزن معروف: نسبة أو درجات أو وزن روبرك. الروبركات غالبًا بالدرجات من ١٠٠ (U13 حي) */
+const WEIGHT_TYPES_OK = new Set(["percentage", "marks", "rubric_weight"]);
+export const hasWeight = (r: WeightedItem) => r.weight_value != null && WEIGHT_TYPES_OK.has(r.weight_type ?? "");
+/** قواعد التنسيق والمواعيد والخصومات مو بنود تقييم: ما تدخل بالمجموع ولا تنعد «بلا وزن» */
+export const isGradedItem = (r: WeightedItem) => !r.kind || !["format", "deadline", "other"].includes(r.kind);
+const sum = (xs: WeightedItem[]) => Math.round(xs.reduce((n, r) => n + Number(r.weight_value ?? 0), 0) * 100) / 100;
+
+/** تحقق أوزان البنود القابلة للتهيئة: الاعتماد النهائي ما يمشي إلا بمجموع ١٠٠.
+    بند تقييم بلا وزن = ناقص صريح، مو صفر صامت. */
 export function checkWeights(items: WeightedItem[]): WeightCheck {
-  const approved = items.filter((r) => !r.status || r.status === "approved");
-  const pct = approved.filter((r) => r.weight_type === "percentage" && r.weight_value != null);
-  const total = Math.round(pct.reduce((n, r) => n + (r.weight_value ?? 0), 0) * 100) / 100;
+  const graded = items.filter(isGradedItem);
+  const approved = graded.filter((r) => !r.status || r.status === "approved");
+  const weighted = approved.filter(hasWeight);
+  const total = sum(weighted);
+  const pending = graded.filter((r) => r.status && r.status !== "approved" && r.status !== "rejected" && hasWeight(r));
   return {
     total,
-    unweighted: approved.length - pct.length,
-    balanced: pct.length > 0 && Math.abs(total - 100) <= 0.5,
+    unweighted: approved.length - weighted.length,
+    balanced: weighted.length > 0 && Math.abs(total - 100) <= 0.5,
     remaining: Math.round((100 - total) * 100) / 100,
+    unit: weighted.length > 0 && weighted.every((r) => r.weight_type === "marks") ? "marks" : "percent",
+    pendingTotal: sum(pending),
   };
 }
 
@@ -141,7 +157,7 @@ export function missingItems<T extends WeightedItem & { title: string; kind?: st
     if (item.status && item.status !== "approved") continue;
     const ev = evidenceFor(item, f);
     if (ev.state === "missing") out.push({ item, why: ev.label });
-    else if (item.weight_type !== "percentage" || item.weight_value == null) out.push({ item, why: tr("بلا وزن مئوي") });
+    else if (isGradedItem(item) && !hasWeight(item)) out.push({ item, why: tr("بلا وزن") });
   }
   return out;
 }

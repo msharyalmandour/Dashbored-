@@ -1190,5 +1190,9 @@
   "نكمل القسم الجاي": "On to the next section",
   "عندكم بحث تخرج؟ هالاستبيان انعمل على Wesync": "Doing graduation research? This survey was made with Wesync",
   "فرّحوا أحد معكم": "Share the good news",
-  "مرحلة اختيارية": "Optional stage"
+  "مرحلة اختيارية": "Optional stage",
+  "بلا وزن": "No weight",
+  "مجموع درجات بنودكم {0} من ١٠٠ — مكتمل.": "Your items total {0} of 100 marks — complete.",
+  "الروبرك فيه درجات مجموعها {0} — تنحسب لما تعتمدون البنود.": "The rubric has marks totalling {0} — counted once you approve the items.",
+  "بنودكم بلا أوزان بعد — هيّئوا وزن كل بند ومجموعها لازم ١٠٠.": "Your items have no weights yet — set each item's weight; they must add up to 100."
 }

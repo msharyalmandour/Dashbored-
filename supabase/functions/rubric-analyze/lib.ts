@@ -381,3 +381,29 @@ export function monthlyAnalyses(plan: string | null | undefined, onTrial: boolea
   if (onTrial) return 15;
   return 10;
 }
+
+/** نفس المتطلب موجود من ملف ثاني؟ (نفس العنوان بعد التطبيع + نفس الوزن + نفس الموعد) */
+export interface ExistingReq {
+  title: string;
+  weight_value: number | null;
+  due_date: string | null;
+}
+const dupKey = (title: string, weight: number | null, due: string | null) => `${normForMatch(title)}|${weight ?? ""}|${due ?? ""}`;
+
+/**
+ * يشيل المتطلبات المكررة حرفيًا من ملفات ثانية (نفس الروبرك ينرفع مرتين كان يضاعف المتطلبات — U13 حي).
+ * المختلف بالوزن أو الموعد يبقى: هذا تعارض لازم الطالب يشوفه، مو تكرار.
+ * التعارضات تنعاد فهرستها، واللي متطلبها انشال تنشال معه.
+ */
+export function dropDuplicates(clean: Cleaned, existing: ExistingReq[]): { clean: Cleaned; duplicates: number } {
+  const have = new Set(existing.map((e) => dupKey(e.title, e.weight_value != null ? Number(e.weight_value) : null, e.due_date)));
+  const newPos = new Map<number, number>();
+  const kept: CleanRequirement[] = [];
+  clean.requirements.forEach((r, i) => {
+    if (have.has(dupKey(r.title, r.weight_value, r.due_date))) return;
+    newPos.set(i, kept.length);
+    kept.push(r);
+  });
+  const conflicts = clean.conflicts.flatMap((c) => (newPos.has(c.newIndex) ? [{ ...c, newIndex: newPos.get(c.newIndex)! }] : []));
+  return { clean: { ...clean, requirements: kept, conflicts }, duplicates: clean.requirements.length - kept.length };
+}

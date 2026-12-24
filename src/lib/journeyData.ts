@@ -2,7 +2,7 @@ import { isSupabaseConfigured, supabase } from "./supabaseClient";
 import { track } from "./analytics";
 import { projectMeta } from "../data/mockData";
 import { demoResearchStages } from "../hooks/useResearchStages";
-import { STAGE_BY_KEY, STAGE_CATALOG, stageForText, suggestRequirementDates, type DueKind, type PlannedStage } from "./journeyEngine";
+import { STAGE_BY_KEY, STAGE_CATALOG, stageForRequirement, suggestRequirementDates, type DueKind, type PlannedStage } from "./journeyEngine";
 
 /* بيانات الرحلة (المرحلة ١١): مراحل المشروع (research_stages الموسّع)، موعد التسليم، والمتطلبات المؤكدة.
    الحفظ تحديث للموجود وإضافة للناقص — ما فيه حذف. المرحلة المطفية تظل بالجدول (applies=false). */
@@ -28,7 +28,12 @@ export interface JourneyReq {
   due_date: string | null;
   due_kind: DueKind | null;
   stage_key: string | null;
+  /** نوع المتطلب (deadline/criterion/…) — اختياري للصفوف القديمة */
+  kind?: string | null;
 }
+/** موعد رسمي: مكتوب «رسمي»، أو موعد (deadline) من الملف انحفظ قبل ما نسجّل due_kind (U13 حي) */
+export const isOfficialDue = (r: Pick<JourneyReq, "due_date" | "due_kind" | "kind">) =>
+  !!r.due_date && (r.due_kind === "official" || (r.due_kind == null && r.kind === "deadline"));
 export interface JourneyData {
   stages: StageRow[];
   deadline: string | null;
@@ -82,7 +87,7 @@ export async function loadJourney(projectId: string): Promise<JourneyData> {
     ready = false;
     st = (await db.from("research_stages").select("id, stage_key, title_ar, stage_order, status, progress, start_date, target_date").eq("research_project_id", projectId).order("stage_order")) as typeof st;
   }
-  let rq = await db.from("project_requirements").select("id, title, category, chapter_id, due_date, due_kind, stage_key").eq("research_project_id", projectId).eq("status", "approved").order("order_index").limit(300);
+  let rq = await db.from("project_requirements").select("id, title, kind, category, chapter_id, due_date, due_kind, stage_key").eq("research_project_id", projectId).eq("status", "approved").order("order_index").limit(300);
   if (rq.error && MISSING.test(`${rq.error.code} ${rq.error.message}`)) {
     ready = false;
     rq = (await db.from("project_requirements").select("id, title, category, chapter_id, due_date").eq("research_project_id", projectId).eq("status", "approved").order("order_index").limit(300)) as typeof rq;
@@ -111,7 +116,7 @@ export async function loadJourney(projectId: string): Promise<JourneyData> {
     stages,
     deadline: (proj.data?.target_submission_date as string | null) ?? null,
     startDate: (proj.data?.start_date as string | null) ?? null,
-    reqs: ((rq.data ?? []) as Partial<JourneyReq>[]).map((r) => ({ id: r.id!, title: r.title ?? "", category: r.category ?? "", chapter_id: r.chapter_id ?? null, due_date: r.due_date ?? null, due_kind: r.due_kind ?? null, stage_key: r.stage_key ?? null })),
+    reqs: ((rq.data ?? []) as Partial<JourneyReq>[]).map((r) => ({ id: r.id!, title: r.title ?? "", category: r.category ?? "", chapter_id: r.chapter_id ?? null, due_date: r.due_date ?? null, due_kind: r.due_kind ?? null, stage_key: r.stage_key ?? null, kind: r.kind ?? null })),
     chapters: ((ch.data ?? []) as { id: string; title: string }[]).map((c) => ({ ...c, stage_key: null })),
     confirmedAt: (log.data?.[0]?.created_at as string | undefined) ?? null,
     pendingReqs: pend.count ?? 0,
@@ -170,7 +175,7 @@ export async function savePlan(projectId: string, stages: StageRow[], plan: Plan
   }
   // المتطلبات: مرحلة لكل واحد + موعد مقترح للي بدون موعد
   const chapterTitle = new Map(d.chapters.map((c) => [c.id, c.title]));
-  const withStage = d.reqs.map((r) => ({ ...r, stage_key: r.stage_key ?? stageForText(r.chapter_id ? chapterTitle.get(r.chapter_id) : "", r.category, r.title) }));
+  const withStage = d.reqs.map((r) => ({ ...r, stage_key: r.stage_key ?? stageForRequirement(r, r.chapter_id ? chapterTitle.get(r.chapter_id) : "") }));
   const suggested = new Map(suggestRequirementDates(withStage, plan).map((x) => [x.id, x]));
   for (const r of withStage) {
     const s = suggested.get(r.id);

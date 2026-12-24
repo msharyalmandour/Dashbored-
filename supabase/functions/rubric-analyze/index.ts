@@ -10,7 +10,7 @@ import Anthropic from "npm:@anthropic-ai/sdk@^0.68.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
 import { strFromU8, unzipSync } from "npm:fflate@0.8.2";
-import { ANALYSIS_SCHEMA, monthlyAnalyses, normalizeAnalysis, pagedText, SYSTEM } from "./lib.ts";
+import { ANALYSIS_SCHEMA, dropDuplicates, monthlyAnalyses, normalizeAnalysis, pagedText, SYSTEM } from "./lib.ts";
 import { bindRequest, corsBag } from "../_shared/cors.ts";
 import { storageOwnedByTeam } from "../_shared/guard.ts";
 
@@ -197,7 +197,8 @@ Deno.serve((req) => bindRequest(req, async () => {
       return fail("failed");
     }
     const raw = JSON.parse(res.content.filter((b): b is Anthropic.TextBlock => b.type === "text").map((b) => b.text).join(""));
-    const clean = normalizeAnalysis(raw, pages.length ? pages : [""], { vision: !!attach, existingCount: existing.length });
+    const dedup = dropDuplicates(normalizeAnalysis(raw, pages.length ? pages : [""], { vision: !!attach, existingCount: existing.length }), existing);
+    const clean = dedup.clean;
 
     // ── ٤) الحفظ ──
     const now = new Date().toISOString();
@@ -228,6 +229,8 @@ Deno.serve((req) => bindRequest(req, async () => {
       title: r.title,
       detail: r.detail,
       due_date: r.due_date,
+      // موعد مكتوب بالملف نفسه = رسمي، والخطة تثبّته (كان يطلع فاضي والخطة تتجاهل مواعيد الروبرك — U13 حي)
+      due_kind: r.due_date ? "official" : null,
       weight: r.weight,
       weight_value: r.weight_value,
       weight_type: r.weight_type,
@@ -266,7 +269,7 @@ Deno.serve((req) => bindRequest(req, async () => {
     }));
     if (conflictRows.length) await admin.from("requirement_conflicts").insert(conflictRows);
 
-    const summary = { ...clean.summary, needs_confirmation: rows.filter((r) => r.status === "needs_confirmation").length, chapters: clean.chapters.length, stats: clean.stats, truncated, vision: !!attach, tokens: { in: res.usage?.input_tokens ?? 0, out: res.usage?.output_tokens ?? 0 } };
+    const summary = { ...clean.summary, needs_confirmation: rows.filter((r) => r.status === "needs_confirmation").length, chapters: clean.chapters.length, stats: clean.stats, duplicates: dedup.duplicates, truncated, vision: !!attach, tokens: { in: res.usage?.input_tokens ?? 0, out: res.usage?.output_tokens ?? 0 } };
     await admin.from("document_analyses").update({ status: "done", summary, requirement_count: rows.length, conflict_count: conflictRows.length, finished_at: new Date().toISOString() }).eq("id", analysisId);
     const docPatch: Record<string, unknown> = { status: "analyzed", error_code: null, updated_at: new Date().toISOString() };
     if (doc.doc_type === "other" && clean.docType !== "other") docPatch.doc_type = clean.docType;
@@ -282,6 +285,7 @@ Deno.serve((req) => bindRequest(req, async () => {
       chapters: clean.chapters.length,
       conflicts: conflictRows.length,
       deadlines: clean.deadlines.length,
+      duplicates: dedup.duplicates,
     });
   } catch (e) {
     console.error("rubric-analyze", e instanceof Error ? e.message : e);

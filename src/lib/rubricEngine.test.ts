@@ -131,3 +131,29 @@ describe("مجموع أوزان الروبريك", () => {
     }
   });
 });
+
+describe("dropDuplicates — نفس الروبرك مرتين (U13 حي)", () => {
+  it("يشيل المكرر حرفيًا ويخلي المختلف بالوزن، ويعيد فهرسة التعارضات", async () => {
+    const { dropDuplicates } = await import("../../supabase/functions/rubric-analyze/lib");
+    const base = { title: "", detail: "", kind: "criterion", chapter: "", source_page: null, section_heading: "", classification: "program", priority: "medium", weight: "", due_date: null, source_quote: "", confidence: 1, status: "suggested", verified: true, index: 0 } as const;
+    const clean = {
+      docType: "rubric", summary: {}, chapters: [], deadlines: [], unclear: [],
+      stats: { dropped: 0, downgraded: 0, weightsRemoved: 0, weightPercentTotal: null, weightsBalanced: null },
+      requirements: [
+        { ...base, title: "Literature review", weight_value: 15, weight_type: "marks" as const },
+        { ...base, title: "Methodology", weight_value: 25, weight_type: "marks" as const },
+        { ...base, title: "Proposal deadline", kind: "deadline" as const, weight_value: null, weight_type: null, due_date: "2027-01-20" },
+      ],
+      conflicts: [{ newIndex: 1, existingIndex: 0, description: "20 vs 25", quoteNew: "", quoteExisting: "" }, { newIndex: 0, existingIndex: 1, description: "x", quoteNew: "", quoteExisting: "" }],
+    };
+    const existing = [
+      { title: "literature  review", weight_value: 15, due_date: null },
+      { title: "Methodology", weight_value: 20, due_date: null },
+      { title: "Proposal deadline", weight_value: null, due_date: "2027-01-20" },
+    ];
+    const r = dropDuplicates(clean as never, existing);
+    expect(r.duplicates).toBe(2);
+    expect(r.clean.requirements.map((x) => x.title)).toEqual(["Methodology"]);
+    expect(r.clean.conflicts).toEqual([{ newIndex: 0, existingIndex: 0, description: "20 vs 25", quoteNew: "", quoteExisting: "" }]);
+  });
+});

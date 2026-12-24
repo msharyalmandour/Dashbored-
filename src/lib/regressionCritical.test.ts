@@ -170,7 +170,9 @@ describe("رجوع: الروبريك الموزون — أوزان ودليل", 
     expect(checkWeights(items)).toMatchObject({ total: 99.6, balanced: true, unweighted: 0 });
     expect(checkWeights([{ status: "approved", weight_type: "percentage", weight_value: 99.4 }]).balanced).toBe(false);
     expect(checkWeights([])).toMatchObject({ total: 0, balanced: false, remaining: 100 });
-    expect(checkWeights([{ status: "approved", weight_type: "marks", weight_value: 20 }])).toMatchObject({ total: 0, unweighted: 1, balanced: false });
+    // الدرجات صارت تنحسب (U13 حي): الروبركات الحقيقية مكتوبة بالدرجات من ١٠٠، وكانت تطلع «بلا وزن» كلها.
+    // بند ٢٠ درجة لحاله ما يكمّل ١٠٠ → مو متوازن، بس مو «بلا وزن».
+    expect(checkWeights([{ status: "approved", weight_type: "marks", weight_value: 20 }])).toMatchObject({ total: 20, unweighted: 0, balanced: false, unit: "marks" });
   });
   it("اعتماد المشرفة يغلب غياب البيانات، وطلب التعديل جزئي", () => {
     expect(evidenceFor({ title: "المنهجية", progress_status: "approved_by_reviewer" }, {}).state).toBe("done");

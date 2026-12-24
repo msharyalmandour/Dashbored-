@@ -1,6 +1,6 @@
 import { isSupabaseConfigured, supabase } from "./supabaseClient";
 import { track } from "./analytics";
-import { STAGE_BY_KEY, STAGE_CATALOG, pickCurrentKey, stageForText, type DueKind } from "./journeyEngine";
+import { STAGE_BY_KEY, STAGE_CATALOG, pickCurrentKey, stageForRequirement, type DueKind } from "./journeyEngine";
 import type { Classification, Priority, ProgressStatus, WeightType } from "../data/rubric";
 
 /* صفحة المرحلة (المرحلة ١٢، البرومبت v3 A5 + A6 + القسم ٨).
@@ -120,8 +120,8 @@ export function stageAfter<T extends Pick<StageInfo, "key" | "applies">>(stages:
 }
 
 /** المتطلب لأي مرحلة: المحفوظ (المرحلة ١١) أو نستنتجه من فصله وعنوانه */
-export function stageOf(r: Pick<StageReq, "stage_key" | "category" | "title">, chapterTitle?: string): string {
-  return r.stage_key && STAGE_BY_KEY.has(r.stage_key) ? r.stage_key : stageForText(chapterTitle, r.category, r.title);
+export function stageOf(r: Pick<StageReq, "stage_key" | "category" | "title"> & { kind?: string | null }, chapterTitle?: string): string {
+  return r.stage_key && STAGE_BY_KEY.has(r.stage_key) ? r.stage_key : stageForRequirement(r, chapterTitle);
 }
 
 /** جمع البيانات يحذّر بقوة لين يكون فيه دليل موافقة الأخلاقيات (A6.1) */

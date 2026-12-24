@@ -21,6 +21,20 @@ describe("rubricBoard", () => {
     expect(checkWeights(items.slice(0, 1)).balanced).toBe(false);
     expect(checkWeights([]).balanced).toBe(false);
   });
+  it("روبرك بالدرجات: الدرجات تنحسب، والتنسيق والمواعيد والخصومات ما تدخل (U13 حي)", () => {
+    const items = [
+      { status: "approved", kind: "criterion", weight_value: 60, weight_type: "marks" },
+      { status: "approved", kind: "criterion", weight_value: 40, weight_type: "marks" },
+      { status: "approved", kind: "format", weight_value: null, weight_type: null },
+      { status: "approved", kind: "deadline", weight_value: null, weight_type: null },
+      { status: "approved", kind: "other", weight_value: 5, weight_type: "marks" },
+    ];
+    const c = checkWeights(items);
+    expect(c).toMatchObject({ total: 100, balanced: true, unweighted: 0, unit: "marks" });
+    const pending = checkWeights(items.map((r) => ({ ...r, status: "suggested" })));
+    expect(pending).toMatchObject({ total: 0, pendingTotal: 100 });
+    expect(missingItems(items.map((r) => ({ ...r, title: "x" })), {}).filter((m) => m.why === "بلا وزن")).toHaveLength(0);
+  });
   it("الدليل من بيانات حقيقية: أبندكس/أخلاقيات/أقسام", () => {
     expect(evidenceFor({ kind: "appendix", title: "Appendix" }, { appendixWritten: false }).state).toBe("missing");
     expect(evidenceFor({ kind: "appendix", title: "Appendix" }, { appendixWritten: true }).state).toBe("done");

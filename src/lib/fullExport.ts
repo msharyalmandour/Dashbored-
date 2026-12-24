@@ -177,3 +177,15 @@ export function timelineRows(input: TimelineInput = {}): TimelineRow[] {
   if (submission) rows.push({ date: submission, label: tre("موعد التسليم المستهدف"), detail: "", kind: "end" });
   return rows.sort((a, b) => a.date.localeCompare(b.date) || a.label.localeCompare(b.label));
 }
+
+/** علامات ويسي اللي تنحط أول النص (نفس نصها بـ supabase/functions/_shared/agentTools.ts — اختبار يتأكد) */
+export const WESY_DRAFT_MARK = "⟨مسودة ويسي — راجعوها وعدّلوها بأسلوبكم قبل التسليم⟩";
+export const WESY_OUTLINE_MARK = "⟨هيكل مقترح من ويسي — اكتبوه بكلامكم⟩";
+/** الملف المسلَّم ما يطلع فيه علامات ويسي */
+export function stripWesyMarks(text: string | null | undefined): string {
+  return String(text ?? "").split("\n").filter((l) => l.trim() !== WESY_DRAFT_MARK && l.trim() !== WESY_OUTLINE_MARK).join("\n").trim();
+}
+/** الأقسام اللي لسا عليها علامة مسودة ويسي (ما انراجعت): نحذّر قبل التسليم */
+export function wesyDraftTitles(items: { title: string; content?: string | null }[]): string[] {
+  return items.filter((x) => String(x.content ?? "").includes(WESY_DRAFT_MARK)).map((x) => x.title);
+}

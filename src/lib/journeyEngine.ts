@@ -84,12 +84,19 @@ export function detectStages(texts: string[]): Detected {
 /** أي مرحلة يتبع لها المتطلب؟ نجرب الفصل أولًا ثم العنوان؛ الافتراضي «كتابة البحث» */
 export function stageForText(...texts: (string | null | undefined)[]): string {
   // الأخص أول: الأخلاقيات والنشر قبل الكتابة العامة
-  const priority = ["ethics", "journal-submission", "publication", "defense", "final-submission", "formatting", "supervisor-review", "framework", "research-gap", "literature-review", "data-collection", "analysis", "results", "discussion", "conclusion", "methodology", "proposal", "research-questions", "topic", "writing"];
+  // «التسليم النهائي» بعد المراحل المحددة: كان «Proposal submission deadline» و«Data collection completion deadline»
+  // يروحون للتسليم النهائي لأن كلمة submission/deadline تطابقه أول (U13 حي)
+  const priority = ["ethics", "journal-submission", "publication", "defense", "formatting", "supervisor-review", "framework", "research-gap", "literature-review", "data-collection", "analysis", "results", "discussion", "conclusion", "methodology", "proposal", "research-questions", "topic", "final-submission", "writing"];
   for (const t of texts) {
     if (!t?.trim()) continue;
     for (const k of priority) if (STAGE_BY_KEY.get(k)!.match.test(t)) return k;
   }
   return "writing";
+}
+
+/** مرحلة المتطلب: الموعد نقرأ عنوانه أول (أدق من فصله)، والباقي الفصل أول (U13 حي) */
+export function stageForRequirement(r: { kind?: string | null; title?: string | null; category?: string | null }, chapterTitle?: string | null): string {
+  return r.kind === "deadline" ? stageForText(r.title, chapterTitle, r.category) : stageForText(chapterTitle, r.category, r.title);
 }
 
 // ───────── التواريخ (أيام صحيحة بتوقيت UTC، بدون مشاكل التوقيت الصيفي) ─────────

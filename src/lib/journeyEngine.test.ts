@@ -24,6 +24,9 @@ describe("الرحلة: أي مرحلة تنطبق", () => {
     expect(stageForText("", "Literature review of 15 studies")).toBe("literature-review");
     expect(stageForText("Use APA 7th edition")).toBe("formatting");
     expect(stageForText("شي ثاني")).toBe("writing");
+    // مواعيد الروبرك تروح لمرحلتها، مو للتسليم النهائي (U13 حي)
+    expect(["Proposal submission deadline", "Ethics (IRB) application deadline", "Data collection completion deadline", "Final report submission deadline", "Oral defense date"].map((t) => stageForText(t)))
+      .toEqual(["proposal", "ethics", "data-collection", "final-submission", "defense"]);
   });
 });
 

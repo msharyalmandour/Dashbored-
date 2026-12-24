@@ -324,7 +324,7 @@ export default function StagePage() {
                       title: r.title,
                       chapter: r.category || undefined,
                       status: r.progress_status,
-                      due: r.due_date ? { date: r.due_date, kind: r.due_kind === "official" ? "official" : r.due_kind === "confirmed" ? "confirmed" : "suggested" } : undefined,
+                      due: r.due_date ? { date: r.due_date, kind: r.due_kind === "official" || (r.due_kind == null && r.kind === "deadline") ? "official" : r.due_kind === "confirmed" ? "confirmed" : "suggested" } : undefined,
                       priority: r.priority,
                       weight: r.weight_value != null && r.weight_type ? { value: r.weight_value, type: r.weight_type } : null,
                       assignee: r.assigned_to ? (members.get(r.assigned_to)?.name ?? "") : undefined,
@@ -453,7 +453,7 @@ export default function StagePage() {
             <section className="sp-row2">
               <div>
                 <h3>{tr("الموعد")}</h3>
-                <p>{open.due_date ? `${open.due_date} · ${open.due_kind === "official" ? tr("رسمي") : open.due_kind === "confirmed" ? tr("مؤكد") : tr("مقترح")}` : tr("ما له موعد")}</p>
+                <p>{open.due_date ? `${open.due_date} · ${open.due_kind === "official" || (open.due_kind == null && open.kind === "deadline") ? tr("رسمي") : open.due_kind === "confirmed" ? tr("مؤكد") : tr("مقترح")}` : tr("ما له موعد")}</p>
               </div>
               <div>
                 <h3>{tr("ملفات مساندة")}</h3>

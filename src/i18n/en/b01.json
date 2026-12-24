@@ -228,5 +228,9 @@
   "اسحبي الملف هنا أو اضغطي للاختيار": "Drag the file here or click to choose",
   "اسحب الملف هنا أو اضغط للاختيار": "Drag the file here or click to choose",
   "صفحة وحدة اليوم أفضل من ولا صفحة.": "One page today is better than no pages.",
-  "ركّز على السطر اللي قدامك بس، الباقي يجي وحده.": "Focus only on the line in front of you; the rest will come."
+  "ركّز على السطر اللي قدامك بس، الباقي يجي وحده.": "Focus only on the line in front of you; the rest will come.",
+  "تكلفة الذكاء هالشهر": "AI cost this month",
+  "{0} طلب": "{0} requests",
+  "الأعلى: {0} — ${1}": "Highest: {0} — ${1}",
+  "رصيد Anthropic خلص — ويسي واقف للطلاب. اشحنوا من console.anthropic.com": "Anthropic credit ran out — Wesy is down for students. Top up at console.anthropic.com"
 }

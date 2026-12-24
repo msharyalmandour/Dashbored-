@@ -33,9 +33,9 @@ import {
   type SectionKey,
   type ToolUse,
 } from "../_shared/agentTools.ts";
+import { budgetFor, costOf, isCreditError, pickModel, type Usage } from "../_shared/aiCost.ts";
 
-// نفس أقوى نموذج Opus الحالي، بتفكير تكيّفي، ومع بديل تلقائي من الخادم لو رفض النموذج طلب
-const MODEL = "claude-opus-5-6";
+// النموذج يتحدد لكل محادثة (pickModel): Opus للكتابة الطويلة، Sonnet للباقي — بتفكير تكيّفي وبديل تلقائي من الخادم
 const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const cors = corsBag({ headers: "authorization, x-client-info, apikey, content-type", methods: "POST, OPTIONS" });
@@ -53,10 +53,29 @@ interface Ctx {
   members: Record<string, string>;
   /** كلام الطالب بالمحادثة (رسائله) — مصدر «نصه نفسه» لـ write_section */
   studentWords: string[];
+  model: string;
+  effort: "high" | "medium";
 }
 
-/** حد الرسائل باليوم لكل مشروع حسب الباقة */
-const dailyLimit = (plan: string | null, trial: boolean | null) => (plan === "ai" ? 600 : trial ? 120 : 60);
+/** حد الطلبات باليوم لكل مشروع (شبكة أمان فوق الرصيد الشهري — الرصيد بالدولار هو الحد الحقيقي) */
+const dailyLimit = (plan: string | null, trial: boolean | null) => (plan === "ai" ? 150 : trial ? 40 : 20);
+
+/** يسجّل تكلفة خطوة بـ ai_usage — ما يوقف ويسي لو فشل (مثلاً الجدول ما انضاف بعد) */
+function logUsage(ctx: Ctx, model: string, u: Usage | null | undefined, error: string | null = null) {
+  admin.from("ai_usage").insert({
+    team_id: ctx.teamId,
+    research_project_id: ctx.projectId,
+    user_id: ctx.userId,
+    fn: "wesy-agent",
+    model,
+    input_tokens: u?.input_tokens ?? 0,
+    output_tokens: u?.output_tokens ?? 0,
+    cache_read_tokens: u?.cache_read_input_tokens ?? 0,
+    cache_write_tokens: u?.cache_creation_input_tokens ?? 0,
+    cost_usd: Number(costOf(model, u).toFixed(5)),
+    error,
+  }).then(({ error: e }) => { if (e) console.warn("ai_usage", e.message); });
+}
 
 async function loadMembers(ctx: Ctx) {
   const { data } = await ctx.db.from("profiles").select("id, name").eq("team_id", ctx.teamId).limit(30);
@@ -344,7 +363,7 @@ async function execute(ctx: Ctx, u: ToolUse) {
 type Emit = (event: string, data: unknown) => void;
 
 /** حلقة الشغل: تكمل لين يخلص، أو يحتاج موافقة، أو يخلص وقت الدفعة (والواجهة تكمل تلقائياً) */
-async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessageParam[], emit: Emit, started: number) {
+async function loop(ctx: Ctx, system: Anthropic.Beta.BetaTextBlockParam[], messages: Anthropic.Beta.BetaMessageParam[], emit: Emit, started: number) {
   // كل خطوة جديدة تبدأ بسطر جديد: كانت الجمل تلتصق «…حقيقي.البحث دفعة…» (U13 حي)
   let wrote = false;
   for (let i = 0; i < MAX_STEPS; i++) {
@@ -352,14 +371,15 @@ async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessa
     let res: Anthropic.Beta.BetaMessage;
     try {
       const stream = anthropic.beta.messages.stream({
-        model: MODEL,
+        model: ctx.model,
         max_tokens: 64000,
         system,
         tools: [...anthropicTools(), ...SERVER_TOOLS] as unknown as Anthropic.Beta.BetaToolUnion[],
         messages,
         thinking: { type: "adaptive" },
         betas: ["server-side-fallback-2026-07-01"],
-        ...({ output_config: { effort: "high" }, fallbacks: "default" } as Record<string, unknown>),
+        // cache_control بأعلى الطلب: كل خطوة تقرأ اللي قبلها من الكاش (~10% من السعر) بدل ما تدفعه كامل
+        ...({ output_config: { effort: ctx.effort }, fallbacks: "default", cache_control: { type: "ephemeral" } } as Record<string, unknown>),
       } as Anthropic.Beta.MessageCreateParamsStreaming);
       let first = true;
       stream.on("text", (delta: string) => {
@@ -371,8 +391,13 @@ async function loop(ctx: Ctx, system: string, messages: Anthropic.Beta.BetaMessa
       res = await stream.finalMessage();
     } catch (err) {
       console.error("wesy-agent model", err instanceof Error ? err.message : err);
+      if (isCreditError(err)) {
+        logUsage(ctx, ctx.model, null, "credit");
+        return emit("failed", { error: "ai_unavailable", messages });
+      }
       return emit("failed", { error: "failed", messages });
     }
+    logUsage(ctx, res.model ?? ctx.model, res.usage as Usage);
     messages.push({ role: "assistant", content: res.content as Anthropic.Beta.BetaContentBlockParam[] });
     for (const b of res.content) {
       if (b.type === "server_tool_use") emit("step", { tool: b.name, summary: b.name, ok: true });
@@ -429,7 +454,7 @@ Deno.serve((req) => bindRequest(req, async () => {
   if (!project?.team_id) return json({ error: "not_found" }, 404);
 
   // حد يومي — fail-closed: ما نقرأ الباقة = ما نشغّل AI. الاستكمال (موافقة أو «كمل») ما ينحسب طلب جديد
-  const { data: team, error: teamErr } = await admin.from("teams").select("plan, on_trial").eq("id", project.team_id).maybeSingle();
+  const { data: team, error: teamErr } = await admin.from("teams").select("plan, on_trial, price_tier, created_at").eq("id", project.team_id).maybeSingle();
   if (teamErr || !team) return json({ status: "failed", error_code: "ai_limit" });
   // كل طلب ينحسب (حتى الموافقة و«كمل»): كل واحد يشغّل النموذج، وما نعتمد على شي يرسله المتصفح
   {
@@ -453,8 +478,17 @@ Deno.serve((req) => bindRequest(req, async () => {
   const studentWords = messages
     .filter((m) => m.role === "user")
     .flatMap((m) => (typeof m.content === "string" ? [m.content] : (m.content as { type: string; text?: string }[]).filter((b) => b.type === "text").map((b) => String(b.text ?? ""))));
-  const ctx: Ctx = { db, userId: user.id, projectId, teamId: project.team_id, auth, attachments, members: {}, studentWords };
+  const picked = pickModel(studentWords[0] ?? "");
+  const ctx: Ctx = { db, userId: user.id, projectId, teamId: project.team_id, auth, attachments, members: {}, studentWords, model: picked.model, effort: picked.effort };
   await loadMembers(ctx);
+
+  // رصيد الفريق بالدولار (التجربة كلها / الشهر للمشترك). لو الجدول ما انضاف بعد: نكمل على الحد اليومي بس
+  {
+    const b = budgetFor(team, Object.keys(ctx.members).length);
+    const { data: rows, error: usageErr } = await admin.from("ai_usage").select("cost_usd").eq("team_id", project.team_id).gte("created_at", b.since).limit(20000);
+    const spent = (rows ?? []).reduce((a: number, r: { cost_usd: number | string }) => a + Number(r.cost_usd ?? 0), 0);
+    if (!usageErr && spent >= b.usd) return json({ status: "failed", error_code: "ai_budget" });
+  }
 
   // سياق الطالب: اسمه وجنسه، الصفحة اللي فاتحها، الساعة بالرياض، وكم غاب (بدون لوم)
   const route = typeof body?.context?.route === "string" ? String(body.context.route).slice(0, 120) : null;
@@ -471,7 +505,11 @@ Deno.serve((req) => bindRequest(req, async () => {
     localHour: new Date(Date.now() + 3 * 3_600_000).getUTCHours(),
     daysAway: messages.length <= 1 ? away : null,
   });
-  const system = `${AGENT_SYSTEM}\n\n${studentLine}\n\nAttached files in this conversation (read with read_attachment): ${attachments.length ? attachments.map((a: { ref: string; name: string; pages: string[] }) => `${a.ref} = ${a.name} (${a.pages.length} pages)`).join("; ") : "none"}.`;
+  // الثابت أول ومعه علامة الكاش، والمتغير (الساعة، الصفحة، الملفات) بعده — عشان الكاش يصيب بين الطلبات
+  const system: Anthropic.Beta.BetaTextBlockParam[] = [
+    { type: "text", text: AGENT_SYSTEM, cache_control: { type: "ephemeral" } },
+    { type: "text", text: `${studentLine}\n\nAttached files in this conversation (read with read_attachment): ${attachments.length ? attachments.map((a: { ref: string; name: string; pages: string[] }) => `${a.ref} = ${a.name} (${a.pages.length} pages)`).join("; ") : "none"}.` },
+  ];
 
   // رد متدفق (SSE): الطالب يشوف ويسي يشتغل لحظة بلحظة
   const enc = new TextEncoder();

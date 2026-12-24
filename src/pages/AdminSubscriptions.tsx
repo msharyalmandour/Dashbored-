@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import clsx from "clsx";
 import Card, { CardHeader } from "../components/ui/Card";
+import AiCostCard from "../components/admin/AiCostCard";
 import { useAuth } from "../context/AuthContext";
 import { useAdminTeams } from "../hooks/useAdminTeams";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
@@ -115,6 +116,7 @@ export default function AdminSubscriptions() {
       </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <AiCostCard />
         <Card tone="cream">
           <p className="text-sm font-semibold text-brand-950/60">{tr("فرق نشطة")}</p>
           <p className="mt-1 font-display text-3xl font-extrabold text-brand-950">

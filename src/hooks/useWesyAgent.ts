@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { readDocPages } from "../lib/docPages";
 import { tr } from "../lib/i18n";
 import { MAX_AUTO_CONTINUE } from "../../supabase/functions/_shared/agentTools.ts";
-import { currentContext, streamAgent, type AgentAttachment, type AgentEvent, type AgentPending, type AgentRequest, type AgentStep } from "../lib/wesyAgent";
+import { currentContext, streamAgent, type AgentAttachment, type AgentError, type AgentEvent, type AgentPending, type AgentRequest, type AgentStep } from "../lib/wesyAgent";
 
 export interface AgentTurn {
   id: string;
@@ -48,7 +48,7 @@ export function useWesyAgent(projectId: string | undefined) {
           if (e.refused) patch(turnId, (t) => ({ ...t, error: tr("ويسي ما يقدر يساعد بهالطلب. جرّبوا صياغة ثانية.") }));
         } else if (e.event === "failed") {
           if (e.messages) messages.current = e.messages;
-          patch(turnId, (t) => ({ ...t, error: e.error === "ai_limit" ? tr("خلص حد ويسي لليوم بباقتكم.") : tr("ما قدر ويسي يكمل الحين. جربوا بعد شوي.") }));
+          patch(turnId, (t) => ({ ...t, error: agentErrorText(e.error) }));
         }
       });
       if (req) patch(turnId, (t) => (t.text && !t.text.endsWith("\n") ? { ...t, text: `${t.text}\n` } : t));
@@ -104,4 +104,12 @@ export function useWesyAgent(projectId: string | undefined) {
   }, []);
 
   return { turns, busy, send, decide, reset, waitingForDecision: turns.some((t) => !!t.pending?.length) };
+}
+
+/** رسالة الخطأ للطالب — واضحة ووش يسوي بعدها */
+export function agentErrorText(e: AgentError): string {
+  if (e === "ai_limit") return tr("خلص حد ويسي لليوم. يرجع بكرة.");
+  if (e === "ai_budget") return tr("خلص رصيد ويسي لفريقكم هالفترة. يتجدد أول الشهر، أو اشتركوا من «الباقات» لو كنتوا بالتجربة.");
+  if (e === "ai_unavailable") return tr("ويسي متوقف مؤقتًا من عندنا، مو منكم. وصلنا تنبيه ونصلحه بأسرع وقت، وشغلكم كله محفوظ.");
+  return tr("ما قدر ويسي يكمل الحين. جربوا بعد شوي.");
 }

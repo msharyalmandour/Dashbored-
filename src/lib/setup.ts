@@ -53,12 +53,12 @@ export const STEPS: StepDef[] = [
   { id: "name", required: true, title: tr("وش اسمك؟"), why: tr("عشان ويسي وفريقك ينادونك باسمك."), photo: "/auth/team-line.webp" },
   { id: "academic", required: false, title: tr("وين تدرس؟"), why: tr("ويسي يفهم برنامجك ومتطلبات كليتك."), photo: "/auth/walk.webp" },
   { id: "mode", required: false, title: tr("لحالك ولا مع فريق؟"), why: tr("نرتّب المهام والمساهمة على حسب."), photo: "/auth/community.webp" },
-  { id: "dates", required: true, title: tr("متى التسليم النهائي؟"), why: tr("نخطط كل شي بالعكس من هالموعد."), photo: "/ph/o1.webp" },
-  { id: "upload", required: false, title: tr("ارموا متطلبات البحث"), why: tr("الروبرك والتكليف والإرشادات وتعليمات المشرف/ة — ويسي يرتّب كل ملف بمكانه."), photo: "/ph/c4.webp" },
-  { id: "project", required: false, title: tr("وش موضوع بحثكم؟"), why: tr("اختياري. ويسي يقدر يقترحه بعدين من الملفات."), photo: "/ph/s1.webp" },
+  { id: "dates", required: true, title: tr("متى التسليم النهائي؟"), why: tr("نخطط كل شي بالعكس من هالموعد."), photo: "/pic/o1.webp" },
+  { id: "upload", required: false, title: tr("ارموا متطلبات البحث"), why: tr("الروبرك والتكليف والإرشادات وتعليمات المشرف/ة — ويسي يرتّب كل ملف بمكانه."), photo: "/pic/c4.webp" },
+  { id: "project", required: false, title: tr("وش موضوع بحثكم؟"), why: tr("اختياري. ويسي يقدر يقترحه بعدين من الملفات."), photo: "/pic/s1.webp" },
   { id: "invite", required: false, title: tr("ادعوا فريقكم والمشرف/ة"), why: tr("اختياري. تقدرون تدعونهم بعدين من الفريق."), photo: "/auth/together.webp" },
-  { id: "drive", required: false, title: tr("تربطون قوقل درايف؟"), why: tr("اختياري. ويسنك يشتغل كامل بدونه."), photo: "/ph/o2.webp" },
-  { id: "notify", required: false, title: tr("كيف نذكّركم؟"), why: tr("تذكير قبل المواعيد، بدون إزعاج."), photo: "/ph/o4.webp" },
+  { id: "drive", required: false, title: tr("تربطون قوقل درايف؟"), why: tr("اختياري. ويسنك يشتغل كامل بدونه."), photo: "/pic/o2.webp" },
+  { id: "notify", required: false, title: tr("كيف نذكّركم؟"), why: tr("تذكير قبل المواعيد، بدون إزعاج."), photo: "/pic/o4.webp" },
   { id: "review", required: true, title: tr("مساحة بحثك جاهزة"), why: tr("راجع كل شي، وأي شي تقدر تعدّله."), photo: "/auth/study.webp" },
 ];
 

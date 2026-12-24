@@ -12,7 +12,7 @@ export default function DoctorNote({ note, name, at }: { note?: string | null; n
   const who = name?.trim() || tr("الدكتورة");
   return (
     <article className="ltr27" data-testid="doctor-note">
-      <div className="ltr27-p"><PixelPhoto src="/ph/m3.webp" focus="50% 30%" /></div>
+      <div className="ltr27-p"><PixelPhoto src="/pic/m3.webp" focus="50% 30%" /></div>
       <div className="ltr27-c">
         <h2 title={who}>{tr("ملاحظة من {0}", who)}{at && <time dateTime={at}>{formatDateShort(at.slice(0, 10))}</time>}</h2>
         <blockquote dir="auto">{text}</blockquote>

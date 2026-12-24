@@ -42,7 +42,7 @@ export default function IdeaButton({ className }: { className?: string } = {}) {
       {open && (
         <PopCard
           onClose={() => setOpen(false)}
-          photo="/ph/t3.webp"
+          photo="/pic/t3.webp"
           focus="50% 40%"
           act="think"
           title={tr("وش أصعب شي ببحثكم؟")}

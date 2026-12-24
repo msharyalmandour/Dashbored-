@@ -1,3 +1,4 @@
+import { throwMoment } from "./throwMoment";
 import { isSupabaseConfigured, supabase } from "./supabaseClient";
 import { track } from "./analytics";
 import { tr } from "./i18n";
@@ -98,6 +99,7 @@ export async function startDrop(teamId: string, userId: string, input: DropInput
     return { error: "offline", message: tr("حفظناه عندكم، وأول ما يرجع النت نقراه لحاله.") };
   }
 
+  throwMoment(files.length ? files.map((f) => f.name) : [text.split("\n")[0].slice(0, 60)]);
   const { data: drop, error } = await db().from("drops").insert({ team_id: teamId, user_id: userId, source: input.source, status: "uploading" }).select("id").single();
   if (error || !drop) return { error: "failed", message: tr("ما قدرنا نبدأ الرمية — جرّبوا مرة ثانية.") };
   const dropId = drop.id as string;

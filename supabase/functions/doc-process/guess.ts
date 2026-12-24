@@ -16,7 +16,7 @@ export const isDocType = (v: unknown): v is DocType => typeof v === "string" && 
 
 // الترتيب مهم: الأدق أول (دليل كتابة الرسالة قبل الإرشادات العامة، والروبرك قبل الكل)
 const RULES: [DocType, RegExp][] = [
-  ["rubric", /rubric|marking|grading|assessment\s*criteria|evaluation\s*form|روبر?ك|معايير\s*(ال)?تقييم|سلم\s*(ال)?تقدير|نموذج\s*(ال)?تقييم|توزيع\s*(ال)?درجات/i],
+  ["rubric", /rubric|marking|grading|assessment\s*criteria|evaluation\s*form|روبر?ي?ك|معايير\s*(ال)?تقييم|سلم\s*(ال)?تقدير|نموذج\s*(ال)?تقييم|توزيع\s*(ال)?درجات/i],
   ["thesis_guidelines", /thesis|dissertation|writing\s*guide|formatting\s*guide|style\s*guide|دليل\s*(كتابة|إعداد|اعداد)\s*(ال)?(رسالة|رسائل|أطروحة|اطروحة)|تنسيق\s*(ال)?(رسالة|بحث)/i],
   ["university_regulations", /regulation|bylaw|policy|policies|لائحة|لوائح|نظام\s*(ال)?دراسات|أنظمة|انظمة|سياسة/i],
   ["supervisor_instructions", /supervisor|advisor|instructor\s*notes|ملاحظات\s*(ال)?(مشرف|دكتور|دكتورة)|تعليمات\s*(ال)?(مشرف|دكتور|دكتورة)|المشرفة?\b/i],

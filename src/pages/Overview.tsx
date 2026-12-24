@@ -9,6 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import { daysUntil, riyadhNow, riyadhTodayISO, toISODate } from "../lib/date";
 import DoctorNote from "../components/home/DoctorNote";
 import { useResearchStages } from "../hooks/useResearchStages";
+import HomeDrop from "../components/home/HomeDrop";
 import LuxHome from "../components/home/LuxHome";
 import WesyTourOffer from "../components/home/WesyTourOffer";
 import { readQuest } from "../lib/quest";
@@ -198,6 +199,11 @@ export default function Overview() {
         streakOk={streakOk}
         canWrite={canWrite}
         onSetDeadline={openDeadlineEditor}
+        start={
+          <ErrorBoundary>
+            <HomeDrop front={onHome} />
+          </ErrorBoundary>
+        }
         more={
           <>
             <TeamHint tasks={tasks} roster={roster} isLeader={isLeader} />

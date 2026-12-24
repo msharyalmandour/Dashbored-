@@ -84,7 +84,7 @@ export default function Viva() {
         uid={currentUser?.id ?? ""}
         pill={tr("تدريب المناقشة")}
         title={tr("اسمعوا أسئلة اللجنة قبل اللجنة")}
-        photo="/ph/o3.webp"
+        photo="/pic/o3.webp"
         focus="40% 40%"
         act="think"
         points={[

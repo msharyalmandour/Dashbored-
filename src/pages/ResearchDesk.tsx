@@ -103,9 +103,9 @@ export default function ResearchDesk() {
       </section>
 
       <div className="dkw-go">
-        <Link to="/proposal/export"><img src="/ph/w3.webp" alt="" loading="lazy" /><b>{tr("ملف التسليم")}</b></Link>
-        <Link to="/viva"><img src="/ph/o3.webp" alt="" loading="lazy" /><b>{tr("غرفة المناقشة")}</b></Link>
-        <Link to="/literature-review"><img src="/ph/s2.webp" alt="" loading="lazy" /><b>{tr("مراجعة الأدبيات")}</b></Link>
+        <Link to="/proposal/export"><img src="/pic/w3.webp" alt="" loading="lazy" /><b>{tr("ملف التسليم")}</b></Link>
+        <Link to="/viva"><img src="/pic/o3.webp" alt="" loading="lazy" /><b>{tr("غرفة المناقشة")}</b></Link>
+        <Link to="/literature-review"><img src="/pic/s2.webp" alt="" loading="lazy" /><b>{tr("مراجعة الأدبيات")}</b></Link>
       </div>
     </div>
   );

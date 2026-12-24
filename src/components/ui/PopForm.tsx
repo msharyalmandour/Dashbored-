@@ -9,7 +9,7 @@ export default function PopForm({ onClose, title, children, footer, size = "m", 
   const { pathname } = useLocation();
   const hero = heroFor(pathname);
   return (
-    <PopShell onClose={onClose} title={title} photo={photo ?? hero?.img ?? "/ph/t1.webp"} focus={photo ? focus : hero?.at ?? "50% 20%"} act={act} className={`pc-f pc-f--${size}`}>
+    <PopShell onClose={onClose} title={title} photo={photo ?? hero?.img ?? "/pic/t1.webp"} focus={photo ? focus : hero?.at ?? "50% 20%"} act={act} className={`pc-f pc-f--${size}`}>
       <div className="pc-b">
         <h2>{title}</h2>
         <div className="pc-fb">{children}</div>

@@ -26,7 +26,7 @@ export default function DocumentsPage() {
 
   return (
     <div className="rdoc">
-      <header className="rdoc-hero" style={{ backgroundImage: "url(/ph/w4.webp)" }}>
+      <header className="rdoc-hero" style={{ backgroundImage: "url(/pic/w4.webp)" }}>
         <span className="pl-shade" aria-hidden="true" />
         <div className="rdoc-hero__body">
           <h1 className="rdoc-hero__title" data-own-color="">

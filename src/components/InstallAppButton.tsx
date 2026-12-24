@@ -38,7 +38,7 @@ export default function InstallAppButton({ variant = "dark", className = "" }: {
       {open && (
         <PopCard
           onClose={() => setOpen(false)}
-          photo="/ph/o4.webp"
+          photo="/pic/o4.webp"
           focus="40% 50%"
           title={tr("Wesync على شاشتكم الرئيسية")}
           text={tr("يفتح بملء الشاشة مثل أي تطبيق، وبدون ما تنزّلون شي من المتجر.")}

@@ -173,10 +173,10 @@ export default function Collect() {
   const stationName = (k: StationKey) => STATION_META[k].ar;
 
   const tools = [
-    { to: "/surveys", img: "/ph/c2.webp", title: tr("منشئ الاستبيان"), desc: tr("رابط و QR") },
-    { to: "/tools-library", img: "/ph/s4.webp", title: tr("مكتبة أدوات القياس"), desc: tr("أدوات مقننة بمصادرها") },
-    { to: "/study-kit", img: "/ph/c3.webp", title: tr("الموافقات"), desc: tr("نماذج جاهزة") },
-    { to: "/stats", img: "/ph/o4.webp", title: tr("استوديو الإحصاء"), desc: tr("وصفي واستدلالي") },
+    { to: "/surveys", img: "/pic/c2.webp", title: tr("منشئ الاستبيان"), desc: tr("رابط و QR") },
+    { to: "/tools-library", img: "/pic/s4.webp", title: tr("مكتبة أدوات القياس"), desc: tr("أدوات مقننة بمصادرها") },
+    { to: "/study-kit", img: "/pic/c3.webp", title: tr("الموافقات"), desc: tr("نماذج جاهزة") },
+    { to: "/stats", img: "/pic/o4.webp", title: tr("استوديو الإحصاء"), desc: tr("وصفي واستدلالي") },
   ];
 
   return (

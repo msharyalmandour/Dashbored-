@@ -34,6 +34,7 @@ import "../styles/wesy-guide.css";
 import AcademyCoach from "./AcademyCoach";
 import WesyNudges from "./onboarding/WesyNudges";
 import PendingTaskRedirect from "./onboarding/PendingTaskRedirect";
+import ThrowMoment from "./drop/ThrowMoment";
 import GlobalDrop from "./drop/GlobalDrop";
 import BottomNav from "./BottomNav";
 import AppSplash from "./ui/AppSplash";
@@ -217,6 +218,7 @@ export default function Layout() {
         <AgentPanel />
         <PendingTaskRedirect />
         <GlobalDrop />
+        <ThrowMoment />
         <StudToast />
         <Celebrate />
         <Companion />
@@ -265,6 +267,7 @@ export default function Layout() {
       <WinCard />
       <PendingTaskRedirect />
       <GlobalDrop />
+        <ThrowMoment />
       <BottomNav />
       <Sidebar open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">

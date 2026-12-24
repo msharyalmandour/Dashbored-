@@ -2,7 +2,7 @@
    الرابط يوصل غالبًا للصفحة الرئيسية قبل الـ # (https://wesyncapp.com/?ref=supervisor)، وHashRouter ما يشوفه،
    فنلقطه أول ما يفتح الموقع ونحفظه 30 يوم لين يسجّلون. */
 
-import { isWin, type WinKind } from "./winShare";
+import { isWin, type WinKind, type WinTo } from "./winShare";
 
 const KEY = "wesync.signupRef";
 const TTL = 30 * 864e5;
@@ -29,7 +29,7 @@ export function captureSignupRef(loc: Pick<Location, "search" | "hash"> = window
     const hp = new URLSearchParams(hashQuery);
     const ref = sp.get("ref") ?? sp.get("r") ?? hp.get("ref") ?? hp.get("r");
     if (!ref || (!parseRef(ref).code && !parseRef(ref).source)) return;
-    localStorage.setItem(KEY, JSON.stringify({ ref, at: Date.now(), win: sp.get("w") ?? undefined }));
+    localStorage.setItem(KEY, JSON.stringify({ ref, at: Date.now(), win: sp.get("w") ?? undefined, to: sp.get("t") ?? undefined }));
   } catch {
     /* تخزين ممنوع — نكمل بدون */
   }
@@ -45,13 +45,38 @@ export function storedSignupRef(now = Date.now()): string | null {
   }
 }
 
-/** وش خلّص صاحبهم (من /w/<kind>)، عشان صفحة الهبوط تقولها */
-export function storedWin(): WinKind | null {
+/** دعوة من فريق صاحبهم: كوده، ووش خلّص، ولمين أرسلها. روابط السفير والدكتورة لها كلامها */
+export interface Invite {
+  code: string;
+  win: WinKind | null;
+  to: WinTo | null;
+}
+export function storedInvite(): Invite | null {
+  const { code } = parseRef(storedSignupRef());
+  if (!code || code.includes("-")) return null;
   try {
-    const v = (JSON.parse(localStorage.getItem(KEY) ?? "null") as { win?: string } | null)?.win;
-    return isWin(v) ? v : null;
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as { win?: string; to?: string } | null;
+    return { code, win: isWin(v?.win) ? v.win : null, to: v?.to === "friend" || v?.to === "batch" || v?.to === "family" ? v.to : null };
   } catch {
     return null;
+  }
+}
+
+/** نفق الهدية مرة وحدة لكل رابط */
+const WARP_KEY = "wesync.warped";
+const warpId = (i: Invite) => `${i.code}.${i.win ?? ""}`;
+export function needsWarp(i: Invite | null): boolean {
+  try {
+    return !!i && localStorage.getItem(WARP_KEY) !== warpId(i);
+  } catch {
+    return false;
+  }
+}
+export function markWarped(i: Invite): void {
+  try {
+    localStorage.setItem(WARP_KEY, warpId(i));
+  } catch {
+    /* بدون تخزين */
   }
 }
 

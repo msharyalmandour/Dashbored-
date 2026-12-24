@@ -20,13 +20,15 @@ export function getReduceMotion(userId?: string | null): boolean {
 }
 
 export function applyReduceMotion(on: boolean) {
+  const was = document.documentElement.getAttribute("data-reduce-motion") === "true";
   if (on) document.documentElement.setAttribute("data-reduce-motion", "true");
   else document.documentElement.removeAttribute("data-reduce-motion");
+  if (was !== on) window.dispatchEvent(new CustomEvent("wesync:reduce-motion", { detail: on }));
 }
 
 /** fromAccount = القيمة جاية من الحساب نفسه، فما نرجع نحفظها فيه */
-export function setReduceMotion(userId: string | null | undefined, on: boolean, fromAccount = false) {
-  if (!fromAccount) saveProfilePref(userId, "reduce_motion", on);
+export function setReduceMotion(userId: string | null | undefined, on: boolean, fromAccount = false): Promise<void> {
+  const saved = fromAccount ? Promise.resolve() : saveProfilePref(userId, "reduce_motion", on);
   try {
     localStorage.setItem(key(userId), on ? "1" : "0");
     localStorage.setItem(LAST, on ? "1" : "0");
@@ -34,7 +36,7 @@ export function setReduceMotion(userId: string | null | undefined, on: boolean, 
     // بدون تخزين: يشتغل لهالجلسة بس
   }
   applyReduceMotion(on);
-  window.dispatchEvent(new CustomEvent("wesync:reduce-motion", { detail: on }));
+  return saved;
 }
 
 /** هل الحركة لازم توقف الحين؟ (إعداد الجهاز أو مفتاح الموقع) — للحركات اللي تنحسب بالـ JS */

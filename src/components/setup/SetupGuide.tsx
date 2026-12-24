@@ -19,7 +19,7 @@ import "../../styles/setup-guide.css";
 
 /* «خلّوا ويسينك جاهز» — نافذة تجهيز بأسلوب Setup guide (مرجع Mobbin: Front / Navan):
    يمين قائمة الخطوات وشريط التقدّم، يسار الخطوة المفتوحة بصورة ويسي وشرح وزر واحد.
-   تنفتح أول دخول مرة وحدة، وبعدها من زر «جاهزيتكم %» بالشريط العلوي. */
+   تنفتح أول دخول مرة وحدة، وبعدها من زر الإعداد بالشريط العلوي. */
 
 interface Meta {
   title: string;
@@ -31,16 +31,16 @@ interface Meta {
 }
 
 const META: Record<SetupId, Meta> = {
-  cal: { title: tr("مواعيدكم بجوالكم"), sub: tr("قوقل أو آبل"), body: tr("كل موعد ومهمة وتسليم يطلع بتقويم جوالكم لحاله، ويتحدّث لحاله. ما تحتاجون تفتحون الموقع عشان تعرفون وش عليكم بكرة."), photo: ["/ph/o1.webp", "50% 20%"], art: "think" },
-  push: { title: tr("التنبيهات"), sub: tr("ولا تعليق يفوتكم"), body: tr("يوصلكم إشعار لما الدكتورة تعلّق، أو أحد يسند لكم مهمة، أو يقرب موعد تسليم."), photo: ["/ph/t4.webp", "50% 22%"], art: "look" },
-  app: { title: tr("ويسينك على شاشتكم"), sub: tr("مثل أي تطبيق"), body: tr("يفتح بملء الشاشة من أيقونة بين تطبيقاتكم، بدون ما تنزّلون شي من المتجر."), photo: ["/ph/o4.webp", "30% 55%"], art: "wave" },
-  team: { title: tr("ادعوا فريقكم"), sub: tr("رابط واحد"), body: tr("ترسلون الرابط بقروب الواتساب، وكل من يفتحه يدخل فريقكم على طول."), photo: ["/ph/t2.webp", "50% 24%"], art: "coffee" },
-  sup: { title: tr("ادعوا الدكتورة"), sub: tr("بدون حساب"), body: tr("تدخل من رابط بدون حساب: تشوف تقدّمكم، تعتمد المحاضر، وتحجز معكم مواعيد. ما تقدر تعدّل على شغلكم."), photo: ["/ph/m1.webp", "50% 28%"], art: "write" },
-  drive: { title: tr("اربطوا الدرايف"), sub: tr("مجلد واحد للكل"), body: tr("مجلد Wesync واحد بدرايف الفريق، ينشارك مع الأعضاء والدكتورة، والمحاضر والملفات تنحفظ فيه لحالها."), photo: ["/ph/o2.webp", "50% 45%"], art: "look" },
-  wesy: { title: tr("اسألوا ويسي"), sub: tr("بكل صفحة"), body: tr("زر ويسي موجود بكل صفحة: اسألوه عن بحثكم، يلخّص دراسة، يرتّب دراساتكم ثيمات، أو يعطيكم مسودة تراجعونها."), photo: ["/ph/s3.webp", "50% 22%"], art: "wave" },
-  requests: { title: tr("طلبات الدكتورة"), sub: tr("ولا طلب يضيع"), body: tr("أي طلب منها له مكان وموعد ومكان تسليم. الصقوا رسالتها من الواتساب، وويسي يطلّع الطلبات بمواعيدها."), photo: ["/ph/m3.webp", "50% 60%"], art: "write" },
-  meetings: { title: tr("الاجتماعات"), sub: tr("الغرفة والمحضر"), body: tr("غرفة الفيديو، والمحضر اللي تصير بنوده مهام، والحجز مع الدكتورة — كلها بمكان واحد."), photo: ["/ph/m4.webp", "50% 40%"], art: "look" },
-  tour: { title: tr("جولة بدقيقة"), sub: tr("وين كل شي"), body: tr("ويسي يمشي معكم على الموقع ويوريكم وين كل شي، بدقيقة وحدة."), photo: ["/ph/m2.webp", "50% 55%"], art: "wave" },
+  cal: { title: tr("مواعيدكم بجوالكم"), sub: tr("قوقل أو آبل"), body: tr("كل موعد ومهمة وتسليم يطلع بتقويم جوالكم لحاله، ويتحدّث لحاله. ما تحتاجون تفتحون الموقع عشان تعرفون وش عليكم بكرة."), photo: ["/pic/o1.webp", "50% 20%"], art: "think" },
+  push: { title: tr("التنبيهات"), sub: tr("ولا تعليق يفوتكم"), body: tr("يوصلكم إشعار لما الدكتورة تعلّق، أو أحد يسند لكم مهمة، أو يقرب موعد تسليم."), photo: ["/pic/t4.webp", "50% 22%"], art: "look" },
+  app: { title: tr("ويسينك على شاشتكم"), sub: tr("مثل أي تطبيق"), body: tr("يفتح بملء الشاشة من أيقونة بين تطبيقاتكم، بدون ما تنزّلون شي من المتجر."), photo: ["/pic/o4.webp", "30% 55%"], art: "wave" },
+  team: { title: tr("ادعوا فريقكم"), sub: tr("رابط واحد"), body: tr("ترسلون الرابط بقروب الواتساب، وكل من يفتحه يدخل فريقكم على طول."), photo: ["/pic/t2.webp", "50% 24%"], art: "coffee" },
+  sup: { title: tr("ادعوا الدكتورة"), sub: tr("بدون حساب"), body: tr("تدخل من رابط بدون حساب: تشوف تقدّمكم، تعتمد المحاضر، وتحجز معكم مواعيد. ما تقدر تعدّل على شغلكم."), photo: ["/pic/m1.webp", "50% 28%"], art: "write" },
+  drive: { title: tr("اربطوا الدرايف"), sub: tr("مجلد واحد للكل"), body: tr("مجلد Wesync واحد بدرايف الفريق، ينشارك مع الأعضاء والدكتورة، والمحاضر والملفات تنحفظ فيه لحالها."), photo: ["/pic/o2.webp", "50% 45%"], art: "look" },
+  wesy: { title: tr("اسألوا ويسي"), sub: tr("بكل صفحة"), body: tr("زر ويسي موجود بكل صفحة: اسألوه عن بحثكم، يلخّص دراسة، يرتّب دراساتكم ثيمات، أو يعطيكم مسودة تراجعونها."), photo: ["/pic/s3.webp", "50% 22%"], art: "wave" },
+  requests: { title: tr("طلبات الدكتورة"), sub: tr("ولا طلب يضيع"), body: tr("أي طلب منها له مكان وموعد ومكان تسليم. الصقوا رسالتها من الواتساب، وويسي يطلّع الطلبات بمواعيدها."), photo: ["/pic/m3.webp", "50% 60%"], art: "write" },
+  meetings: { title: tr("الاجتماعات"), sub: tr("الغرفة والمحضر"), body: tr("غرفة الفيديو، والمحضر اللي تصير بنوده مهام، والحجز مع الدكتورة — كلها بمكان واحد."), photo: ["/pic/m4.webp", "50% 40%"], art: "look" },
+  tour: { title: tr("جولة بدقيقة"), sub: tr("وين كل شي"), body: tr("ويسي يمشي معكم على الموقع ويوريكم وين كل شي، بدقيقة وحدة."), photo: ["/pic/m2.webp", "50% 55%"], art: "wave" },
 };
 
 export default function SetupGuide() {
@@ -57,7 +57,7 @@ export default function SetupGuide() {
   const card = useRef<HTMLDivElement>(null);
   const uid = s.uid;
 
-  // زر «جاهزيتكم» بالشريط العلوي
+  // زر الإعداد بالشريط العلوي
   useEffect(() => {
     const on = () => setOpen(true);
     window.addEventListener(OPEN_SETUP, on);
@@ -376,19 +376,23 @@ export default function SetupGuide() {
   );
 }
 
-/** زر «جاهزيتكم %» بالشريط العلوي — يختفي لما يكتمل */
+/** كم خطوة باقية بإعداد ويسي (عدد مو نسبة: النسبة الوحيدة بالرئيسية هي تقدّم البحث) */
+const leftText = (n: number) => (n === 1 ? tr("باقي خطوة بالإعداد") : n === 2 ? tr("باقي خطوتين بالإعداد") : tr("باقي {0} خطوات بالإعداد", String(n)));
+
+/** زر الإعداد بالشريط العلوي — يختفي لما يكتمل */
 export function SetupChip() {
   const s = useSetup();
   if (!s.uid || s.pct >= 100) return null;
   const r = 13;
   const c = 2 * Math.PI * r;
+  const left = leftText(s.steps.length - s.doneCount);
   return (
-    <button type="button" className="sg-chip" onClick={() => window.dispatchEvent(new Event(OPEN_SETUP))} aria-label={tr("جاهزيتكم {0}%", String(s.pct))} title={tr("خلّوا ويسينك جاهز")}>
+    <button type="button" className="sg-chip" onClick={() => window.dispatchEvent(new Event(OPEN_SETUP))} aria-label={left} title={tr("خلّوا ويسينك جاهز")}>
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden>
         <circle cx="16" cy="16" r={r} fill="none" stroke="rgba(255,255,255,.14)" strokeWidth="3" />
         <circle cx="16" cy="16" r={r} fill="none" stroke="#5B9DFF" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${(s.pct / 100) * c} ${c}`} transform="rotate(-90 16 16)" />
       </svg>
-      <span>{tr("جاهزيتكم {0}%", String(s.pct))}</span>
+      <span>{left}</span>
     </button>
   );
 }

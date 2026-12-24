@@ -9,10 +9,10 @@ import { tr } from "../../lib/i18n";
    المكان اللي تطلع فيه: StageWatchers (داخل التطبيق)، صفحة الهبوط (الترحيب)، وaskConfirm (بدل confirm). */
 
 const WELCOME_SLIDES: StageSlide[] = [
-  { img: "/ph/m1.webp", at: "50% 22%", kicker: tr("للفريق والدكتورة"), title: tr("طلبات الدكتورة ما تضيع"), sub: tr("كل ملاحظة منها تصير مهمة على واحد منكم، بموعد، وتشوف هي وش خلص."), label: tr("الدكتورة") },
-  { img: "/ph/m4.webp", kicker: tr("اجتماعات"), title: tr("اجتماع يكتب محضره بنفسه"), sub: tr("ويسي يكتب الكلام وأنتم تتكلمون، ويطلع لكم المحضر والمهام."), label: tr("الاجتماعات") },
-  { img: "/ph/s4.webp", kicker: tr("بحث"), title: tr("دراسات حقيقية، ملخّصة بالعربي"), sub: tr("PubMed وOpenAlex وCrossref مع بعض، وسبب كل دراسة لبحثكم."), label: tr("البحث") },
-  { img: "/ph/t1.webp", at: "50% 20%", kicker: tr("فريق"), title: tr("فريق واحد، خطوة كل أسبوع"), sub: tr("كل واحد يعرف وش عليه، والتقويم يذكّركم قبل كل موعد."), label: tr("الفريق") },
+  { img: "/pic/m1.webp", at: "50% 22%", kicker: tr("للفريق والدكتورة"), title: tr("طلبات الدكتورة ما تضيع"), sub: tr("كل ملاحظة منها تصير مهمة على واحد منكم، بموعد، وتشوف هي وش خلص."), label: tr("الدكتورة") },
+  { img: "/pic/m4.webp", kicker: tr("اجتماعات"), title: tr("اجتماع يكتب محضره بنفسه"), sub: tr("ويسي يكتب الكلام وأنتم تتكلمون، ويطلع لكم المحضر والمهام."), label: tr("الاجتماعات") },
+  { img: "/pic/s4.webp", kicker: tr("بحث"), title: tr("دراسات حقيقية، ملخّصة بالعربي"), sub: tr("PubMed وOpenAlex وCrossref مع بعض، وسبب كل دراسة لبحثكم."), label: tr("البحث") },
+  { img: "/pic/t1.webp", at: "50% 20%", kicker: tr("فريق"), title: tr("فريق واحد، خطوة كل أسبوع"), sub: tr("كل واحد يعرف وش عليه، والتقويم يذكّركم قبل كل موعد."), label: tr("الفريق") },
 ];
 
 /** ترحيب للزائر: إنشاء حساب أو دخول */
@@ -66,9 +66,9 @@ export function LaunchOfferModal({ open, onClose }: { open: boolean; onClose: ()
       title={tr("{0}٪ خصم لأول 3 شهور", pct)}
       sub={tr("جرّبوا {0} يوم مجانًا، واشتركوا قبل ما تخلص التجربة.", TRIAL_DAYS)}
       slides={[
-        { img: "/ph/t2.webp", at: "50% 15%", kicker: tr("عرض البداية"), title: tr("{0}٪ أقل، 3 شهور كاملة", pct), sub: tr("الخصم على الاشتراك الشهري لكل طالب بالفريق."), label: tr("العرض") },
-        { img: "/ph/m4.webp", kicker: tr("اجتماعات"), title: tr("ويسي يكتب محضركم"), sub: tr("نص حي ومحضر جاهز ومهام على كل واحد."), label: tr("الاجتماعات") },
-        { img: "/ph/m1.webp", at: "50% 22%", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب."), label: tr("الدكتورة") },
+        { img: "/pic/t2.webp", at: "50% 15%", kicker: tr("عرض البداية"), title: tr("{0}٪ أقل، 3 شهور كاملة", pct), sub: tr("الخصم على الاشتراك الشهري لكل طالب بالفريق."), label: tr("العرض") },
+        { img: "/pic/m4.webp", kicker: tr("اجتماعات"), title: tr("ويسي يكتب محضركم"), sub: tr("نص حي ومحضر جاهز ومهام على كل واحد."), label: tr("الاجتماعات") },
+        { img: "/pic/m1.webp", at: "50% 22%", kicker: tr("الدكتورة"), title: tr("الدكتورة مجانًا دايمًا"), sub: tr("تتابعكم من لوحتها برابط، بدون حساب."), label: tr("الدكتورة") },
       ]}
       footer={tr("السعر لكل طالب بالفريق. لحالك أو الفرق المؤسِّسة؟ نفس الخصم على سعركم.")}
     >
@@ -106,7 +106,7 @@ export function ConfirmModal({
   confirmLabel,
   cancelLabel = tr("لا، رجّعوني"),
   danger = false,
-  img = "/ph/w3.webp",
+  img = "/pic/w3.webp",
 }: {
   open: boolean;
   onCancel: () => void;
@@ -207,7 +207,7 @@ export function SupervisorAskModal({
       sub={<>{first?.quote && <span className="pc-say" dir="auto">{first.quote}</span>}{tr("اختاروا مين يمسك كل طلب، ونحطها مهام بموعدها.")}</>}
       slides={[
         {
-          img: "/ph/m1.webp",
+          img: "/pic/m1.webp",
           at: "50% 22%",
           kicker: from,
           title: first?.quote ? `«${first.quote}»` : tr("طلبات الدكتورة"),

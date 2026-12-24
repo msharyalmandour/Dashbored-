@@ -115,7 +115,7 @@ function Story() {
     <section ref={box} className="lq-story" id="how" style={css({ "--n": STEPS.length })} aria-label={tr("كيف يشتغل")}>
       <div className="lq-pin">
         <div className="lq-pics" aria-hidden>
-          {STEPS.map((s, i) => <img key={s.ph} className={state(i)} src={`/ph/${s.ph}.jpg`} alt="" style={{ objectPosition: s.at }} loading="lazy" decoding="async" />)}
+          {STEPS.map((s, i) => <img key={s.ph} className={state(i)} src={`/pic/${s.ph}.webp`} alt="" style={{ objectPosition: s.at }} loading="lazy" decoding="async" />)}
         </div>
         <ol className="lq-steps">
           {STEPS.map((s, i) => <li key={s.t} className={state(i)}><h2>{s.t}</h2><p>{s.d}</p></li>)}
@@ -145,7 +145,7 @@ function Result({ i }: { i: number }) {
   if (i === 1) return <div className="r-page">{[96, 88, 100, 72].map((w, n) => <i key={n} style={css({ "--w": `${w}%`, "--i": n })} />)}<span>{tr("اعتمدوها")}</span></div>;
   if (i === 2) return <ul className="r-dirs">{[tr("المقترح"), tr("الأدوات"), tr("المحاضر")].map((s, n) => <li key={s} style={css({ "--i": n })}><FileText size={26} /><Folder size={58} fill="currentColor" /><b>{s}</b></li>)}</ul>;
   if (i === 3) return <div className="r-bars">{[42, 58, 50, 92].map((h, n) => <i key={n} style={css({ "--h": `${h}%`, "--i": n })} />)}<b><bdi dir="ltr">p = 0.03</bdi></b><small>{tr("مثال")}</small></div>;
-  return <div className="r-yay"><img src="/ph/t2.jpg" alt="" loading="lazy" />{Array.from({ length: 14 }, (_, n) => <i key={n} style={css({ "--i": n })} />)}</div>;
+  return <div className="r-yay"><img src="/pic/t2.webp" alt="" loading="lazy" />{Array.from({ length: 14 }, (_, n) => <i key={n} style={css({ "--i": n })} />)}</div>;
 }
 
 function Does() {
@@ -238,7 +238,7 @@ export default function GrandLanding() {
           <small>{tr("بدون بطاقة")}</small>
         </div>
         <div className="lq-fan" aria-hidden>
-          {FAN.map((f, i) => <img key={f} src={`/ph/${f}.jpg`} alt="" style={css({ "--k": i - 3, "--a": Math.abs(i - 3) })} decoding="async" />)}
+          {FAN.map((f, i) => <img key={f} src={`/pic/${f}.webp`} alt="" style={css({ "--k": i - 3, "--a": Math.abs(i - 3) })} decoding="async" />)}
           <PixelWesy act="wave" rounds={4} size={190} />
         </div>
       </header>
@@ -276,7 +276,7 @@ export default function GrandLanding() {
       </section>
 
       <section className="lq-sup" data-p>
-        <img src="/ph/m1.jpg" alt={tr("مشرفة تتكلم مع طالبتين")} loading="lazy" />
+        <img src="/pic/m1.webp" alt={tr("مشرفة تقرأ ورق البحث")} loading="lazy" />
         <div className="txt">
           <h2>{tr("المشرف/ة معكم، بدون حساب")}</h2>
           <p>{tr("يوصله رابط بالإيميل، ويعتمد ويرد منه.")}</p>

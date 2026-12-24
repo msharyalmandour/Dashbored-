@@ -1,3 +1,4 @@
+import InvitedBy from "../components/growth/InvitedBy";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, FileText, Folder, MessageCircle, Plus } from "lucide-react";
@@ -229,6 +230,7 @@ export default function GrandLanding() {
       </nav>
 
       <header className="lq-hero" data-p="pin">
+        <InvitedBy />
         <h1><span><i>{tr("بحث التخرج،")}</i></span><span><i>{tr("بدون فوضى")}</i></span></h1>
         <p>{tr("فريقكم ومشرفكم وويسي بمكان واحد.")}</p>
         <div className="cta">

@@ -3,9 +3,8 @@ import { Check } from "lucide-react";
 import PopCard from "./PopCard";
 import { stageCelebration, useStageCelebration } from "../../lib/stageCelebration";
 import { useAuth } from "../../context/AuthContext";
-import { whatsappUrl } from "../../lib/meetings";
+import { winOfStage, winShare } from "../../lib/winShare";
 import { tr } from "../../lib/i18n";
-import { publicOrigin } from "../../lib/publicUrl";
 
 /** خلصت مرحلة أو وصلت الدفعة: كرت الاحتفال */
 export default function StageCelebration() {
@@ -14,7 +13,6 @@ export default function StageCelebration() {
   if (!c) return null;
   const paid = c.kind === "paid";
   const hide = () => stageCelebration.hide();
-  const share = tr("خلّصنا مرحلة «{0}» ببحثنا على Wesync 🎉", c.title);
   return (
     <PopCard
       onClose={hide}
@@ -33,7 +31,7 @@ export default function StageCelebration() {
       actions={
         <>
           <Link to={c.nextTo} onClick={hide} className="pc-go">{paid ? tr("نكمل بحثنا") : tr("يلا للمرحلة التالية")}</Link>
-          {!paid && <a href={whatsappUrl(`${share}\n${publicOrigin()}`)} target="_blank" rel="noreferrer" className="pc-no">{tr("شاركوها بالقروب")}</a>}
+          {!paid && <button type="button" className="pc-no" onClick={() => (hide(), winShare.show({ kind: winOfStage(c.stageKey ?? "") }))}>{tr("فرّحوا أحد معكم")}</button>}
         </>
       }
     />

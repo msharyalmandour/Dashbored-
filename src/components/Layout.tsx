@@ -22,6 +22,7 @@ import PaymentProofUpload from "./PaymentProofUpload";
 import { UpgradeFlow, type UpgradeWhy } from "./modals/Upgrade";
 import PixelSky from "./wesychat/PixelSky";
 import WesyPal from "./companion/WesyPal";
+import WinCard from "./growth/WinCard";
 import MotionAsk from "./motion/MotionAsk";
 import PlanStrip from "./modals/PlanStrip";
 import CommandPalette from "./CommandPalette";
@@ -261,6 +262,7 @@ export default function Layout() {
       <AcademyCoach />
       <WesyNudges />
       <WesyPal />
+      <WinCard />
       <PendingTaskRedirect />
       <GlobalDrop />
       <BottomNav />

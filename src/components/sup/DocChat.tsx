@@ -125,7 +125,7 @@ function Broadcast({ teams, name, onBack, onSent }: { teams: TeamData[]; name: s
         </button>
         <div style={{ flex: 1 }}>
           <b style={{ fontSize: 18 }}>{tr("كل فرقي (إعلان)")}</b>
-          <div style={{ fontSize: 14, color: "#A1A1AA" }}>{tr("توصل لـ {0} فرق، كل فريق بمحادثته", teams.length)}</div>
+          <div style={{ fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("توصل لـ {0} فرق، كل فريق بمحادثته", teams.length)}</div>
         </div>
       </header>
       <div style={{ flex: 1 }} />
@@ -214,17 +214,17 @@ function Thread({ team, msgs, name, onBack, onSent, onOpenTeam }: { team: TeamDa
             </span>
           ))}
         </div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <b style={{ fontSize: 18 }}>{team.name}</b>
-          <div style={{ fontSize: 14, color: "#A1A1AA" }}>{typingHint}</div>
+        <div className="dc-who">
+          <b>{team.name}</b>
+          <div style={{ fontSize: 16, color: "var(--wx-pop-text)" }}>{typingHint}</div>
         </div>
-        <button type="button" className="dc-chip" onClick={() => setMode("meeting")}>
-          <CalendarDays size={15} aria-hidden />
-          {tr("موعد")}
+        <button type="button" className="dc-chip" aria-label={tr("موعد")} onClick={() => setMode("meeting")}>
+          <CalendarDays size={20} aria-hidden />
+          <span>{tr("موعد")}</span>
         </button>
-        <button type="button" className="dc-chip" onClick={onOpenTeam}>
-          <BarChart3 size={15} aria-hidden />
-          {tr("بحثهم")}
+        <button type="button" className="dc-chip" aria-label={tr("بحثهم")} onClick={onOpenTeam}>
+          <BarChart3 size={20} aria-hidden />
+          <span>{tr("بحثهم")}</span>
         </button>
       </header>
 
@@ -337,7 +337,7 @@ function Thread({ team, msgs, name, onBack, onSent, onOpenTeam }: { team: TeamDa
                 ))}
               </select>
             ) : (
-              <span style={{ fontSize: 14, color: "#A1A1AA" }}>{tr("ما فيه محاضر تنتظر اعتمادكم.")}</span>
+              <span style={{ fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("ما فيه محاضر تنتظر اعتمادكم.")}</span>
             )}
           </div>
         )}
@@ -374,11 +374,11 @@ function RequestCard({ m }: { m: DocMsg }) {
         <Check size={14} aria-hidden />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ fontSize: 12, fontWeight: 800, color: "#5B9DFF" }}>{tr("صار مهمة")}</span>
-        <b style={{ display: "block", fontSize: 14 }}>{p.title || m.body}</b>
+        <span style={{ fontSize: 15, fontWeight: 800, color: "var(--wx-blue-light)" }}>{tr("صار مهمة")}</span>
+        <b style={{ display: "block", fontSize: 16 }}>{p.title || m.body}</b>
       </div>
       {p.assignee_name && <span className="dc-av sm">{avatarLetter(p.assignee_name)}</span>}
-      {p.due && <span style={{ fontSize: 12, color: "#A1A1AA" }}>{formatWeekday(p.due)}</span>}
+      {p.due && <span style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>{formatWeekday(p.due)}</span>}
     </div>
   );
 }
@@ -394,12 +394,12 @@ export function MeetingCard({ m, members, actions }: { m: DocMsg; members: { id:
           <b dir="ltr">{d ? d.getDate() : "—"}</b>
         </span>
         <div style={{ minWidth: 0 }}>
-          <span style={{ fontSize: 12, fontWeight: 800, color: "#5B9DFF" }}>{tr("موعد اجتماع")}</span>
+          <span style={{ fontSize: 15, fontWeight: 800, color: "var(--wx-blue-light)" }}>{tr("موعد اجتماع")}</span>
           <b style={{ display: "block", fontSize: 16 }}>
             <span dir="ltr">{p.time}</span>
             {p.place ? ` · ${p.place}` : ""}
           </b>
-          <span style={{ fontSize: 12, color: "#A1A1AA" }}>
+          <span style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>
             {p.duration ? tr("{0} دقيقة", p.duration) + " · " : ""}
             {tr("انضاف لتقويم الفريق")}
           </span>

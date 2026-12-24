@@ -24,12 +24,12 @@ const rise = (i: number) => ({ ["--v3-i" as string]: i }) as CSSProperties;
 
 /** لون كل عضو (تدرج الأفاتار + هالة الضوء) — ثابت حسب ترتيبه بالفريق */
 export const PALETTE = [
-  { from: "#FFE08A", to: "#8FBAFF", tint: "rgba(116,166,251,.7)" },
-  { from: "#FFC27A", to: "#4C8DF6", tint: "rgba(85,146,251,.6)" },
-  { from: "#FFF3E2", to: "#E7D3BC", tint: "rgba(192,214,253,.45)" },
-  { from: "#4C8DF6", to: "#D9500A", tint: "rgba(58,122,233,.6)" },
-  { from: "#F6DDBF", to: "#D9AE82", tint: "rgba(131,170,236,.5)" },
-  { from: "#FFD3A0", to: "#E07A2E", tint: "rgba(116,166,251,.55)" },
+  { from: "var(--wx-blue-light)", to: "#8FBAFF", tint: "rgba(116,166,251,.7)" },
+  { from: "var(--wx-blue-light)", to: "#4C8DF6", tint: "rgba(85,146,251,.6)" },
+  { from: "#FFF3E2", to: "var(--wx-blue-light)", tint: "rgba(192,214,253,.45)" },
+  { from: "#4C8DF6", to: "var(--wx-blue)", tint: "rgba(58,122,233,.6)" },
+  { from: "var(--wx-blue-light)", to: "var(--wx-blue-light)", tint: "rgba(131,170,236,.5)" },
+  { from: "var(--wx-blue-light)", to: "var(--wx-blue-text)", tint: "rgba(116,166,251,.55)" },
 ];
 
 /** الصفر العربي «0» يبان نقطة، فنكتب الصفر 0 */

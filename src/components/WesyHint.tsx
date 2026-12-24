@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { X } from "lucide-react";
-import { WesyAvatar } from "./brand/Wesy";
+import PixelWesy from "./brand/PixelWesy";
 import { useAuth } from "../context/AuthContext";
 import { useTour } from "../context/TourContext";
 import { tr } from "../lib/i18n";
@@ -61,12 +61,10 @@ export default function WesyHint() {
 
   if (!hint) return null;
   return (
-    <div key={hint.id} className="wt-hint print:hidden" role="status">
-      <WesyAvatar size={38} state="greet" />
-      <p className="m-0 min-w-0 flex-1 text-sm font-medium leading-relaxed text-ws-text">{hint.text}</p>
-      <button type="button" className="wt-icon" onClick={() => setHint(null)} aria-label={tr("إخفاء")}>
-        <X size={14} />
-      </button>
+    <div key={hint.id} className="tt nd print:hidden" role="status">
+      <span className="tt-s"><PixelWesy act="wave" size={76} /></span>
+      <div><b>{hint.text}</b></div>
+      <button type="button" className="tt-x" onClick={() => setHint(null)} aria-label={tr("إخفاء")}><X size={20} /></button>
     </div>
   );
 }

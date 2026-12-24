@@ -34,7 +34,7 @@ export default function PixelPhoto({ src, focus = "50% 30%", className = "" }: {
           // بُعد المربع عن الطرف الذايب (٠ = عند الكلام)
           const d = edge === "n" ? 1 : edge === "b" ? (h - y - 0.5) / h : (left ? x + 0.5 : w - x - 0.5) / w;
           const base = d < 0.1 ? 2 : Math.max(0, 1 - (d - 0.1) / 0.2) ** 1.3;
-          const melt = base && base + (still ? 0 : Math.sin(t * 1.1 + g * 50) * 0.035);
+          const melt = base && base + (still ? 0 : Math.sin(t * 1.9 + g * 50) * 0.11);
           const wait = 1 - p * 2.2 + (1 - d) * 0.9 + g * 0.35;
           const cover = Math.max(melt ? melt - g : -1, p < 1 ? wait : -1);
           const i = (y * w + x) * 4;

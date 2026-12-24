@@ -1,3 +1,4 @@
+import PixelSky from "../components/wesychat/PixelSky";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Check, ChevronRight, Info } from "lucide-react";
@@ -60,6 +61,7 @@ function Setup({ uid, name, teamId, canWrite }: { uid: string; name: string; tea
   return (
     <div className="au2 su photo">
       <div key={st.level} className="au2-photo" style={{ backgroundImage: `url(/auth/${["community", "study", "together", "team-line"][st.level] ?? "community"}.webp)` }} aria-hidden />
+      <PixelSky low deep className="ly-ground fix" />
       <header className="au2-top">
         {st.level > 0 ? (
           <button type="button" className="au2-back" onClick={() => go(st.level - 1)}>

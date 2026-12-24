@@ -1,40 +1,37 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Check, X } from "lucide-react";
-import LiveWesy from "../brand/LiveWesy";
+import { Check } from "lucide-react";
+import PopCard from "../ui/PopCard";
 import { useAuth } from "../../context/AuthContext";
 import { useRecognitions } from "../../hooks/useRecognitions";
 import { WESY_ACT_EVENT } from "../../lib/agentBus";
 import { celebrationsOff, celebrationsOffHere, prefRow, setCelebrationsHere, toCelebrate } from "../../lib/celebrations";
 import { evidenceRoute, type Recognition, type RecognitionKind } from "../../lib/recognition";
 import { tr } from "../../lib/i18n";
-import { useNoDialog } from "./useNoDialog";
-import "../../styles/companion.css";
+import { usePopTurn } from "../../hooks/usePopTurn";
 
-/** بالكثير ثلاثة بالجلسة، والباقي بالزيارة الجاية */
-const MAX = 3;
+/** صار كرت كبير، فواحد بالجلسة والباقي بالزيارة الجاية */
+const MAX = 1;
 
-/** حركة لكل نوع: نبضة، كرتين يتلاقون، خط مرحلة يكتمل */
-function Mark({ kind }: { kind: RecognitionKind }) {
-  if (kind === "team") return <span className="rcg-m team" aria-hidden><i /><i /></span>;
-  if (kind === "milestone") return <span className="rcg-m mile" aria-hidden><i /><b><Check size={18} strokeWidth={3} /></b></span>;
-  return <span className="rcg-m pulse" aria-hidden><i /><b><Check size={18} strokeWidth={3} /></b></span>;
-}
+const SHOT: Record<RecognitionKind, [string, string]> = { team: ["/ph/t1.webp", "50% 20%"], milestone: ["/ph/t2.webp", "50% 15%"], small_win: ["/ph/s1.webp", "50% 15%"], growth: ["/ph/w1.webp", "50% 30%"] };
 
 export function RecognizedCard({ r, onClose, onOff }: { r: Recognition; onClose: () => void; onOff: () => void }) {
+  const [photo, focus] = SHOT[r.kind] ?? SHOT.small_win;
   return (
-    <section className={`rcg ${r.kind} print:hidden`} role="status" data-testid="recognized">
-      <button type="button" className="cmp-x" onClick={onClose} aria-label={tr("إغلاق")}><X size={20} /></button>
-      <div className="rcg-top">
-        <span className="rcg-w"><LiveWesy size={r.kind === "milestone" ? 108 : 84} /></span>
-        <Mark kind={r.kind} />
-      </div>
-      <p className="rcg-t" dir="auto">{r.message}</p>
-      <div className="rcg-a">
-        <Link className="cmp-go" to={evidenceRoute(r)} onClick={onClose}>{tr("شوف الدليل")}</Link>
-        <button type="button" className="cmp-no" onClick={onOff}>{tr("لا تعرض الاحتفالات")}</button>
-      </div>
-    </section>
+    <PopCard
+      onClose={onClose}
+      kicker={<><Check size={16} strokeWidth={3} aria-hidden />{tr("من شغلكم")}</>}
+      title={r.message}
+      photo={photo}
+      focus={focus}
+      act="cheer"
+      actions={
+        <>
+          <Link className="pc-go" to={evidenceRoute(r)} onClick={onClose}>{tr("شوف الدليل")}</Link>
+          <button type="button" className="pc-no" onClick={onOff}>{tr("لا تعرض الاحتفالات")}</button>
+        </>
+      }
+    />
   );
 }
 
@@ -50,7 +47,7 @@ export default function Recognized() {
   const shown = useRef(new Set<string>());
   const quiet = !uid || off || celebrationsOffHere(uid) || celebrationsOff(items, uid);
   const next = quiet || now || shown.current.size >= MAX ? undefined : toCelebrate(items, uid, seen).find((r) => !shown.current.has(r.id));
-  const clear = useNoDialog(!!next);
+  const clear = usePopTurn(!!next || !!now, 1500);
 
   // الصف ينكتب بالقاعدة بعد الحدث: نقرأ من جديد لما يخلص شي أو ينتقل الطالب لصفحة ثانية
   const last = useRef(0);
@@ -85,7 +82,7 @@ export default function Recognized() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [next?.id, clear]);
 
-  if (!now) return null;
+  if (!now || !clear) return null;
   return (
     <RecognizedCard
       key={now.id}

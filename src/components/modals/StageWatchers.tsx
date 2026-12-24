@@ -5,13 +5,14 @@ import { useToast } from "../../context/ToastContext";
 import { useCommitments } from "../../hooks/useCommitments";
 import { useTeamRoster } from "../../hooks/useTeamRoster";
 import { approveCommitment } from "../../lib/commitments";
-import { personPrice, tierOf, TIER_PRICES } from "../../lib/plans";
 import { tr } from "../../lib/i18n";
-import { OfferModal, SupervisorAskModal, TrialEndingModal } from "./WesyModals";
+import { usePopTurn } from "../../hooks/usePopTurn";
+import { SupervisorAskModal } from "./WesyModals";
+import { GiftCard, UpgradeFlow, type UpgradeWhy } from "./Upgrade";
 
-/* متى تطلع نوافذ «المسرح» داخل التطبيق — وحدة بس بالمرة، بالأولوية:
-   ١) طلبات جديدة من الدكتورة (للقائد) ← ٢) التجربة باقي لها ٣ أيام أو أقل (مرة باليوم)
-   ← ٣) عرض الباقة بنص التجربة (باقي ٤–٧ أيام، مرة وحدة للفريق).
+/* الكروت اللي تطلع لحالها داخل التطبيق — وحدة بس بالمرة، بالأولوية:
+   ١) طلبات جديدة من الدكتورة (للقائد) ← ٢) الاشتراك واقف (مرة باليوم) ← ٣) الهدية باقي لها ٣ أيام أو أقل (مرة باليوم)
+   ← ٤) هدية ١٤ يوم أول ما يدخلون (مرة لكل شخص) ← ٥) كرت الترقية بنص التجربة (باقي ٤–٧ أيام، مرة وحدة للفريق).
    «شفناها» تنحفظ بالجهاز (localStorage) — ما نلمس قاعدة البيانات. */
 
 const read = (k: string) => {
@@ -30,52 +31,60 @@ const write = (k: string, v: string) => {
 };
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function StageWatchers({
-  trialDaysLeft,
-  showTrial,
-  onCheckout,
-}: {
-  trialDaysLeft: number;
-  /** نفس شرط شريط التجربة بالـLayout (Supabase + يقدر يكتب + تجربة + قرّبت تخلص) */
-  showTrial: boolean;
-  onCheckout: () => void;
-}) {
-  const { team, isLeader, mode, canWrite } = useAuth();
+type Turn = "asks" | "gift" | UpgradeWhy;
+/** بالعرض التجريبي بس: #/?card=gift أو offer أو trial أو stopped يوري الكرت */
+const demoCard = (demo: boolean): Turn | null => (demo ? ((window.location.hash.match(/[?&]card=(gift|offer|trial|stopped)/)?.[1] as Turn) ?? null) : null);
+
+export default function StageWatchers({ trialDaysLeft }: { trialDaysLeft: number }) {
+  const { team, currentUser, isLeader, mode, canWrite } = useAuth();
   const { showToast } = useToast();
   const { items } = useCommitments();
   const { roster } = useTeamRoster();
+  const live = mode === "supabase";
   const tid = team?.id ?? "x";
   const seenKey = `wesync.asks.seen.${tid}`;
-  const trialKey = `wesync.trialwarn.${tid}`;
-  const offerKey = `wesync.offer.${tid}`;
+  const keys = { gift: `wesync.gift14.${currentUser?.id ?? "x"}`, offer: `wesync.offer.${tid}`, trial: `wesync.trialwarn.${tid}`, stopped: `wesync.stopped.${tid}`, open: "" };
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
+  // «وش بعد الهدية؟» يفتح الأسعار مكانها، والدفع يبقى مفتوح بعد ما نحفظ إنهم شافوا الكرت
+  const [stay, setStay] = useState<UpgradeWhy | null>(null);
 
   const asks = useMemo(() => {
-    if (mode !== "supabase" || !isLeader || !canWrite) return [];
+    if (!live || !isLeader || !canWrite) return [];
     const seen = new Set((read(seenKey) ?? "").split(",").filter(Boolean));
     return items.filter((c) => c.direction === "from_supervisor" && c.status === "proposed" && !seen.has(c.id));
-  }, [items, mode, isLeader, canWrite, seenKey]);
+  }, [items, live, isLeader, canWrite, seenKey]);
 
   const markSeen = (ids: string[]) => {
     const prev = (read(seenKey) ?? "").split(",").filter(Boolean);
     write(seenKey, [...new Set([...prev, ...ids])].slice(-300).join(","));
   };
 
-  const showAsks = asks.length > 0 && !closed.asks;
-  const showTrialWarn = !showAsks && showTrial && trialDaysLeft <= 3 && read(trialKey) !== today() && !closed.trial;
-  const showOffer =
-    !showAsks &&
-    !showTrialWarn &&
-    mode === "supabase" &&
-    canWrite &&
-    !!team?.isOnTrial &&
-    trialDaysLeft >= 4 &&
-    trialDaysLeft <= 7 &&
-    !read(offerKey) &&
-    !closed.offer;
+  const onTrial = live && canWrite && !!team?.isOnTrial;
+  const next: Turn | null =
+    asks.length > 0 && !closed.asks
+      ? "asks"
+      : live && !canWrite && !!team && read(keys.stopped) !== today() && !closed.stopped
+        ? "stopped"
+        : onTrial && trialDaysLeft <= 3 && read(keys.trial) !== today() && !closed.trial
+          ? "trial"
+          : onTrial && trialDaysLeft >= 8 && !read(keys.gift) && !closed.gift
+            ? "gift"
+            : onTrial && trialDaysLeft >= 4 && trialDaysLeft <= 7 && !read(keys.offer) && !closed.offer
+              ? "offer"
+              : closed.demo
+                ? null
+                : demoCard(!live);
+  const mine = usePopTurn(!!(stay ?? next), 1200);
+  if (!mine) return null;
+  const turn = stay ?? next!;
 
-  if (showAsks) {
+  const done = (k: Exclude<Turn, "asks">) => {
+    if (keys[k]) write(keys[k], k === "trial" || k === "stopped" ? today() : "1");
+    setClosed((c) => ({ ...c, [k]: true, demo: true }));
+  };
+
+  if (turn === "asks")
     return (
       <SupervisorAskModal
         open
@@ -104,47 +113,32 @@ export default function StageWatchers({
         }}
       />
     );
-  }
 
-  if (showTrialWarn) {
-    const close = () => {
-      write(trialKey, today());
-      setClosed((c) => ({ ...c, trial: true }));
-    };
+  if (turn === "gift")
     return (
-      <TrialEndingModal
-        open
-        daysLeft={trialDaysLeft}
-        isLeader={isLeader}
-        onClose={close}
-        onSubscribe={() => {
-          close();
-          onCheckout();
+      <GiftCard
+        daysLeft={live ? trialDaysLeft : 14}
+        onClose={() => done("gift")}
+        onPlans={() => {
+          setStay("open");
+          done("gift");
         }}
       />
     );
-  }
 
-  if (showOffer && team) {
-    const tier = tierOf(team.memberCount, team.isFounder, team.priceTier);
-    const close = () => {
-      write(offerKey, "1");
-      setClosed((c) => ({ ...c, offer: true }));
-    };
-    return (
-      <OfferModal
-        open
-        founding={tier === "founding"}
-        price={personPrice("month", false, tier)}
-        was={tier === "founding" ? TIER_PRICES.team.month : undefined}
-        onClose={close}
-        onActivate={() => {
-          close();
-          onCheckout();
-        }}
-      />
-    );
-  }
-
-  return null;
+  return (
+    <UpgradeFlow
+      key={turn}
+      why={turn}
+      daysLeft={live ? trialDaysLeft : 2}
+      onPay={() => {
+        setStay(turn);
+        done(turn);
+      }}
+      onClose={() => {
+        setStay(null);
+        done(turn);
+      }}
+    />
+  );
 }

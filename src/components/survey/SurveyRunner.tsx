@@ -1,3 +1,4 @@
+import "../../styles/win.css";
 import { useState } from "react";
 import { WSpin } from "../brand/WLogo";
 import { CheckCircle2, } from "lucide-react";
@@ -61,7 +62,8 @@ export default function SurveyRunner({
       <div className="py-16 text-center">
         <CheckCircle2 size={48} className="mx-auto text-amber-300" />
         <h2 className="mt-5 font-display text-2xl font-extrabold text-white">{tr("شكرًا لمشاركتكم 🌱")}</h2>
-        <p className="mt-2 text-sm text-white/55">{tr("تم استلام إجاباتكم.")}</p>
+        <p className="mt-2 text-base text-white/70">{tr("تم استلام إجاباتكم.")}</p>
+        {!isPilot && <a className="sv-made" href="/?ref=survey">{tr("عندكم بحث تخرج؟ هالاستبيان انعمل على Wesync")}</a>}
       </div>
     );
   }

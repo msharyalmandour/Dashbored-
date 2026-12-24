@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /* أوراق «ارموا أي شي»: ورقة كريمية بزاوية مطوية وشارة ملونة بنوع الملف */
-const TAG_COLOR: Record<string, string> = { PDF: "#E5484D", IMG: "#2F9E6E", DOC: "#3E73C4", DOCX: "#3E73C4", WORD: "#3E73C4", XLS: "#2F9E6E", XLSX: "#2F9E6E", CSV: "#2F9E6E", URL: "#7B61FF", VOICE: "#B4488F" };
+const TAG_COLOR: Record<string, string> = { PDF: "var(--wx-blue-text)", IMG: "var(--wx-blue-deep)", DOC: "#3E73C4", DOCX: "#3E73C4", WORD: "#3E73C4", XLS: "var(--wx-blue-deep)", XLSX: "var(--wx-blue-deep)", CSV: "var(--wx-blue-deep)", URL: "var(--wx-blue)", VOICE: "var(--wx-blue)" };
 const colorOf = (tag: string) => TAG_COLOR[tag.toUpperCase()] ?? "#1B2A44";
 
 export function Paper({ tag, name, className = "", style }: { tag: string; name?: string; className?: string; style?: CSSProperties }) {
@@ -14,7 +14,7 @@ export function Paper({ tag, name, className = "", style }: { tag: string; name?
         {img ? (
           <g>
             <rect x="16" y="44" width="88" height="58" rx="8" fill="#CFE2FF" />
-            <circle cx="38" cy="62" r="8" fill="#FFC93C" />
+            <circle cx="38" cy="62" r="8" fill="var(--wx-blue-light)" />
             <path d="m16 96 26-24 18 16 16-12 28 22a8 8 0 0 1-8 4H24a8 8 0 0 1-8-6z" fill="#5E8FD8" />
           </g>
         ) : (

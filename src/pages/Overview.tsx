@@ -86,7 +86,7 @@ export default function Overview() {
     try {
       const last = localStorage.getItem(LAST_SEEN_STAGE_KEY);
       const won = finishedSince(stages, last, currentStage);
-      if (won) stageCelebration.show({ order: won.order, title: won.titleAr, nextTitle: currentStage?.titleAr, nextTo: (currentStage && STAGE_ACTION[currentStage.stageKey]?.to) || "/" });
+      if (won) stageCelebration.show({ order: won.order, stageKey: won.stageKey, title: won.titleAr, nextTitle: currentStage?.titleAr, nextTo: (currentStage && STAGE_ACTION[currentStage.stageKey]?.to) || "/" });
       if (currentStage) localStorage.setItem(LAST_SEEN_STAGE_KEY, currentStage.titleAr);
       else localStorage.removeItem(LAST_SEEN_STAGE_KEY);
     } catch {

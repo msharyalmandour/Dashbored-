@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import PopForm from "../ui/PopForm";
+import PixelWesy from "../brand/PixelWesy";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { avatarLetter } from "../../lib/avatarLetter";
-import { createPortal } from "react-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { tr } from "../../lib/i18n";
 import { formatDateShort, formatWeekday } from "../../lib/date";
@@ -21,40 +22,14 @@ import {
 
 export const dayLabel = (iso: string | null | undefined) => (iso ? `${formatWeekday(iso)} ${formatDateShort(iso)}` : tr("بدون موعد"));
 
-/** ساعة رملية ثلاثية الأبعاد (نفس صورة التصميم) */
-export function Hourglass({ px, className = "" }: { px?: number; className?: string }) {
-  return (
-    <div className={`sup-obj ${className}`} role="img" aria-label={tr("ساعة رملية")} style={px ? { width: px, height: px, flex: "none" } : undefined}>
-      <img src="/sup/hour.jpg" alt="" />
-    </div>
-  );
+/** الانتظار: ويسي بقهوته بدل الساعة الرملية */
+export function Hourglass({ px = 110 }: { px?: number }) {
+  return <span className="dx-wsy" aria-hidden><PixelWesy act="coffee" size={px} /></span>;
 }
 
-/** شيت من تحت: Esc يقفله، والتركيز يرجع للي فتحه */
+/** نافذة المواعيد: نفس الكرت المنبثق بكل الموقع */
 export function Sheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    const first = ref.current?.querySelector<HTMLElement>("button, input, textarea, a[href]");
-    first?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      back?.focus?.();
-    };
-  }, [onClose]);
-  // بورتال للـ body: عشان ما يحبسه أب فيه transform، ويطلع فوق شريط التبويب
-  return createPortal(
-    <>
-      <div className="sd-scrim" aria-hidden onClick={onClose} />
-      <section ref={ref} role="dialog" aria-modal="true" aria-label={label} className="sd-sheet">
-        <i aria-hidden className="sd-grab" />
-        {children}
-      </section>
-    </>,
-    document.body,
-  );
+  return <PopForm title={label} onClose={onClose} photo="/ph/o1.webp" focus="50% 30%" act="coffee">{children}</PopForm>;
 }
 
 export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -86,24 +61,24 @@ export function ExtCard({ ext, team, token, name, primary, onDone }: { ext: Dash
   return (
     <section id={`ext-${ext.id}`} className="sd-glass sd-ext sd-in">
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <Hourglass className="sd-ext-obj" />
+        <Hourglass />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#5B9DFF" }}>{tr("طلب تمديد · {0}", team)}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--wx-blue-light)" }}>{tr("طلب تمديد · {0}", team)}</div>
           <div className="sd-ttl" style={{ fontSize: 24, lineHeight: 1.3 }}>
             {ext.taskTitle}
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 16 }}>
             <span className="sup-av" style={{ width: 26, height: 26, background: "#5B9DFF" }} aria-hidden>
               {avatarLetter(ext.requestedBy)}
             </span>
             <span>
-              {ext.requestedBy} · {tr("طلب")} <b style={{ color: "#5B9DFF" }}>{n ? `+${dayCount(n)}` : ""}</b> · {tr("من {0} ← {1}", dayLabel(ext.currentDue), dayLabel(ext.requestedDue))}
+              {ext.requestedBy} · {tr("طلب")} <b style={{ color: "var(--wx-blue-light)" }}>{n ? `+${dayCount(n)}` : ""}</b> · {tr("من {0} ← {1}", dayLabel(ext.currentDue), dayLabel(ext.requestedDue))}
             </span>
           </div>
         </div>
       </div>
       <div className="sd-why">
-        <span style={{ color: "#5B9DFF" }}>
+        <span style={{ color: "var(--wx-blue-light)" }}>
           {tr("السبب:")} {reasonLabel(ext.reason)}
           {ext.note ? " ·" : ""}
         </span>{" "}
@@ -113,7 +88,7 @@ export function ExtCard({ ext, team, token, name, primary, onDone }: { ext: Dash
         <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
           {mode === "counter" && (
             <label className="sd-field">
-              <span style={{ fontSize: 14, color: "#A1A1AA" }}>{tr("الموعد الجديد")}</span>
+              <span style={{ fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("الموعد الجديد")}</span>
               <input type="date" value={date} min={ext.currentDue ?? undefined} onChange={(e) => setDate(e.target.value)} />
             </label>
           )}
@@ -123,17 +98,17 @@ export function ExtCard({ ext, team, token, name, primary, onDone }: { ext: Dash
         </div>
       )}
       {err && (
-        <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#5B9DFF" }}>
+        <p role="alert" style={{ margin: "10px 0 0", fontSize: 16, color: "var(--wx-blue-light)" }}>
           {err}
         </p>
       )}
       <div className="sd-acts">
         {!mode && (
           <>
-            <button type="button" className={primary ? "p" : "c"} disabled={busy} onClick={() => go("approved")}>
+            <button type="button" className={primary ? "p" : "g"} disabled={busy} onClick={() => go("approved")}>
               {tr("وافقوا")}
             </button>
-            <button type="button" className="c" disabled={busy} onClick={() => setMode("counter")}>
+            <button type="button" className="g" disabled={busy} onClick={() => setMode("counter")}>
               {tr("اعرضوا موعد ثاني")}
             </button>
             <button type="button" className="g" disabled={busy} onClick={() => setMode("reject")}>
@@ -187,14 +162,14 @@ export function TimeLog({ log, title = tr("السجل"), limit = 8, showTeam }: 
   return (
     <section className="sd-glass" style={{ borderRadius: 26 }}>
       <b style={{ fontSize: 18 }}>{title}</b>
-      {log.length === 0 && <p style={{ margin: "8px 0 0", fontSize: 14, color: "#A1A1AA" }}>{tr("ما فيه حركة على المواعيد بعد. كل طلب ورد ينحفظ هنا ويشوفه الطرفين.")}</p>}
+      {log.length === 0 && <p style={{ margin: "8px 0 0", fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("ما فيه حركة على المواعيد بعد. كل طلب ورد ينحفظ هنا ويشوفه الطرفين.")}</p>}
       <div style={{ marginTop: 6 }}>
         {log.slice(0, limit).map((l) => (
           <div key={l.id} className="sd-log">
             <i style={{ background: LOG_DOT[l.action] ?? "#A1A1AA" }} />
             <div style={{ flex: 1, lineHeight: 1.5 }}>
-              <div style={{ fontSize: 14, color: "#F4F4F5" }}>{logText(l)}</div>
-              <div style={{ fontSize: 12, color: "#A1A1AA" }}>
+              <div style={{ fontSize: 16, color: "#fff" }}>{logText(l)}</div>
+              <div style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>
                 {[showTeam ? l.team : "", l.actorName, relTime(l.at)]
                   .filter(Boolean)
                   .map((x, k) => (
@@ -219,7 +194,6 @@ export function DeadlinesSheet({ token, team, dash, name, onClose, onSaved }: { 
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const open = dash.tasks.filter((t) => t.status !== "done");
-  const hid = useId();
 
   const saveDeadline = async () => {
     setBusy("deadline");
@@ -241,17 +215,8 @@ export function DeadlinesSheet({ token, team, dash, name, onClose, onSaved }: { 
   };
 
   return (
-    <Sheet label={tr("المواعيد النهائية · {0}", team)} onClose={onClose}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <Hourglass px={72} />
-        <div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#5B9DFF" }}>{team}</div>
-          <div id={hid} className="sd-ttl" style={{ fontSize: 24 }}>
-            {tr("المواعيد بيدكم")}
-          </div>
-        </div>
-      </div>
-      <p style={{ margin: "8px 0 0", fontSize: 14, color: "#A1A1AA" }}>{tr("أي تغيير يوصل الفريق برسالة وينحفظ بالسجل.")}</p>
+    <Sheet label={tr("المواعيد بيدكم")} onClose={onClose}>
+      <p className="pc-lead">{team} · {tr("أي تغيير يوصل الفريق برسالة وينحفظ بالسجل.")}</p>
 
       <div className="sup-sec" style={{ marginTop: 14 }}>
         {tr("التسليم النهائي للبحث")}
@@ -268,12 +233,12 @@ export function DeadlinesSheet({ token, team, dash, name, onClose, onSaved }: { 
       <div className="sup-sec" style={{ marginTop: 16 }}>
         {tr("مواعيد المهام المفتوحة ({0})", open.length)}
       </div>
-      {open.length === 0 && <p style={{ margin: 0, fontSize: 14, color: "#A1A1AA" }}>{tr("ما فيه مهام مفتوحة.")}</p>}
+      {open.length === 0 && <p style={{ margin: 0, fontSize: 16, color: "var(--wx-pop-text)" }}>{tr("ما فيه مهام مفتوحة.")}</p>}
       {open.map((t) => (
         <div key={t.id} className="sup-row" style={{ alignItems: "center" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 14, fontWeight: 700 }}>{t.title}</div>
-            <div style={{ fontSize: 12, color: t.dueDate && t.dueDate < dash.today ? "#5B9DFF" : "#A1A1AA" }}>{t.assigneeName ?? ""}</div>
+            <div style={{ fontSize: 16, fontWeight: 700 }}>{t.title}</div>
+            <div style={{ fontSize: 15, color: t.dueDate && t.dueDate < dash.today ? "#5B9DFF" : "#A1A1AA" }}>{t.assigneeName ?? ""}</div>
           </div>
           <label className="sd-field" style={{ flex: "none", width: 168, minHeight: 44 }}>
             <input
@@ -288,7 +253,7 @@ export function DeadlinesSheet({ token, team, dash, name, onClose, onSaved }: { 
         </div>
       ))}
       {err && (
-        <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, color: "#5B9DFF" }}>
+        <p role="alert" style={{ margin: "10px 0 0", fontSize: 16, color: "var(--wx-blue-light)" }}>
           {err}
         </p>
       )}
@@ -352,23 +317,14 @@ export function AwaySheet({
   };
 
   return (
-    <Sheet label={tr("مو متاح/ة")} onClose={onClose}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <Hourglass px={84} />
-        <div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#5B9DFF" }}>{tr("إجازة · مؤتمر · ضغط")}</div>
-          <div className="sd-ttl" style={{ fontSize: 24 }}>
-            {tr("مو متاح/ة لفترة؟")}
-          </div>
-        </div>
-      </div>
+    <Sheet label={tr("مو متاح/ة لفترة؟")} onClose={onClose}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 12 }}>
         <label className="sd-box">
-          <div style={{ fontSize: 12, color: "#A1A1AA" }}>{tr("من")}</div>
+          <div style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>{tr("من")}</div>
           <input type="date" value={from} min={today} onChange={(e) => setFrom(e.target.value)} />
         </label>
         <label className="sd-box">
-          <div style={{ fontSize: 12, color: "#A1A1AA" }}>{tr("إلى")}</div>
+          <div style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>{tr("إلى")}</div>
           <input type="date" value={to} min={from || today} onChange={(e) => setTo(e.target.value)} />
         </label>
       </div>
@@ -380,28 +336,28 @@ export function AwaySheet({
         ))}
       </div>
       <div className="sd-tog">
-        <span style={{ flex: 1, fontSize: 14 }}>
+        <span style={{ flex: 1, fontSize: 16 }}>
           {tr("انقلوا المواعيد لحالها")}
-          <div style={{ fontSize: 12, color: "#A1A1AA" }}>{meetings ? tr("{0} مواعيد بتتحرك لأقرب يوم متاح", meetings) : tr("ما فيه مواعيد بهالفترة")}</div>
+          <div style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>{meetings ? tr("{0} مواعيد بتتحرك لأقرب يوم متاح", meetings) : tr("ما فيه مواعيد بهالفترة")}</div>
         </span>
         <Switch on={move} onChange={setMove} label={tr("انقلوا المواعيد لحالها")} />
       </div>
       <div className="sd-tog">
-        <span style={{ flex: 1, fontSize: 14 }}>
+        <span style={{ flex: 1, fontSize: 16 }}>
           {tr("أجّلوا الطلبات")}
-          <div style={{ fontSize: 12, color: "#A1A1AA" }}>{tr("{0} طلبات تنتظر رجعتكم", pending)}</div>
+          <div style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>{tr("{0} طلبات تنتظر رجعتكم", pending)}</div>
         </span>
         <Switch on={defer} onChange={setDefer} label={tr("أجّلوا الطلبات")} />
       </div>
       <div className="sd-tog">
-        <span style={{ flex: 1, fontSize: 14 }}>
+        <span style={{ flex: 1, fontSize: 16 }}>
           {tr("رسالة للطلاب")}
-          <div style={{ fontSize: 12, color: "#A1A1AA" }}>{tr("«المشرف/ة مو متاح/ة لين {0}»", to ? formatDateShort(to) : "…")}</div>
+          <div style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>{tr("«المشرف/ة مو متاح/ة لين {0}»", to ? formatDateShort(to) : "…")}</div>
         </span>
         <Switch on={message} onChange={setMessage} label={tr("رسالة للطلاب")} />
       </div>
       {err && (
-        <p role="alert" style={{ margin: "8px 0 0", fontSize: 14, color: "#5B9DFF" }}>
+        <p role="alert" style={{ margin: "8px 0 0", fontSize: 16, color: "var(--wx-blue-light)" }}>
           {err}
         </p>
       )}
@@ -452,7 +408,7 @@ export function SvTimePanel({ token, name, openTarget, primary, onToast }: { tok
         <div className="sd-glass" style={{ display: "flex", alignItems: "center", gap: 12, borderRadius: 22 }}>
           <div style={{ flex: 1, lineHeight: 1.4 }}>
             <b style={{ fontSize: 16 }}>{dash.project?.deadline ? tr("التسليم النهائي {0}", dayLabel(dash.project.deadline)) : tr("ما فيه موعد تسليم نهائي")}</b>
-            <div style={{ fontSize: 12, color: "#A1A1AA" }}>{tr("تقدرون تغيّرون موعد التسليم أو أي مهمة، ويوصلهم التغيير.")}</div>
+            <div style={{ fontSize: 15, color: "var(--wx-pop-text)" }}>{tr("تقدرون تغيّرون موعد التسليم أو أي مهمة، ويوصلهم التغيير.")}</div>
           </div>
           <button type="button" className="sup-btn-cream" style={{ flex: "none", padding: "0 18px" }} onClick={() => setSheet(true)}>
             {tr("المواعيد النهائية")}

@@ -7,8 +7,8 @@ import { calm, ramp as shades } from "../brand/pixels";
 
 const CELL = 20;
 const TOKENS = ["--wx-black", "--wx-blue-deep", "--wx-blue", "--wx-blue-text", "--wx-blue-light", "--wx-white"];
-/** busy: ويسي يشتغل، فالألوان تمشي أسرع · deep: بدون الأبيض، لو فوقها كلام أبيض · full: تعبّي المكان كله */
-export default function PixelSky({ busy = false, deep = false, full = false, className = "wsky" }: { busy?: boolean; deep?: boolean; full?: boolean; className?: string }) {
+/** busy: ويسي يشتغل، فالألوان تمشي أسرع · deep: بدون الأبيض، لو فوقها كلام أبيض · full: تعبّي المكان كله · low: أرضية الصفحة، النور تحت بس */
+export default function PixelSky({ busy = false, deep = false, full = false, low = false, className = "wsky" }: { busy?: boolean; deep?: boolean; full?: boolean; low?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const speed = useRef(1);
   useEffect(() => {
@@ -23,6 +23,8 @@ export default function PixelSky({ busy = false, deep = false, full = false, cla
     let raf = 0;
     let last = 0;
     let t = 40;
+    // مربعات مضيئة تطلع من تحت لفوق وتنطفي
+    let up: { x: number; y: number; v: number; k: number }[] = [];
     const draw = () => {
       if (!img) return;
       const { width: w, height: h, data } = img;
@@ -30,11 +32,11 @@ export default function PixelSky({ busy = false, deep = false, full = false, cla
         const v = (y + 0.5) / h;
         for (let x = 0; x < w; x++) {
           const u = x / 11;
-          const wave = Math.sin(u + t * 0.5) + Math.sin(u * 0.6 - t * 0.33 + v * 3) + Math.sin(u * 1.7 + v * 5 + t * 0.21);
+          const wave = Math.sin(u + t * 0.9) + Math.sin(u * 0.6 - t * 0.6 + v * 3) + Math.sin(u * 1.7 + v * 5 + t * 0.45);
           const grain = (Math.sin(x * 127.1 + y * 311.7) * 43758.5453) % 1;
-          const blink = Math.sin(t * 1.3 + grain * 40) * 0.05;
+          const blink = Math.sin(t * 2.1 + grain * 40) * 0.09;
           // فوق أسود عشان العنوان يبان، والنور يطلع من تحت
-          const k = Math.max(0, Math.min(0.999, (v - (full ? -0.12 : 0.34) + wave * 0.085) * (full ? 0.8 : 1.25) + grain * 0.1 + blink)) * (ramp.length - 1);
+          const k = Math.max(0, Math.min(0.999, (v - (low ? 0.5 : full ? -0.12 : 0.34) + wave * 0.1) * (full ? 0.8 : 1.25) + grain * 0.1 + blink)) * (ramp.length - 1);
           const a = ramp[Math.floor(k)];
           const b = ramp[Math.floor(k) + 1];
           const f = Math.round((k % 1) * 3) / 3;
@@ -43,7 +45,22 @@ export default function PixelSky({ busy = false, deep = false, full = false, cla
           data[i + 3] = 255;
         }
       }
+      const top = ramp[ramp.length - 1];
+      for (const p of up) {
+        const y = Math.round(p.y);
+        if (y < 0 || y >= h) continue;
+        const i = (y * w + p.x) * 4;
+        const f = Math.min(1, p.y / h) * p.k;
+        for (let c = 0; c < 3; c++) data[i + c] += (top[c] - data[i + c]) * f;
+      }
       cx.putImageData(img, 0, 0);
+    };
+    const rise = (dt: number) => {
+      if (!img) return;
+      const { width: w, height: h } = img;
+      const want = Math.min(34, Math.ceil(w * 0.45));
+      up = up.filter((p) => (p.y -= p.v * dt) > 0);
+      while (up.length < want) up.push({ x: Math.floor(Math.random() * w), y: h - 1 + (up.length ? Math.random() * 3 : 0), v: 1.5 + Math.random() * 5, k: 0.35 + Math.random() * 0.65 });
     };
     const size = () => {
       const w = Math.ceil(cv.clientWidth / CELL);
@@ -60,8 +77,10 @@ export default function PixelSky({ busy = false, deep = false, full = false, cla
     if (calm()) return () => ro.disconnect();
     const loop = (ms: number) => {
       raf = requestAnimationFrame(loop);
-      if (document.hidden || !cv.offsetParent || ms - last < 66) return;
-      t += (Math.min(ms - last, 120) / 1000) * speed.current;
+      if (document.hidden || !cv.getClientRects().length || ms - last < 66) return;
+      const dt = (Math.min(ms - last, 120) / 1000) * speed.current;
+      t += dt;
+      rise(dt);
       last = ms;
       draw();
     };
@@ -70,6 +89,6 @@ export default function PixelSky({ busy = false, deep = false, full = false, cla
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [deep, full]);
+  }, [deep, full, low]);
   return <canvas ref={ref} className={className} aria-hidden />;
 }

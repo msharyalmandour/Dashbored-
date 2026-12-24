@@ -1,3 +1,4 @@
+import PixelSky from "../components/wesychat/PixelSky";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowRight, Mail, MessageCircle } from "lucide-react";
 import Logo from "../components/Logo";
@@ -25,7 +26,7 @@ export default function Legal() {
 
   return (
     <div className="min-h-screen bg-[#050608] text-white">
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-gradient-to-b from-amber-400/10 to-transparent" />
+      <PixelSky low deep className="ly-ground fix" />
       <header className="relative z-10 mx-auto flex max-w-3xl items-center justify-between px-6 py-6">
         <Link to="/" className="flex items-center gap-2">
           <Logo />

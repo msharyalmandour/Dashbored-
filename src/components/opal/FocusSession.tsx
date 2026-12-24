@@ -149,7 +149,7 @@ function Done({ minutes, task, onAgain, onClose }: { minutes: number; task: stri
 function Land() {
   return (
     <svg className="fcs-land" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden>
-      <circle cx="262" cy="112" r="20" fill="#FFE7A8" />
+      <circle cx="262" cy="112" r="20" fill="var(--wx-blue-light)" />
       <path d="M0 190 Q90 110 190 175 T400 140 V300 H0Z" fill="#24508F" />
       <path d="M0 225 Q120 165 230 220 T400 200 V300 H0Z" fill="#1B3D74" />
       <path d="M0 262 Q140 215 270 255 T400 245 V300 H0Z" fill="#122A54" />

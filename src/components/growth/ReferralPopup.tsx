@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, Gift, MessageCircle, X } from "lucide-react";
+import PopCard from "../ui/PopCard";
+import { usePopTurn } from "../../hooks/usePopTurn";
 import { useAuth } from "../../context/AuthContext";
 import { useReferralStats } from "../../hooks/useReferralStats";
 import { publicBase } from "../../lib/publicUrl";
@@ -34,7 +35,8 @@ const writeNum = (k: string, v: number) => {
 export default function ReferralPopup({ daysToDeadline }: { daysToDeadline: number | null }) {
   const { currentUser, team, mode } = useAuth();
   const { stats } = useReferralStats();
-  const [visible, setVisible] = useState(false);
+  const [due, setVisible] = useState(false);
+  const visible = usePopTurn(due, 4000);
   const [copied, setCopied] = useState(false);
   const uid = currentUser?.id ?? "";
 
@@ -48,13 +50,14 @@ export default function ReferralPopup({ daysToDeadline }: { daysToDeadline: numb
       lastShownAt: readNum(shownKey(uid)),
     });
     if (!ok) return;
-    const t = setTimeout(() => {
-      writeNum(shownKey(uid), Date.now());
-      setVisible(true);
-      track("referral_popup", { via: "shown" });
-    }, 4000);
-    return () => clearTimeout(t);
+    setVisible(true);
   }, [mode, uid, team?.referralCode, team?.createdAt, daysToDeadline]);
+
+  useEffect(() => {
+    if (!visible) return;
+    writeNum(shownKey(uid), Date.now());
+    track("referral_popup", { via: "shown" });
+  }, [visible, uid]);
 
   if (!visible || !team?.referralCode) return null;
   const link = `${publicBase()}#/login?ref=${team.referralCode}`;
@@ -79,45 +82,19 @@ export default function ReferralPopup({ daysToDeadline }: { daysToDeadline: numb
   };
 
   return (
-    <section
-      role="complementary"
-      aria-label={tr("أرسل لأصحابك واكسب")}
-      className="fixed inset-x-4 bottom-4 z-[44] mx-auto max-w-[520px] rounded-3xl border border-white/10 bg-[#050608] p-4 shadow-[0_18px_50px_rgba(0,0,0,.55)] md:inset-x-auto md:end-6 md:mx-0 md:w-[420px]"
-    >
-      <div className="flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ws-accent3 text-[#050608]" aria-hidden>
-          <Gift size={20} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <b className="block text-base text-ws-text">{tr("أرسل لأصحابك واكسب")}</b>
-          <p className="m-0 mt-1 text-sm leading-relaxed text-ws-muted">
-            {tr("فريق من دفعتكم يبدأ فعليًا من رابطكم (عضوين + أول قسم بالمقترح) = أسبوعان هدية لكم ولهم، ولما يشترك شهر كامل. تنحسب تلقائيًا.")}
-            {stats && stats.bonusDaysEarned > 0 ? ` ${tr("ربحتوا للحين {0} يوم مجاني.", stats.bonusDaysEarned)}` : ""}
-          </p>
-        </div>
-        <button type="button" onClick={() => close("dismiss")} aria-label={tr("إغلاق")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ws-muted hover:bg-white/10 hover:text-ws-text">
-          <X size={17} aria-hidden />
-        </button>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(msg)}`}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => track("referral_popup", { via: "whatsapp" })}
-          className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#EFEDE6] px-4 text-sm font-bold text-[#050608] hover:bg-white"
-        >
-          <MessageCircle size={15} aria-hidden />
-          {tr("أرسلوها بواتساب")}
-        </a>
-        <button type="button" onClick={copy} className="flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white/[0.07] px-4 text-sm font-bold text-ws-text ring-1 ring-white/10 hover:bg-white/[0.11]">
-          {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-          {copied ? tr("تم النسخ") : tr("نسخ الرابط")}
-        </button>
-        <button type="button" onClick={() => close("later")} className="min-h-[44px] px-3 text-sm font-bold text-ws-muted hover:text-ws-text">
-          {tr("لاحقًا")}
-        </button>
-      </div>
-    </section>
+    <PopCard
+      onClose={() => close("dismiss")}
+      title={tr("أرسل لأصحابك واكسب")}
+      text={tr("فريق من دفعتكم يبدأ فعليًا من رابطكم (عضوين + أول قسم بالمقترح) = أسبوعان هدية لكم ولهم، ولما يشترك شهر كامل. تنحسب تلقائيًا.")}
+      photo="/ph/s1.webp"
+      act="cheer"
+      foot={stats && stats.bonusDaysEarned > 0 ? tr("ربحتوا للحين {0} يوم مجاني.", stats.bonusDaysEarned) : undefined}
+      actions={
+        <>
+          <a href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer" onClick={() => track("referral_popup", { via: "whatsapp" })} className="pc-go">{tr("أرسلوها بواتساب")}</a>
+          <button type="button" className="pc-no" onClick={copy}>{copied ? tr("تم النسخ") : tr("نسخ الرابط")}</button>
+        </>
+      }
+    />
   );
 }

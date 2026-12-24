@@ -98,7 +98,7 @@ function TipRow({ tip }: { tip: Tip }) {
 const QT: Record<QType, React.ReactNode> = {
   single: <><circle cx="9" cy="10" r="5" fill="#7FB2FF" /><path d="M19 10h14" /><circle cx="9" cy="26" r="5" /><path d="M19 26h10" /></>,
   multi: <><rect x="4" y="5" width="10" height="10" rx="3" fill="#7FB2FF" /><path d="M19 10h14" /><rect x="4" y="21" width="10" height="10" rx="3" fill="#7FB2FF" /><path d="M19 26h10" /></>,
-  likert: <><path d="M4 18h28" /><circle cx="6" cy="18" r="4" fill="#1E2A4C" /><circle cx="18" cy="18" r="4" fill="#1E2A4C" /><circle cx="30" cy="18" r="5" fill="#FFD25A" /></>,
+  likert: <><path d="M4 18h28" /><circle cx="6" cy="18" r="4" fill="#1E2A4C" /><circle cx="18" cy="18" r="4" fill="#1E2A4C" /><circle cx="30" cy="18" r="5" fill="var(--wx-blue-light)" /></>,
   number: <><rect x="4" y="7" width="28" height="22" rx="7" /><path d="M12 14l3-2v12M20 13h6l-4 5h1a3 3 0 0 1 0 6h-3" /></>,
   text: <><path d="M5 9h26M5 18h26M5 27h14" /></>,
 };

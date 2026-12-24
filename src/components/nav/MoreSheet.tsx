@@ -42,7 +42,9 @@ export default function MoreSheet({ onBack, onGo }: { onBack: () => void; onGo: 
   const [calm, setCalm] = useState(() => getReduceMotion(currentUser?.id));
   const [picker, setPicker] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
-  useEffect(() => back.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    back.current?.focus({ preventScroll: true });
+  }, []);
   if (!currentUser) return null;
 
   const tile = (to: string, icon: ReactNode, label: string) => (

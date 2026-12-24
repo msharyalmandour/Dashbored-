@@ -3,7 +3,7 @@ import type { EvidencePaper } from "../../data/types";
 import { num } from "../v3/WriteHeader";
 import { tr } from "../../lib/i18n";
 
-const HUES = ["#7B61FF", "#3ED6A0", "#FFC93C", "#FF9DBE", "#5EE0C0", "#4C8DF6"];
+const HUES = ["var(--wx-blue)", "var(--wx-blue-text)", "var(--wx-blue-light)", "var(--wx-blue-light)", "var(--wx-blue-text)", "#4C8DF6"];
 const hue = (id: string) => HUES[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % HUES.length];
 
 /** غلاف دراسة: لون ثابت لها، وعنوانها وسنتها */

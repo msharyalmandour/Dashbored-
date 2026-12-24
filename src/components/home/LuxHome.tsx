@@ -5,6 +5,7 @@ import type { NextStep } from "../../lib/nextSteps";
 import type { ReviewIssue } from "../../lib/taskLinks";
 import { useSupervisorFeedback } from "../../hooks/useSupervisorFeedback";
 import { daysUntil, getGreeting } from "../../lib/date";
+import { usePopTurn } from "../../hooks/usePopTurn";
 import PopCard from "../ui/PopCard";
 import StreakWin from "./StreakWin";
 import HomeDock from "./HomeDock";
@@ -58,6 +59,7 @@ export default function LuxHome(props: {
   const openNotes = feedback.filter((f) => f.status === "open");
   const note = openNotes[0];
   const [noteLater, setNoteLater] = useState(false);
+  const noteTurn = usePopTurn(front && !!note && !noteLater, 700);
   const nameOf = (id: string) => first(roster.find((m) => m.id === id)?.name ?? "");
 
   // المواعيد المستحقة: أقرب ٣ مهام ما خلصت (المتأخر أول)، وموعد التسليم لو قرب
@@ -96,7 +98,7 @@ export default function LuxHome(props: {
 
       {front && (!note || noteLater) && <StreakWin weeks={weeks.weeks} uid={uid} />}
 
-      {front && note && !noteLater && (
+      {noteTurn && note && (
         <PopCard
           onClose={() => setNoteLater(true)}
           title={tr("ملاحظة من الدكتورة")}

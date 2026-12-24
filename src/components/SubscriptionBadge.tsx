@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { useAuth } from "../context/AuthContext";
 import { subscriptionStateLabel } from "../lib/subscription";
 import { daysUntil } from "../lib/date";
-import CheckoutModal from "./CheckoutModal";
+import { UpgradeFlow } from "./modals/Upgrade";
 import { tr } from "../lib/i18n";
 
 const toneClasses: Record<string, string> = {
@@ -54,7 +54,7 @@ export default function SubscriptionBadge() {
       ) : (
         <Link to="/pricing">{content}</Link>
       )}
-      {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
+      {checkoutOpen && <UpgradeFlow why="stopped" onClose={() => setCheckoutOpen(false)} />}
     </>
   );
 }

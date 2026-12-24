@@ -90,20 +90,20 @@
 /* ── مشهد الوكيل ── */
 .hg-ai {
   position: relative; border-radius: var(--ws-r-l); overflow: hidden; height: 430px; padding: 18px 16px 16px; box-sizing: border-box;
-  background: radial-gradient(700px 360px at 70% 0%, rgba(91, 157, 255,.85), transparent 70%), radial-gradient(600px 400px at 20% 100%, rgba(120,10,10,.9), transparent 70%), linear-gradient(180deg, #EFEDE6 0%, #123A7A 55%, #050608 100%);
-  box-shadow: inset 0 1px 0 rgba(255,220,190,.3), 0 40px 90px rgba(0,0,0,.5);
+  background: radial-gradient(700px 360px at 70% 0%, rgba(91, 157, 255,.85), transparent 70%), radial-gradient(600px 400px at 20% 100%, color-mix(in srgb, var(--wx-blue-deep) 90%, transparent), transparent 70%), linear-gradient(180deg, #EFEDE6 0%, #123A7A 55%, #050608 100%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wx-blue-light) 30%, transparent), 0 40px 90px rgba(0,0,0,.5);
   animation: hgRise .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(min(var(--v3-i, 0), 8) * var(--ws-stagger, 70ms));
 }
 @media (min-width: 1024px) { .hg-ai { border-radius: var(--ws-r-l); height: 470px; padding: 0; } }
 .hg-fc {
   position: absolute; width: 104px; height: 118px; border-radius: var(--ws-r-m); padding: 11px; box-sizing: border-box;
-  background: linear-gradient(160deg, rgba(255,230,210,.28), rgba(255,200,170,.08)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  box-shadow: inset 0 1px 0 rgba(224,236,253,.45), inset 0 0 0 1px rgba(255,230,210,.18), 0 24px 50px rgba(82, 82, 91,.35);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--wx-blue-light) 28%, transparent), color-mix(in srgb, var(--wx-blue-light) 8%, transparent)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(224,236,253,.45), inset 0 0 0 1px color-mix(in srgb, var(--wx-blue-light) 18%, transparent), 0 24px 50px rgba(82, 82, 91,.35);
   transform: rotate(var(--r)); animation: hgFloat 1s cubic-bezier(.2,.9,.25,1.05) both;
 }
 .hg-fc b { display: block; font-size: 14px; color: #EFEDE6; line-height: 1.4; }
 .hg-fc span { display: block; font-size: 12px; color: rgba(255,235,220,.7); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hg-fold { position: absolute; left: 11px; right: 11px; bottom: 11px; height: 44px; border-radius: 8px 8px 12px 12px; background: linear-gradient(180deg, #EFEDE6, #123A7A); box-shadow: inset 0 1px 0 rgba(255,200,170,.5), 0 6px 16px rgba(80,0,0,.35); }
+.hg-fold { position: absolute; left: 11px; right: 11px; bottom: 11px; height: 44px; border-radius: 8px 8px 12px 12px; background: linear-gradient(180deg, #EFEDE6, #123A7A); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--wx-blue-light) 50%, transparent), 0 6px 16px rgba(80,0,0,.35); }
 .hg-fold::before { content: ""; position: absolute; top: -7px; right: 0; width: 44%; height: 9px; border-radius: 6px 6px 0 0; background: #EFEDE6; }
 @media (min-width: 1024px) {
   .hg-fc { width: 150px; height: 170px; border-radius: var(--ws-r-l); padding: 16px; }
@@ -120,7 +120,7 @@
 .hg-prompt input { width: 100%; background: transparent; border: 0; outline: 0; color: #EFEDE6; font: inherit; font-size: 16px; line-height: 1.7; font-weight: 500; min-height: 44px; }
 .hg-prompt input::placeholder { color: rgba(255,235,220,.62); }
 @media (min-width: 1024px) { .hg-prompt input { font-size: 18px; } }
-.hg-sug { font-size: 14px; padding: 7px 13px; min-height: 36px; border-radius: 999px; background: rgba(255,235,220,.1); box-shadow: inset 0 0 0 1px rgba(255,230,210,.18); color: #5B9DFF; white-space: nowrap; flex: none; transition: background .2s; }
+.hg-sug { font-size: 14px; padding: 7px 13px; min-height: 36px; border-radius: 999px; background: rgba(255,235,220,.1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wx-blue-light) 18%, transparent); color: #5B9DFF; white-space: nowrap; flex: none; transition: background .2s; }
 .hg-sug:hover { background: rgba(255,235,220,.18); }
 .hg-pbtn { width: 48px; height: 48px; border-radius: var(--ws-r-m); flex: none; background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.06); display: flex; align-items: center; justify-content: center; color: #5B9DFF; transition: background .2s; }
 .hg-pbtn:hover { background: rgba(255,255,255,.13); }

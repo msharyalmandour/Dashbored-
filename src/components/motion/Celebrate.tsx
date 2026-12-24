@@ -5,7 +5,7 @@ import { tr } from "../../lib/i18n";
 
 /** لحظة احتفال صغيرة: قصاصات ملوّنة من نص الشاشة + كرت ويسي تحت لمدة ثانيتين ونص.
     بدون صوت، وتنضغط لو جات أكثر من وحدة ورا بعض. لو «قلّل الحركة» مفعّل: الكرت بس بدون قصاصات. */
-const COLORS = ["#EFEDE6", "#5B9DFF", "#5B9DFF", "#D4D4D8", "#ffffff", "#5B9DFF"]; // بدون وردي ولا بنفسجي (منع المالك 2026-12-09)
+const COLORS = ["var(--wx-white)", "var(--wx-blue-text)", "var(--wx-blue)", "var(--wx-blue-light)"]; // بدون وردي ولا بنفسجي (منع المالك 2026-12-09)
 
 const lines = (): Record<CelebrateKind, string> => ({
   task: tr("كفو. مهمة انقفلت، والفريق قرّب خطوة."),
@@ -60,12 +60,9 @@ export default function Celebrate() {
           })}
         </div>
       )}
-      <div className="cel-card" role="status">
-        <PixelWesy head act="cheer" size={42} />
-        <span>
-          <b>{tr("ويسي")}</b>
-          {shot.text}
-        </span>
+      <div className="tt cel-t" role="status">
+        <span className="tt-s"><PixelWesy act="cheer" size={76} /></span>
+        <div><b>{shot.text}</b></div>
       </div>
     </div>
   );

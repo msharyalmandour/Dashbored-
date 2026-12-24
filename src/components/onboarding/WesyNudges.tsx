@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
-import { WesyAvatar } from "../brand/Wesy";
+import PixelWesy from "../brand/PixelWesy";
 import { openAgent } from "../../lib/agentBus";
 import { tr } from "../../lib/i18n";
 
@@ -129,31 +129,20 @@ export default function WesyNudges() {
   if (!nudge) return null;
 
   return (
-    <div
-      role="status"
-      className="fixed bottom-32 end-4 z-[90] w-[min(92vw,360px)] rounded-2xl border border-amber-accent-400/40 bg-[#050608] p-3 text-ws-text shadow-2xl shadow-black/50 animate-[page-in_0.35s_ease-out] md:bottom-6 print:hidden"
-    >
-      <div className="flex items-start gap-3 pe-10">
-        <WesyAvatar size={48} state="thinking" className="shrink-0" />
-        <p className="text-sm font-medium leading-6">{nudge.text}</p>
-      </div>
-      <div className="mt-2 flex justify-end gap-2">
-        <button onClick={close} className="min-h-11 rounded-full px-4 text-xs font-bold text-ws-text/70 hover:text-ws-text">
-          {tr("لا، شكرًا")}
-        </button>
-        <button
-          onClick={() => {
-            const run = nudge.run;
-            close();
-            run();
-          }}
-          className="min-h-11 rounded-full bg-gradient-to-l from-ws-accent3 to-ws-accent px-5 text-sm font-bold text-[#050608]"
-        >
-          {nudge.cta}
-        </button>
-      </div>
-      <button onClick={close} aria-label={tr("إغلاق")} className="absolute end-1 top-1 flex h-11 w-11 items-center justify-center rounded-full text-ws-text/60 hover:text-ws-text">
-        <X size={16} />
+    <div role="status" className="tt nd print:hidden">
+      <span className="tt-s"><PixelWesy act="think" size={76} /></span>
+      <div><b>{nudge.text}</b></div>
+      <button type="button" className="tt-x" onClick={close} aria-label={tr("إغلاق")}><X size={20} /></button>
+      <button
+        type="button"
+        className="pc-go"
+        onClick={() => {
+          const run = nudge.run;
+          close();
+          run();
+        }}
+      >
+        {nudge.cta}
       </button>
     </div>
   );

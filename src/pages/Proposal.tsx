@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { AlertCircle, Check, Eye, FileDown, Paperclip } from "lucide-react";
 import { recordAuthorship } from "../lib/authorship";
 import { celebrate } from "../lib/celebrate";
+import { isWin, winShare } from "../lib/winShare";
 import AuthorshipSeal from "../components/write/AuthorshipSeal";
 import AgentWave from "../components/ui/AgentWave";
 import FileAttach, { type AttachedFileMeta } from "../components/FileAttach";
@@ -148,6 +149,11 @@ export default function Proposal() {
     if (!active) return;
     saved(updateSection(active.key, { status: "done" }));
     celebrate("section");
+    // قسم فيه كلام فعلي: كرت المشاركة مرة وحدة. آخر قسم = المقترح كله
+    const all = ordered.every((s) => s.key === active.key || s.status === "done");
+    const kind = all ? "proposal" : active.key;
+    if (words >= 5 && active.status !== "done" && isWin(kind))
+      winShare.once(currentUser?.id ?? "", { kind, next: next && !all ? { label: tr("نكمل القسم الجاي"), go: () => undefined } : undefined });
     if (next) pick(next.key);
   };
 

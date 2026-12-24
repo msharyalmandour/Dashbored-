@@ -48,7 +48,7 @@
 }
 .v3-bw:hover { transform: translateY(-1px); }
 /* FixList 06: زر ثانوي كريمي — البرتقالي لزر واحد بالصفحة */
-.v3-bc { border: 0; background: #F2EBE3; color: #0A0D14; transition: background .2s; }
+.v3-bc { border: 0; background: #fff; color: #0A0D14; transition: background .2s; }
 .v3-bc:hover { background: #fff; }
 .v3-bd { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: var(--ws-c-text); transition: border-color .2s, background .2s; }
 .v3-bd:hover { border-color: var(--ws-c-border-hover); background: rgba(255,255,255,.1); }

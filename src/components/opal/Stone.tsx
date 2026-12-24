@@ -6,7 +6,7 @@ const CUTS = [
   ["60,6 107,33 60,60", "107,33 107,87 60,60", "107,87 60,114 60,60", "60,114 13,87 60,60", "13,87 13,33 60,60", "13,33 60,6 60,60"],
 ];
 const LIGHT = [0.55, 0.3, 0.12, 0, 0.18, 0.42];
-export const STONE_COLORS = ["#7B61FF", "#3ED6A0", "#FFC93C", "#FF7AA8", "#7AA8FF"];
+export const STONE_COLORS = ["var(--wx-blue)", "var(--wx-blue-text)", "var(--wx-blue-light)", "var(--wx-blue-text)", "#7AA8FF"];
 
 /** كم وجه من الحجر ينوّر: الستة كلها ما تنوّر إلا عند 100٪ */
 export const litFacets = (pct: number) => (pct <= 0 ? 0 : pct >= 100 ? 6 : Math.min(5, Math.max(1, Math.round((pct / 100) * 6))));

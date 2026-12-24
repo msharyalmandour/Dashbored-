@@ -3,9 +3,7 @@ import { storePaperMode } from "../lib/paperMode";
 import { loadProfilePrefs } from "../lib/profilePrefs";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { lazyPage } from "../lib/lazyPage";
-import { Link, Navigate, useLocation, useNavigate, useOutlet } from "react-router-dom";
-import { AlertTriangle, CreditCard } from "lucide-react";
-import GiftMotion from "./GiftMotion";
+import { Navigate, useLocation, useNavigate, useOutlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { doorFor } from "../lib/doorFor";
 import TopNav from "./TopNav";
@@ -21,8 +19,12 @@ import { StyleCardHost } from "./wesy/WesyKnows";
 import "../styles/lux-global.css";
 import { PageHelpButton } from "./help/PageHelp";
 import PaymentProofUpload from "./PaymentProofUpload";
-import CheckoutModal from "./CheckoutModal";
-import { AlertCard } from "./ui/cards";
+import { UpgradeFlow, type UpgradeWhy } from "./modals/Upgrade";
+import PixelSky from "./wesychat/PixelSky";
+import WesyPal from "./companion/WesyPal";
+import WinCard from "./growth/WinCard";
+import MotionAsk from "./motion/MotionAsk";
+import PlanStrip from "./modals/PlanStrip";
 import CommandPalette from "./CommandPalette";
 import AgentPanel from "./agent/AgentPanel";
 import { ResearchAgentProvider } from "../context/ResearchAgentContext";
@@ -42,7 +44,7 @@ import { paidReturn, stageCelebration } from "../lib/stageCelebration";
 import { useAuth } from "../context/AuthContext";
 import { isSupabaseConfigured } from "../lib/supabaseClient";
 import { daysUntil } from "../lib/date";
-import { tr, trx } from "../lib/i18n";
+import { tr } from "../lib/i18n";
 import StudToast from "./notify/StudToast";
 import Celebrate from "./motion/Celebrate";
 import { useSectionMotion } from "./motion/SectionMotion";
@@ -107,7 +109,7 @@ export default function Layout() {
   useSectionMotion(motionRoot, "/");
   useAlive();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [upgrade, setUpgrade] = useState<UpgradeWhy | null>(null);
   const uiV2 = useUiV2();
 
   // هوية لون الباب: تُكتب على <html> فيقرأها الـCSS ويلوّن الصفحة كلها.
@@ -172,51 +174,25 @@ export default function Layout() {
 
   const bannersEl = (
     <>
-            {showTrialBanner && (
-              <AlertCard
-                tone="info"
-                icon={GiftMotion}
-                action={
-                  <button
-                    onClick={() => setCheckoutOpen(true)}
-                    className="flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-sky-accent-500 to-sky-accent-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-sky-accent-500/30 hover:from-sky-accent-600 hover:to-sky-accent-700"
-                  >
-                    <CreditCard size={13} />
-                    {isLeader ? tr("فعّلوا الاشتراك الآن") : tr("ادفعوا حصتكم")}
-                  </button>
-                }
-              >{trx("أنتم بفترة التجربة المجانية 🎉 — باقي {0}. أي عضو يقدر يدفع حصته وتزيد أيام الاشتراك مباشرة، أو ", trialDaysLeft <= 0 ? tr("أقل من يوم") : `${trialDaysLeft} ${trialDaysLeft === 1 ? tr("يوم") : tr("أيام")}`)}<Link to="/pricing" className="underline underline-offset-2">{tr("شوفوا الاشتراك")}</Link>
-                .
-              </AlertCard>
-            )}
-            {showReadOnlyBanner && (
-              <AlertCard tone="warning" icon={AlertTriangle}>
-                <div>
-                  {subscriptionState === "none" ? (
-                    <>{tr("اشتراك فريقكم لسا ما تفعّل — تقدرون تشوفون كل بياناتكم المحفوظة، بس ما تقدرون تضيفون مهام جديدة أو تعدّلون عليها. ادفعوا الآن بالبطاقة لتفعيل فوري — أي عضو يقدر يدفع حصته بس، مو لازم قائد الفريق.")}</>
-                  ) : (
-                    <>{tr("اشتراك فريقكم انتهى — تقدرون تشوفون كل بياناتكم المحفوظة، بس ما تقدرون تضيفون مهام جديدة أو تعدّلون عليها. جدّدوا للاستمرار في استخدام كل المزايا.")}</>
-                  )}
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <button
-                      onClick={() => setCheckoutOpen(true)}
-                      className="flex items-center gap-1.5 rounded-xl bg-gradient-to-l from-amber-accent-500 to-amber-accent-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-amber-accent-500/30 hover:from-amber-accent-600 hover:to-amber-accent-700"
-                    >
-                      <CreditCard size={13} />
-                      {isLeader ? tr("ادفعوا الآن بالبطاقة") : tr("ادفعوا حصتكم بالبطاقة")}
-                    </button>
-                    {isLeader && (
-                      <span className="text-xs font-semibold text-brand-950/45">{tr("أو الطريقة اليدوية بالأسفل")}</span>
-                    )}
-                  </div>
-                  {isLeader && isSupabaseConfigured && (
-                    <div className="mt-3">
-                      <PaymentProofUpload />
-                    </div>
-                  )}
-                </div>
-              </AlertCard>
-            )}
+      {showTrialBanner && (
+        <PlanStrip act="coffee" title={tr("باقي {0} من هديتكم", trialDaysLeft <= 0 ? tr("أقل من يوم") : `${trialDaysLeft} ${trialDaysLeft === 1 ? tr("يوم") : tr("أيام")}`)} text={tr("أي عضو يقدر يدفع حصته، وتزيد أيام الفريق على طول.")} cta={isLeader ? tr("فعّلوا الاشتراك") : tr("ادفعوا حصتكم")} onGo={() => setUpgrade("trial")} />
+      )}
+      {showReadOnlyBanner && (
+        <PlanStrip
+          act="think"
+          title={subscriptionState === "none" ? tr("اشتراك فريقكم لسا ما تفعّل") : tr("اشتراك فريقكم انتهى")}
+          text={tr("شغلكم كله محفوظ وتقدرون تشوفونه، والإضافة والتعديل يرجعون أول ما تشتركون.")}
+          cta={isLeader ? tr("فعّلوا الاشتراك") : tr("ادفعوا حصتكم")}
+          onGo={() => setUpgrade("stopped")}
+        >
+          {isLeader && isSupabaseConfigured && (
+            <details className="pls-more">
+              <summary>{tr("حوّلتوا بنكي؟ ارفعوا الإيصال")}</summary>
+              <PaymentProofUpload />
+            </details>
+          )}
+        </PlanStrip>
+      )}
     </>
   );
 
@@ -247,9 +223,10 @@ export default function Layout() {
         <WelcomeBack />
         <Recognized />
         <WesyCall />
-        {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
+        {upgrade && <UpgradeFlow why={upgrade} daysLeft={trialDaysLeft} onClose={() => setUpgrade(null)} />}
         <StyleCardHost />
-        <StageWatchers trialDaysLeft={trialDaysLeft} showTrial={!!showTrialBanner} onCheckout={() => setCheckoutOpen(true)} />
+        <MotionAsk />
+        <StageWatchers trialDaysLeft={trialDaysLeft} />
       </AgentTalkProvider>
     </ResearchAgentProvider>
     );
@@ -275,6 +252,7 @@ export default function Layout() {
       <div className="pointer-events-none absolute -right-24 top-0 h-[30rem] w-[30rem] rounded-full bg-[#2A5FC4] opacity-[.22] blur-3xl" />
       <div className="pointer-events-none absolute -left-20 top-[40%] h-96 w-96 rounded-full bg-ws-accent2 opacity-[.1] blur-3xl" />
       <div className="pointer-events-none absolute -right-20 top-[80%] h-96 w-96 rounded-full bg-[#2A5FC4] opacity-[.12] blur-3xl" />
+      {!current && <PixelSky low deep className="ly-ground fix" />}
       <DriveNotice />
       <StageCelebration />
       <CommandPalette />
@@ -283,6 +261,8 @@ export default function Layout() {
       <WesyHint />
       <AcademyCoach />
       <WesyNudges />
+      <WesyPal />
+      <WinCard />
       <PendingTaskRedirect />
       <GlobalDrop />
       <BottomNav />
@@ -313,10 +293,11 @@ export default function Layout() {
       <Recognized />
       <WesyCall />
       <FocusHost />
-      {checkoutOpen && <CheckoutModal onClose={() => setCheckoutOpen(false)} />}
+      {upgrade && <UpgradeFlow why={upgrade} daysLeft={trialDaysLeft} onClose={() => setUpgrade(null)} />}
       <SetupGuide />
       <StyleCardHost />
-      <StageWatchers trialDaysLeft={trialDaysLeft} showTrial={!!showTrialBanner} onCheckout={() => setCheckoutOpen(true)} />
+      <MotionAsk />
+        <StageWatchers trialDaysLeft={trialDaysLeft} />
     </div>
     </AgentTalkProvider>
     </ResearchAgentProvider>

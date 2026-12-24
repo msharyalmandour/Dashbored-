@@ -22,7 +22,7 @@ export function drawWMark(ctx: CanvasRenderingContext2D, x: number, y: number, s
 /** الشعار + «Wesync» متوسّطين أفقيًا عند cx (خط IBM Plex Sans Arabic 700) */
 export function drawBrandLockup(ctx: CanvasRenderingContext2D, cx: number, y: number, size = 56, color = "rgba(255, 255, 255,0.92)") {
   ctx.save();
-  ctx.font = `700 ${Math.round(size * 0.72)}px "IBM Plex Sans Arabic", sans-serif`;
+  ctx.font = `700 ${Math.round(size * 0.72)}px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif`;
   ctx.direction = "ltr";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";

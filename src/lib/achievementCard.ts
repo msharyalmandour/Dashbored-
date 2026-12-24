@@ -2,7 +2,8 @@ import { tr } from "./i18n";
 import { CATCHPHRASE } from "./sound";
 import { drawBrandLockup } from "./brandCanvas";
 import type { DoorId } from "./doors";
-import wesyFace from "../assets/wesy/wesy-face.webp";
+import { ACTS, paint, type Act } from "../components/brand/pixelFrames";
+import { ramp } from "../components/brand/pixels";
 
 /* بطاقة الإنجاز للستوري (1080×1920) — فكرة Spotify Wrapped: الطالب يتباهى بإنجازه هو، والاسم يوصل معه.
    بدون عنوان البحث ولا أسماء الفريق (بحثهم ما انشر، وخصوصيتهم أول) — بس الإنجاز ورحلتهم من 10. */
@@ -34,22 +35,33 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[
 /** رابط البطاقة بكود الفريق (حلقة النمو): wesyncapp.com/?r=CODE */
 export const shareLink = (code?: string | null) => (code ? `wesyncapp.com/?r=${code}` : "wesyncapp.com");
 
-/** راس ويسي (الرسمة الكرتونية البسيطة) كصورة للكانفس */
-async function wesyHead(_px: number): Promise<HTMLImageElement | null> {
-  if (typeof window === "undefined") return null;
-  try {
-    const img = new Image();
-    await new Promise<void>((ok, bad) => {
-      img.onload = () => ok();
-      img.onerror = () => bad(new Error("wesy"));
-      img.src = wesyFace;
-    });
-    return img;
-  } catch {
-    return null;
-  }
+/** سما البكسل (نفس خلفية الكروت): أسود فوق وأزرق فاتح تحت، ثابتة لنفس الصورة */
+function drawSky(ctx: CanvasRenderingContext2D, w: number, h: number, cell: number) {
+  const stops = ramp(["--wx-black", "--wx-navy-1", "--wx-blue", "--wx-blue-text", "--wx-blue-light"]);
+  for (let y = 0; y * cell < h; y++)
+    for (let x = 0; x * cell < w; x++) {
+      const grain = Math.abs((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1);
+      const v = Math.max(0, Math.min(1, (y * cell) / h + Math.sin(x * 0.55 + y * 0.2) * 0.07 + (grain - 0.5) * 0.2)) * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(v));
+      const c = stops[i].map((n, k) => Math.round(n + (stops[i + 1][k] - n) * (v - i)));
+      ctx.fillStyle = `rgb(${c.join(",")})`;
+      ctx.fillRect(x * cell, y * cell, cell + 1, cell + 1);
+    }
 }
 
+/** ويسي البكسل على الكانفس (نفس لقطات PixelWesy) */
+function drawWesy(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, act: Act = "cheer", frame = 2) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 24, size / 24);
+  for (const p of paint(ACTS[act][frame])) {
+    ctx.fillStyle = p.c;
+    ctx.fill(new Path2D(p.d));
+  }
+  ctx.restore();
+}
+
+/** بطاقة الستوري: ويسي ينط فوق ورقة بيضا فيها الإنجاز بخط كبير، وتحتها الرابط */
 export async function drawAchievement({ title, sub, step, refCode, founder }: { title: string; sub: string; step: number | null; refCode?: string | null; founder?: number | null }): Promise<Blob | null> {
   const W = 1080;
   const H = 1920;
@@ -59,141 +71,58 @@ export async function drawAchievement({ title, sub, step, refCode, founder }: { 
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   try {
-    await Promise.all([document.fonts.load("600 96px 'Wesync Display'", "أ1"), document.fonts.load("500 44px 'Wesync Text'", "أa")]);
+    await Promise.all([document.fonts.load("600 96px 'Wesync Display'", "أ1"), document.fonts.load("600 44px 'Wesync Text'", "أa")]);
   } catch {
     /* نكمل بالخط الاحتياطي */
   }
+  const css = getComputedStyle(document.documentElement);
+  const ink = (t: string) => css.getPropertyValue(t).trim();
+  const head = (px: number) => `700 ${px}px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif`;
+  const text = (px: number) => `600 ${px}px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif`;
+  const rtl = document.documentElement.dir !== "ltr";
 
-  // Obsidian × Ember: أسود مع توهّج برتقالي من فوق
-  ctx.fillStyle = "#050608";
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W * 0.5, H * 0.3, 30, W * 0.5, H * 0.3, W * 0.95);
-  glow.addColorStop(0, "rgba(91, 157, 255,0.50)");
-  glow.addColorStop(0.4, "rgba(91, 157, 255,0.16)");
-  glow.addColorStop(1, "rgba(8,8,8,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
+  drawSky(ctx, W, H, 60);
+  drawBrandLockup(ctx, W / 2, 190, 84);
 
   ctx.textAlign = "center";
-  ctx.direction = "rtl";
+  ctx.direction = rtl ? "rtl" : "ltr";
+  ctx.font = head(118);
+  const lines = wrap(ctx, title, W - 300).slice(0, 3);
+  const cardH = 214 + lines.length * 150 + (step !== null ? 150 : 0);
+  const top = 980 - cardH / 2 + 130;
 
-  // العلامة فوق: شعار W + Wesync
-  drawBrandLockup(ctx, W / 2, 160, 64);
-  ctx.textAlign = "center";
-  ctx.direction = "rtl";
-
-  // شارة المؤسسين (رقم حقيقي من القاعدة بس)
-  if (founder) {
-    ctx.font = "800 34px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
-    const t = tr("فريق مؤسس #{0}", founder);
-    const tw = ctx.measureText(t).width + 56;
-    ctx.fillStyle = "rgba(91, 157, 255,0.12)";
-    ctx.strokeStyle = "rgba(91, 157, 255,0.55)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - tw / 2, 246, tw, 62, 31);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#5B9DFF";
-    ctx.fillText(t, W / 2, 289);
-  }
-
-  // الختم الذهبي: دائرة وعلامة صح
-  const cx = W / 2;
-  const cy = 600;
-  const seal = ctx.createRadialGradient(cx - 50, cy - 60, 20, cx, cy, 190);
-  seal.addColorStop(0, "#5B9DFF");
-  seal.addColorStop(0.45, "#5B9DFF");
-  seal.addColorStop(1, "#EFEDE6");
-  ctx.fillStyle = seal;
+  drawWesy(ctx, W / 2 - 230, top - 432, 460);
+  ctx.fillStyle = ink("--wx-white");
   ctx.beginPath();
-  ctx.arc(cx, cy, 170, 0, Math.PI * 2);
+  ctx.roundRect(80, top, W - 160, cardH, 84);
   ctx.fill();
-  ctx.strokeStyle = "rgba(91, 157, 255,0.35)";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 205, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = "#050608";
-  ctx.lineWidth = 26;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.moveTo(cx - 72, cy + 4);
-  ctx.lineTo(cx - 18, cy + 58);
-  ctx.lineTo(cx + 82, cy - 52);
-  ctx.stroke();
 
-  // الكيكر
-  ctx.fillStyle = "#5B9DFF";
-  ctx.font = "800 44px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
-  ctx.fillText(tr("إنجاز جديد"), W / 2, 930);
+  ctx.fillStyle = ink("--wx-black");
+  ctx.font = head(118);
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, top + 170 + i * 150));
+  let y = top + 170 + (lines.length - 1) * 150 + 96;
+  ctx.fillStyle = ink("--wx-blue");
+  ctx.font = text(48);
+  ctx.fillText(founder ? `${sub} · ${tr("فريق مؤسس #{0}", founder)}` : sub, W / 2, y);
 
-  // العنوان (سطرين بالكثير)
-  ctx.fillStyle = "#F4F4F5";
-  ctx.font = "800 96px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
-  const lines = wrap(ctx, title, W - 180).slice(0, 2);
-  lines.forEach((l, i) => ctx.fillText(l, W / 2, 1060 + i * 120));
-  const afterTitle = 1060 + (lines.length - 1) * 120;
-
-  ctx.fillStyle = "#5B9DFF";
-  ctx.font = "500 50px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
-  ctx.fillText(sub, W / 2, afterTitle + 100);
-
-  // رحلة البحث من 10
+  // رحلة البحث: عشر مربعات
   if (step !== null) {
-    const segW = 70;
-    const gap = 14;
-    const total = 10 * segW + 9 * gap;
-    const y = afterTitle + 250;
+    y += 80;
     for (let i = 0; i < 10; i++) {
-      // RTL: أول خطوة على اليمين
-      const x = W / 2 + total / 2 - (i + 1) * segW - i * gap;
-      ctx.fillStyle = i < step ? "#5B9DFF" : "rgba(255,255,255,0.10)";
-      ctx.beginPath();
-      ctx.roundRect(x, y, segW, 10, 5);
-      ctx.fill();
+      const at = rtl ? 9 - i : i;
+      ctx.fillStyle = i < step ? ink("--wx-blue") : "rgba(5, 6, 8, .1)";
+      ctx.fillRect(W / 2 - 350 + at * 71, y, 61, 34);
     }
-    ctx.fillStyle = "#A1A1AA";
-    ctx.font = "500 40px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
-    ctx.fillText(tr("الخطوة {0} من {1}", step, 10), W / 2, y + 80);
   }
 
-  // «معتمد من ويسي · الرئيس التنفيذي» مع راسه بمربع كريمي
-  const head = await wesyHead(120);
-  const by = H - 330;
-  ctx.font = "700 40px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
-  const label = tr("معتمد من ويسي · الرئيس التنفيذي");
-  const lw = ctx.measureText(label).width;
-  const total = 120 + 24 + lw;
-  const right = W / 2 + total / 2;
-  ctx.fillStyle = "#5B9DFF";
+  ctx.fillStyle = ink("--wx-black");
   ctx.beginPath();
-  ctx.roundRect(right - 120, by - 60, 120, 120, 34);
+  ctx.roundRect(W / 2 - 370, H - 330, 740, 120, 60);
   ctx.fill();
-  ctx.strokeStyle = "#5B9DFF";
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  if (head) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(right - 120, by - 60, 120, 120, 34);
-    ctx.clip();
-    ctx.drawImage(head, right - 120, by - 60, 120, 120);
-    ctx.restore();
-  }
-  ctx.fillStyle = "#F4F4F5";
-  ctx.textAlign = "right";
-  ctx.fillText(label, right - 144, by + 14);
-  ctx.textAlign = "center";
-
-  ctx.fillStyle = "#5B9DFF";
-  ctx.font = "700 42px 'Wesync Display', 'IBM Plex Sans Arabic', sans-serif";
-  ctx.fillText(tr(CATCHPHRASE), W / 2, H - 190);
-  ctx.fillStyle = "#EFEDE6";
-  ctx.font = "700 40px 'Wesync Text', 'IBM Plex Sans Arabic', sans-serif";
+  ctx.fillStyle = ink("--wx-white");
+  ctx.font = text(46);
   ctx.direction = "ltr";
-  ctx.fillText(shareLink(refCode), W / 2, H - 120);
+  ctx.fillText(shareLink(refCode), W / 2, H - 253);
 
   return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
 }

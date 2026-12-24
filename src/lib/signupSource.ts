@@ -2,10 +2,12 @@
    الرابط يوصل غالبًا للصفحة الرئيسية قبل الـ # (https://wesyncapp.com/?ref=supervisor)، وHashRouter ما يشوفه،
    فنلقطه أول ما يفتح الموقع ونحفظه 30 يوم لين يسجّلون. */
 
+import { isWin, type WinKind } from "./winShare";
+
 const KEY = "wesync.signupRef";
 const TTL = 30 * 864e5;
 /** كلمات مصدر (مو رموز دعوة فرق) */
-export const SOURCE_WORDS = new Set(["supervisor"]);
+export const SOURCE_WORDS = new Set(["supervisor", "survey"]);
 
 export function parseRef(raw: string | null | undefined): { code?: string; source?: string } {
   const v = (raw ?? "").trim();
@@ -27,7 +29,7 @@ export function captureSignupRef(loc: Pick<Location, "search" | "hash"> = window
     const hp = new URLSearchParams(hashQuery);
     const ref = sp.get("ref") ?? sp.get("r") ?? hp.get("ref") ?? hp.get("r");
     if (!ref || (!parseRef(ref).code && !parseRef(ref).source)) return;
-    localStorage.setItem(KEY, JSON.stringify({ ref, at: Date.now() }));
+    localStorage.setItem(KEY, JSON.stringify({ ref, at: Date.now(), win: sp.get("w") ?? undefined }));
   } catch {
     /* تخزين ممنوع — نكمل بدون */
   }
@@ -38,6 +40,16 @@ export function storedSignupRef(now = Date.now()): string | null {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as { ref?: string; at?: number } | null;
     if (!v?.ref || !v.at || now - v.at > TTL) return null;
     return v.ref;
+  } catch {
+    return null;
+  }
+}
+
+/** وش خلّص صاحبهم (من /w/<kind>)، عشان صفحة الهبوط تقولها */
+export function storedWin(): WinKind | null {
+  try {
+    const v = (JSON.parse(localStorage.getItem(KEY) ?? "null") as { win?: string } | null)?.win;
+    return isWin(v) ? v : null;
   } catch {
     return null;
   }

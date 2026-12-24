@@ -183,6 +183,7 @@ export default function StagePage() {
   const tools = (group?.tools ?? []).filter((t) => t.to !== "/setup");
   const order = new Map(STAGE_CATALOG.map((s, i) => [s.key, i]));
   const path = data.all.filter((s) => s.applies).sort((a, b) => (order.get(a.key) ?? 99) - (order.get(b.key) ?? 99));
+  const pathIdx = path.findIndex((s) => s.key === key);
   const done = data.stage.status === "done";
 
   return (
@@ -192,7 +193,8 @@ export default function StagePage() {
         <nav className="sp-crumbs" aria-label={tr("مكانك")}>
           <Link to="/journey">{tr("الرحلة")}</Link>
           <Chev size={14} aria-hidden="true" />
-          <b>{tr("المرحلة {0} من {1}", Math.max(1, path.findIndex((s) => s.key === key) + 1), path.length || 1)}</b>
+          {/* مرحلة خارج مسار المشروع كانت تطلع «المرحلة 1 من 10» غلط (U13 حي) */}
+          <b>{pathIdx >= 0 ? tr("المرحلة {0} من {1}", pathIdx + 1, path.length) : tr("مرحلة اختيارية")}</b>
         </nav>
         <div className="sp-hero__text">
           <h1 className="sp-hero__title" data-own-color="">

@@ -35,6 +35,7 @@ export default function LuxHome(props: {
   tasks: Task[];
   roster: Member[];
   deadline: string | null;
+  deadlineLoading?: boolean;
   daysLeft: number | null;
   review: ReviewIssue[];
   collected: number;
@@ -50,7 +51,7 @@ export default function LuxHome(props: {
   /** الرئيسية تبقى مركّبة ورا الطبقات: النوافذ تطلع بس وهي قدّامكم */
   front?: boolean;
 }) {
-  const { firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, canWrite, onSetDeadline, top, more, front = true, collected, target, hasSurvey } = props;
+  const { deadlineLoading = false, firstName, uid, weeks, now, todayIso, pct, step, tasks, roster, deadline, daysLeft, review, canWrite, onSetDeadline, top, more, front = true, collected, target, hasSurvey } = props;
   const { currentUser } = useAuth();
   const { next, all: meets } = useUpcoming(now);
   const { items: feedback, patch } = useSupervisorFeedback();
@@ -86,7 +87,7 @@ export default function LuxHome(props: {
 
   return (
     <div className="oh">
-      <PhoneHome {...{ firstName, hello, calm: lateNightLine(now, isFemaleUser(currentUser)), todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline }} part={hour === "morning" ? "day" : "eve"} dock={<HomeDock items={items} now={now} />} />
+      <PhoneHome {...{ firstName, hello, calm: lateNightLine(now, isFemaleUser(currentUser)), todayIso, pct, daysLeft, step, rows, blockers, collected, target, hasSurvey, canWrite, onSetDeadline, deadlineLoading }} part={hour === "morning" ? "day" : "eve"} dock={<HomeDock items={items} now={now} />} />
       <DaySheet items={items} today={todayIso} />
 
       {top ? <div className="oh-rest">{top}</div> : null}

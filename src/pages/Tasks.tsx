@@ -207,7 +207,10 @@ export default function Tasks() {
   const isLate = (t: Task) => t.status !== "done" && (t.status === "overdue" || t.dueDate < today);
 
   // القائد يقدر يعطي نفسه مهمة كمان (أنا آخر القائمة)
-  const assignableMembers = [...roster.filter((m) => m.id !== currentUser?.id), ...roster.filter((m) => m.id === currentUser?.id)];
+  // لين يوصل الفريق نخلي «أنا» جاهزة: كانت القائمة فاضية والحفظ ما يسوي شي بصمت (U13 حي)
+  const assignableMembers = roster.length
+    ? [...roster.filter((m) => m.id !== currentUser?.id), ...roster.filter((m) => m.id === currentUser?.id)]
+    : currentUser ? [currentUser] : [];
 
   const [form, setForm] = useState({
     title: "",
